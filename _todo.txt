@@ -1,1 +1,13 @@
-TODO: PA time code
+TODO: Map PA ids to event types
+TODO: Apply filter to File
+TODO: Save formatted info
+TODO: Extract dict keys OR values
+
+TODO: Semantic parsing of PA
+TODO: Semantic parsing of MW
+
+File
+    Events
+    Const State
+    Dynamic State
+

@@ -1,0 +1,96 @@
+import datetime
+
+import log_list
+from log_list import *
+from log_file import *
+
+from logtools import LogFile, LogType
+from logtools.log_entry import LogEntryMw
+
+
+class LogFileMw(LogFile):
+
+    def __init__(self, file_path=None):
+        if file_path is None:
+            file_path = "LOGlastrun.log.real"
+
+        super().__init__(file_path, LogType.mw)
+
+        with open(file_path) as file:
+            lines = file.readlines()
+
+            # poor_format = [line for line in lines if not (line[3] == ':') or not (line[5] == '^')]
+            poor_format = []
+
+
+            # Record a last known time, so we can tag non-timestamped entries
+            last_known_utc = datetime.datetime(1970, 1, 1)
+
+            utc = last_known_utc
+
+            for line in lines:
+
+                if LogFileMw.is_canonical(line):
+                    utc = LogFileMw.get_date_microsecond_time(line)
+                    if utc is None:
+                        utc = last_known_utc
+                    else:
+                        last_known_utc = utc
+
+                    # !ERROR etc
+                    if len(line) > 46 and line[46] == "!":
+                        pass
+                    else:
+                        pass
+                        # print(f"!!! {line}")
+                else:
+                    poor_format.append(line)
+
+                item = LogEntryMw(line, self)
+                item.datetime = utc
+                self.items.append(item)
+
+        # TODO: Dump - process list
+        print("==== Non-canonical lines ====")
+        dump_list(poor_format)
+
+    # NDS: ^[2019:12:19 01:38:27]0000071534.721376 !ERROR  -AS           		< p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 > value retrived successfully for key name , prefs handle 0x46
+
+    @staticmethod
+    def is_canonical(line):
+        # Assume a well-formed line
+        result = True
+
+        if len(line) <= 46:
+            return False
+
+        if not (line[3] == ':') or not (line[5] == '^'):
+            return False
+
+
+        #TODO: Other tests
+
+        return True
+
+    @staticmethod
+    def get_date_microsecond_time(line):
+        result = None
+
+        # epoch = datetime.datetime(1970, 1, 1)
+        # "timems":"1575914372087"
+        #           1575945912.0
+
+        # UTC time up to seconds --> 2019:12:09 17:58:30
+        date_time = line[7: 26]
+
+        try:
+            # Microsec after decimal --> 778899
+            usecs = int(line[38:44])
+
+            utc = datetime.datetime.strptime(date_time, "%Y:%m:%d %H:%M:%S")
+            result = utc + datetime.timedelta(0, 0, usecs)
+            # print("Time: " + time + ">", result.timestamp(), ">", usecs)
+        except BaseException as err:
+            print(err)
+
+        return result
