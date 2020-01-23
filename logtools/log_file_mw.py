@@ -29,6 +29,7 @@ class LogFileMw(LogFile):
             utc = last_known_utc
 
             for line in lines:
+                item = LogEntryMw(line, self)
 
                 if LogFileMw.is_canonical(line):
                     utc = LogFileMw.get_date_microsecond_time(line)
@@ -44,15 +45,11 @@ class LogFileMw(LogFile):
                         pass
                         # print(f"!!! {line}")
                 else:
-                    poor_format.append(line)
+                    self.poor_formatted_items.append(item)
 
-                item = LogEntryMw(line, self)
                 item.datetime = utc
                 self.items.append(item)
 
-        # TODO: Dump - process list
-        print("==== Non-canonical lines ====")
-        dump_list(poor_format)
 
     # NDS: ^[2019:12:19 01:38:27]0000071534.721376 !ERROR  -AS           		< p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 > value retrived successfully for key name , prefs handle 0x46
 
@@ -67,6 +64,9 @@ class LogFileMw(LogFile):
         if not (line[3] == ':') or not (line[5] == '^'):
             return False
 
+        # Idx 45 == !MIL
+        if not line[45] == "!":
+            return False
 
         #TODO: Other tests
 

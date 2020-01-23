@@ -1,3 +1,13 @@
+from enum import Enum
+
+
+class EntryType(Enum):
+    unknown = 0
+    error = 1
+    warning = 2
+    info = 3
+
+
 class LogEntry:
     def __init__(self, raw, parent_log):
         self.raw = raw
@@ -34,6 +44,10 @@ class LogEntry:
             else:
                 value_dict[value] = 1
 
+    # Pretty-print
+    def __repr__(self):
+        return self.as_mw()
+
 
 class LogEntryMw(LogEntry):
     def __init__(self, raw, parent_log):
@@ -51,4 +65,9 @@ class LogEntryPa(LogEntry):
     # <<< Placeholder >>> 2019-12-18 05:47:52.347000
 
     def as_mw(self):
-        return "PA0: ^[" + self.datetime.strftime("%Y:%m:%d %H:%M:%S") + "]0000000000." + self.datetime.strftime("%f") + " !INFO " + self.as_items() + "\n"
+        return "PA0: ^[" + self.datetime.strftime("%Y:%m:%d %H:%M:%S") + "]0000000000." + self.datetime.strftime(
+            "%f") + " !INFO " + self.as_items() + "\n"
+
+    # Pretty-print
+    def __repr__(self):
+        return self.as_mw()

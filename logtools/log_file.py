@@ -19,6 +19,7 @@ class LogFile:
         self.file_path = file_path
         self.constItems = dict()
         self.log_type = log_type
+        self.poor_formatted_items = []
 
     def summary(self):
         print(f"File {self.file_path}")
@@ -156,3 +157,13 @@ class LogFile:
         for item in self.items:
             item.evaluate_value(key, values_dict)
         return values_dict
+
+    # TODO: Review - Test code
+    def subset(self, key):
+        result = []
+
+        for log_item in self.items:
+            if key in log_item.items:
+                result.append(log_item)
+
+        return result

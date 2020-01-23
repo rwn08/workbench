@@ -50,20 +50,6 @@ class LogFilePa(LogFile):
             filter_event_children = ["timems"]
 
             for json_event in json_doc:
-                # Test path
-                # test = get_json_node(event, ["eventLog", 0, "timems"])
-                # print(f"Test node ======> {test}")
-                #
-                # test = get_json_node(event, ["eventLog", 0, "action", "id"])
-                # print(f"Test node ID ======> {test}")
-                #
-                # test = get_json_node(event, ["eventLog", 0, "action", "systemInfo", "bouquet"])
-                # print(f"Test node bouquet ======> {test}")
-                #
-                # test = get_json_node(event, ["eventLog", 0, "action", "systemInfo", "gateway"])
-                # print(f"Test node gateway ======> {test}")
-                #
-                #
 
                 # Consts =======
                 self.update_consts("Source", json_event.get("source"))
@@ -147,4 +133,14 @@ if __name__ == "__main__":
 
     log_merged.export_as_mw("output.txt")
 
+    # Test filter by items that have a trigger ID
+    test_events = log_merged.subset("trigger_id")
+    print("Test events trigger_id")
+    print(test_events)
+
     #lines = load_list("test_filter.txt")
+
+    # Dump - process list
+    print("==== Non-canonical lines ====")
+    print(log_mw.poor_formatted_items)
+    #dump_list(poor_format)
