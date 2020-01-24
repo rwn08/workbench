@@ -1,6 +1,8 @@
 TODO: Map PA ids to event types
-TODO: Apply filter to File
-TODO: Save formatted info
+TODO: Apply event filter to File
+
+TODO: Save formatted info RTF
+TODO: Save formatted info HTML
 
 TODO: Semantic parsing of MW
 

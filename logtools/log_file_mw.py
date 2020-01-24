@@ -4,8 +4,15 @@ import log_list
 from log_list import *
 from log_file import *
 
-from logtools import LogFile, LogType
-from logtools.log_entry import LogEntryMw
+from logtools import LogFile, LogType, LogEntry
+
+
+class LogEntryMw(LogEntry):
+    def __init__(self, raw, parent_log):
+        super().__init__(raw, parent_log)
+
+    def as_mw(self):
+        return self.raw
 
 
 class LogFileMw(LogFile):
@@ -29,7 +36,10 @@ class LogFileMw(LogFile):
             utc = last_known_utc
 
             for line in lines:
+
+                # Create item and add to list
                 item = LogEntryMw(line, self)
+                self.items.append(item)
 
                 if LogFileMw.is_canonical(line):
                     utc = LogFileMw.get_date_microsecond_time(line)
@@ -48,7 +58,6 @@ class LogFileMw(LogFile):
                     self.poor_formatted_items.append(item)
 
                 item.datetime = utc
-                self.items.append(item)
 
 
     # NDS: ^[2019:12:19 01:38:27]0000071534.721376 !ERROR  -AS           		< p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 > value retrived successfully for key name , prefs handle 0x46
@@ -64,13 +73,25 @@ class LogFileMw(LogFile):
         if not (line[3] == ':') or not (line[5] == '^'):
             return False
 
-        # Idx 45 == !MIL
-        if not line[45] == "!":
-            return False
-
-        #TODO: Other tests
-
         return True
+
+    @staticmethod
+    def get_canonical_sub_type(line):
+        # Assumes the line is already known to be canonical
+
+        if len(line) <= 46:
+            return None
+
+        # We have 2 main canonical forms
+        # Idx 45 == !MIL
+        # There are a LOT of KERN_INFO, KERN_WARNING etc which are NOT prefixed "!"
+        if line[45] == "!":
+            return 1
+
+        if line[45] == "K":
+            return 2
+
+        return None
 
     @staticmethod
     def get_date_microsecond_time(line):

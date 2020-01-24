@@ -1,0 +1,51 @@
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
+
+import os
+
+from logtools import LogFilePa, LogFileMw
+
+if __name__ == "__main__":
+    print(f"Working Dir: {os.getcwd()}")
+
+    # Prepare the paths
+    output_folder = "logtools_output"
+
+    if not os.path.exists(output_folder):
+        print(f"Creating output folder: {output_folder}")
+        os.mkdir(output_folder)
+    else:
+        print(f"Output folder: {output_folder} exists")
+
+    output_path_merged = os.path.join(output_folder, "mw_log.txt")
+
+    # Import the logs
+    log_pa = LogFilePa("PA0.LOG")
+    log_mw = LogFileMw()
+
+    log_merged = log_mw.merge(log_pa)
+
+    log_merged.export_as_mw(output_path_merged)
+
+
+    consts_text = log_pa.consts_to_string()
+
+
+    output_path_consts = os.path.join(output_folder, "mw_consts.txt")
+
+    with open(output_path_consts, mode="w") as file:
+        file.write(consts_text)
+
+    # Test filter by items that have a trigger ID
+    test_events = log_merged.subset("trigger_id")
+    print("Test events trigger_id")
+    print(test_events)
+
+    #lines = load_list("test_filter.txt")
+
+    # Dump - process list
+    print("==== Non-canonical lines ====")
+    print(log_mw.poor_formatted_items)
+    #dump_list(poor_format)
+#

@@ -8,10 +8,25 @@ from log_file import *
 from log_file_mw import *
 from log_time import *
 # from log_list import *
-from logtools import LogEntry
+from logtools import LogEntry, LogFile
 from logtools.json_utils import *
 from logtools.index import *
-from logtools.log_entry import LogEntryPa
+
+
+class LogEntryPa(LogEntry):
+    def __init__(self, raw, parent_log):
+        super().__init__(raw, parent_log)
+
+    # NDS: ^[2019:12:18 05:47:24]0000000071.177055 !MIL    -VGV          		< p:0x000010c3 P:CA t:0x7604a450 T:no name M:SKYOB_SKY7278_BCM7278_LNUX_01/LittleEndian/relea F:NSKMAIN L:315 > NSKMU_ScanDevices:: exit
+    # <<< Placeholder >>> 2019-12-18 05:47:52.347000
+
+    def as_mw(self):
+        return "PA0: ^[" + self.datetime.strftime("%Y:%m:%d %H:%M:%S") + "]0000000000." + self.datetime.strftime(
+            "%f") + " !INFO " + self.as_items() + "\n"
+
+    # Pretty-print
+    def __repr__(self):
+        return self.as_mw()
 
 
 class LogFilePa(LogFile):
@@ -51,6 +66,11 @@ class LogFilePa(LogFile):
 
             for json_event in json_doc:
 
+                # Create item and add to list
+                item = LogEntryPa(json_event, self)
+                self.items.append(item)
+
+
                 # Consts =======
                 self.update_consts("Source", json_event.get("source"))
 
@@ -71,8 +91,6 @@ class LogFilePa(LogFile):
 
 
 
-                item = LogEntryPa(json_event, self)
-                self.items.append(item)
 
                 #print(type(event))
                 event_log = json_event.get("eventLog")
@@ -101,7 +119,7 @@ class LogFilePa(LogFile):
 
                     #print("Key " + key)
 
-            # for node in json.
+            # END - for node in json.
         self.summary()
 
         keys_dict = self.evaluate_keys()
@@ -116,31 +134,40 @@ class LogFilePa(LogFile):
 
 
 if __name__ == "__main__":
-    print(f"Pwd: {os.getcwd()}")
+    print(f"Working Dir: {os.getcwd()}")
 
-    log_pa = LogFilePa("PA0.LOG")
-    log_pa.dump()
-
-    # index = Index()
-    # index.load("PA0_ids.txt")
-    # index.dump()
-
-
-
-    log_mw = LogFileMw()
-
-    log_merged = log_mw.merge(log_pa)
-
-    log_merged.export_as_mw("output.txt")
-
-    # Test filter by items that have a trigger ID
-    test_events = log_merged.subset("trigger_id")
-    print("Test events trigger_id")
-    print(test_events)
-
-    #lines = load_list("test_filter.txt")
-
-    # Dump - process list
-    print("==== Non-canonical lines ====")
-    print(log_mw.poor_formatted_items)
-    #dump_list(poor_format)
+#     log_pa = LogFilePa("PA0.LOG")
+#     log_pa.dump()
+#
+#     # index = Index()
+#     # index.load("PA0_ids.txt")
+#     # index.dump()
+#
+#     output_folder = "logtools_output"
+#
+#     if not os.path.exists(output_folder):
+#         print(f"Creating output folder: {output_folder}")
+#         os.mkdir(output_folder)
+#     else:
+#         print(f"Output folder: {output_folder} exists")
+#
+#
+#
+#
+#     log_mw = LogFileMw()
+#
+#     log_merged = log_mw.merge(log_pa)
+#
+#     log_merged.export_as_mw("output.txt")
+#
+#     # Test filter by items that have a trigger ID
+#     test_events = log_merged.subset("trigger_id")
+#     print("Test events trigger_id")
+#     print(test_events)
+#
+#     #lines = load_list("test_filter.txt")
+#
+#     # Dump - process list
+#     print("==== Non-canonical lines ====")
+#     print(log_mw.poor_formatted_items)
+#     #dump_list(poor_format)
