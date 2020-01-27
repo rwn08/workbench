@@ -5,6 +5,7 @@ from log_list import *
 from log_file import *
 
 from logtools import LogFile, LogType, LogEntry
+from logtools.log_entry import EntrySource
 
 
 class LogEntryMw(LogEntry):
@@ -14,51 +15,28 @@ class LogEntryMw(LogEntry):
     def as_mw(self):
         return self.raw
 
+    def __parse_time__(self):
+        self.is_canonical = LogEntryMw.is_canonical(self.raw)
+        if self.is_canonical:
+            self.datetime = LogEntryMw.get_date_microsecond_time(self.raw)
 
-class LogFileMw(LogFile):
+    # You can fail fast without flagging failed ANY non-full status sets fail
+    def __parse_full__(self):
+        if self.is_canonical:
 
-    def __init__(self, file_path=None):
-        if file_path is None:
-            file_path = "LOGlastrun.log.real"
+            source_text = self.raw[0:3]
+            # print(f"Source {source_text}")
+            if source_text == "DRV":
+                self.source = EntrySource.driver
+            elif source_text == "NDS":
+                self.source = EntrySource.middleware
 
-        super().__init__(file_path, LogType.mw)
-
-        with open(file_path) as file:
-            lines = file.readlines()
-
-            # poor_format = [line for line in lines if not (line[3] == ':') or not (line[5] == '^')]
-            poor_format = []
-
-
-            # Record a last known time, so we can tag non-timestamped entries
-            last_known_utc = datetime.datetime(1970, 1, 1)
-
-            utc = last_known_utc
-
-            for line in lines:
-
-                # Create item and add to list
-                item = LogEntryMw(line, self)
-                self.items.append(item)
-
-                if LogFileMw.is_canonical(line):
-                    utc = LogFileMw.get_date_microsecond_time(line)
-                    if utc is None:
-                        utc = last_known_utc
-                    else:
-                        last_known_utc = utc
-
-                    # !ERROR etc
-                    if len(line) > 46 and line[46] == "!":
-                        pass
-                    else:
-                        pass
-                        # print(f"!!! {line}")
-                else:
-                    self.poor_formatted_items.append(item)
-
-                item.datetime = utc
-
+            # !ERROR etc
+            if len(self.raw) > 45 and self.raw[45] == "!":
+                pass
+            else:
+                pass
+                # print(f"!!! {line}")
 
     # NDS: ^[2019:12:19 01:38:27]0000071534.721376 !ERROR  -AS           		< p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 > value retrived successfully for key name , prefs handle 0x46
 
@@ -115,3 +93,39 @@ class LogFileMw(LogFile):
             print(err)
 
         return result
+
+
+class LogFileMw(LogFile):
+
+    def __init__(self, file_path=None):
+        if file_path is None:
+            file_path = "LOGlastrun.log.real"
+
+        super().__init__(file_path, LogType.mw)
+
+        with open(file_path) as file:
+            lines = file.readlines()
+
+            # Record a last known time, so we can tag non-timestamped entries
+            self.reset_to_epoch()
+            utc = self.last_known_utc
+
+            for line in lines:
+
+                # Create item and add to list
+                item = LogEntryMw(line, self)
+                self.items.append(item)
+
+                if item.is_canonical:
+                    # Get any known UTC and update the file's running UTC (assuming events are sequential)
+                    utc = item.datetime
+                    # OR grab the last known UTC
+                    utc = self.update_utc_sequence(utc)
+
+                else:
+                    self.poor_formatted_items.append(item)
+
+                item.datetime = utc
+
+
+

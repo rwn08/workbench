@@ -3,30 +3,64 @@ import os
 
 #import log_file
 
-from log_entry import *
-from log_file import *
-from log_file_mw import *
-from log_time import *
-# from log_list import *
-from logtools import LogEntry, LogFile
+from logtools import LogEntry, LogFile, LogType
 from logtools.json_utils import *
 from logtools.index import *
+from logtools.log_entry import ParseLevel
+from logtools.log_time import convert_ms_time
 
 
 class LogEntryPa(LogEntry):
     def __init__(self, raw, parent_log):
         super().__init__(raw, parent_log)
 
-    # NDS: ^[2019:12:18 05:47:24]0000000071.177055 !MIL    -VGV          		< p:0x000010c3 P:CA t:0x7604a450 T:no name M:SKYOB_SKY7278_BCM7278_LNUX_01/LittleEndian/relea F:NSKMAIN L:315 > NSKMU_ScanDevices:: exit
-    # <<< Placeholder >>> 2019-12-18 05:47:52.347000
 
     def as_mw(self):
+        # NDS: ^[2019:12:18 05:47:24]0000000071.177055 !MIL    -VGV          		< p:0x000010c3 P:CA t:0x7604a450 T:no name M:SKYOB_SKY7278_BCM7278_LNUX_01/LittleEndian/relea F:NSKMAIN L:315 > NSKMU_ScanDevices:: exit
+
         return "PA0: ^[" + self.datetime.strftime("%Y:%m:%d %H:%M:%S") + "]0000000000." + self.datetime.strftime(
             "%f") + " !INFO " + self.as_items() + "\n"
 
     # Pretty-print
     def __repr__(self):
         return self.as_mw()
+
+    def __parse_time__(self):
+        evt0 = get_json_node(self.raw, ["eventLog", 0])
+
+        if evt0 is not None:
+
+            time_ms_txt = evt0.get("timems")
+
+            if time_ms_txt:
+                time = convert_ms_time(time_ms_txt)
+                if time:
+                    self.datetime = time
+                    # print(f"timems: {time}")
+        pass
+
+    # Class level filter
+    filter_event_children = ["timems"]
+
+    # You can fail fast without flagging failed ANY non-full status sets fail
+    def __parse_full__(self):
+        evt0 = get_json_node(self.raw, ["eventLog", 0])
+
+        # Events
+        if evt0 is not None:
+
+            for key, value in evt0.items():
+                if key not in LogEntryPa.filter_event_children:
+                    if type(value) is str:
+                        self.items[key] = value
+                    elif type(value) is dict:
+                        # Add 1st gen children in the form of
+                        # parent_child : value
+                        for sub_key, sub_value in value.items():
+                            if type(sub_value) is str:
+                                self.items[key + "_" + sub_key] = sub_value
+        self.parse_level = ParseLevel.full
+
 
 
 class LogFilePa(LogFile):
@@ -61,8 +95,9 @@ class LogFilePa(LogFile):
             # json.print()
             # pa_log = LogFile()
 
-
-            filter_event_children = ["timems"]
+            # Record a last known time, so we can tag non-timestamped entries
+            self.reset_to_epoch()
+            utc = self.last_known_utc
 
             for json_event in json_doc:
 
@@ -75,52 +110,19 @@ class LogFilePa(LogFile):
                 self.update_consts("Source", json_event.get("source"))
 
 
-
                 evt0 = get_json_node(json_event, ["eventLog", 0])
+
+                # Consts
                 if evt0 is not None:
                     # "None" parameter safe
                     self.update_consts("System info", get_json_node(evt0, ["action", "systemInfo"]))
                     self.update_consts("Remote", get_json_node(evt0, ["trigger", "remote"]))
 
 
-                    #print(f"Test node evt ======> {evt0}")
-
-                    test = get_json_node(evt0, ["ref", "id"])
-                    print(f"Test node ref-id ======> {test}")
-
-
-
-
-
-                #print(type(event))
-                event_log = json_event.get("eventLog")
-                # print(event_log)
-                if event_log:
-                    if len(event_log) > 0:
-                        time_ms_txt = event_log[0].get("timems")
-
-                        if time_ms_txt:
-                            time = convert_ms_time(time_ms_txt)
-                            if time:
-                                item.datetime = time
-                                #print(f"timems: {time}")
-
-                if evt0 is not None:
-                    for key, value in evt0.items():
-                        if key not in filter_event_children:
-                            if type(value) is str:
-                                item.items[key] = value
-                            elif type(value) is dict:
-                                # Add 1st gen children in the form of
-                                # parent_child : value
-                                for sub_key, sub_value in value.items():
-                                    if type(sub_value) is str:
-                                        item.items[key + "_" + sub_key] = sub_value
-
                     #print("Key " + key)
 
             # END - for node in json.
-        self.summary()
+
 
         keys_dict = self.evaluate_keys()
 

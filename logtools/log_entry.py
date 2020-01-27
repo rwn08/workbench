@@ -1,8 +1,9 @@
 from enum import Enum
+from enum import IntEnum
 
 
 # Where it came from
-class EntrySource(Enum):
+class EntrySource(IntEnum):
     unknown = 0
     driver = 1
     middleware = 2
@@ -10,7 +11,7 @@ class EntrySource(Enum):
 
 
 # The type of info it describes
-class EntryType(Enum):
+class EntryType(IntEnum):
     unknown = 0
     error = 1
     warning = 2
@@ -18,7 +19,7 @@ class EntryType(Enum):
     # TODO: State changes in this list?
 
 
-class ParseLevel(Enum):
+class ParseLevel(IntEnum):
     none = 0
     time = 1
     full = 2
@@ -32,10 +33,19 @@ class LogEntry:
         self.parent = parent_log
         self.log_type = parent_log.log_type
         self.items = {}
+
         self.parse_level = ParseLevel.none
+        self.entry_type = EntryType.unknown
+        self.source = EntrySource.unknown
+        # May need refactoring, "canonical" being a quick check that the parser SHOULD work when doing full parsing
+        self.is_canonical = False
 
         # TODO: file, line link
         # TODO: Masked (True=removed)
+
+        self.parse_time()
+        # TODO: Enable lazy full parsing
+        self.parse_full()
 
     def as_mw(self):
         return "-- None --"
@@ -79,7 +89,7 @@ class LogEntry:
         if self.parse_level < ParseLevel.time:
             self.parse_time()
         if self.parse_level < ParseLevel.full:
-            self.parse_full()
+            self.__parse_full__()
 
         if not self.parse_level == ParseLevel.full:
             self.parse_level = ParseLevel.failed

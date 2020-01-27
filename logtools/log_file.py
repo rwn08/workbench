@@ -1,10 +1,12 @@
 #  Sky Logtools 2020.
 #
 #  Richard Wakelin
-
+import datetime
 from enum import Enum
 
-from logtools.log_entry import LogEntry
+from logtools.log_entry import LogEntry, EntrySource
+# TODO: Review imports
+import logtools
 
 
 class LogType(Enum):
@@ -20,6 +22,18 @@ class LogFile:
         self.constItems = dict()
         self.log_type = log_type
         self.poor_formatted_items = []
+
+        self.last_known_utc = None
+
+    def reset_to_epoch(self):
+        self.last_known_utc = datetime.datetime(1970, 1, 1)
+
+    def update_utc_sequence(self, utc):
+        if utc is None:
+            utc = self.last_known_utc
+        else:
+            self.last_known_utc = utc
+        return utc
 
     def summary(self):
         print(f"File {self.file_path}")
@@ -167,3 +181,63 @@ class LogFile:
                 result.append(log_item)
 
         return result
+
+
+    def html_doc_head(self):
+        return """
+        <!DOCTYPE html>
+<html>
+<head>
+<style>
+body {font-family: monospace; background-color: white;}
+h1   {color: blue;}
+p    {color: black;}
+p.red     {color: red;}
+p.green     {color: green;}
+p.blue     {color: blue;}
+p.grey     {color: grey;}
+</style>
+</head>
+<body>
+"""
+
+    def html_doc_tail(self):
+        return """
+        
+</body>
+</html>
+        """
+
+    def html_item_head(self):
+        return None
+
+
+    # TODO: Enhance html
+    def serialize_as_html(self):
+        result = self.html_doc_head()
+        item_class = ""
+
+        for item in self.items:
+            if item.source == EntrySource.user:
+                item_class = ' class="red"'
+            else:
+                item_class = ""
+
+            if item.source == EntrySource.driver:
+                item_class = ' class="green"'
+            if item.source == EntrySource.middleware:
+                item_class = ' class="blue"'
+
+            result += "<p" + item_class + ">"
+            result += item.as_mw()
+            result += "</p>"
+
+        result += self.html_doc_tail()
+
+        return result
+
+    def export_as_html(self, file_path):
+        text = self.serialize_as_html()
+
+        with open(file_path, mode="w") as file:
+            file.write(text)

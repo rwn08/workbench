@@ -28,6 +28,9 @@ if __name__ == "__main__":
 
     log_merged.export_as_mw(output_path_merged)
 
+    # Test output formats
+    output_path_html_merged = os.path.join(output_folder, "mw_log.html")
+    log_merged.export_as_html(output_path_html_merged)
 
     consts_text = log_pa.consts_to_string()
 
