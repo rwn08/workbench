@@ -1,8 +1,13 @@
-# Returns node at end of path
-# e.g. ["eventLog", 0, "action", "id"]
-# Returns node value if the terminal node is a leaf (string)
-# Returns None if node not found
 def get_json_node(json_node, path):
+    """
+    Returns node at end of path defined as an array of either:
+        string -> dictionary entries
+        int -> array entries
+            e.g. ["eventLog", 0, "action", "id"]
+    :param json_node:
+    :param path:
+    :return: node value if the terminal node is a leaf (string) OR None if node not found
+    """
     cur_node = json_node
     result = None
 

@@ -16,6 +16,7 @@ class EntryType(IntEnum):
     error = 1
     warning = 2
     info = 3
+    mil = 4
     # TODO: State changes in this list?
 
 

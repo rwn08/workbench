@@ -5,7 +5,8 @@ from log_list import *
 from log_file import *
 
 from logtools import LogFile, LogType, LogEntry
-from logtools.log_entry import EntrySource
+from logtools.log_entry import EntrySource, EntryType
+from logtools.string_utils import is_at
 
 
 class LogEntryMw(LogEntry):
@@ -31,12 +32,36 @@ class LogEntryMw(LogEntry):
             elif source_text == "NDS":
                 self.source = EntrySource.middleware
 
-            # !ERROR etc
-            if len(self.raw) > 45 and self.raw[45] == "!":
-                pass
-            else:
-                pass
-                # print(f"!!! {line}")
+            sub_type = LogEntryMw.get_canonical_sub_type(self.raw)
+
+
+            if sub_type is not None:
+                sub_type_end = self.raw.find(" ", 45)
+                if sub_type_end != -1:
+                    sub_type_text = self.raw[45:sub_type_end]
+                    #print(f"={sub_type_text}")
+                    self.items["type"] = sub_type_text
+
+
+            if sub_type == 1:
+                # !ERROR etc
+                if is_at(self.raw, "!MIL", 45):
+                    self.entry_type = EntryType.mil
+                    print("Milestone")
+                elif is_at(self.raw, "!WARN", 45):
+                    self.entry_type = EntryType.warning
+                    print("Warning")
+                elif is_at(self.raw, "!ERROR", 45):
+                    self.entry_type = EntryType.error
+                    print("Error")
+
+            elif sub_type == 2:
+                    pass
+
+
+
+
+
 
     # NDS: ^[2019:12:19 01:38:27]0000071534.721376 !ERROR  -AS           		< p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 > value retrived successfully for key name , prefs handle 0x46
 
@@ -117,7 +142,7 @@ class LogFileMw(LogFile):
                 self.items.append(item)
 
                 if item.is_canonical:
-                    # Get any known UTC and update the file's running UTC (assuming events are sequential)
+                    # Get any known UTC and update the file's running UTC (this assumes events are sequential)
                     utc = item.datetime
                     # OR grab the last known UTC
                     utc = self.update_utc_sequence(utc)

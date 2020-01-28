@@ -4,7 +4,7 @@
 import datetime
 from enum import Enum
 
-from logtools.log_entry import LogEntry, EntrySource
+from logtools.log_entry import LogEntry, EntrySource, EntryType
 # TODO: Review imports
 import logtools
 
@@ -192,6 +192,9 @@ class LogFile:
 body {font-family: monospace; background-color: white;}
 h1   {color: blue;}
 p    {color: black;}
+p {
+  margin: 0em;
+}
 p.red     {color: red;}
 p.green     {color: green;}
 p.blue     {color: blue;}
@@ -227,6 +230,9 @@ p.grey     {color: grey;}
                 item_class = ' class="green"'
             if item.source == EntrySource.middleware:
                 item_class = ' class="blue"'
+
+            if item.entry_type == EntryType.mil:
+                item_class = ' class="grey"'
 
             result += "<p" + item_class + ">"
             result += item.as_mw()

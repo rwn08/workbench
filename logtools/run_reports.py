@@ -34,7 +34,6 @@ if __name__ == "__main__":
 
     consts_text = log_pa.consts_to_string()
 
-
     output_path_consts = os.path.join(output_folder, "mw_consts.txt")
 
     with open(output_path_consts, mode="w") as file:
@@ -45,10 +44,15 @@ if __name__ == "__main__":
     print("Test events trigger_id")
     print(test_events)
 
-    #lines = load_list("test_filter.txt")
+    test_types = log_merged.evaluate_values("type")
+
+    print("Test events type")
+    print(test_types)
+
+    # lines = load_list("test_filter.txt")
 
     # Dump - process list
     print("==== Non-canonical lines ====")
     print(log_mw.poor_formatted_items)
-    #dump_list(poor_format)
-#
+    # dump_list(poor_format)
+
