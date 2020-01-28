@@ -6,7 +6,7 @@ from log_file import *
 
 from logtools import LogFile, LogType, LogEntry
 from logtools.log_entry import EntrySource, EntryType
-from logtools.string_utils import is_at
+from logtools.string_utils import is_at, skip_whitespace
 
 
 class LogEntryMw(LogEntry):
@@ -43,19 +43,22 @@ class LogEntryMw(LogEntry):
                     self.items["type"] = sub_type_text
 
 
-            if sub_type == 1:
-                # !ERROR etc
-                if is_at(self.raw, "!MIL", 45):
-                    self.entry_type = EntryType.mil
-                    print("Milestone")
-                elif is_at(self.raw, "!WARN", 45):
-                    self.entry_type = EntryType.warning
-                    print("Warning")
-                elif is_at(self.raw, "!ERROR", 45):
-                    self.entry_type = EntryType.error
-                    print("Error")
+                if sub_type == 1:
+                    # !ERROR etc
+                    if is_at(self.raw, "!MIL", 45):
+                        self.entry_type = EntryType.mil
+                        print("Milestone")
+                    elif is_at(self.raw, "!WARN", 45):
+                        self.entry_type = EntryType.warning
+                        print("Warning")
+                    elif is_at(self.raw, "!ERROR", 45):
+                        self.entry_type = EntryType.error
+                        print("Error")
 
-            elif sub_type == 2:
+                elif sub_type == 2:
+                    first_non_whitespace = skip_whitespace(self.raw, sub_type_end)
+                    self.items["free"] = self.raw[first_non_whitespace:]
+                    # KERNEL etc...
                     pass
 
 
@@ -64,7 +67,7 @@ class LogEntryMw(LogEntry):
 
 
     # NDS: ^[2019:12:19 01:38:27]0000071534.721376 !ERROR  -AS           		< p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 > value retrived successfully for key name , prefs handle 0x46
-
+    # DRV: ^[2019:12:18 05:47:22]0000000069.272872 KERN_WARNING CONSOLE: 026738.601 allocating a max of 511 rxcplid buffers
     @staticmethod
     def is_canonical(line):
         # Assume a well-formed line

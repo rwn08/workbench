@@ -6,6 +6,16 @@ import os
 
 from logtools import LogFilePa, LogFileMw
 
+
+def print_evaluate(evaluate, title=None, threshold=0):
+    if title:
+        print(title)
+    for name, value in evaluate.items():
+        if value >= threshold:
+            stripped = name.rstrip()
+            print(f"{stripped} : {value}")
+
+
 if __name__ == "__main__":
     print(f"Working Dir: {os.getcwd()}")
 
@@ -45,9 +55,10 @@ if __name__ == "__main__":
     print(test_events)
 
     test_types = log_merged.evaluate_values("type")
+    print_evaluate(test_types, "Test events type")
 
-    print("Test events type")
-    print(test_types)
+    test_types = log_merged.evaluate_values("free")
+    print_evaluate(test_types, "Tag free", 2)
 
     # lines = load_list("test_filter.txt")
 
@@ -55,4 +66,3 @@ if __name__ == "__main__":
     print("==== Non-canonical lines ====")
     print(log_mw.poor_formatted_items)
     # dump_list(poor_format)
-

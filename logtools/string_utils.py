@@ -20,9 +20,26 @@ def find_at(source, target, pos, distance=0):
     :param source: string to search - MUST be non-None
     :param target: string to find at specific position
     :param pos: position within source
-    :param distance: position in chars
+    :param distance: number of chars beyond the start position to search
     :return: -1 = fail, otherwise found position
     :rtype: Int
     """
     length = len(target)
     return source.find(target, pos, pos + length + distance)
+
+
+def skip_any(source, target, pos=0):
+    source_length = len(source)
+    i = pos
+    result = -1
+    while i < source_length:
+        c = source[i]
+        if target.find(c) is -1:
+            result = i
+            break
+        i += 1
+    return result
+
+
+def skip_whitespace(source, pos=0):
+    return skip_any(source, " \t\r\n", pos)
