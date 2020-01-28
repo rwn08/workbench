@@ -1,4 +1,7 @@
 class IndexItem:
+    """
+    NV pair plus description text
+    """
     def __init__(self, name, value):
         self.desc = ""
         self.name = name
@@ -6,10 +9,30 @@ class IndexItem:
 
 
 class Index:
+    """
+    A list of IndexItems
+    """
     def __init__(self):
         self.items = {}
 
     def load(self, file_path):
+        """
+        Loads a list from file in the form:
+
+        xxxx    value
+                description
+        yyyy    another item
+        # zzzz the leading # is a comment, so this isn't loaded
+
+        Notes:
+            xxxx, yyyy are numeric
+            A 'tab' separates name and value
+            An optional description can appear on the next line(s)
+
+
+        :param file_path:
+        :return:
+        """
 
         with open(file_path) as file:
             lines = file.readlines()

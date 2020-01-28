@@ -13,10 +13,16 @@ class EntrySource(IntEnum):
 # The type of info it describes
 class EntryType(IntEnum):
     unknown = 0
-    error = 1
-    warning = 2
-    info = 3
-    mil = 4
+    kern_notice = 1
+    kern_emerg = 2
+    kern_info = 3
+    kern_warning = 4
+    kern_alert = 5
+    kern_error = 6
+    error = 7
+    warning = 8
+    info = 9
+    mil = 10
     # TODO: State changes in this list?
 
 

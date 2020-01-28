@@ -36,33 +36,93 @@ class LogEntryMw(LogEntry):
 
 
             if sub_type is not None:
-                sub_type_end = self.raw.find(" ", 45)
-                if sub_type_end != -1:
-                    sub_type_text = self.raw[45:sub_type_end]
+                tag_end = self.raw.find(" ", 45)
+                if tag_end != -1:
+                    sub_type_text = self.raw[45:tag_end]
                     #print(f"={sub_type_text}")
                     self.items["type"] = sub_type_text
 
+                # MW : ^     UTC timestamp                     !type   -module              < N:V
+                # NDS: ^[2019:12:18 05:47:19]0000000066.835415 !ERROR  -PWMC         		< p:0x000010bd P:SCD t:0x76f1a210 T:no name M:pwm_clnt_wd.c F:PWM_CLIENT_WD_RegisterWithServer L:102 > Watchdog disabled
 
                 if sub_type == 1:
                     # !ERROR etc
-                    if is_at(self.raw, "!MIL", 45):
+                    if sub_type_text is "!MIL":
                         self.entry_type = EntryType.mil
                         print("Milestone")
-                    elif is_at(self.raw, "!WARN", 45):
+                    elif sub_type_text is "!WARN":
                         self.entry_type = EntryType.warning
                         print("Warning")
-                    elif is_at(self.raw, "!ERROR", 45):
+                    elif sub_type_text is "!ERROR":
                         self.entry_type = EntryType.error
                         print("Error")
 
+                    tag_start = self.raw.find("-", tag_end)
+                    tag_end = self.raw.find("\t", tag_start)
+
+                    if tag_end != -1:
+                        # Note: tag_start + 1 to skip leading '-'
+                        self.items["module"] = self.raw[tag_start + 1:tag_end].rstrip()
+
+                        # Find the region between '<' and '>'
+                        tag_start = self.raw.find("<", tag_end)
+                        tag_end = self.raw.find(">", tag_start)
+
+                        if tag_end != -1:
+                            self.tag_split(self.raw[tag_start: tag_end])
+
+
+                # KERNEL etc...
+
                 elif sub_type == 2:
-                    first_non_whitespace = skip_whitespace(self.raw, sub_type_end)
-                    self.items["free"] = self.raw[first_non_whitespace:]
-                    # KERNEL etc...
-                    pass
+                    if sub_type_text is "KERN_NOTICE":
+                        self.entry_type = EntryType.kern_notice
+                    elif sub_type_text is "KERN_EMERG":
+                        self.entry_type = EntryType.kern_emerg
+                    elif sub_type_text is "KERN_INFO":
+                        self.entry_type = EntryType.kern_info
+                    elif sub_type_text is "KERN_WARNING":
+                        self.entry_type = EntryType.kern_warning
+                    elif sub_type_text is "KERN_ALERT":
+                        self.entry_type = EntryType.kern_alert
+                    elif sub_type_text is "KERN_ERROR":
+                        self.entry_type = EntryType.kern_error
 
+                # Everything else after tag_end is "free"-text
+                first_non_whitespace = skip_whitespace(self.raw, tag_end)
+                self.items["free"] = self.raw[first_non_whitespace:]
 
+    # < p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 >
+    def tag_split(self, tag_list):
+        # Note: N:V pairs delimited by " "... However V can contain spaces...
 
+        colon_pos = tag_list.find(":", 0)
+        # -1 removes the end ">"
+        tag_length = len(tag_list)
+
+        while colon_pos != -1:
+            next_colon_pos = tag_list.find(":", colon_pos + 1)
+
+            if colon_pos > 0:
+                # Only (so far) one character
+                name = tag_list[colon_pos - 1]
+
+                # limit is the rightmost point to get the "value" from
+                limit = next_colon_pos
+                if limit == -1:
+                    limit = tag_length - 1
+
+                end_index = tag_list.rfind(" ", colon_pos + 1, limit)
+                if end_index == -1:
+                    end_index = limit
+
+                value = tag_list[colon_pos + 1: end_index]
+                self.items[name] = value
+                print(f"name = {name} : [{value}]")
+
+            colon_pos = next_colon_pos
+
+        pass
 
 
 

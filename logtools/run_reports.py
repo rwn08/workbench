@@ -10,6 +10,8 @@ from logtools import LogFilePa, LogFileMw
 def print_evaluate(evaluate, title=None, threshold=0):
     if title:
         print(title)
+    if threshold > 0:
+        print(f"[*** Filter active >= {threshold} occurrences ***]")
     for name, value in evaluate.items():
         if value >= threshold:
             stripped = name.rstrip()
@@ -58,7 +60,14 @@ if __name__ == "__main__":
     print_evaluate(test_types, "Test events type")
 
     test_types = log_merged.evaluate_values("free")
-    print_evaluate(test_types, "Tag free", 2)
+    print_evaluate(test_types, "Tag free", 6)
+
+    test_types = log_merged.evaluate_values("module")
+    print_evaluate(test_types, "Tag module", 0)
+
+
+    test_types = log_merged.evaluate_values("M")
+    print_evaluate(test_types, "Tag software modules (M)", 0)
 
     # lines = load_list("test_filter.txt")
 
