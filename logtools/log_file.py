@@ -236,6 +236,15 @@ p.grey     {color: grey;}
 
             result += "<p" + item_class + ">"
             result += item.as_mw()
+
+            file = item.items.get("M")
+            if file:
+                # href = "http://opengrok-uk-1.cisco.com:8080/source/s?refs=" + file + "&project=STB_SW"
+                # http://opengrok-uk-1.cisco.com:8080/source/search?q=&defs = & refs = & path = spm_client.c & hist = & type = & project = STB_SW
+
+                href = "http://opengrok-uk-1.cisco.com:8080/source/search?path=" + file + "&project=STB_SW"
+                result += '<a href="' + href + '">GROK</a>'
+
             result += "</p>"
 
         result += self.html_doc_tail()

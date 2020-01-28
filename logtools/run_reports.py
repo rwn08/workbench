@@ -69,6 +69,12 @@ if __name__ == "__main__":
     test_types = log_merged.evaluate_values("M")
     print_evaluate(test_types, "Tag software modules (M)", 0)
 
+    test_types = log_merged.evaluate_values("p")
+    print_evaluate(test_types, "Tag PIDs (p)", 0)
+
+    test_types = log_merged.evaluate_values("T")
+    print_evaluate(test_types, "Tag Threads (T)", 0)
+
     # lines = load_list("test_filter.txt")
 
     # Dump - process list
