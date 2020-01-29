@@ -1,9 +1,5 @@
 import datetime
 
-import log_list
-from log_list import *
-from log_file import *
-
 from logtools import LogFile, LogType, LogEntry
 from logtools.log_entry import EntrySource, EntryType
 from logtools.string_utils import is_at, skip_whitespace

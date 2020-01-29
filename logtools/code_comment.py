@@ -25,6 +25,8 @@ if __name__ == "__main__":
         print("No header file or empty")
         exit(1)
 
+    output_text = ""
+
     for arg in sys.argv:
         if arg is not sys.argv[0]:
 

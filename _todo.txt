@@ -1,10 +1,13 @@
+TODO: Prettify output and send sample to Trevor
+TODO: Enhance HTML output
+TODO: Write-up proposal
+TODO: Bring in-source comments up to spec
+
+
 TODO: Map PA ids to event types
 TODO: Apply event filter to File
 
 TODO: Save formatted info RTF
-TODO: Save formatted info HTML
-
-TODO: Semantic parsing of MW
 
 TODO: Calc the second off-set value to PA ms times
 

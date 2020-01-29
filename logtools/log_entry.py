@@ -47,7 +47,6 @@ class LogEntry:
         # May need refactoring, "canonical" being a quick check that the parser SHOULD work when doing full parsing
         self.is_canonical = False
 
-        # TODO: file, line link
         # TODO: Masked (True=removed)
 
         self.parse_time()
