@@ -1,9 +1,27 @@
 Sky Logtools
 ============
 
+Sky Log Tools (Work In Progress)
+
+This is a "first cut" at producing a set of Python classes to parse Sky Q log files and provide functions for common operations on these files.
+
+Functions should be broken down to the level where they perform one operation well, such that:  
+* Functions can be readily combined to provide rich functionality.
+* It becomes trivially easy to create additional tools.
+* Code duplication and maintenance overhead is reduced.
+
+
 Jan 2020
 
 _Richard Wakelin_
+
+Example Functions
+-----------------
+* Import log (multiple importers included, further importers can be added) to a common underlying model.
+* Filter based on any field; PID, module, source file, error.
+* Select
+* Combine selections
+
 
 Release Checklist
 -----------------
@@ -51,5 +69,6 @@ Release Checklist
 > 1. Number dot for list
 >   1. space space 
 >      1. etc (looks like 5 spaces... hmmm)
-
+>
+> _source: http://en.wikipedia.org/wiki/Markdown_
 ---

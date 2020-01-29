@@ -32,6 +32,7 @@ class LogEntryMw(LogEntry):
 
 
             if sub_type is not None:
+                # tag end is the first " " after the start of the sub-type
                 tag_end = self.raw.find(" ", 45)
                 if tag_end != -1:
                     sub_type_text = self.raw[45:tag_end]
@@ -114,12 +115,9 @@ class LogEntryMw(LogEntry):
 
                 value = tag_list[colon_pos + 1: end_index]
                 self.items[name] = value
-                print(f"name = {name} : [{value}]")
+                # print(f"name = {name} : [{value}]")
 
             colon_pos = next_colon_pos
-
-        pass
-
 
 
     # NDS: ^[2019:12:19 01:38:27]0000071534.721376 !ERROR  -AS           		< p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 > value retrived successfully for key name , prefs handle 0x46
@@ -193,6 +191,7 @@ class LogFileMw(LogFile):
             # Record a last known time, so we can tag non-timestamped entries
             self.reset_to_epoch()
             utc = self.last_known_utc
+            count = 0
 
             for line in lines:
 
@@ -210,6 +209,10 @@ class LogFileMw(LogFile):
                     self.poor_formatted_items.append(item)
 
                 item.datetime = utc
+
+                count += 1
+                if count % 10000 == 0:
+                    print(F"MW parse count {count}")
 
 
 

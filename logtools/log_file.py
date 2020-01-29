@@ -93,7 +93,7 @@ class LogFile:
     # Merges - requires chronologically sorted logs (i.e. no sorting within each log)
     def merge(self, log):
         if __name__ == "__main__":
-            print("Merging... TODO")
+            print("Merging...")
 
         # Dummy name
         result = LogFile("Merge")
@@ -115,7 +115,6 @@ class LogFile:
             insert_index = result.find_insert_index(item.datetime, insert_index)
             result.items.insert(insert_index, item)
 
-        print("TODO: Merge")
         print(f"Merge source: {len(source.items)}")
         print(f"Merge merge: {len(merge.items)}")
         print(f"Merge results: {len(result.items)}")
@@ -147,12 +146,7 @@ class LogFile:
         return result
 
     def serialize_as_mw(self):
-        result = ""
-
-        for item in self.items:
-            result += item.as_mw()
-
-        return result
+        return ''.join([item.as_mw() for item in self.items])
 
     def export_as_mw(self, file_path):
         text = self.serialize_as_mw()
@@ -181,7 +175,6 @@ class LogFile:
                 result.append(log_item)
 
         return result
-
 
     def html_doc_head(self):
         return """
@@ -214,10 +207,9 @@ p.grey     {color: grey;}
     def html_item_head(self):
         return None
 
-
     # TODO: Enhance html
     def serialize_as_html(self):
-        result = self.html_doc_head()
+        result = [self.html_doc_head()]
         item_class = ""
 
         for item in self.items:
@@ -234,8 +226,8 @@ p.grey     {color: grey;}
             if item.entry_type == EntryType.mil:
                 item_class = ' class="grey"'
 
-            result += "<p" + item_class + ">"
-            result += item.as_mw()
+            result.append("<p" + item_class + ">")
+            result.append(item.as_mw())
 
             file = item.items.get("M")
             if file:
@@ -243,13 +235,13 @@ p.grey     {color: grey;}
                 # http://opengrok-uk-1.cisco.com:8080/source/search?q=&defs = & refs = & path = spm_client.c & hist = & type = & project = STB_SW
 
                 href = "http://opengrok-uk-1.cisco.com:8080/source/search?path=" + file + "&project=STB_SW"
-                result += '<a href="' + href + '">GROK</a>'
+                result.append('<a href="' + href + '">GROK</a>')
 
-            result += "</p>"
+            result.append("</p>")
 
-        result += self.html_doc_tail()
+        result.append(self.html_doc_tail())
 
-        return result
+        return ''.join(result)
 
     def export_as_html(self, file_path):
         text = self.serialize_as_html()
