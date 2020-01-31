@@ -1,15 +1,20 @@
-TODO: Prettify output and send sample to Trevor
-TODO: Enhance HTML output
+TODO: Link to source in HTML output
+TODO: Performance
+TODO: Enforce optional deep parsing
+
+
+
 TODO: Write-up proposal
 TODO: Bring in-source comments up to spec
 
 
-TODO: Map PA ids to event types
 TODO: Apply event filter to File
 
 TODO: Save formatted info RTF
 
 TODO: Calc the second off-set value to PA ms times
+
+
 
 File
     Events

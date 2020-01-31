@@ -1,6 +1,13 @@
+#!/user/bin/env python3
+
 #  Sky Logtools 2020.
 #
 #  Richard Wakelin
+
+"""
+Base type for log files. This should be sub-classed to perform any custom parsing.
+"""
+
 import datetime
 from enum import Enum
 
@@ -10,6 +17,10 @@ import logtools
 
 
 class LogType(Enum):
+    """
+    The type of a log - may need deprecation as isinstance check would be guaranteed to be accurate and scale
+    with additional types.
+    """
     unknown = 0
     mw = 1
     pa = 2
@@ -26,9 +37,23 @@ class LogFile:
         self.last_known_utc = None
 
     def reset_to_epoch(self):
+        """
+        Set the last known UTC time to be the standard UNIX epoch. This should be reset when parsing a new file.
+
+        As logs tend to be incremental we can maintain a last-known UTC to apply an (approximate) time to
+        non-timestamped entries. This may need review, but ensuring each log entry has a timestamp simplifies the
+        process of merging logs.
+        """
         self.last_known_utc = datetime.datetime(1970, 1, 1)
 
     def update_utc_sequence(self, utc):
+        """
+        Takes a UTC (or None) as the next (chronological) event in a log. If the UTC is present we update the file's
+        "last_known_utc". If it is None we return the last known - with the intention that calling-code will
+        timestamp the event with the last known UTC.
+        :param utc:
+        :return:
+        """
         if utc is None:
             utc = self.last_known_utc
         else:
@@ -139,10 +164,10 @@ class LogFile:
 
         for section, items_dic in self.constItems.items():
             result += section
-            result += "\r\n"
+            result += "\n"
             for key, value in items_dic.items():
-                result += f"    {key} : {value}\r\n"
-
+                result += f"    {key} : {value}\n"
+        # It appears that \n in the string is sufficient (on PC) to produce \r\n in final file.
         return result
 
     def serialize_as_mw(self):
@@ -189,6 +214,18 @@ p {
   margin: 0em;
 }
 p.red     {color: red;}
+p.orange     {color: orange;}
+p.gold     {color: gold;}
+
+.nds     {background-color:White;}
+.drv     {background-color:WhiteSmoke;}
+.pa     {background-color:DodgerBlue;}
+
+p.red     {color: red;}
+p.red     {color: red;}
+p.red     {color: red;}
+p.red     {color: red;}
+
 p.green     {color: green;}
 p.blue     {color: blue;}
 p.grey     {color: grey;}
@@ -210,21 +247,41 @@ p.grey     {color: grey;}
     # TODO: Enhance html
     def serialize_as_html(self):
         result = [self.html_doc_head()]
-        item_class = ""
 
         for item in self.items:
+            item_class = ""
+
             if item.source == EntrySource.user:
-                item_class = ' class="red"'
-            else:
-                item_class = ""
-
+                item_class = "pa"
             if item.source == EntrySource.driver:
-                item_class = ' class="green"'
+                item_class = "drv"
             if item.source == EntrySource.middleware:
-                item_class = ' class="blue"'
+                item_class = "nds"
 
-            if item.entry_type == EntryType.mil:
-                item_class = ' class="grey"'
+            if item.entry_type == EntryType.error:
+                item_class += " red"
+            elif item.entry_type == EntryType.kern_error:
+                item_class += " red"
+            elif item.entry_type == EntryType.kern_alert:
+                item_class += " red"
+            elif item.entry_type == EntryType.kern_warning:
+                item_class += " orange"
+            elif item.entry_type == EntryType.kern_info:
+                item_class += " orange"
+            elif item.entry_type == EntryType.kern_emerg:
+                item_class += " orange"
+            elif item.entry_type == EntryType.kern_notice:
+                item_class += " orange"
+            elif item.entry_type == EntryType.warning:
+                item_class += " orange"
+            elif item.entry_type == EntryType.info:
+                item_class += " orange"
+            elif item.entry_type == EntryType.mil:
+                item_class += " blue"
+
+            # Expand the text string
+            if len(item_class) > 0:
+                item_class = ' class="' + item_class + '"'
 
             result.append("<p" + item_class + ">")
             result.append(item.as_mw())

@@ -1,3 +1,9 @@
+#!/user/bin/env python3
+
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
+
 from enum import Enum
 from enum import IntEnum
 
@@ -58,7 +64,21 @@ class LogEntry:
 
     def as_items(self):
         result = ""
+
+        # If there's a priority order - list them first
+        order = self.__order_items__()
+
+        if order:
+            for key in order:
+                value = self.items.get(key)
+                if value:
+                    result += key + ":" + value + " "
+
         for key, value in self.items.items():
+            # Skip if it's already in the priority order
+            if order:
+                if key in order:
+                    continue
             result += key + ":" + value + " "
         return result
 
@@ -80,6 +100,10 @@ class LogEntry:
     # Subclasses MUST implement
     def __parse_time__(self):
         pass
+
+    # Subclass to implement if you want items in a given order
+    def __order_items__(self):
+        return None
 
     def parse_time(self):
         if self.parse_level < ParseLevel.time:

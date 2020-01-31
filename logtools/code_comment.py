@@ -1,15 +1,101 @@
+#!/user/bin/env python3
+
 #  Sky Logtools 2020.
 #
 #  Richard Wakelin
-
+import os
 import sys
+
+from logtools.string_utils import count_space_units
 
 
 def open_header(header_name):
     header = ""
-    with open(header_name) as header_file:
-        header = header_file.read()
+    try:
+        with open(header_name) as header_file:
+            header = header_file.read()
+    except BaseException as err:
+        print(err)
+        wd = os.getcwd()
+        print(f"Dir {wd}")
+
     return header
+
+
+def format_file(filename, header_text=None):
+    print(f"File {filename}")
+
+    if not header_text:
+        header_text = open_header("_header.txt")
+        if len(header_text) == 0:
+            print("No header file or empty")
+            exit(1)
+
+    func_header_lines = ['"""', "TODO:", '"""']
+# \"\"\"
+# TODO: Doc
+# \"\"\"
+# """
+
+    result = []
+    buffer = []
+
+    # 0 - pre-file header
+    # 1 - pre block header (class/enum/def)
+    # 2 - after header flush
+    state = 0
+    # seen_file_header = False
+    # seen_def_header = False
+
+    indents = ["class ", "def "]
+    leading_spaces = 0
+
+    with open(filename) as file:
+        lines = file.readlines()
+
+        for line in lines:
+            flush_line = False
+            stripped = line.lstrip()
+
+            if state == 0 or state == 1:
+                if stripped.startswith('"""'):
+                    # Found header
+                    result.extend(buffer)
+                    buffer = []
+                    state = 2
+                elif len(stripped) > 0 and not stripped.startswith("#"):
+                    spaces = " " * leading_spaces
+                    for header_line in func_header_lines:
+                        result.append(spaces + header_line + "\n")
+                    flush_line = True
+                    state = 2
+
+            if state == 2:
+                if stripped.startswith(indents[0]) or stripped.startswith(indents[1]):
+                    leading_spaces = count_space_units(line) + 4
+                    print("found class")
+                    state = 1
+                    flush_line = True
+
+            if flush_line:
+                result.extend(buffer)
+                result.append(line)
+                buffer = []
+                flush_line = False
+            else:
+                buffer.append(line)
+
+        result.extend(buffer)
+
+        # filename_out = os.path.join(filename, ".txt")
+        filename_out = filename + ".txt"
+        with open(filename_out, "w") as file_out:
+            file_out.writelines(result)
+            # for line in result:
+            #     file_out.write(line)
+
+
+
 
 
 if __name__ == "__main__":
@@ -20,21 +106,15 @@ if __name__ == "__main__":
         print("Apply python header")
         exit(0)
 
-    header_text = open_header("_header.txt")
-    if len(header_text) == 0:
+    header_file_text = open_header("_header.txt")
+    if len(header_file_text) == 0:
         print("No header file or empty")
         exit(1)
 
     output_text = ""
 
     for arg in sys.argv:
+        print(f"arg={arg}")
         if arg is not sys.argv[0]:
+            format_file(arg, header_file_text)
 
-            with open(arg) as file:
-                lines = file.readlines()
-
-                if len(lines) > 2:
-                    if not lines[0].startswith("#"):
-                        # TODO: Insert and re-write
-                        print(f"WIP file needs header {arg}")
-                        pass

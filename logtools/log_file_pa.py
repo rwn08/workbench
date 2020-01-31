@@ -1,9 +1,15 @@
+#!/user/bin/env python3
+
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
+
 import json
 import os
 
 #import log_file
 
-from logtools import LogEntry, LogFile, LogType
+from logtools import LogEntry, LogFile, LogType, EntrySource
 from logtools.json_utils import *
 from logtools.index import *
 from logtools.log_entry import ParseLevel
@@ -13,6 +19,7 @@ from logtools.log_time import convert_ms_time
 class LogEntryPa(LogEntry):
     def __init__(self, raw, parent_log):
         super().__init__(raw, parent_log)
+        self.source = EntrySource.user
 
 
     def as_mw(self):
@@ -59,8 +66,17 @@ class LogEntryPa(LogEntry):
                         for sub_key, sub_value in value.items():
                             if type(sub_value) is str:
                                 self.items[key + "_" + sub_key] = sub_value
+        # Translate action_id
+        action_id = self.items.get("action_id")
+        if action_id:
+            translated = self.parent.translate_action_id(action_id)
+            if translated:
+                self.items["evt"] = translated
         self.parse_level = ParseLevel.full
 
+
+    def __order_items__(self):
+        return ["action_id", "evt"]
 
 
 class LogFilePa(LogFile):
@@ -72,10 +88,22 @@ class LogFilePa(LogFile):
         return json.loads(text)
 
 
-
     def parse_js_event(self, event):
         pass
 
+
+    def load_index(self):
+
+        self.index = Index()
+        self.index.load("PA0_ids.txt")
+        # self.index.dump()
+
+    def translate_action_id(self, action_id):
+        result = None
+        idx = self.index.items.get(action_id)
+        if idx:
+            result = idx.value
+        return result
 
     def __init__(self, file_path=None):
 
@@ -84,6 +112,10 @@ class LogFilePa(LogFile):
 
         print("PA init " + file_path)
         super().__init__(file_path, LogType.pa)
+
+        self.index = None
+        self.load_index()
+
 
         with open(file_path) as file:
             raw = file.read()
@@ -138,38 +170,4 @@ class LogFilePa(LogFile):
 if __name__ == "__main__":
     print(f"Working Dir: {os.getcwd()}")
 
-#     log_pa = LogFilePa("PA0.LOG")
-#     log_pa.dump()
-#
-#     # index = Index()
-#     # index.load("PA0_ids.txt")
-#     # index.dump()
-#
-#     output_folder = "logtools_output"
-#
-#     if not os.path.exists(output_folder):
-#         print(f"Creating output folder: {output_folder}")
-#         os.mkdir(output_folder)
-#     else:
-#         print(f"Output folder: {output_folder} exists")
-#
-#
-#
-#
-#     log_mw = LogFileMw()
-#
-#     log_merged = log_mw.merge(log_pa)
-#
-#     log_merged.export_as_mw("output.txt")
-#
-#     # Test filter by items that have a trigger ID
-#     test_events = log_merged.subset("trigger_id")
-#     print("Test events trigger_id")
-#     print(test_events)
-#
-#     #lines = load_list("test_filter.txt")
-#
-#     # Dump - process list
-#     print("==== Non-canonical lines ====")
-#     print(log_mw.poor_formatted_items)
-#     #dump_list(poor_format)
+

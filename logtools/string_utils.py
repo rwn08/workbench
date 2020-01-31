@@ -1,10 +1,16 @@
+#!/user/bin/env python3
+
 #  Sky Logtools 2020.
 #
 #  Richard Wakelin
+"""
+String functions
+"""
+
 
 def is_at(source, target, pos):
     """
-    Retruns True if target string is at position in source string
+    Returns True if target string is at position in source string
     :param source: string to search - MUST be non-None
     :param target: string to find at specific position
     :param pos: position within source
@@ -32,6 +38,14 @@ def find_at(source, target, pos, distance=0):
 
 
 def skip_any(source, target, pos=0):
+    """
+    Skips characters from target in the source string (working left-to-right), returning the position in the source
+    of the first non-target char.
+    :param source: the string to search - MUST be non-None
+    :param target: the list of characters to skip - MUST be non-None
+    :param pos: the start position - defaults to the start of string
+    :return: position of first non-Target character (-1 = not found)
+    """
     source_length = len(source)
     i = pos
     result = -1
@@ -45,6 +59,14 @@ def skip_any(source, target, pos=0):
 
 
 def rskip_any(source, target, pos=-1):
+    """
+    Skips characters from target in the source string (working right-to-left), returning the position in the source
+    of the first non-target char.
+    :param source: the string to search - MUST be non-None
+    :param target: the list of characters to skip - MUST be non-None
+    :param pos: the start position - defaults to the right end of string
+    :return: position of first non-Target character (-1 = not found)
+    """
     if pos == -1:
         pos = len(source) - 1
     i = pos
@@ -59,4 +81,43 @@ def rskip_any(source, target, pos=-1):
 
 
 def skip_whitespace(source, pos=0):
+    """
+    As skip_any with a predefined set of "whitespace" characters (NOTE: NOT all non-printing characters)
+    :param source:
+    :param pos:
+    :return:
+    """
     return skip_any(source, " \t\r\n", pos)
+
+
+def count_space(source, pos=0):
+    """
+    Count contiguous space or tab characters.
+    :param source:
+    :param pos:
+    :return:
+    """
+    return skip_any(source, " \t", pos) - pos
+
+
+def count_space_units(source, pos=0, tab=4):
+    """
+    Provides a white-space count in "units" where " " = 1 and '/t' = tab (default 4)
+    :param source:
+    :param pos:
+    :return:
+    """
+
+    end = count_space(source, pos)
+    if end == -1:
+        return 0
+
+    result = 0
+
+    for char in source[pos:pos + end]:
+        if char == ' ':
+            result += 1
+        elif char == '\t':
+            result += tab
+
+    return result

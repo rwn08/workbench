@@ -1,3 +1,13 @@
+#!/user/bin/env python3
+
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
+
+"""
+Misc functions for dealing with JSON objects (trees of lists/dictionaries)
+"""
+
 def get_json_node(json_node, path):
     """
     Returns node at end of path defined as an array of either:

@@ -1,3 +1,9 @@
+#!/user/bin/env python3
+
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
+
 import datetime
 
 

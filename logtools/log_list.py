@@ -1,3 +1,8 @@
+#!/user/bin/env python3
+
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
 
 def load_list(filter_txt):
     # lines = []

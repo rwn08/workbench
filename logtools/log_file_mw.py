@@ -1,3 +1,9 @@
+#!/user/bin/env python3
+
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
+
 import datetime
 
 from logtools import LogFile, LogType, LogEntry
@@ -44,15 +50,15 @@ class LogEntryMw(LogEntry):
 
                 if sub_type == 1:
                     # !ERROR etc
-                    if sub_type_text is "!MIL":
+                    if sub_type_text == "!MIL":
                         self.entry_type = EntryType.mil
-                        print("Milestone")
-                    elif sub_type_text is "!WARN":
+                        # print("Milestone")
+                    elif sub_type_text == "!WARN":
                         self.entry_type = EntryType.warning
-                        print("Warning")
-                    elif sub_type_text is "!ERROR":
+                        # print("Warning")
+                    elif sub_type_text == "!ERROR":
                         self.entry_type = EntryType.error
-                        print("Error")
+                        # print("Error")
 
                     tag_start = self.raw.find("-", tag_end)
                     tag_end = self.raw.find("\t", tag_start)
@@ -72,17 +78,17 @@ class LogEntryMw(LogEntry):
                 # KERNEL etc...
 
                 elif sub_type == 2:
-                    if sub_type_text is "KERN_NOTICE":
+                    if sub_type_text == "KERN_NOTICE":
                         self.entry_type = EntryType.kern_notice
-                    elif sub_type_text is "KERN_EMERG":
+                    elif sub_type_text == "KERN_EMERG":
                         self.entry_type = EntryType.kern_emerg
-                    elif sub_type_text is "KERN_INFO":
+                    elif sub_type_text == "KERN_INFO":
                         self.entry_type = EntryType.kern_info
-                    elif sub_type_text is "KERN_WARNING":
+                    elif sub_type_text == "KERN_WARNING":
                         self.entry_type = EntryType.kern_warning
-                    elif sub_type_text is "KERN_ALERT":
+                    elif sub_type_text == "KERN_ALERT":
                         self.entry_type = EntryType.kern_alert
-                    elif sub_type_text is "KERN_ERROR":
+                    elif sub_type_text == "KERN_ERROR":
                         self.entry_type = EntryType.kern_error
 
                 # Everything else after tag_end is "free"-text
@@ -164,15 +170,21 @@ class LogEntryMw(LogEntry):
         # UTC time up to seconds --> 2019:12:09 17:58:30
         date_time = line[7: 26]
 
-        try:
-            # Microsec after decimal --> 778899
-            usecs = int(line[38:44])
+        # Basic sanity checks
+        if line[38].isdigit() and line[43].isdigit():
 
-            utc = datetime.datetime.strptime(date_time, "%Y:%m:%d %H:%M:%S")
-            result = utc + datetime.timedelta(0, 0, usecs)
-            # print("Time: " + time + ">", result.timestamp(), ">", usecs)
-        except BaseException as err:
-            print(err)
+            try:
+                # Microsec after decimal --> 778899
+                usecs = int(line[38:44])
+
+                utc = datetime.datetime.strptime(date_time, "%Y:%m:%d %H:%M:%S")
+                result = utc + datetime.timedelta(0, 0, usecs)
+                # print("Time: " + time + ">", result.timestamp(), ">", usecs)
+            except BaseException as err:
+                print(f"get_date_microsecond_time {err}")
+        else:
+            # print(f"get_date_microsecond_time failed usec sanity check {line}")
+            pass
 
         return result
 

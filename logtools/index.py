@@ -1,3 +1,9 @@
+#!/user/bin/env python3
+
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
+
 class IndexItem:
     """
     NV pair plus description text
@@ -14,6 +20,7 @@ class Index:
     """
     def __init__(self):
         self.items = {}
+
 
     def load(self, file_path):
         """
@@ -33,24 +40,26 @@ class Index:
         :param file_path:
         :return:
         """
+        try:
+            with open(file_path) as file:
+                lines = file.readlines()
+                item = None
 
-        with open(file_path) as file:
-            lines = file.readlines()
-            item = None
-
-            for line in lines:
-                if len(line) > 0:
-                    if not line.startswith("#"):
-                        if line[0].isdigit():
-                            # new entry
-                            nv = line.split("\t", 2)
-                            if len(nv) == 2:
-                                name = nv[0]
-                                item = IndexItem(name, nv[1])
-                                self.items[name] = item
-                        elif line.startswith("\t"):
-                            if item is not None:
-                                item.desc += line.lstrip("\t")
+                for line in lines:
+                    if len(line) > 0:
+                        if not line.startswith("#"):
+                            if line[0].isdigit():
+                                # new entry
+                                nv = line.split("\t", 2)
+                                if len(nv) == 2:
+                                    name = nv[0]
+                                    item = IndexItem(name, nv[1].strip())
+                                    self.items[name] = item
+                            elif line.startswith("\t"):
+                                if item is not None:
+                                    item.desc += line.lstrip("\t")
+        except BaseException as err:
+            print(err)
 
     def dump(self):
         for name, idx in self.items.items():
