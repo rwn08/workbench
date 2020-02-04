@@ -4,6 +4,7 @@
 #
 #  Richard Wakelin
 import os
+import shutil
 import sys
 
 from logtools.string_utils import count_space_units
@@ -51,7 +52,7 @@ def format_file(filename, header_text=None):
     leading_spaces = 0
     file_changed = False
 
-    with open(filename) as file:
+    with open(filename, "r+") as file:
         lines = file.readlines()
 
         for line in lines:
@@ -73,8 +74,10 @@ def format_file(filename, header_text=None):
                     state = 2
                     file_changed = True
 
+                    # TODO: If in state 0 (pre-file header) comments esp #!/user/bin/env python3 should precede header.
+
             if state == 2:
-                # Found a class/def which needs header
+                # Check for a class/def which needs header
                 if stripped.startswith(indents[0]) or stripped.startswith(indents[1]):
                     leading_spaces = count_space_units(line) + 4
                     print("found class")
@@ -89,23 +92,25 @@ def format_file(filename, header_text=None):
             else:
                 buffer.append(line)
 
+        # End for
+
         result.extend(buffer)
 
 
         # Rename original + write updated file
-        #os.rename()
-
         if file_changed:
             print(f"File modified {filename}")
             # filename_out = os.path.join(filename, ".txt")
             filename_out = filename + ".bak"
 
-            os.rename(filename, filename_out)
+            # Can't rename as there is still a file lock on the read
+            # os.rename(filename, filename_out)
+            shutil.copyfile(filename, filename_out)
 
-            # filename_out = os.path.join(filename, ".txt")
-            filename_out = filename + ".txt"
-            with open(filename_out, "w") as file_out:
-                file_out.writelines(result)
+            # Writing to the same file - so seek to the start and truncate (although we're certainly growing the file)
+            file.seek(0)
+            file.writelines(result)
+            file.truncate()
         else:
             print(f"File not modified {filename}")
 
