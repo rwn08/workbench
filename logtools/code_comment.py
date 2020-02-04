@@ -79,11 +79,13 @@ def format_file(filename, header_text=None):
                     flush_line = True
             if state == 2:
                 # Check for a class/def which needs header
-                if stripped.startswith(indents[0]) or stripped.startswith(indents[1]):
-                    leading_spaces = count_space_units(line) + 4
-                    print("found class")
-                    state = 1
-                    flush_line = True
+                for indent in indents:
+                    if stripped.startswith(indent):
+                        leading_spaces = count_space_units(line) + 4
+                        print(f"Found {indent}")
+                        state = 1
+                        flush_line = True
+                        break
 
             if flush_line:
                 result.extend(buffer)
