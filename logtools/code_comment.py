@@ -49,6 +49,7 @@ def format_file(filename, header_text=None):
 
     indents = ["class ", "def "]
     leading_spaces = 0
+    file_changed = False
 
     with open(filename) as file:
         lines = file.readlines()
@@ -59,18 +60,21 @@ def format_file(filename, header_text=None):
 
             if state == 0 or state == 1:
                 if stripped.startswith('"""'):
-                    # Found header
+                    # Found header, so flush the buffer and return to normal
                     result.extend(buffer)
                     buffer = []
                     state = 2
                 elif len(stripped) > 0 and not stripped.startswith("#"):
+                    # Found non-comment, so insert header
                     spaces = " " * leading_spaces
                     for header_line in func_header_lines:
                         result.append(spaces + header_line + "\n")
                     flush_line = True
                     state = 2
+                    file_changed = True
 
             if state == 2:
+                # Found a class/def which needs header
                 if stripped.startswith(indents[0]) or stripped.startswith(indents[1]):
                     leading_spaces = count_space_units(line) + 4
                     print("found class")
@@ -87,12 +91,23 @@ def format_file(filename, header_text=None):
 
         result.extend(buffer)
 
-        # filename_out = os.path.join(filename, ".txt")
-        filename_out = filename + ".txt"
-        with open(filename_out, "w") as file_out:
-            file_out.writelines(result)
-            # for line in result:
-            #     file_out.write(line)
+
+        # Rename original + write updated file
+        #os.rename()
+
+        if file_changed:
+            print(f"File modified {filename}")
+            # filename_out = os.path.join(filename, ".txt")
+            filename_out = filename + ".bak"
+
+            os.rename(filename, filename_out)
+
+            # filename_out = os.path.join(filename, ".txt")
+            filename_out = filename + ".txt"
+            with open(filename_out, "w") as file_out:
+                file_out.writelines(result)
+        else:
+            print(f"File not modified {filename}")
 
 
 
@@ -102,8 +117,9 @@ if __name__ == "__main__":
     # print(f"Pwd: {os.getcwd()}")
 
     if len(sys.argv) < 2:
-        # TODO: Better instructions
         print("Apply python header")
+        print("Usage:")
+        print("    code_comment filename.py")
         exit(0)
 
     header_file_text = open_header("_header.txt")

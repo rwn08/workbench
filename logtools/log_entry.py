@@ -29,6 +29,7 @@ class EntryType(IntEnum):
     warning = 8
     info = 9
     mil = 10
+    fatal = 11
     # TODO: State changes in this list?
 
 

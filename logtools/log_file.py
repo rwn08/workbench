@@ -214,14 +214,15 @@ p {
   margin: 0em;
 }
 p.red     {color: red;}
-p.orange     {color: orange;}
+p.orange     {color: DarkOrange;}
 p.gold     {color: gold;}
 
 .nds     {background-color:White;}
 .drv     {background-color:WhiteSmoke;}
-.pa     {background-color:DodgerBlue;}
+.pa     {background-color:LightGoldenrodYellow;}
 
-p.red     {color: red;}
+.hi     {background-color: gold;}
+
 p.red     {color: red;}
 p.red     {color: red;}
 p.red     {color: red;}
@@ -258,8 +259,16 @@ p.grey     {color: grey;}
             if item.source == EntrySource.middleware:
                 item_class = "nds"
 
-            if item.entry_type == EntryType.error:
+            if item.entry_type == EntryType.mil:
+                item_class += " blue"
+            elif item.entry_type == EntryType.error:
                 item_class += " red"
+            elif item.entry_type == EntryType.warning:
+                item_class += " orange"
+            elif item.entry_type == EntryType.fatal:
+                item_class = "hi red"
+            elif item.entry_type == EntryType.info:
+                item_class += " orange"
             elif item.entry_type == EntryType.kern_error:
                 item_class += " red"
             elif item.entry_type == EntryType.kern_alert:
@@ -272,12 +281,6 @@ p.grey     {color: grey;}
                 item_class += " orange"
             elif item.entry_type == EntryType.kern_notice:
                 item_class += " orange"
-            elif item.entry_type == EntryType.warning:
-                item_class += " orange"
-            elif item.entry_type == EntryType.info:
-                item_class += " orange"
-            elif item.entry_type == EntryType.mil:
-                item_class += " blue"
 
             # Expand the text string
             if len(item_class) > 0:
@@ -291,8 +294,19 @@ p.grey     {color: grey;}
                 # href = "http://opengrok-uk-1.cisco.com:8080/source/s?refs=" + file + "&project=STB_SW"
                 # http://opengrok-uk-1.cisco.com:8080/source/search?q=&defs = & refs = & path = spm_client.c & hist = & type = & project = STB_SW
 
-                href = "http://opengrok-uk-1.cisco.com:8080/source/search?path=" + file + "&project=STB_SW"
+                # href = "http://opengrok-uk-1.cisco.com:8080/source/search?path=" + file + "&project=STB_SW"
+                # http://opengrok-uk-1.synamedialabs.com:8080/source/
+                href = "http://opengrok-uk-1.synamedialabs.com:8080/source/search?path=" + file + "&project=STB_SW"
                 result.append('<a href="' + href + '">GROK</a>')
+
+                # Deep link (doesn't work - sub-paths vary)
+                # line_ref = ""
+                # line = item.items.get("L")
+                # if line:
+                #     line_ref = "#" + line
+                # # http://opengrok-uk-1.synamedialabs.com:8080/source/xref/STB_SW/DARWIN_PLATFORM/DARWIN_OFS/src/ofs.c#174
+                # href = "http://opengrok-uk-1.synamedialabs.com:8080/xref/STB_SW/DARWIN_PLATFORM/DARWIN_OFS/src/" + file + line_ref
+                # result.append(' <a href="' + href + '">source</a>')
 
             result.append("</p>")
 

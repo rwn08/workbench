@@ -6,7 +6,7 @@
 
 import datetime
 
-from logtools import LogFile, LogType, LogEntry
+from logtools import LogFile, LogType, LogEntry, os
 from logtools.log_entry import EntrySource, EntryType
 from logtools.string_utils import is_at, skip_whitespace
 
@@ -53,12 +53,18 @@ class LogEntryMw(LogEntry):
                     if sub_type_text == "!MIL":
                         self.entry_type = EntryType.mil
                         # print("Milestone")
-                    elif sub_type_text == "!WARN":
-                        self.entry_type = EntryType.warning
-                        # print("Warning")
                     elif sub_type_text == "!ERROR":
                         self.entry_type = EntryType.error
                         # print("Error")
+                    elif sub_type_text == "!WARN":
+                        self.entry_type = EntryType.warning
+                        # print("Warning")
+                    elif sub_type_text == "!INFO":
+                        self.entry_type = EntryType.info
+                        # print("Info")
+                    elif sub_type_text == "!FATAL":
+                        self.entry_type = EntryType.fatal
+                        # print("Fatal")
 
                     tag_start = self.raw.find("-", tag_end)
                     tag_end = self.raw.find("\t", tag_start)
@@ -194,6 +200,10 @@ class LogFileMw(LogFile):
     def __init__(self, file_path=None):
         if file_path is None:
             file_path = "LOGlastrun.log.real"
+
+            # Fall-back path
+            if not os.path.exists(file_path):
+                file_path = "LOG.real"
 
         super().__init__(file_path, LogType.mw)
 

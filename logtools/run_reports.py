@@ -18,18 +18,18 @@ def serialse_evaluate(evaluate, title=None, threshold=0):
     result = []
 
     if title:
-        result.append("========================")
-        result.append(title)
+        result.append("========================\n")
+        result.append(title + "\n")
         if threshold > 0:
-            result.append(f"[*** Filter active >= {threshold} occurrences ***]")
-        result.append(f"Items = {len(evaluate)}")
-        result.append("------------------------")
+            result.append(f"[*** Filter active >= {threshold} occurrences ***]\n")
+        result.append(f"Items = {len(evaluate)}\n")
+        result.append("------------------------\n")
     for name, value in evaluate.items():
         if value >= threshold:
             stripped = name.rstrip()
-            result.append(f"{stripped} : {value}")
+            result.append(f"{stripped} : {value}\n")
     if title:
-        result.append("------------------------")
+        result.append("------------------------\n")
 
     return result
 
@@ -52,17 +52,18 @@ class Reports:
         output_path_merged = os.path.join(output_folder, "mw_log.txt")
 
         # Import the logs
-        log_pa = LogFilePa("PA0.LOG")
+        log_pa = LogFilePa()
         log_mw = LogFileMw()
 
         log_merged = log_mw.merge(log_pa)
 
         log_merged.export_as_mw(output_path_merged)
 
-        # Test output formats
+        # HTML output formats
         output_path_html_merged = os.path.join(output_folder, "mw_log.html")
         log_merged.export_as_html(output_path_html_merged)
 
+        # Consts
         consts_text = log_pa.consts_to_string()
 
         output_path_consts = os.path.join(output_folder, "mw_consts.txt")
@@ -70,13 +71,61 @@ class Reports:
         with open(output_path_consts, mode="w") as file:
             file.write(consts_text)
 
+
         # Test filter by items that have a trigger ID
-        test_events = log_merged.subset("trigger_id")
-        print("Test events trigger_id")
-        print(test_events)
+        # test_events = log_merged.subset("trigger_id")
+        # print("Test events trigger_id")
+        # print(test_events)
+
+
+        # Coverage report
+        output_path_coverage = os.path.join(output_folder, "mw_coverage.txt")
+        coverage = Reports.serialise_coverage_log(log_merged)
+        with open(output_path_coverage, mode="w") as file:
+            file.writelines(coverage)
+
+
+    @staticmethod
+    def serialise_coverage_log(log_merged):
+
+        result = []
 
         test_types = log_merged.evaluate_values("type")
+        result.extend(serialse_evaluate(test_types, "Event types"))
+
+        test_types = log_merged.evaluate_values("evt")
+        result.extend(serialse_evaluate(test_types, "PA0 events (evt)", 0))
+
+        test_types = log_merged.evaluate_values("p")
+        result.extend(serialse_evaluate(test_types, "Tag PIDs (p)", 0))
+
+        test_types = log_merged.evaluate_values("P")
+        result.extend(serialse_evaluate(test_types, "Tag Process names (P)", 0))
+
+
+        test_types = log_merged.evaluate_values("module")
+        result.extend(serialse_evaluate(test_types, "Tag module", 0))
+
+        test_types = log_merged.evaluate_values("T")
+        result.extend(serialse_evaluate(test_types, "Tag Threads (T)", 0))
+
+        return result
+
+
+
+    @staticmethod
+    def coverage_log_DEPRECATE():
+        test_types = log_merged.evaluate_values("type")
         print_evaluate(test_types, "Event types")
+
+        test_types = log_merged.evaluate_values("evt")
+        print_evaluate(test_types, "PA0 events (evt)", 0)
+
+        test_types = log_merged.evaluate_values("p")
+        print_evaluate(test_types, "Tag PIDs (p)", 0)
+
+        test_types = log_merged.evaluate_values("P")
+        print_evaluate(test_types, "Tag Process names (P)", 0)
 
         # test_types = log_merged.evaluate_values("free")
         # print_evaluate(test_types, "Tag free", 6)
@@ -87,17 +136,8 @@ class Reports:
         # test_types = log_merged.evaluate_values("M")
         # print_evaluate(test_types, "Tag software modules (M)", 0)
 
-        test_types = log_merged.evaluate_values("p")
-        print_evaluate(test_types, "Tag PIDs (p)", 0)
-
-        test_types = log_merged.evaluate_values("P")
-        print_evaluate(test_types, "Tag Process names (P)", 0)
-
         test_types = log_merged.evaluate_values("T")
         print_evaluate(test_types, "Tag Threads (T)", 0)
-
-        test_types = log_merged.evaluate_values("evt")
-        print_evaluate(test_types, "PA0 events (evt)", 0)
 
         # lines = load_list("test_filter.txt")
 
@@ -105,6 +145,7 @@ class Reports:
         # print("==== Non-canonical lines ====")
         # print(log_mw.poor_formatted_items)
         #
+
 
 if __name__ == "__main__":
     Reports.run()
