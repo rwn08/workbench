@@ -74,8 +74,9 @@ def format_file(filename, header_text=None):
                     state = 2
                     file_changed = True
 
-                    # TODO: If in state 0 (pre-file header) comments esp #!/user/bin/env python3 should precede header.
-
+                elif state == 0 and (len(stripped) == 0 or stripped.startswith("#")):
+                    # If in state 0 (pre-file header) comments esp #!/user/bin/env python3 should precede header.
+                    flush_line = True
             if state == 2:
                 # Check for a class/def which needs header
                 if stripped.startswith(indents[0]) or stripped.startswith(indents[1]):
