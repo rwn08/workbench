@@ -5,8 +5,6 @@ TODO: Write-up proposal
 TODO: Bring in-source comments up to spec
 
 
-TODO: Apply event filter to File
-
 TODO: Save formatted info RTF
 
 TODO: Calc the second off-set value to PA ms times

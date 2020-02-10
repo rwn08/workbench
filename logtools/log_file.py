@@ -26,11 +26,11 @@ class LogType(Enum):
 
 class LogFile:
     """
-    TODO: Doc
+    Base type for logs.
     """
     def __init__(self, file_path, log_type=LogType.unknown, full_parse=True):
         """
-        TODO: Doc
+        init
         """
         self.items = []
         self.file_path = file_path
@@ -67,19 +67,18 @@ class LogFile:
 
     def summary(self):
         """
-        TODO: Doc
+        Review: Print a summary of a log file.
         """
         print(f"File {self.file_path}")
         print(f"  Items {len(self.items)}")
         print(f"  Const items {self.constItems}")
         print(f"{self.consts_to_string()}")
 
-    # Find the date-based insertion index.
-    # Optionally provide a start_min_index as an optimisation
-    # Requires start_min_index MUST be a valid index
     def find_insert_index(self, utc, start_min_index=0):
         """
-        TODO: Doc
+        Find the date-based insertion index.
+        Optionally provide a start_min_index as an optimisation
+        Requires start_min_index MUST be a valid index
         """
 
         item_count = len(self.items)
@@ -126,10 +125,9 @@ class LogFile:
 
         return i_mid
 
-    # Merges - requires chronologically sorted logs (i.e. no sorting within each log)
     def merge(self, log):
         """
-        TODO: Doc
+        Merges - requires chronologically sorted logs (i.e. no sorting within each log)
         """
         if __name__ == "__main__":
             print("Merging...")
@@ -162,7 +160,7 @@ class LogFile:
 
     def dump(self):
         """
-        TODO: Doc
+        REVIEW: A quick print/dump of the times in a log file - for debug
         """
         for item in self.items:
             if isinstance(item, LogEntry):
@@ -254,13 +252,13 @@ class LogFile:
 
     def serialize_as_mw(self):
         """
-        TODO: Doc
+        Creates a string of all items in the file (in MW format)
         """
         return ''.join([item.as_mw() for item in self.items])
 
     def export_as_mw(self, file_path):
         """
-        TODO: Doc
+        Serialise and save in MW format
         """
         text = self.serialize_as_mw()
 
@@ -300,7 +298,7 @@ class LogFile:
 
     def html_doc_head(self):
         """
-        TODO: Doc
+        The fixed HTML header when serializing as HTML.
         """
         return """
         <!DOCTYPE html>
@@ -337,7 +335,7 @@ p.grey     {color: grey;}
 
     def html_doc_tail(self):
         """
-        TODO: Doc
+        The fixed HTML footer when serializing as HTML.
         """
         return """
         
@@ -351,10 +349,9 @@ p.grey     {color: grey;}
         """
         return None
 
-    # TODO: Enhance html
     def serialize_as_html(self):
         """
-        TODO: Doc
+        Serialize as HTML
         """
         result = [self.html_doc_head()]
 
@@ -425,7 +422,7 @@ p.grey     {color: grey;}
 
     def export_as_html(self, file_path):
         """
-        TODO: Doc
+        Serialize and save
         """
         text = self.serialize_as_html()
 

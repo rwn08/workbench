@@ -128,7 +128,26 @@ def format_file(filename, header_text=None):
             print(f"File not modified {filename}")
 
 
+def file_line_count(fname):
+    """
+    Simple line count of a file
+    """
+    i = 0
+    with open(fname) as f:
+        for i, l in enumerate(f, 1):
+            pass
+    return i
 
+
+def line_count_project():
+    """
+    Line count all Python files
+    """
+    line_count = 0
+    for file in glob.glob("*.py"):
+        line_count += file_line_count(file)
+
+    print(f"Totel lines {line_count}")
 
 
 if __name__ == "__main__":
@@ -147,8 +166,6 @@ if __name__ == "__main__":
 
     output_text = ""
 
-
-
     for arg in sys.argv:
         print(f"arg={arg}")
         if arg is not sys.argv[0]:
@@ -159,6 +176,9 @@ if __name__ == "__main__":
                 # Includes * so do wildcard search
                 for filename in glob.glob(arg):
                     format_file(filename, header_file_text)
+
+    # Test
+    line_count_project()
 
     # wait = input("Press ENTER to continue")
 

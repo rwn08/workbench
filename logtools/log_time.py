@@ -5,14 +5,14 @@
 #  Richard Wakelin
 
 """
-TODO: Doc
+Utility functions for times
 """
 import datetime
 
 
 def convert_ms_time(time_ms_txt):
     """
-    TODO: Doc
+    Convert a ms time to a UTC time. None returned on failure.
     """
     result = None
 

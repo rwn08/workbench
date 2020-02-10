@@ -91,7 +91,7 @@ class LogEntry:
 
     def as_items(self):
         """
-        TODO: Doc
+        Serialise the NV pairs in the items list.
         """
         result = ""
 
@@ -114,7 +114,7 @@ class LogEntry:
 
     def evaluate_keys(self, keys_dict):
         """
-        TODO: Doc
+        Add the keys from this entry to a "keys_dict" so we can enumerate key use.
         """
         for key in self.items.keys():
             if key in keys_dict:
