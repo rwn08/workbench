@@ -22,11 +22,38 @@ class LogEntryPa(LogEntry):
         self.source = EntrySource.user
 
 
+    def key_hack(self):
+
+        trigger_id = self.items.get("trigger_id")
+
+        if trigger_id == "userInput":
+            trigger_input = self.items.get("trigger_input")
+
+            if trigger_input:
+                dest = ""
+
+                evt = self.items.get("evt")
+
+                if evt:
+                    dest = evt
+
+                key_press = "KEY_PRESS: code=0x(" + trigger_input + ") sent to '" + dest + "' "
+                print(key_press)
+                return key_press
+
+        return ""
+
     def as_mw(self):
         # NDS: ^[2019:12:18 05:47:24]0000000071.177055 !MIL    -VGV          		< p:0x000010c3 P:CA t:0x7604a450 T:no name M:SKYOB_SKY7278_BCM7278_LNUX_01/LittleEndian/relea F:NSKMAIN L:315 > NSKMU_ScanDevices:: exit
 
+        if self.masked:
+            return ""
+
+        # KEY_PRESS: code=0x(?) sent to '?'
+        key_hack_txt = self.key_hack()
+
         return "PA0: ^[" + self.datetime.strftime("%Y:%m:%d %H:%M:%S") + "]0000000000." + self.datetime.strftime(
-            "%f") + " !INFO " + self.as_items() + "\n"
+            "%f") + " !INFO " + key_hack_txt + self.as_items() + "\n"
 
     # Pretty-print
     def __repr__(self):

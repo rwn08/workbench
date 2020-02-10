@@ -3,10 +3,10 @@
 #  Sky Logtools 2020.
 #
 #  Richard Wakelin
-
+import cProfile
 import os
 
-from logtools import LogFilePa, LogFileMw
+from logtools import LogFilePa, LogFileMw, EntryType
 
 
 def print_evaluate(evaluate, title=None, threshold=0):
@@ -36,7 +36,7 @@ def serialse_evaluate(evaluate, title=None, threshold=0):
 class Reports:
 
     @staticmethod
-    def run():
+    def run(full_parse=True):
         print("Run Reports...")
         print(f"Working Dir: {os.getcwd()}")
 
@@ -53,15 +53,22 @@ class Reports:
 
         # Import the logs
         log_pa = LogFilePa()
-        log_mw = LogFileMw()
+        log_mw = LogFileMw(full_parse=full_parse)
 
         log_merged = log_mw.merge(log_pa)
 
+        # experimental filtering
+        # log_merged.mask_items_key_value("action_id", "01400")
+        # log_merged.mask_items_key_value("action_id", "01403")
+        # log_merged.mask_items_key_value("trigger_id", "userInput")
+        # log_merged.mask_items_by_type(EntryType.warning)
+
         log_merged.export_as_mw(output_path_merged)
 
-        # HTML output formats
-        output_path_html_merged = os.path.join(output_folder, "mw_log.html")
-        log_merged.export_as_html(output_path_html_merged)
+        if full_parse:
+            # HTML output formats
+            output_path_html_merged = os.path.join(output_folder, "mw_log.html")
+            log_merged.export_as_html(output_path_html_merged)
 
         # Consts
         consts_text = log_pa.consts_to_string()
@@ -148,4 +155,6 @@ class Reports:
 
 
 if __name__ == "__main__":
-    Reports.run()
+    Reports.run(full_parse=True)
+    # cProfile.run("Reports.run(full_parse=True)")
+

@@ -1,7 +1,4 @@
 TODO: Link to source in HTML output
-TODO: Performance
-TODO: Enforce optional deep parsing
-
 
 
 TODO: Write-up proposal

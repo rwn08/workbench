@@ -3,6 +3,10 @@
 #  Sky Logtools 2020.
 #
 #  Richard Wakelin
+"""
+Automatically add code comment blocks to Python source files.
+"""
+import glob
 import os
 import shutil
 import sys
@@ -11,6 +15,9 @@ from logtools.string_utils import count_space_units
 
 
 def open_header(header_name):
+    """
+    Read an external file header from a text file.
+    """
     header = ""
     try:
         with open(header_name) as header_file:
@@ -24,6 +31,13 @@ def open_header(header_name):
 
 
 def format_file(filename, header_text=None):
+    """
+    Adds comment blocks to files, classes and defs within a source file.
+
+    If changes are needed it:
+        Creates a backup (.bak) file of the original unmodified file
+        Writes the modified source file
+    """
     print(f"File {filename}")
 
     if not header_text:
@@ -32,11 +46,7 @@ def format_file(filename, header_text=None):
             print("No header file or empty")
             exit(1)
 
-    func_header_lines = ['"""', "TODO:", '"""']
-# \"\"\"
-# TODO: Doc
-# \"\"\"
-# """
+    func_header_lines = ['"""', "TODO: Doc", '"""']
 
     result = []
     buffer = []
@@ -122,7 +132,7 @@ def format_file(filename, header_text=None):
 
 
 if __name__ == "__main__":
-    # print(f"Pwd: {os.getcwd()}")
+    print(f"Pwd: {os.getcwd()}")
 
     if len(sys.argv) < 2:
         print("Apply python header")
@@ -137,8 +147,20 @@ if __name__ == "__main__":
 
     output_text = ""
 
+
+
     for arg in sys.argv:
         print(f"arg={arg}")
         if arg is not sys.argv[0]:
-            format_file(arg, header_file_text)
 
+            if arg.find("*") == -1:
+                format_file(arg, header_file_text)
+            else:
+                # Includes * so do wildcard search
+                for filename in glob.glob(arg):
+                    format_file(filename, header_file_text)
+
+    # wait = input("Press ENTER to continue")
+
+
+# pause = input("Main pause: Press ENTER to continue")

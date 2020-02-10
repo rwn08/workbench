@@ -4,20 +4,27 @@
 #
 #  Richard Wakelin
 
+"""
+Represents a single entry in a log file (often a single line).
+"""
 from enum import Enum
 from enum import IntEnum
 
 
-# Where it came from
 class EntrySource(IntEnum):
+    """
+    Where it came from
+    """
     unknown = 0
     driver = 1
     middleware = 2
     user = 3
 
 
-# The type of info it describes
 class EntryType(IntEnum):
+    """
+    The type of info it describes
+    """
     unknown = 0
     kern_notice = 1
     kern_emerg = 2
@@ -30,10 +37,15 @@ class EntryType(IntEnum):
     info = 9
     mil = 10
     fatal = 11
-    # TODO: State changes in this list?
+    # State changes in this list?
 
 
 class ParseLevel(IntEnum):
+    """
+    The current level of parsing that's been applied to the log entry.
+    As full parsing can be expensive each entry *could* be lazily parsed - hence we need to track the "level"
+    of parsing applied.
+    """
     none = 0
     time = 1
     full = 2
@@ -41,7 +53,14 @@ class ParseLevel(IntEnum):
 
 
 class LogEntry:
-    def __init__(self, raw, parent_log):
+    """
+    An entry in a log file (often a single line).
+    Has built-in support for a timestamp, entrytype, sourcetype
+    """
+    def __init__(self, raw, parent_log, full_parse=True):
+        """
+        Constructor
+        """
         self.raw = raw
         self.datetime = None
         self.parent = parent_log
@@ -54,16 +73,26 @@ class LogEntry:
         # May need refactoring, "canonical" being a quick check that the parser SHOULD work when doing full parsing
         self.is_canonical = False
 
-        # TODO: Masked (True=removed)
+        # TODO: May want a more sophisticated (bitwise?) mask
+        self.masked = False
 
         self.parse_time()
-        # TODO: Enable lazy full parsing
-        self.parse_full()
+
+        # Enable lazy full parsing
+        if full_parse:
+            self.parse_full()
 
     def as_mw(self):
+        """
+        Return a representation of the entry suitable for middleware logs.
+        Subclasses *SHOULD* override this.
+        """
         return "-- None --"
 
     def as_items(self):
+        """
+        TODO: Doc
+        """
         result = ""
 
         # If there's a priority order - list them first
@@ -84,6 +113,9 @@ class LogEntry:
         return result
 
     def evaluate_keys(self, keys_dict):
+        """
+        TODO: Doc
+        """
         for key in self.items.keys():
             if key in keys_dict:
                 keys_dict[key] += 1
@@ -91,6 +123,11 @@ class LogEntry:
                 keys_dict[key] = 1
 
     def evaluate_value(self, key, value_dict):
+        """
+        For a given key in (the event's own) items adds it or increments the count of that key's value in the given
+        dictionary.
+        Called across a whole log will give a count of the occurrences of that key's values in the log.
+        """
         value = self.items.get(key)
         if value is not None:
             if value in value_dict:
@@ -98,25 +135,39 @@ class LogEntry:
             else:
                 value_dict[value] = 1
 
-    # Subclasses MUST implement
     def __parse_time__(self):
+        """
+        Should perform the parse of the UTC time from the "raw" event data.
+        Subclasses MUST implement
+        """
         pass
 
-    # Subclass to implement if you want items in a given order
     def __order_items__(self):
+        """
+        Subclass to implement if you want items in a given order
+        """
         return None
 
     def parse_time(self):
+        """
+        Calls (if needed) the implementation specific __parse_time__ function.
+        """
         if self.parse_level < ParseLevel.time:
             self.__parse_time__()
         self.parse_level = ParseLevel.time
 
-    # Subclasses MUST implement
-    # You can fail fast without flagging failed ANY non-full status sets fail
     def __parse_full__(self):
+        """
+        Should perform full parsing of sub-items of the raw event data.
+        Subclasses MUST implement
+        You can fail fast without flagging failed ANY non-full status sets fail
+        """
         pass
 
     def parse_full(self):
+        """
+        Calls (if needed) the implementation specific __parse_full__ function.
+        """
         if self.parse_level < ParseLevel.time:
             self.parse_time()
         if self.parse_level < ParseLevel.full:
@@ -127,6 +178,9 @@ class LogEntry:
 
     # Pretty-print
     def __repr__(self):
+        """
+        Print nicely for debug.
+        """
         return self.as_mw()
 
 

@@ -4,11 +4,28 @@
 #
 #  Richard Wakelin
 
+"""
+Handles an Index file - mapping integer IDs to short (and optionally) full descriptions.
+
+# Key/Format
+# Lines beginning # are comments - no leading whitespace
+# Whitespace only lines - ignored
+# Numerics<tab>Shortname
+# e.g.
+# 00000	Item info
+#		More info1
+#		... and more info
+
+
+"""
 class IndexItem:
     """
     NV pair plus description text
     """
     def __init__(self, name, value):
+        """
+        Default init
+        """
         self.desc = ""
         self.name = name
         self.value = value
@@ -19,6 +36,9 @@ class Index:
     A list of IndexItems
     """
     def __init__(self):
+        """
+        Default init
+        """
         self.items = {}
 
 
@@ -62,6 +82,9 @@ class Index:
             print(err)
 
     def dump(self):
+        """
+        Prints the index mostly for debugging
+        """
         for name, idx in self.items.items():
             print(f"{name} = {idx.value}")
             if len(idx.desc) > 0:

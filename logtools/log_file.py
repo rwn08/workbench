@@ -12,8 +12,6 @@ import datetime
 from enum import Enum
 
 from logtools.log_entry import LogEntry, EntrySource, EntryType
-# TODO: Review imports
-import logtools
 
 
 class LogType(Enum):
@@ -27,7 +25,7 @@ class LogType(Enum):
 
 
 class LogFile:
-    def __init__(self, file_path, log_type=LogType.unknown):
+    def __init__(self, file_path, log_type=LogType.unknown, full_parse=True):
         self.items = []
         self.file_path = file_path
         self.constItems = dict()
@@ -35,6 +33,7 @@ class LogFile:
         self.poor_formatted_items = []
 
         self.last_known_utc = None
+        self.full_parse = full_parse
 
     def reset_to_epoch(self):
         """
@@ -81,7 +80,7 @@ class LogFile:
         i_max = item_count - 1
 
         if i_min >= i_max:
-            print("Past end of source -> so insert at end")
+            # print("Past end of source -> so insert at end")
             return i_max + 1
 
         val_min = self.items[i_min].datetime
@@ -102,7 +101,7 @@ class LogFile:
                 # print(f"mid < utc {val_mid}  <  {utc}")
                 i_min = i_mid + 1
                 if i_min == i_max:
-                    print(f"Returning min as range is empty {val_mid}  result={i_min}  i={i}")
+                    # print(f"Returning min as range is empty {val_mid}  result={i_min}  i={i}")
                     return i_min
                 val_min = self.items[i_min].datetime
             # elif val_mid > utc:
@@ -111,7 +110,7 @@ class LogFile:
                 i_max = i_mid
                 val_max = val_mid
 
-        print(f"Returning mid {val_mid}  result= {i_mid}  i={i}")
+        # print(f"Returning mid {val_mid}  result= {i_mid}  i={i}")
 
         return i_mid
 
@@ -150,6 +149,65 @@ class LogFile:
         for item in self.items:
             if isinstance(item, LogEntry):
                 print(f"Item: {item.datetime}")
+
+    def full_parse(self):
+        """
+        Loops through all log entries and ensures that they have been fully parsed (in the even that lazy paring has
+        been used, so full parsing has been postponed).
+        :return:
+        """
+        for item in self.items:
+            # All items SHOULD be LogEntry
+            # if isinstance(item, LogEntry):
+            item.parse_full()
+
+    def mask_items_key_value(self, key, value=None, mask=True):
+        """
+        Loops through all log entries and masks (on or off) if key is present and has value (None == *)
+        :return:
+        """
+        for item in self.items:
+            # All items SHOULD be LogEntry
+            # if isinstance(item, LogEntry):
+            found_value = item.items.get(key)
+            if found_value:
+                if value is None:
+                    item.masked = mask
+                elif found_value == value:
+                    item.masked = mask
+
+    def mask_items_key_value_contains(self, key, value=None, mask=True):
+        """
+        Loops through all log entries and masks (on or off) if key is present and value contains (None == *)
+        :return:
+        """
+        for item in self.items:
+            # All items SHOULD be LogEntry
+            # if isinstance(item, LogEntry):
+            found_value = item.items.get(key)
+            if found_value:
+                if value is None:
+                    item.masked = mask
+                elif found_value.find(value) != -1:
+                    item.masked = mask
+
+    def mask_items_by_type(self, entry_type, mask=True):
+        """
+        Loops through all log entries and masks (on or off) if type matches
+        :return:
+        """
+        for item in self.items:
+            if item.entry_type == entry_type:
+                item.masked = mask
+
+    def mask_all_items(self, mask=True):
+        """
+        Loops through all log entries and masks (on or off)
+        :return:
+        """
+        for item in self.items:
+            item.masked = mask
+
 
     def update_consts(self, name, dict_vals):
         if dict_vals is not None:

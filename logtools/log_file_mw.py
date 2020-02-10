@@ -12,10 +12,13 @@ from logtools.string_utils import is_at, skip_whitespace
 
 
 class LogEntryMw(LogEntry):
-    def __init__(self, raw, parent_log):
-        super().__init__(raw, parent_log)
+    def __init__(self, raw, parent_log, full_parse=True):
+        super().__init__(raw, parent_log, full_parse)
 
     def as_mw(self):
+        if self.masked:
+            return ""
+
         return self.raw
 
     def __parse_time__(self):
@@ -29,10 +32,10 @@ class LogEntryMw(LogEntry):
 
             source_text = self.raw[0:3]
             # print(f"Source {source_text}")
-            if source_text == "DRV":
-                self.source = EntrySource.driver
-            elif source_text == "NDS":
+            if source_text == "NDS":
                 self.source = EntrySource.middleware
+            elif source_text == "DRV":
+                self.source = EntrySource.driver
 
             sub_type = LogEntryMw.get_canonical_sub_type(self.raw)
 
@@ -136,8 +139,11 @@ class LogEntryMw(LogEntry):
     # DRV: ^[2019:12:18 05:47:22]0000000069.272872 KERN_WARNING CONSOLE: 026738.601 allocating a max of 511 rxcplid buffers
     @staticmethod
     def is_canonical(line):
-        # Assume a well-formed line
-        result = True
+        """
+        A simple check to ensure the line looks well-formed, i.e. long enough to have a time field
+        and beginning:
+        ???: ^
+        """
 
         if len(line) <= 46:
             return False
@@ -166,7 +172,7 @@ class LogEntryMw(LogEntry):
         return None
 
     @staticmethod
-    def get_date_microsecond_time(line):
+    def get_date_microsecond_time_ORIGINAL(line):
         result = None
 
         # epoch = datetime.datetime(1970, 1, 1)
@@ -183,8 +189,47 @@ class LogEntryMw(LogEntry):
                 # Microsec after decimal --> 778899
                 usecs = int(line[38:44])
 
+                # Profiling shows this strptime call is very inefficient
                 utc = datetime.datetime.strptime(date_time, "%Y:%m:%d %H:%M:%S")
                 result = utc + datetime.timedelta(0, 0, usecs)
+                # print("Time: " + time + ">", result.timestamp(), ">", usecs)
+            except BaseException as err:
+                print(f"get_date_microsecond_time {err}")
+        else:
+            # print(f"get_date_microsecond_time failed usec sanity check {line}")
+            pass
+
+        return result
+
+    @staticmethod
+    def get_date_microsecond_time(line):
+        result = None
+
+        # epoch = datetime.datetime(1970, 1, 1)
+        # "timems":"1575914372087"
+        #           1575945912.0
+
+        #                            7  10   15   20   25
+        #                            |  |    |    |    |
+        # UTC time up to seconds --> 2019:12:09 17:58:30
+
+
+        # Basic sanity checks
+        if line[38].isdigit() and line[43].isdigit():
+
+            try:
+
+                yr = int(line[7: 11])
+                mon = int(line[12: 14])
+                day = int(line[15: 17])
+                hr = int(line[18: 20])
+                mnt = int(line[21: 23])
+                sec = int(line[24: 26])
+
+                # Microsec after decimal --> 778899
+                usecs = int(line[38:44])
+
+                result = datetime.datetime(year=yr, month=mon, day=day, hour=hr, minute=mnt, second=sec, microsecond=usecs)
                 # print("Time: " + time + ">", result.timestamp(), ">", usecs)
             except BaseException as err:
                 print(f"get_date_microsecond_time {err}")
@@ -197,7 +242,7 @@ class LogEntryMw(LogEntry):
 
 class LogFileMw(LogFile):
 
-    def __init__(self, file_path=None):
+    def __init__(self, file_path=None, full_parse=True):
         if file_path is None:
             file_path = "LOGlastrun.log.real"
 
@@ -205,7 +250,7 @@ class LogFileMw(LogFile):
             if not os.path.exists(file_path):
                 file_path = "LOG.real"
 
-        super().__init__(file_path, LogType.mw)
+        super().__init__(file_path, LogType.mw, full_parse)
 
         with open(file_path) as file:
             lines = file.readlines()
@@ -218,7 +263,7 @@ class LogFileMw(LogFile):
             for line in lines:
 
                 # Create item and add to list
-                item = LogEntryMw(line, self)
+                item = LogEntryMw(line, self, full_parse)
                 self.items.append(item)
 
                 if item.is_canonical:
@@ -233,7 +278,7 @@ class LogFileMw(LogFile):
                 item.datetime = utc
 
                 count += 1
-                if count % 10000 == 0:
+                if count % 100000 == 0:
                     print(F"MW parse count {count}")
 
 
