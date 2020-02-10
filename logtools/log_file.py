@@ -25,7 +25,13 @@ class LogType(Enum):
 
 
 class LogFile:
+    """
+    TODO: Doc
+    """
     def __init__(self, file_path, log_type=LogType.unknown, full_parse=True):
+        """
+        TODO: Doc
+        """
         self.items = []
         self.file_path = file_path
         self.constItems = dict()
@@ -60,6 +66,9 @@ class LogFile:
         return utc
 
     def summary(self):
+        """
+        TODO: Doc
+        """
         print(f"File {self.file_path}")
         print(f"  Items {len(self.items)}")
         print(f"  Const items {self.constItems}")
@@ -69,6 +78,9 @@ class LogFile:
     # Optionally provide a start_min_index as an optimisation
     # Requires start_min_index MUST be a valid index
     def find_insert_index(self, utc, start_min_index=0):
+        """
+        TODO: Doc
+        """
 
         item_count = len(self.items)
 
@@ -116,6 +128,9 @@ class LogFile:
 
     # Merges - requires chronologically sorted logs (i.e. no sorting within each log)
     def merge(self, log):
+        """
+        TODO: Doc
+        """
         if __name__ == "__main__":
             print("Merging...")
 
@@ -146,6 +161,9 @@ class LogFile:
         return result
 
     def dump(self):
+        """
+        TODO: Doc
+        """
         for item in self.items:
             if isinstance(item, LogEntry):
                 print(f"Item: {item.datetime}")
@@ -210,6 +228,9 @@ class LogFile:
 
 
     def update_consts(self, name, dict_vals):
+        """
+        TODO: Doc
+        """
         if dict_vals is not None:
             name_dict = self.constItems.get(name)
             if name_dict is None:
@@ -218,6 +239,9 @@ class LogFile:
             name_dict.update(dict_vals)
 
     def consts_to_string(self):
+        """
+        TODO: Doc
+        """
         result = str()
 
         for section, items_dic in self.constItems.items():
@@ -229,21 +253,33 @@ class LogFile:
         return result
 
     def serialize_as_mw(self):
+        """
+        TODO: Doc
+        """
         return ''.join([item.as_mw() for item in self.items])
 
     def export_as_mw(self, file_path):
+        """
+        TODO: Doc
+        """
         text = self.serialize_as_mw()
 
         with open(file_path, mode="w") as file:
             file.write(text)
 
     def evaluate_keys(self):
+        """
+        TODO: Doc
+        """
         keys_dict = {}
         for item in self.items:
             item.evaluate_keys(keys_dict)
         return keys_dict
 
     def evaluate_values(self, key):
+        """
+        TODO: Doc
+        """
         values_dict = {}
         for item in self.items:
             item.evaluate_value(key, values_dict)
@@ -251,6 +287,9 @@ class LogFile:
 
     # TODO: Review - Test code
     def subset(self, key):
+        """
+        TODO: Doc
+        """
         result = []
 
         for log_item in self.items:
@@ -260,6 +299,9 @@ class LogFile:
         return result
 
     def html_doc_head(self):
+        """
+        TODO: Doc
+        """
         return """
         <!DOCTYPE html>
 <html>
@@ -294,6 +336,9 @@ p.grey     {color: grey;}
 """
 
     def html_doc_tail(self):
+        """
+        TODO: Doc
+        """
         return """
         
 </body>
@@ -301,10 +346,16 @@ p.grey     {color: grey;}
         """
 
     def html_item_head(self):
+        """
+        TODO: Doc
+        """
         return None
 
     # TODO: Enhance html
     def serialize_as_html(self):
+        """
+        TODO: Doc
+        """
         result = [self.html_doc_head()]
 
         for item in self.items:
@@ -373,6 +424,9 @@ p.grey     {color: grey;}
         return ''.join(result)
 
     def export_as_html(self, file_path):
+        """
+        TODO: Doc
+        """
         text = self.serialize_as_html()
 
         with open(file_path, mode="w") as file:

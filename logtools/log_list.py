@@ -4,7 +4,13 @@
 #
 #  Richard Wakelin
 
+"""
+TODO: Doc
+"""
 def load_list(filter_txt):
+    """
+    TODO: Doc
+    """
     # lines = []
 
     with open(filter_txt) as file:
@@ -21,5 +27,8 @@ def load_list(filter_txt):
 
 
 def dump_list(lst):
+    """
+    TODO: Doc
+    """
     for line in lst:
         print(line)

@@ -4,6 +4,9 @@
 #
 #  Richard Wakelin
 
+"""
+TODO: Doc
+"""
 import json
 import os
 
@@ -17,12 +20,21 @@ from logtools.log_time import convert_ms_time
 
 
 class LogEntryPa(LogEntry):
+    """
+    TODO: Doc
+    """
     def __init__(self, raw, parent_log):
+        """
+        TODO: Doc
+        """
         super().__init__(raw, parent_log)
         self.source = EntrySource.user
 
 
     def key_hack(self):
+        """
+        TODO: Doc
+        """
 
         trigger_id = self.items.get("trigger_id")
 
@@ -44,6 +56,9 @@ class LogEntryPa(LogEntry):
         return ""
 
     def as_mw(self):
+        """
+        TODO: Doc
+        """
         # NDS: ^[2019:12:18 05:47:24]0000000071.177055 !MIL    -VGV          		< p:0x000010c3 P:CA t:0x7604a450 T:no name M:SKYOB_SKY7278_BCM7278_LNUX_01/LittleEndian/relea F:NSKMAIN L:315 > NSKMU_ScanDevices:: exit
 
         if self.masked:
@@ -57,9 +72,15 @@ class LogEntryPa(LogEntry):
 
     # Pretty-print
     def __repr__(self):
+        """
+        TODO: Doc
+        """
         return self.as_mw()
 
     def __parse_time__(self):
+        """
+        TODO: Doc
+        """
         evt0 = get_json_node(self.raw, ["eventLog", 0])
 
         if evt0 is not None:
@@ -78,6 +99,9 @@ class LogEntryPa(LogEntry):
 
     # You can fail fast without flagging failed ANY non-full status sets fail
     def __parse_full__(self):
+        """
+        TODO: Doc
+        """
         evt0 = get_json_node(self.raw, ["eventLog", 0])
 
         # Events
@@ -103,29 +127,47 @@ class LogEntryPa(LogEntry):
 
 
     def __order_items__(self):
+        """
+        TODO: Doc
+        """
         return ["action_id", "evt"]
 
 
 class LogFilePa(LogFile):
+    """
+    TODO: Doc
+    """
 
     @staticmethod
     def convert_to_json(raw):
+        """
+        TODO: Doc
+        """
         text = ("[" + raw + "]").replace("}{", "}, {")
         # print(text)
         return json.loads(text)
 
 
     def parse_js_event(self, event):
+        """
+        TODO: Doc
+        """
         pass
 
 
     def load_index(self):
+        """
+        TODO: Doc
+        """
 
         self.index = Index()
         self.index.load("PA0_ids.txt")
         # self.index.dump()
 
     def translate_action_id(self, action_id):
+        """
+        TODO: Doc
+        """
         result = None
         idx = self.index.items.get(action_id)
         if idx:
@@ -133,6 +175,9 @@ class LogFilePa(LogFile):
         return result
 
     def __init__(self, file_path=None):
+        """
+        TODO: Doc
+        """
 
         if file_path is None:
             file_path = "PA0.LOG"

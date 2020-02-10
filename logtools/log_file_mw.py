@@ -4,6 +4,9 @@
 #
 #  Richard Wakelin
 
+"""
+TODO: Doc
+"""
 import datetime
 
 from logtools import LogFile, LogType, LogEntry, os
@@ -12,22 +15,37 @@ from logtools.string_utils import is_at, skip_whitespace
 
 
 class LogEntryMw(LogEntry):
+    """
+    TODO: Doc
+    """
     def __init__(self, raw, parent_log, full_parse=True):
+        """
+        TODO: Doc
+        """
         super().__init__(raw, parent_log, full_parse)
 
     def as_mw(self):
+        """
+        TODO: Doc
+        """
         if self.masked:
             return ""
 
         return self.raw
 
     def __parse_time__(self):
+        """
+        TODO: Doc
+        """
         self.is_canonical = LogEntryMw.is_canonical(self.raw)
         if self.is_canonical:
             self.datetime = LogEntryMw.get_date_microsecond_time(self.raw)
 
     # You can fail fast without flagging failed ANY non-full status sets fail
     def __parse_full__(self):
+        """
+        TODO: Doc
+        """
         if self.is_canonical:
 
             source_text = self.raw[0:3]
@@ -106,6 +124,9 @@ class LogEntryMw(LogEntry):
 
     # < p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 >
     def tag_split(self, tag_list):
+        """
+        TODO: Doc
+        """
         # Note: N:V pairs delimited by " "... However V can contain spaces...
 
         colon_pos = tag_list.find(":", 0)
@@ -155,6 +176,9 @@ class LogEntryMw(LogEntry):
 
     @staticmethod
     def get_canonical_sub_type(line):
+        """
+        TODO: Doc
+        """
         # Assumes the line is already known to be canonical
 
         if len(line) <= 46:
@@ -173,6 +197,9 @@ class LogEntryMw(LogEntry):
 
     @staticmethod
     def get_date_microsecond_time_ORIGINAL(line):
+        """
+        TODO: Doc
+        """
         result = None
 
         # epoch = datetime.datetime(1970, 1, 1)
@@ -203,6 +230,9 @@ class LogEntryMw(LogEntry):
 
     @staticmethod
     def get_date_microsecond_time(line):
+        """
+        TODO: Doc
+        """
         result = None
 
         # epoch = datetime.datetime(1970, 1, 1)
@@ -241,8 +271,14 @@ class LogEntryMw(LogEntry):
 
 
 class LogFileMw(LogFile):
+    """
+    TODO: Doc
+    """
 
     def __init__(self, file_path=None, full_parse=True):
+        """
+        TODO: Doc
+        """
         if file_path is None:
             file_path = "LOGlastrun.log.real"
 

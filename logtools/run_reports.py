@@ -3,6 +3,9 @@
 #  Sky Logtools 2020.
 #
 #  Richard Wakelin
+"""
+TODO: Doc
+"""
 import cProfile
 import os
 
@@ -10,11 +13,17 @@ from logtools import LogFilePa, LogFileMw, EntryType
 
 
 def print_evaluate(evaluate, title=None, threshold=0):
+    """
+    TODO: Doc
+    """
     result = serialse_evaluate(evaluate, title, threshold)
     for line in result:
         print(line)
 
 def serialse_evaluate(evaluate, title=None, threshold=0):
+    """
+    TODO: Doc
+    """
     result = []
 
     if title:
@@ -34,9 +43,15 @@ def serialse_evaluate(evaluate, title=None, threshold=0):
     return result
 
 class Reports:
+    """
+    TODO: Doc
+    """
 
     @staticmethod
     def run(full_parse=True):
+        """
+        TODO: Doc
+        """
         print("Run Reports...")
         print(f"Working Dir: {os.getcwd()}")
 
@@ -94,6 +109,9 @@ class Reports:
 
     @staticmethod
     def serialise_coverage_log(log_merged):
+        """
+        TODO: Doc
+        """
 
         result = []
 
@@ -122,6 +140,9 @@ class Reports:
 
     @staticmethod
     def coverage_log_DEPRECATE():
+        """
+        TODO: Doc
+        """
         test_types = log_merged.evaluate_values("type")
         print_evaluate(test_types, "Event types")
 

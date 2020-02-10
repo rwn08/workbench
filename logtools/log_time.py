@@ -4,10 +4,16 @@
 #
 #  Richard Wakelin
 
+"""
+TODO: Doc
+"""
 import datetime
 
 
 def convert_ms_time(time_ms_txt):
+    """
+    TODO: Doc
+    """
     result = None
 
     if time_ms_txt:
