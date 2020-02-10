@@ -345,7 +345,7 @@ p.grey     {color: grey;}
 
     def html_item_head(self):
         """
-        TODO: Doc
+        Unused
         """
         return None
 

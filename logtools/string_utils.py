@@ -51,7 +51,7 @@ def skip_any(source, target, pos=0):
     result = -1
     while i < source_length:
         c = source[i]
-        if target.find(c) is -1:
+        if target.find(c) == -1:
             result = i
             break
         i += 1
@@ -73,7 +73,7 @@ def rskip_any(source, target, pos=-1):
     result = -1
     while i >= 0:
         c = source[i]
-        if target.find(c) is -1:
+        if target.find(c) == -1:
             result = i
             break
         i -= 1

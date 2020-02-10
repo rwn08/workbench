@@ -5,7 +5,7 @@
 #  Richard Wakelin
 
 """
-TODO: Doc
+Middleware log file
 """
 import datetime
 
@@ -16,17 +16,17 @@ from logtools.string_utils import is_at, skip_whitespace
 
 class LogEntryMw(LogEntry):
     """
-    TODO: Doc
+    Middleware log file entry
     """
     def __init__(self, raw, parent_log, full_parse=True):
         """
-        TODO: Doc
+        init
         """
         super().__init__(raw, parent_log, full_parse)
 
     def as_mw(self):
         """
-        TODO: Doc
+        Serialize as MV format (which is raw)
         """
         if self.masked:
             return ""
@@ -35,7 +35,7 @@ class LogEntryMw(LogEntry):
 
     def __parse_time__(self):
         """
-        TODO: Doc
+        Implementation of the time parsing function
         """
         self.is_canonical = LogEntryMw.is_canonical(self.raw)
         if self.is_canonical:
@@ -44,7 +44,7 @@ class LogEntryMw(LogEntry):
     # You can fail fast without flagging failed ANY non-full status sets fail
     def __parse_full__(self):
         """
-        TODO: Doc
+        Implementation of the full parsing function
         """
         if self.is_canonical:
 
@@ -122,12 +122,13 @@ class LogEntryMw(LogEntry):
                 first_non_whitespace = skip_whitespace(self.raw, tag_end)
                 self.items["free"] = self.raw[first_non_whitespace:]
 
-    # < p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 >
     def tag_split(self, tag_list):
         """
-        TODO: Doc
+        The body of a MW log entry is NV pairs separated by ':'
+        < p:0x000010c2 P:APP t:0x3a11cdc0 T:AS_WRKR_TH_9001 M:MwServices.cpp F:??? L:315 >
+
+        Note: N:V pairs delimited by " "... However V can contain spaces...
         """
-        # Note: N:V pairs delimited by " "... However V can contain spaces...
 
         colon_pos = tag_list.find(":", 0)
         # -1 removes the end ">"
@@ -177,9 +178,10 @@ class LogEntryMw(LogEntry):
     @staticmethod
     def get_canonical_sub_type(line):
         """
-        TODO: Doc
+        There are 2 types of canonical log entry - this returns 1 or 2 (or None if failed)
+
+        Assumes the line is already known to be canonical
         """
-        # Assumes the line is already known to be canonical
 
         if len(line) <= 46:
             return None
@@ -198,7 +200,8 @@ class LogEntryMw(LogEntry):
     @staticmethod
     def get_date_microsecond_time_ORIGINAL(line):
         """
-        TODO: Doc
+        Gets the UTC datetime and adds the microsecond time.
+        This original version uses the strptime function and is SLOW.
         """
         result = None
 
@@ -231,7 +234,8 @@ class LogEntryMw(LogEntry):
     @staticmethod
     def get_date_microsecond_time(line):
         """
-        TODO: Doc
+        Gets the UTC datetime and adds the microsecond time.
+        This is a streamlined version using fixed field positions.
         """
         result = None
 
@@ -272,12 +276,12 @@ class LogEntryMw(LogEntry):
 
 class LogFileMw(LogFile):
     """
-    TODO: Doc
+    Middleware log file
     """
 
     def __init__(self, file_path=None, full_parse=True):
         """
-        TODO: Doc
+        init
         """
         if file_path is None:
             file_path = "LOGlastrun.log.real"
