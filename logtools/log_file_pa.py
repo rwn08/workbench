@@ -21,24 +21,39 @@ from logtools.log_time import convert_ms_time
 
 class LogEntryPa(LogEntry):
     """
-    TODO: Doc
+    A log entry for a PA file.
     """
+
+    # Global - if enabled filters all key-presses from the MW serialization. A bit hacky.
+    filter_keys = False
+
     def __init__(self, raw, parent_log):
         """
-        TODO: Doc
+        init
         """
         super().__init__(raw, parent_log)
         self.source = EntrySource.user
 
-
-    def key_hack(self):
+    def is_user_input(self):
         """
-        TODO: Doc
+        Boolean check if the event is a key-press.
+        :return:
         """
-
         trigger_id = self.items.get("trigger_id")
 
         if trigger_id == "userInput":
+            return True
+
+        return False
+
+
+    def key_hack(self):
+        """
+        Inserts KEY_PRESS: code=0x ...etc... on "userInput" events to allow the mtlog script to pattern match
+        against it.
+        """
+
+        if self.is_user_input():
             trigger_input = self.items.get("trigger_input")
 
             if trigger_input:
@@ -57,11 +72,14 @@ class LogEntryPa(LogEntry):
 
     def as_mw(self):
         """
-        TODO: Doc
+        Serialize in MW format
         """
         # NDS: ^[2019:12:18 05:47:24]0000000071.177055 !MIL    -VGV          		< p:0x000010c3 P:CA t:0x7604a450 T:no name M:SKYOB_SKY7278_BCM7278_LNUX_01/LittleEndian/relea F:NSKMAIN L:315 > NSKMU_ScanDevices:: exit
 
         if self.masked:
+            return ""
+
+        if LogEntryPa.filter_keys and self.is_user_input():
             return ""
 
         # KEY_PRESS: code=0x(?) sent to '?'
@@ -70,10 +88,9 @@ class LogEntryPa(LogEntry):
         return "PA0: ^[" + self.datetime.strftime("%Y:%m:%d %H:%M:%S") + "]0000000000." + self.datetime.strftime(
             "%f") + " !INFO " + key_hack_txt + self.as_items() + "\n"
 
-    # Pretty-print
     def __repr__(self):
         """
-        TODO: Doc
+        Pretty-print
         """
         return self.as_mw()
 

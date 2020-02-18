@@ -9,7 +9,7 @@ Reports
 import cProfile
 import os
 
-from logtools import LogFilePa, LogFileMw, EntryType
+from logtools import LogFilePa, LogFileMw, EntryType, LogEntryPa
 
 
 def print_evaluate(evaluate, title=None, threshold=0):
@@ -48,7 +48,7 @@ class Reports:
     """
 
     @staticmethod
-    def run(full_parse=True):
+    def run(full_parse=True, filter_keys=False):
         """
         TODO: Doc
         """
@@ -78,6 +78,7 @@ class Reports:
         # log_merged.mask_items_key_value("trigger_id", "userInput")
         # log_merged.mask_items_by_type(EntryType.warning)
 
+        LogEntryPa.filter_keys = filter_keys
         log_merged.export_as_mw(output_path_merged)
 
         if full_parse:
@@ -110,7 +111,7 @@ class Reports:
     @staticmethod
     def serialise_coverage_log(log_merged):
         """
-        TODO: Doc
+        Produce a human readable report of occurrences of various tags from MW logs
         """
 
         result = []
@@ -141,7 +142,7 @@ class Reports:
     @staticmethod
     def coverage_log_DEPRECATE():
         """
-        TODO: Doc
+        Older version of coverage log
         """
         test_types = log_merged.evaluate_values("type")
         print_evaluate(test_types, "Event types")
@@ -176,6 +177,6 @@ class Reports:
 
 
 if __name__ == "__main__":
-    Reports.run(full_parse=True)
+    Reports.run(full_parse=True, filter_keys=True)
     # cProfile.run("Reports.run(full_parse=True)")
 

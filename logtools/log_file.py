@@ -224,21 +224,32 @@ class LogFile:
         for item in self.items:
             item.masked = mask
 
-
     def update_consts(self, name, dict_vals):
         """
-        TODO: Doc
+        Consts are named-dictionaries of dictionaries. E.g.
+        cpu:
+            speed: 1000
+            wordsize: 32
+        memory:
+            speed: 600
+            max: 2Gb
+
+        update_consts therefore ensures there is a dictionary entry for "name" and updates the dictionary
+        associated with name.
         """
         if dict_vals is not None:
+            # Ensure the "section" of the consts dictionary is created
             name_dict = self.constItems.get(name)
             if name_dict is None:
                 name_dict = dict()
                 self.constItems[name] = name_dict
+
+            # Update items
             name_dict.update(dict_vals)
 
     def consts_to_string(self):
         """
-        TODO: Doc
+        Consts is a dictionary with each item (section) being a dictionary. In other words a (2 tier tree).
         """
         result = str()
 
@@ -267,7 +278,8 @@ class LogFile:
 
     def evaluate_keys(self):
         """
-        TODO: Doc
+        Creates a dictionary of the aggregate of all the keys found across all items (no values)
+        :return dictionary of keys found
         """
         keys_dict = {}
         for item in self.items:
@@ -276,7 +288,19 @@ class LogFile:
 
     def evaluate_values(self, key):
         """
-        TODO: Doc
+        Returns a dict of the values for this key each with a count across all items.
+        Keys in items:
+            Error: Panic
+            Error: Relax
+            Warning: Don't bother
+            Error: Panic
+        -> Key "Error" would return:
+            Panic: 2
+            Relax: 1
+
+        :returns dictionary where keys are the values found under the given key, the value is the count of how
+        often the value occurs.
+
         """
         values_dict = {}
         for item in self.items:
@@ -284,9 +308,9 @@ class LogFile:
         return values_dict
 
     # TODO: Review - Test code
-    def subset(self, key):
+    def create_selection_by_key(self, key):
         """
-        TODO: Doc
+        Creates an array of log entries which have a given key (of ANY value).
         """
         result = []
 
@@ -356,6 +380,10 @@ p.grey     {color: grey;}
         result = [self.html_doc_head()]
 
         for item in self.items:
+
+            if item.masked:
+                continue
+
             item_class = ""
 
             if item.source == EntrySource.user:
