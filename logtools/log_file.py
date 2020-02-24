@@ -40,8 +40,6 @@ class LogFile(object):
 
         self.last_known_utc = None
         self.full_parse = full_parse
-        print(file_path + "...")
-        print(self.full_parse)
 
     def reset_to_epoch(self):
         """

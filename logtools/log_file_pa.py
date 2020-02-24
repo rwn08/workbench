@@ -171,10 +171,10 @@ class LogFilePa(LogFile):
 
     def load_index(self):
         """
-        TODO: Doc
+        Load the index that maps IDs to readable event names.
         """
         dir_path = os.path.dirname(__file__)
-        print("------>" + dir_path)
+        # print("------>" + dir_path)
         index_path = os.path.join(dir_path, "PA0_ids.txt")
 
         self.index = Index()
@@ -183,7 +183,7 @@ class LogFilePa(LogFile):
 
     def translate_action_id(self, action_id):
         """
-        TODO: Doc
+        Get the human-readable event description from the index for the given ID.
         """
         result = None
         idx = self.index.items.get(action_id)
@@ -193,13 +193,13 @@ class LogFilePa(LogFile):
 
     def __init__(self, file_path=None):
         """
-        TODO: Doc
+        Load and parse the PA0 log.
         """
 
         if file_path is None:
             file_path = "PA0.LOG"
 
-        print("PA init " + file_path)
+        # print("PA init " + file_path)
         super(LogFilePa, self).__init__(file_path, LogType.pa, True)
 
         self.index = None
