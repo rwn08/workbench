@@ -4,6 +4,9 @@
 #
 #  Richard Wakelin
 
+"""
+UI test
+"""
 import tkinter as tk
 
 root = tk.Tk()
@@ -13,6 +16,9 @@ canvas1.pack()
 
 
 def hello():
+    """
+    Basic form
+    """
     label1 = tk.Label(root, text='Hello World!', fg='green', font=('helvetica', 12, 'bold'))
     canvas1.create_window(150, 200, window=label1)
 

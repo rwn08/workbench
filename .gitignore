@@ -1,3 +1,10 @@
 /LOGlastrun.log.real
 /PA0.LOG
 /.idea
+/_data*
+/__pycache__/
+*.pyc
+*/build/*
+*/dist/*
+logtools_output/*
+/logtools_output_sample

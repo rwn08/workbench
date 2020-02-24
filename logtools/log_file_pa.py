@@ -1,11 +1,11 @@
-#!/user/bin/env python3
+#!/usr/bin/python
 
 #  Sky Logtools 2020.
 #
 #  Richard Wakelin
 
 """
-TODO: Doc
+The PA0 file.
 """
 import json
 import os
@@ -65,7 +65,7 @@ class LogEntryPa(LogEntry):
                     dest = evt
 
                 key_press = "KEY_PRESS: code=0x(" + trigger_input + ") sent to '" + dest + "' "
-                print(key_press)
+                # print(key_press)
                 return key_press
 
         return ""
@@ -163,12 +163,6 @@ class LogFilePa(LogFile):
         # print(text)
         return json.loads(text)
 
-    def parse_js_event(self, event):
-        """
-        TODO: Doc
-        """
-        pass
-
     def load_index(self):
         """
         Load the index that maps IDs to readable event names.
@@ -201,6 +195,10 @@ class LogFilePa(LogFile):
 
         # print("PA init " + file_path)
         super(LogFilePa, self).__init__(file_path, LogType.pa, True)
+
+        # Fail gracefully if the file doesn't exist
+        if not os.path.exists(file_path):
+            return
 
         self.index = None
         self.load_index()

@@ -14,7 +14,7 @@ from logtools import LogFilePa, LogFileMw, EntryType, LogEntryPa
 
 def print_evaluate(evaluate, title=None, threshold=0):
     """
-    TODO: Doc
+    Dumps via print the evaluation of an item (tag)
     """
     result = serialse_evaluate(evaluate, title, threshold)
     for line in result:
@@ -23,7 +23,7 @@ def print_evaluate(evaluate, title=None, threshold=0):
 
 def serialse_evaluate(evaluate, title=None, threshold=0):
     """
-    TODO: Doc
+    Create a printable evalution of an item.
     """
     result = []
 
@@ -46,13 +46,13 @@ def serialse_evaluate(evaluate, title=None, threshold=0):
 
 class Reports:
     """
-    TODO: Doc
+    Container (namespace) for reports (logs) being created.
     """
 
     @staticmethod
     def run(full_parse=True, filter_keys=False):
         """
-        TODO: Doc
+        Current implementation loads the MW and PA0 logs and merges them.
         """
         current_dir = os.getcwd()
         print("Run Reports...")
@@ -157,5 +157,5 @@ class Reports:
 
 
 if __name__ == "__main__":
-    Reports.run(full_parse=True, filter_keys=True)
+    Reports.run(full_parse=True, filter_keys=False)
     # cProfile.run("Reports.run(full_parse=True)")

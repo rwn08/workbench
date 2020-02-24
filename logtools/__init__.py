@@ -1,4 +1,4 @@
-#!/user/bin/env python3
+#!/usr/bin/python
 
 #  Sky Logtools 2020.
 #
@@ -19,6 +19,9 @@ log_pa = None
 log_master = None
 
 def load_logs():
+    """
+    When used interactively, loads the standard logs into the global variables.
+    """
     global log_pa, log_mw, log_master
 
     log_pa = LogFilePa()

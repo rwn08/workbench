@@ -1,4 +1,4 @@
-#!/user/bin/env python3
+#!/usr/bin/python
 
 #  Sky Logtools 2020.
 #

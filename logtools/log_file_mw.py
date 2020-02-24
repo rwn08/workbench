@@ -1,4 +1,4 @@
-#!/user/bin/env python3
+#!/usr/bin/python
 
 #  Sky Logtools 2020.
 #
@@ -292,6 +292,10 @@ class LogFileMw(LogFile):
                 file_path = "LOG.real"
 
         super(LogFileMw, self).__init__(file_path, LogType.mw, full_parse)
+
+        # Fail gracefully if the file doesn't exist
+        if not os.path.exists(file_path):
+            return
 
         with open(file_path) as file:
             lines = file.readlines()
