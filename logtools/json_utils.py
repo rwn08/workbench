@@ -7,6 +7,8 @@
 """
 Misc functions for dealing with JSON objects (trees of lists/dictionaries)
 """
+from logtools.string_utils import *
+
 
 def get_json_node(json_node, path):
     """
@@ -30,7 +32,7 @@ def get_json_node(json_node, path):
                     break
             else:
                 break
-        elif isinstance(p_element, str):
+        elif is_string_type(p_element):
             cur_node = cur_node.get(p_element)
             if cur_node is None:
                 break

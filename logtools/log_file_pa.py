@@ -10,13 +10,14 @@ TODO: Doc
 import json
 import os
 
-#import log_file
+# import log_file
 
 from logtools import LogEntry, LogFile, LogType, EntrySource
 from logtools.json_utils import *
 from logtools.index import *
 from logtools.log_entry import ParseLevel
 from logtools.log_time import convert_ms_time
+from logtools.string_utils import is_string_type
 
 
 class LogEntryPa(LogEntry):
@@ -31,7 +32,7 @@ class LogEntryPa(LogEntry):
         """
         init
         """
-        super().__init__(raw, parent_log)
+        super(LogEntryPa, self).__init__(raw, parent_log, full_parse=True)
         self.source = EntrySource.user
 
     def is_user_input(self):
@@ -45,7 +46,6 @@ class LogEntryPa(LogEntry):
             return True
 
         return False
-
 
     def key_hack(self):
         """
@@ -96,7 +96,7 @@ class LogEntryPa(LogEntry):
 
     def __parse_time__(self):
         """
-        TODO: Doc
+        The implementation of the super parse time.
         """
         evt0 = get_json_node(self.raw, ["eventLog", 0])
 
@@ -117,22 +117,21 @@ class LogEntryPa(LogEntry):
     # You can fail fast without flagging failed ANY non-full status sets fail
     def __parse_full__(self):
         """
-        TODO: Doc
+        The implementation of the super parse full.
         """
         evt0 = get_json_node(self.raw, ["eventLog", 0])
-
         # Events
         if evt0 is not None:
 
             for key, value in evt0.items():
                 if key not in LogEntryPa.filter_event_children:
-                    if type(value) is str:
+                    if is_string_type(value):
                         self.items[key] = value
                     elif type(value) is dict:
                         # Add 1st gen children in the form of
                         # parent_child : value
                         for sub_key, sub_value in value.items():
-                            if type(sub_value) is str:
+                            if is_string_type(sub_value):
                                 self.items[key + "_" + sub_key] = sub_value
         # Translate action_id
         action_id = self.items.get("action_id")
@@ -142,28 +141,27 @@ class LogEntryPa(LogEntry):
                 self.items["evt"] = translated
         self.parse_level = ParseLevel.full
 
-
     def __order_items__(self):
         """
-        TODO: Doc
+        A list of items to put at the front of the serialisation (to make it more readable)
         """
         return ["action_id", "evt"]
 
 
 class LogFilePa(LogFile):
     """
-    TODO: Doc
+    The PA0 log is concatenation of JSON objects, each represents an event from the EPG.
     """
 
     @staticmethod
     def convert_to_json(raw):
         """
-        TODO: Doc
+        Converts the raw file (which is NOT [quite] JSON) to a well formed JSON object (array of events).
+        Just top and tail the content with array brackets [] and replace }{ with }, { to delimit objects.
         """
         text = ("[" + raw + "]").replace("}{", "}, {")
         # print(text)
         return json.loads(text)
-
 
     def parse_js_event(self, event):
         """
@@ -171,14 +169,16 @@ class LogFilePa(LogFile):
         """
         pass
 
-
     def load_index(self):
         """
         TODO: Doc
         """
+        dir_path = os.path.dirname(__file__)
+        print("------>" + dir_path)
+        index_path = os.path.join(dir_path, "PA0_ids.txt")
 
         self.index = Index()
-        self.index.load("PA0_ids.txt")
+        self.index.load(index_path)
         # self.index.dump()
 
     def translate_action_id(self, action_id):
@@ -200,11 +200,10 @@ class LogFilePa(LogFile):
             file_path = "PA0.LOG"
 
         print("PA init " + file_path)
-        super().__init__(file_path, LogType.pa)
+        super(LogFilePa, self).__init__(file_path, LogType.pa, True)
 
         self.index = None
         self.load_index()
-
 
         with open(file_path) as file:
             raw = file.read()
@@ -214,7 +213,6 @@ class LogFilePa(LogFile):
             # print(json.dumps(js, indent=4, sort_keys=False))
 
             # json.print()
-            # pa_log = LogFile()
 
             # Record a last known time, so we can tag non-timestamped entries
             self.reset_to_epoch()
@@ -226,10 +224,8 @@ class LogFilePa(LogFile):
                 item = LogEntryPa(json_event, self)
                 self.items.append(item)
 
-
                 # Consts =======
                 self.update_consts("Source", json_event.get("source"))
-
 
                 evt0 = get_json_node(json_event, ["eventLog", 0])
 
@@ -239,24 +235,21 @@ class LogFilePa(LogFile):
                     self.update_consts("System info", get_json_node(evt0, ["action", "systemInfo"]))
                     self.update_consts("Remote", get_json_node(evt0, ["trigger", "remote"]))
 
-
-                    #print("Key " + key)
+                    # print("Key " + key)
 
             # END - for node in json.
 
+        # Test code
+        # keys_dict = self.evaluate_keys()
 
-        keys_dict = self.evaluate_keys()
+        # print("Keys")
+        # print(keys_dict)
 
-        print("Keys")
-        print(keys_dict)
-
-        values_dict = self.evaluate_values("ref_id")
-        print("Values ref_id")
-        print(values_dict)
-
+        # values_dict = self.evaluate_values("ref_id")
+        # print("Values ref_id")
+        # print(values_dict)
+        # END -- test code
 
 
 if __name__ == "__main__":
-    print(f"Working Dir: {os.getcwd()}")
-
-
+    print("Working Dir: " + os.getcwd())

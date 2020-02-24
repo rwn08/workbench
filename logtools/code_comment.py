@@ -147,7 +147,7 @@ def line_count_project():
     for file in glob.glob("*.py"):
         line_count += file_line_count(file)
 
-    print(f"Totel lines {line_count}")
+    print(f"Total lines {line_count}")
 
 
 if __name__ == "__main__":

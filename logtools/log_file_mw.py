@@ -22,7 +22,7 @@ class LogEntryMw(LogEntry):
         """
         init
         """
-        super().__init__(raw, parent_log, full_parse)
+        super(LogEntryMw, self).__init__(raw, parent_log, full_parse)
 
     def as_mw(self):
         """
@@ -224,7 +224,7 @@ class LogEntryMw(LogEntry):
                 result = utc + datetime.timedelta(0, 0, usecs)
                 # print("Time: " + time + ">", result.timestamp(), ">", usecs)
             except BaseException as err:
-                print(f"get_date_microsecond_time {err}")
+                print("get_date_microsecond_time " + str(err))
         else:
             # print(f"get_date_microsecond_time failed usec sanity check {line}")
             pass
@@ -266,7 +266,8 @@ class LogEntryMw(LogEntry):
                 result = datetime.datetime(year=yr, month=mon, day=day, hour=hr, minute=mnt, second=sec, microsecond=usecs)
                 # print("Time: " + time + ">", result.timestamp(), ">", usecs)
             except BaseException as err:
-                print(f"get_date_microsecond_time {err}")
+                pass
+                # print("get_date_microsecond_time " + str(err))
         else:
             # print(f"get_date_microsecond_time failed usec sanity check {line}")
             pass
@@ -290,7 +291,7 @@ class LogFileMw(LogFile):
             if not os.path.exists(file_path):
                 file_path = "LOG.real"
 
-        super().__init__(file_path, LogType.mw, full_parse)
+        super(LogFileMw, self).__init__(file_path, LogType.mw, full_parse)
 
         with open(file_path) as file:
             lines = file.readlines()
@@ -319,7 +320,7 @@ class LogFileMw(LogFile):
 
                 count += 1
                 if count % 100000 == 0:
-                    print(F"MW parse count {count}")
+                    print("MW parse count " + str(count))
 
 
 

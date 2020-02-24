@@ -52,7 +52,7 @@ class ParseLevel(IntEnum):
     failed = 3
 
 
-class LogEntry:
+class LogEntry(object):
     """
     An entry in a log file (often a single line).
     Has built-in support for a timestamp, entrytype, sourcetype

@@ -121,3 +121,18 @@ def count_space_units(source, pos=0, tab=4):
             result += tab
 
     return result
+
+
+def is_string_type(text):
+    """
+    Python 2.7 - could need basestring
+    Python 3 version only requires: isinstance(text, str):
+
+
+    :param text:
+    :return:
+    """
+    result = False
+    if isinstance(text, str) or isinstance(text, basestring):
+        result = True
+    return result

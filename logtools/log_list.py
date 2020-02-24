@@ -39,7 +39,7 @@ def save_list(filter_txt_file, filter_array):
         file.write("\n".join(filter_array))
 
         lines = len(filter_array)
-        print(f"File written {filter_txt_file}, lines: {lines}")
+        print("File written " + filter_txt_file + ", lines: " + str(lines))
 
 
 

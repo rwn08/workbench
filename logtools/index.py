@@ -86,6 +86,6 @@ class Index:
         Prints the index mostly for debugging
         """
         for name, idx in self.items.items():
-            print(f"{name} = {idx.value}")
+            print(name + " = " + idx.value)
             if len(idx.desc) > 0:
-                print(f"  {idx.desc}")
+                print("  " + idx.desc)

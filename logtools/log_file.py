@@ -24,7 +24,7 @@ class LogType(Enum):
     pa = 2
 
 
-class LogFile:
+class LogFile(object):
     """
     Base type for logs.
     """
@@ -40,6 +40,8 @@ class LogFile:
 
         self.last_known_utc = None
         self.full_parse = full_parse
+        print(file_path + "...")
+        print(self.full_parse)
 
     def reset_to_epoch(self):
         """
@@ -69,10 +71,10 @@ class LogFile:
         """
         Review: Print a summary of a log file.
         """
-        print(f"File {self.file_path}")
-        print(f"  Items {len(self.items)}")
-        print(f"  Const items {self.constItems}")
-        print(f"{self.consts_to_string()}")
+        print("File " + self.file_path)
+        #print(f"  Items {len(self.items)}")
+        #print(f"  Const items {self.constItems}")
+        #print(f"{self.consts_to_string()}")
 
     def find_insert_index(self, utc, start_min_index=0):
         """
@@ -152,9 +154,9 @@ class LogFile:
             insert_index = result.find_insert_index(item.datetime, insert_index)
             result.items.insert(insert_index, item)
 
-        print(f"Merge source: {len(source.items)}")
-        print(f"Merge merge: {len(merge.items)}")
-        print(f"Merge results: {len(result.items)}")
+        # print("Merge source: " + str(len(source.items)))
+        # print("Merge merge: " + str(len(merge.items)))
+        # print("Merge results: " + str(len(result.items)))
 
         return result
 
@@ -164,7 +166,7 @@ class LogFile:
         """
         for item in self.items:
             if isinstance(item, LogEntry):
-                print(f"Item: {item.datetime}")
+                print("Item: " + str(item.datetime))
 
     def full_parse(self):
         """
@@ -174,7 +176,6 @@ class LogFile:
         """
         for item in self.items:
             # All items SHOULD be LogEntry
-            # if isinstance(item, LogEntry):
             item.parse_full()
 
     def mask_items_key_value(self, key, value=None, mask=True):
@@ -184,7 +185,6 @@ class LogFile:
         """
         for item in self.items:
             # All items SHOULD be LogEntry
-            # if isinstance(item, LogEntry):
             found_value = item.items.get(key)
             if found_value:
                 if value is None:
@@ -199,7 +199,6 @@ class LogFile:
         """
         for item in self.items:
             # All items SHOULD be LogEntry
-            # if isinstance(item, LogEntry):
             found_value = item.items.get(key)
             if found_value:
                 if value is None:
@@ -257,7 +256,7 @@ class LogFile:
             result += section
             result += "\n"
             for key, value in items_dic.items():
-                result += f"    {key} : {value}\n"
+                result += "    " + key + " : " + str(value) + "\n"
         # It appears that \n in the string is sufficient (on PC) to produce \r\n in final file.
         return result
 
