@@ -55,7 +55,7 @@ class Reports:
         Current implementation loads the MW and PA0 logs and merges them.
         """
         current_dir = os.getcwd()
-        print("Run Reports...")
+        print("Run Reports..." + str(full_parse))
         print("Working Dir: " + current_dir)
 
         # Prepare the paths
@@ -84,18 +84,13 @@ class Reports:
         LogEntryPa.filter_keys = filter_keys
         log_merged.export_as_mw(output_path_merged)
 
+        Reports.write_consts(log_pa, output_folder)
+
         if full_parse:
             # HTML output formats
             output_path_html_merged = os.path.join(output_folder, "mw_log.html")
             log_merged.export_as_html(output_path_html_merged)
 
-            # Consts
-            consts_text = log_pa.consts_to_string()
-
-            output_path_consts = os.path.join(output_folder, "mw_consts.txt")
-
-            with open(output_path_consts, mode="w") as file:
-                file.write(consts_text)
 
             # Test filter by items that have a trigger ID
             # test_events = log_merged.subset("trigger_id")
@@ -107,6 +102,19 @@ class Reports:
             coverage = Reports.serialise_coverage_log(log_merged)
             with open(output_path_coverage, mode="w") as file:
                 file.writelines(coverage)
+
+    @staticmethod
+    def write_consts(log_pa, output_folder):
+        """
+        Write out the consts identified in the PA0 log.
+        :param log_pa:
+        :param output_folder:
+        """
+        # Consts
+        consts_text = log_pa.consts_to_string()
+        output_path_consts = os.path.join(output_folder, "mw_consts.txt")
+        with open(output_path_consts, mode="w") as file:
+            file.write(consts_text)
 
     @staticmethod
     def serialise_coverage_log(log_merged):
@@ -157,5 +165,6 @@ class Reports:
 
 
 if __name__ == "__main__":
+    print("Reports.run as __main__")
     Reports.run(full_parse=True, filter_keys=False)
     # cProfile.run("Reports.run(full_parse=True)")

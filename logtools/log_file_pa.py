@@ -10,7 +10,7 @@ The PA0 file.
 import json
 import os
 
-# import log_file
+#import log_file
 
 from logtools import LogEntry, LogFile, LogType, EntrySource
 from logtools.json_utils import *
@@ -233,7 +233,7 @@ class LogFilePa(LogFile):
                     self.update_consts("System info", get_json_node(evt0, ["action", "systemInfo"]))
                     self.update_consts("Remote", get_json_node(evt0, ["trigger", "remote"]))
 
-                    # print("Key " + key)
+                    #print("Key " + key)
 
             # END - for node in json.
 

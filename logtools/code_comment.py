@@ -1,4 +1,4 @@
-#!/user/bin/env python3
+#!/usr/bin/python
 
 #  Sky Logtools 2020.
 #
@@ -25,7 +25,7 @@ def open_header(header_name):
     except BaseException as err:
         print(err)
         wd = os.getcwd()
-        print(f"Dir {wd}")
+        print("Dir " + wd)
 
     return header
 
@@ -38,7 +38,7 @@ def format_file(filename, header_text=None):
         Creates a backup (.bak) file of the original unmodified file
         Writes the modified source file
     """
-    print(f"File {filename}")
+    print("File " + filename)
 
     if not header_text:
         header_text = open_header("_header.txt")
@@ -92,7 +92,7 @@ def format_file(filename, header_text=None):
                 for indent in indents:
                     if stripped.startswith(indent):
                         leading_spaces = count_space_units(line) + 4
-                        print(f"Found {indent}")
+                        # print("Found " + indent)
                         state = 1
                         flush_line = True
                         break
@@ -112,7 +112,7 @@ def format_file(filename, header_text=None):
 
         # Rename original + write updated file
         if file_changed:
-            print(f"File modified {filename}")
+            print("*** File modified " + filename)
             # filename_out = os.path.join(filename, ".txt")
             filename_out = filename + ".bak"
 
@@ -125,7 +125,7 @@ def format_file(filename, header_text=None):
             file.writelines(result)
             file.truncate()
         else:
-            print(f"File not modified {filename}")
+            print("File not modified " + filename)
 
 
 def file_line_count(fname):
@@ -147,11 +147,11 @@ def line_count_project():
     for file in glob.glob("*.py"):
         line_count += file_line_count(file)
 
-    print(f"Total lines {line_count}")
+    print("Total lines " + str(line_count))
 
 
 if __name__ == "__main__":
-    print(f"Pwd: {os.getcwd()}")
+    # print("Pwd: " + os.getcwd())
 
     if len(sys.argv) < 2:
         print("Apply python header")
@@ -167,7 +167,7 @@ if __name__ == "__main__":
     output_text = ""
 
     for arg in sys.argv:
-        print(f"arg={arg}")
+        # print("arg=" + arg)
         if arg is not sys.argv[0]:
 
             if arg.find("*") == -1:
