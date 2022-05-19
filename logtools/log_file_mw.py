@@ -5,7 +5,7 @@
 #  Richard Wakelin
 
 """
-Middleware log file
+Sky Q Middleware log file
 """
 import datetime
 

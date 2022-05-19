@@ -105,6 +105,7 @@ def count_space_units(source, pos=0, tab=4):
     Provides a white-space count in "units" where " " = 1 and '/t' = tab (default 4)
     :param source:
     :param pos:
+    :param tab: Value of tab char
     :return:
     """
 
@@ -126,13 +127,14 @@ def count_space_units(source, pos=0, tab=4):
 def is_string_type(text):
     """
     Python 2.7 - could need basestring
-    Python 3 version only requires: isinstance(text, str):
+        if isinstance(text, str) or isinstance(text, basestring):
 
+    Python 3 version only requires: isinstance(text, str):
+        if isinstance(text, str):
 
     :param text:
     :return:
     """
-    result = False
-    if isinstance(text, str) or isinstance(text, basestring):
-        result = True
-    return result
+    if isinstance(text, str):
+        return True
+    return False

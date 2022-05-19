@@ -24,7 +24,7 @@ def convert_ms_time(time_ms_txt):
                 # print("ms: ", time_ms)
 
                 result = datetime.datetime.utcfromtimestamp(time_ms // 1000).replace(
-                microsecond=time_ms % 1000 * 1000)
+                    microsecond=time_ms % 1000 * 1000)
                 # print("Datetime: ", result)
         except BaseException as err:
             print(err)

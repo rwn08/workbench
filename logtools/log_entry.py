@@ -9,6 +9,7 @@ Represents a single entry in a log file (often a single line).
 """
 from enum import Enum
 from enum import IntEnum
+import math
 
 
 class EntrySource(IntEnum):
@@ -37,6 +38,9 @@ class EntryType(IntEnum):
     info = 9
     mil = 10
     fatal = 11
+    debug = 12
+    trace = 13
+    priority = 14
     # State changes in this list?
 
 
@@ -74,7 +78,8 @@ class LogEntry(object):
         self.is_canonical = False
 
         # TODO: May want a more sophisticated (bitwise?) mask
-        self.masked = False
+        self.masked = False  # True = hide
+        self.highlight = 0  # As with masks, needs review, for now 0-10 diff highlight levels
 
         self.parse_time()
 
@@ -182,5 +187,11 @@ class LogEntry(object):
         Print nicely for debug.
         """
         return self.as_mw()
+
+    def set_highlight(self, highlight=10, absolute=True):
+        if absolute:
+            self.highlight = highlight
+        else:
+            self.highlight = math.max(self.highlight, highlight)
 
 

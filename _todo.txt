@@ -1,14 +1,12 @@
+TODO: Merge
+TODO: Import list of logs files (exclude)
+
+DONE: Spot gaps
+DONE: Highlights by module
+DONE: Time range
+
 TODO: Link to source in HTML output
-
-
-TODO: Write-up proposal
 TODO: Bring in-source comments up to spec
-
-
-TODO: Save formatted info RTF
-
-TODO: Calc the second off-set value to PA ms times
-
 
 
 File

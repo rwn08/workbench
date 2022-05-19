@@ -5,7 +5,7 @@
 #  Richard Wakelin
 
 """
-The PA0 file.
+The Sky Q PA0 file.
 """
 import json
 import os

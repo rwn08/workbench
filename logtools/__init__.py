@@ -11,12 +11,14 @@ from logtools.log_file import *
 
 from logtools.log_file_pa import *
 from logtools.log_file_mw import *
+from logtools.log_file_cherry import *
 from logtools.run_reports import *
 from logtools.log_list import *
 
 log_mw = None
 log_pa = None
 log_master = None
+
 
 def load_logs():
     """
@@ -27,5 +29,6 @@ def load_logs():
     log_pa = LogFilePa()
     log_mw = LogFileMw(full_parse=True)
     log_master = log_mw.merge(log_pa)
+
 
 print("Welcome to Sky log tools")

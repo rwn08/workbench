@@ -16,15 +16,16 @@ from logtools.log_entry import LogEntry, EntrySource, EntryType
 
 class LogType(Enum):
     """
-    The type of a log - may need deprecation as isinstance check would be guaranteed to be accurate and scale
-    with additional types.
+    The type of a log - may need deprecation as isinstance check would be guaranteed to be accurate
+    and scale with additional types.
     """
     unknown = 0
     mw = 1
     pa = 2
+    cherry = 3
 
 
-class LogFile(object):
+class LogFile:
     """
     Base type for logs.
     """
@@ -34,28 +35,31 @@ class LogFile(object):
         """
         self.items = []
         self.file_path = file_path
-        self.constItems = dict()
+        self.constItems = {}
         self.log_type = log_type
         self.poor_formatted_items = []
 
         self.last_known_utc = None
         self.full_parse = full_parse
+        self.earliest_time = None
+        self.latest_time = None
 
     def reset_to_epoch(self):
         """
-        Set the last known UTC time to be the standard UNIX epoch. This should be reset when parsing a new file.
+        Set the last known UTC time to be the standard UNIX epoch. This should be reset when
+        parsing a new file.
 
-        As logs tend to be incremental we can maintain a last-known UTC to apply an (approximate) time to
-        non-timestamped entries. This may need review, but ensuring each log entry has a timestamp simplifies the
-        process of merging logs.
+        As logs tend to be incremental we can maintain a last-known UTC to apply an (approximate)
+        time to non-timestamped entries. This may need review, but ensuring each log entry has a
+        timestamp simplifies the process of merging logs.
         """
         self.last_known_utc = datetime.datetime(1970, 1, 1)
 
     def update_utc_sequence(self, utc):
         """
-        Takes a UTC (or None) as the next (chronological) event in a log. If the UTC is present we update the file's
-        "last_known_utc". If it is None we return the last known - with the intention that calling-code will
-        timestamp the event with the last known UTC.
+        Takes a UTC (or None) as the next (chronological) event in a log. If the UTC is present we
+        update the file's "last_known_utc". If it is None we return the last known - with the
+        intention that calling-code will timestamp the event with the last known UTC.
         :param utc:
         :return:
         """
@@ -70,9 +74,29 @@ class LogFile(object):
         Review: Print a summary of a log file.
         """
         print("File " + self.file_path)
-        #print(f"  Items {len(self.items)}")
-        #print(f"  Const items {self.constItems}")
-        #print(f"{self.consts_to_string()}")
+        print(f"  Items {len(self.items)}")
+        # print(f"  Const items {self.constItems}")
+        # print(f"{self.consts_to_string()}")
+        print("Time range")
+        print(f"  {self.earliest_time}")
+        print(f"  {self.latest_time}")
+        print(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
+
+    def update_time_span(self):
+        self.earliest_time = None
+        self.latest_time = None
+
+        for item in self.items:
+            if item.datetime is not None:
+                if item.datetime.year > 2000:
+                    self.earliest_time = item.datetime
+                    break
+
+        for item in reversed(self.items):
+            if item.datetime is not None:
+                if item.datetime.year > 2000:
+                    self.latest_time = item.datetime
+                    break
 
     def find_insert_index(self, utc, start_min_index=0):
         """
@@ -132,7 +156,7 @@ class LogFile(object):
         if __name__ == "__main__":
             print("Merging...")
 
-        # Dummy name
+        # FIXME: Dummy name
         result = LogFile("Merge")
 
         # Make "source" the longest list and "merge" the other one
@@ -168,8 +192,8 @@ class LogFile(object):
 
     def full_parse(self):
         """
-        Loops through all log entries and ensures that they have been fully parsed (in the even that lazy paring has
-        been used, so full parsing has been postponed).
+        Loops through all log entries and ensures that they have been fully parsed (in the even
+        that lazy paring has been used, so full parsing has been postponed).
         :return:
         """
         for item in self.items:
@@ -178,7 +202,8 @@ class LogFile(object):
 
     def mask_items_key_value(self, key, value=None, mask=True):
         """
-        Loops through all log entries and masks (on or off) if key is present and has value (None == *)
+        Loops through all log entries and masks (on or off) if key is present and has value
+        (None == *)
         :return:
         """
         for item in self.items:
@@ -192,7 +217,8 @@ class LogFile(object):
 
     def mask_items_key_value_contains(self, key, value=None, mask=True):
         """
-        Loops through all log entries and masks (on or off) if key is present and value contains (None == *)
+        Loops through all log entries and masks (on or off) if key is present and value contains
+        (None == *)
         :return:
         """
         for item in self.items:
@@ -221,6 +247,31 @@ class LogFile(object):
         for item in self.items:
             item.masked = mask
 
+    def highlight_items_by_type(self, entry_type, highlight=10, absolute=True):
+        """
+        Loops through all log entries and highlights if type matches
+        :return:
+        """
+        for item in self.items:
+            if item.entry_type == entry_type:
+                item.set_highlight(highlight, absolute)
+
+    def highlight_items_key_value(self, key, value=None, highlight=10, absolute=True):
+        """
+        Loops through all log entries and masks (on or off) if key is present and has value
+        (None == *)
+        :return:
+        """
+        for item in self.items:
+            # All items SHOULD be LogEntry
+            found_value = item.items.get(key)
+            if found_value:
+                if value is None:
+                    item.set_highlight(highlight, absolute)
+                elif found_value == value:
+                    item.set_highlight(highlight, absolute)
+
+
     def update_consts(self, name, dict_vals):
         """
         Consts are named-dictionaries of dictionaries. E.g.
@@ -231,14 +282,14 @@ class LogFile(object):
             speed: 600
             max: 2Gb
 
-        update_consts therefore ensures there is a dictionary entry for "name" and updates the dictionary
-        associated with name.
+        update_consts therefore ensures there is a dictionary entry for "name" and updates the
+        dictionary associated with name.
         """
         if dict_vals is not None:
             # Ensure the "section" of the consts dictionary is created
             name_dict = self.constItems.get(name)
             if name_dict is None:
-                name_dict = dict()
+                name_dict = {}
                 self.constItems[name] = name_dict
 
             # Update items
@@ -246,7 +297,8 @@ class LogFile(object):
 
     def consts_to_string(self):
         """
-        Consts is a dictionary with each item (section) being a dictionary. In other words a (2 tier tree).
+        Consts is a dictionary with each item (section) being a dictionary. In other words a
+        (2 tier tree).
         """
         result = str()
 
@@ -295,8 +347,8 @@ class LogFile(object):
             Panic: 2
             Relax: 1
 
-        :returns dictionary where keys are the values found under the given key, the value is the count of how
-        often the value occurs.
+        :returns dictionary where keys are the values found under the given key, the value is the
+        count of how often the value occurs.
 
         """
         values_dict = {}
@@ -342,9 +394,12 @@ p.gold     {color: gold;}
 
 .hi     {background-color: gold;}
 
-p.red     {color: red;}
-p.red     {color: red;}
-p.red     {color: red;}
+p.hi1      {background-color: gold;}
+p.gap      {background-color: DarkGrey;}
+
+p.black     {color: black;}
+p.dark     {color: DarkGrey;}
+p.magenta     {color: magenta;}
 
 p.green     {color: green;}
 p.blue     {color: blue;}
@@ -370,16 +425,26 @@ p.grey     {color: grey;}
         """
         return None
 
-    def serialize_as_html(self):
+    def serialize_as_html(self, gap_interval=None):
         """
         Serialize as HTML
         """
         result = [self.html_doc_head()]
 
+        last_time = None
+
         for item in self.items:
 
             if item.masked:
                 continue
+
+            if gap_interval is not None:
+                if last_time is not None:
+                    interval = item.datetime - last_time
+                    if interval > gap_interval:
+                        result.append("<p class='gap'><br/></p>")
+
+            last_time = item.datetime
 
             item_class = ""
 
@@ -399,7 +464,13 @@ p.grey     {color: grey;}
             elif item.entry_type == EntryType.fatal:
                 item_class = "hi red"
             elif item.entry_type == EntryType.info:
-                item_class += " orange"
+                item_class += " blue"
+            elif item.entry_type == EntryType.debug:
+                item_class += " black"
+            elif item.entry_type == EntryType.trace:
+                item_class += " dark"
+            elif item.entry_type == EntryType.priority:
+                item_class += " magenta"
             elif item.entry_type == EntryType.kern_error:
                 item_class += " red"
             elif item.entry_type == EntryType.kern_alert:
@@ -412,6 +483,9 @@ p.grey     {color: grey;}
                 item_class += " orange"
             elif item.entry_type == EntryType.kern_notice:
                 item_class += " orange"
+
+            if item.highlight > 0:
+                item_class += " hi1"
 
             # Expand the text string
             if len(item_class) > 0:
@@ -445,11 +519,11 @@ p.grey     {color: grey;}
 
         return ''.join(result)
 
-    def export_as_html(self, file_path):
+    def export_as_html(self, file_path, gap_interval=None):
         """
         Serialize and save
         """
-        text = self.serialize_as_html()
+        text = self.serialize_as_html(gap_interval)
 
         with open(file_path, mode="w") as file:
             file.write(text)

@@ -23,7 +23,7 @@ def print_evaluate(evaluate, title=None, threshold=0):
 
 def serialse_evaluate(evaluate, title=None, threshold=0):
     """
-    Create a printable evalution of an item.
+    Create a printable evaluation of an item.
     """
     result = []
 

@@ -42,7 +42,6 @@ def save_list(filter_txt_file, filter_array):
         print("File written " + filter_txt_file + ", lines: " + str(lines))
 
 
-
 def dump_list(lst):
     """
     Prints a list for debug purposes.
