@@ -11,6 +11,8 @@ from enum import Enum
 from enum import IntEnum
 import math
 
+from logtools.string_utils import blank_numbers
+
 
 class EntrySource(IntEnum):
     """
@@ -65,7 +67,8 @@ class LogEntry(object):
         """
         Constructor
         """
-        self.raw = raw
+        self.raw = raw  # The full text of the line
+        self.pattern = None  # The body of the line with numbers '#' blanked (allowing comparisons)
         self.datetime = None
         self.parent = parent_log
         self.log_type = parent_log.log_type
@@ -89,10 +92,21 @@ class LogEntry(object):
 
     def as_mw(self):
         """
-        Return a representation of the entry suitable for middleware logs.
-        Subclasses *SHOULD* override this.
+        Serialize as MV format (which is raw unless overridden)
         """
-        return "-- None --"
+        if self.masked:
+            return ""
+
+        return self.raw
+
+    def as_pattern(self):
+        """
+        Serialize as pattern format
+        """
+        if self.masked:
+            return ""
+
+        return self.get_pattern()
 
     def as_items(self):
         """
@@ -194,4 +208,25 @@ class LogEntry(object):
         else:
             self.highlight = math.max(self.highlight, highlight)
 
+    def parse_pattern(self):
+        """
+        A version of the raw text with the digits blanked. This allows lines to be compared
+        ignoring timestamp and other numerics that may be run-time data driven.
 
+        This is a rough-cut - it doesn't deal with hex and doesn't do anything about the number of
+        digits.
+        e.g.
+        x=10 : x=99 both become x=## so match
+        x=10 : x=180 become x=## : x=### so DON'T match
+        """
+        if self.pattern is None:
+            self.pattern = blank_numbers(self.raw)
+
+    def get_pattern(self):
+        """
+        Returns the 'pattern' - Lazily parsing it if needed.
+        """
+        if self.pattern is None:
+            self.parse_pattern()
+
+        return self.pattern

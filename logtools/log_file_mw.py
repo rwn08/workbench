@@ -24,15 +24,6 @@ class LogEntryMw(LogEntry):
         """
         super(LogEntryMw, self).__init__(raw, parent_log, full_parse)
 
-    def as_mw(self):
-        """
-        Serialize as MV format (which is raw)
-        """
-        if self.masked:
-            return ""
-
-        return self.raw
-
     def __parse_time__(self):
         """
         Implementation of the time parsing function

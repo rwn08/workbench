@@ -9,9 +9,29 @@ Base type for log files. This should be sub-classed to perform any custom parsin
 """
 
 import datetime
+import html
 from enum import Enum
 
 from logtools.log_entry import LogEntry, EntrySource, EntryType
+
+
+class TimeRange:
+    """
+    TODO: refactor to it's own file
+    """
+
+    def __init__(self, dt: datetime, delta=None):
+        self.dt1 = dt
+        self.dt2 = None
+        if delta is not None:
+            self.dt2 = dt + delta
+
+    def in_range(self, dt: datetime):
+        if self.dt1 > dt:
+            return False
+        if self.dt2 < dt:
+            return False
+        return True
 
 
 class LogType(Enum):
@@ -29,6 +49,7 @@ class LogFile:
     """
     Base type for logs.
     """
+
     def __init__(self, file_path, log_type=LogType.unknown, full_parse=True):
         """
         init
@@ -69,7 +90,7 @@ class LogFile:
             self.last_known_utc = utc
         return utc
 
-    def summary(self):
+    def summary(self, deep=True):
         """
         Review: Print a summary of a log file.
         """
@@ -80,6 +101,10 @@ class LogFile:
         print("Time range")
         print(f"  {self.earliest_time}")
         print(f"  {self.latest_time}")
+        print(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
+        if deep:
+            for line in self.poor_formatted_items:
+                print(line)
         print(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
 
     def update_time_span(self):
@@ -168,6 +193,7 @@ class LogFile:
             merge = self
 
         result.items.extend(source.items)
+        result.poor_formatted_items.extend(source.poor_formatted_items)
 
         # Now add in the "merge" items
         insert_index = 0
@@ -175,6 +201,9 @@ class LogFile:
         for item in merge.items:
             insert_index = result.find_insert_index(item.datetime, insert_index)
             result.items.insert(insert_index, item)
+
+        for poor in merge.poor_formatted_items:
+            result.poor_formatted_items.append(poor)
 
         # print("Merge source: " + str(len(source.items)))
         # print("Merge merge: " + str(len(merge.items)))
@@ -192,7 +221,7 @@ class LogFile:
 
     def full_parse(self):
         """
-        Loops through all log entries and ensures that they have been fully parsed (in the even
+        Loops through all log entries and ensures that they have been fully parsed (in the event
         that lazy paring has been used, so full parsing has been postponed).
         :return:
         """
@@ -239,12 +268,32 @@ class LogFile:
             if item.entry_type == entry_type:
                 item.masked = mask
 
+    def unmask_all_items(self):
+        self.mask_all_items(False)
+
     def mask_all_items(self, mask=True):
         """
         Loops through all log entries and masks (on or off)
         :return:
         """
         for item in self.items:
+            item.masked = mask
+
+    def mask_items_by_time(self, time_range: TimeRange):
+        """
+        Loops through all log entries and masks items outside the time_range
+        :return:
+        """
+        # Ignore log items until we know a timestamp
+        last_known_time = None
+        mask = True
+        for item in self.items:
+            if item.datetime is not None:
+                last_known_time = item.datetime
+
+            if last_known_time is not None:
+                mask = not time_range.in_range(item.datetime)
+
             item.masked = mask
 
     def highlight_items_by_type(self, entry_type, highlight=10, absolute=True):
@@ -270,7 +319,6 @@ class LogFile:
                     item.set_highlight(highlight, absolute)
                 elif found_value == value:
                     item.set_highlight(highlight, absolute)
-
 
     def update_consts(self, name, dict_vals):
         """
@@ -324,6 +372,27 @@ class LogFile:
 
         with open(file_path, mode="w") as file:
             file.write(text)
+
+    def serialize_as_pattern(self):
+        """
+        Creates a string of all items in the file (in pattern format)
+        """
+        return ''.join([item.as_pattern() for item in self.items])
+
+    def export_as_pattern(self, file_path):
+        """
+        Serialise and save in pattern format
+        """
+        text = self.serialize_as_pattern()
+
+        with open(file_path, mode="w") as file:
+            file.write(text)
+
+    def to_pattern_set(self):
+        result = set()
+        for item in self.items:
+            result.add(item.as_pattern())
+        return result
 
     def evaluate_keys(self):
         """
@@ -492,7 +561,7 @@ p.grey     {color: grey;}
                 item_class = ' class="' + item_class + '"'
 
             result.append("<p" + item_class + ">")
-            result.append(item.as_mw())
+            result.append(html.escape(item.as_mw()))
 
             file = item.items.get("M")
             if file:

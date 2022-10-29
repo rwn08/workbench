@@ -30,3 +30,13 @@ def convert_ms_time(time_ms_txt):
             print(err)
 
     return result
+
+
+def short_month_to_int(month):
+    """
+    "Jan" == 1 etc
+    https://stackoverflow.com/a/33300146
+    Raises ValueError on failure
+    """
+    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    return months.index(month) + 1

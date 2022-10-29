@@ -6,6 +6,7 @@
 """
 String functions
 """
+import string
 
 
 def is_at(source, target, pos):
@@ -138,3 +139,120 @@ def is_string_type(text):
     if isinstance(text, str):
         return True
     return False
+
+
+# Based on
+# https://stackoverflow.com/questions/29991917/indices-of-matching-parentheses-in-python
+def map_matching_delimiters(s, d1='[', d2=']'):
+    """
+    Note this gives a dictionary of all matched pairs.
+    It does NOT give you the first (outermost) pair.
+    Consider the input:
+        'Hello abc[de[][][]f]ghi'
+    """
+    result = {}
+    pstack = []
+
+    for i, c in enumerate(s):
+        if c == d1:
+            pstack.append(i)
+        elif c == d2:
+            if len(pstack) == 0:
+                raise IndexError("No matching closing parens at: " + str(i))
+            result[pstack.pop()] = i
+
+    if len(pstack) > 0:
+        raise IndexError("No match for opening parens at: " + str(pstack.pop()))
+
+    return result
+
+
+def first_matched_delimiters(s, d1='[', d2=']'):
+    """
+    Finds the first opening delimiter and the position of it's paired closing delimiter.
+    Returns [d1_index, d2_index]
+    """
+    result = []
+    pstack = []
+
+    for i, c in enumerate(s):
+        if c == d1:
+            pstack.append(i)
+        elif c == d2:
+            if len(pstack) == 0:
+                raise IndexError("No opening before closing parens at: " + str(i))
+            result.append([pstack.pop(), i])
+
+            # If we're found the match for the first d1 (open) then we're done.
+            if len(pstack) == 0:
+                break
+
+    if len(pstack) > 0:
+        raise IndexError("No match for opening parens at: " + str(pstack.pop()))
+
+    return result[-1]
+
+
+def extract_delimited(s, d1='[', d2=']'):
+    try:
+        indices = first_matched_delimiters(s, d1, d2)
+        if len(indices) == 0:
+            return None
+
+        return s[indices[0]+1: indices[1]]
+    except IndexError:
+        return None
+
+
+def blank_digits(s):
+    """
+    Just blanks decimal digits (see blank_numbers if you need hex)
+    """
+    result = ''
+
+    for c in s:
+        if c.isdecimal():
+            result += '#'
+        else:
+            result += c
+
+    return result
+
+
+def blank_numbers(s):
+    """
+    Replaces decimal digits with '#', also does HEX in 0xff format
+    """
+    result = ''
+
+    # 0 - text/decimals
+    # 1 - Possible hex ('0' previous)
+    # 2 - Hex
+    mode = 0
+
+    for c in s:
+        add_char = c
+
+        if c.isdecimal():
+            add_char = '#'
+            if c == '0':
+                if mode == 0:
+                    mode = 1
+            else:
+                if mode == 1:
+                    mode = 0
+        else:
+            if mode == 2:
+                if c in string.hexdigits:
+                    add_char = '#'
+                else:
+                    mode = 0
+            elif mode == 1:
+                if c == 'x' or c == 'X':
+                    mode = 2
+                else:
+                    mode = 0
+
+        result += add_char
+
+    return result

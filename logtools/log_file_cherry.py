@@ -9,11 +9,12 @@ Sky Cherry Middleware log file
 """
 import datetime
 import json
+import traceback
 from pprint import pprint
 
 from logtools import LogFile, LogType, LogEntry, os
 from logtools.log_entry import EntrySource, EntryType
-from logtools.string_utils import is_at, skip_whitespace
+from logtools.string_utils import is_at, skip_whitespace, extract_delimited
 import glob
 
 
@@ -27,15 +28,6 @@ class LogEntryCherry(LogEntry):
         init
         """
         super(LogEntryCherry, self).__init__(raw, parent_log, full_parse)
-
-    def as_mw(self):
-        """
-        Serialize as MV format (which is raw)
-        """
-        if self.masked:
-            return ""
-
-        return self.raw
 
     def __parse_time__(self):
         """
@@ -67,11 +59,21 @@ class LogEntryCherry(LogEntry):
             # tag end is the first " " after the start of the sub-type
             tag_end = self.raw.find("]", tag_start)
 
-            if tag_end != -1:
-                items = self.raw[tag_start:tag_end].split(',')
-                mod = items[0].partition("=")[2].strip()
-                level = items[1].partition("=")[2].strip()
+            bracket_term = extract_delimited(self.raw)
 
+            if bracket_term is not None:
+                items = bracket_term.split(',')
+
+                # TODO FIXME: Range checks
+                mod = 'unknown'
+                level = '?'
+                try:
+                    mod = items[0].partition("=")[2].strip()
+                    level = items[1].partition("=")[2].strip()
+                except:
+                    print(mod)
+                    print(level)
+                    pass
                 # UTC timestamp        module                 level     Free
                 # 220503-10:16:38.001 [mod=SystemServerTiming,lvl=DEBUG] StartAlarmManagerService took to complete: 2ms
 
@@ -180,35 +182,39 @@ class LogFileCherry(LogFile):
         if not os.path.exists(file_path):
             return
 
-        with open(file_path) as file:
-            lines = file.readlines()
+        try:
+            with open(file_path) as file:
+                lines = file.readlines()
 
-            # Record a last known time, so we can tag non-timestamped entries
-            self.reset_to_epoch()
-            utc = self.last_known_utc
-            count = 0
+                # Record a last known time, so we can tag non-timestamped entries
+                self.reset_to_epoch()
+                utc = self.last_known_utc
+                count = 0
 
-            for line in lines:
+                for line in lines:
 
-                # Create item and add to list
-                item = LogEntryCherry(line, self, full_parse)
-                self.items.append(item)
+                    # Create item and add to list
+                    item = LogEntryCherry(line, self, full_parse)
+                    self.items.append(item)
 
-                if item.is_canonical:
-                    # Get any known UTC and update the file's running UTC (this assumes events are sequential)
-                    utc = item.datetime
-                    # OR grab the last known UTC
-                    utc = self.update_utc_sequence(utc)
+                    if item.is_canonical:
+                        # Get any known UTC and update the file's running UTC (this assumes events are sequential)
+                        utc = item.datetime
+                        # OR grab the last known UTC
+                        utc = self.update_utc_sequence(utc)
 
-                else:
-                    self.poor_formatted_items.append(item)
+                    else:
+                        self.poor_formatted_items.append(item)
 
-                item.datetime = utc
+                    item.datetime = utc
 
-                count += 1
-                if count % 100000 == 0:
-                    print("Cherry parse count " + str(count))
-
+                    count += 1
+                    if count % 100000 == 0:
+                        print("Cherry parse count " + str(count))
+        except BaseException as err:
+            print("File open error: " + file_path)
+            print(err)
+            traceback.print_tb(err.__traceback__)
 
 if __name__ == "__main__":
     print("Cherry logs run as __main__")
@@ -216,7 +222,7 @@ if __name__ == "__main__":
 
 def combine_logs():
 
-    files = glob.glob("./logs/*.log")
+    files = glob.glob("./*.log")
 
     pprint(f"Files: {files}")
 
@@ -234,6 +240,10 @@ def combine_logs():
     master.highlight_items_key_value("module", 'CommandAndControlServer')
 
     master.update_time_span()
-    master.summary()
+    master.summary(deep=False)
     interval = datetime.timedelta(seconds=1)
-    master.export_as_html("log.html", interval)
+    master.export_as_html("log_cherry.html", interval)
+
+    return master
+
+

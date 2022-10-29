@@ -1,16 +1,21 @@
-TODO: Merge
+TODO: Blank numbers to include hex 0x
 TODO: Import list of logs files (exclude)
+TODO: Bring in-source comments up to spec
+TODO: Expand epoch times in lines with "time" or UTC e.g. 1666240801
 
 DONE: Spot gaps
 DONE: Highlights by module
 DONE: Time range
+DONE: Merge
 
+
+ON HOLD
 TODO: Link to source in HTML output
-TODO: Bring in-source comments up to spec
 
 
 File
     Events
     Const State
     Dynamic State
+
 
