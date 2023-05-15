@@ -30,7 +30,7 @@ def load_list(filter_txt_file):
 
 def save_list(filter_txt_file, filter_array):
     """
-    Saves a "list" as an array - skipping commented lines.
+    Saves a "list" as an array.
     """
 
     with open(filter_txt_file, mode="w") as file:

@@ -1,0 +1,157 @@
+import os
+import subprocess
+import sys
+
+
+def process_command_array(command_array, quiet=False):
+    """
+    Creates a new process
+    TODO: We MAY want a version of this which does NOT create a new process
+    """
+    output = subprocess.Popen(command_array, shell=False, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, universal_newlines=True)
+
+    result = output.stdout.readlines()
+    if not result:
+        error = output.stderr.readlines()
+        if len(error) > 0:
+            # print(sys.stderr, "ERROR: %s" % error)
+            print("ERROR:")
+            print("".join(error))
+    else:
+        # print(result)
+        if not quiet:
+            print("".join(result))
+
+    return result
+
+
+def check_on_vpn():
+    """
+    Simple (crude) check to see if we're inside the Sky VPN.
+
+    Assumes a successful ping response contains "bytes from"...
+    Don't know if this is portable - ONLY tested on Mac.
+    Mac example:
+        64 bytes from 10.72.49.71: icmp_seq=0 ttl=60 time=33.482 ms
+    All failures default to concluding NOT on VPN - could be a source of false -'ves.
+    """
+    # TODO: Consider changing to our.intranet.sky
+    command_array = ['ping', '-c', '1', 'wiki.at.sky']
+    response = process_command_array(command_array, quiet=True)
+    result = False
+    for line in response:
+        if line.find("bytes from") > -1:
+            result = True
+            break
+
+    return result
+
+
+class LlamaDevice:
+    def __init__(self, ip=None, vpn_check=True):
+        env_llama_ip = os.environ.get('LLAMA_IP')
+
+        if ip is None:
+            ip = env_llama_ip
+
+        if ip is None:
+            print("No IP parameter and no LLAMA_IP environment variable")
+            ip = "192.168.1.15"
+
+        print("IP=" + ip)
+
+        self.ip = ip
+
+        if vpn_check:
+            result = check_on_vpn()
+            if result:
+                print("*** WARNING: You appear to be on SKY VPN ***")
+
+        print(os.environ.get('HOME'))
+
+
+    """
+    scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
+
+LIST LOGS
+ssh -oHostKeyAlgorithms=+ssh-rsa -p 10022 root@192.168.1.18 "ls -l /opt/logs"
+
+Nuke logs
+ssh -p 10022 root@192.168.1.18 "rm -rf /opt/logs/*"
+Advise reboot afterwards as some files stop updating (I assume sw is retaining broken file handles)
+
+Shutdown
+ssh -p 10022 -f root@192.168.1.18 "/sbin/shutdown -r now"
+- for some reason needs the fully qualified path (prob due to lack of shell)
+- -f option to force background - otherwise ssh doesn't exit 
+
+Example of remote shell init
+ssh user@hostname ". ~/.bashrc;/cd path-to-file/;. filename.sh"
+
+Check partner ID
+ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDeviceId"
+
+    """
+
+    def __str__(self):
+        return "LlamaDevice: " + self.ip
+
+    def ssh_address(self):
+        return "root@" + self.ip
+
+    def logs_list(self):
+        return self.post_ssh_command("ls -l /opt/logs")
+
+    def logs_delete(self):
+        return self.post_ssh_command("rm -rf /opt/logs/*")
+
+    def restart(self):
+        return self.post_ssh_command("/sbin/shutdown -r now")
+
+    def get_partner_id(self):
+        return self.post_ssh_command("curl http://127.0.0.1:50050/authService/getDeviceId")
+
+    def get_ctl_help(self):
+        return self.post_ssh_command("appsservicectl --help")
+
+    def set_logging_debug(self):
+        return self.post_ssh_command("appsservicectl set-log-level DEBUG")
+
+    def set_video_bk_red(self):
+        return self.post_ssh_command('appsservicectl set-test-preference compositorbkgndcolor "#800000"')
+
+    def set_video_debug_overlay(self):
+        return self.post_ssh_command("appsservicectl set-test-preference compositordebugoverlay true")
+
+    def set_video_debug_overlay_off(self):
+        return self.post_ssh_command("appsservicectl set-test-preference compositordebugoverlay false")
+
+    def set_video_debug_tiles(self):
+        return self.post_ssh_command("appsservicectl set-test-preference compositordebugmode true")
+
+    def set_video_debug_tiles_off(self):
+        return self.post_ssh_command("appsservicectl set-test-preference compositordebugmode false")
+
+    def post_ssh_command(self, command):
+
+        command_array = ['ssh', '-oHostKeyAlgorithms=+ssh-rsa', '-p', '10022', self.ssh_address(), command]
+        return process_command_array(command_array)
+
+    def logs_copy(self, remote_source="/opt/logs/", local_dest="."):
+        return self.scp_copy(remote_source, local_dest)
+
+    def scp_copy(self, remote_source="/opt/logs/", local_dest="."):
+        """
+        scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
+
+        After Mac OS update created
+        See:
+            https://www.iclarified.com/87910/how-to-fix-no-matching-host-key-type-found-on-mac
+            scp -oHostKeyAlgorithms=+ssh-rsa -P 10022 -r root@192.168.1.6:/opt/logs/ .
+
+        Add -v for verbose
+        """
+        command_array = ['scp', '-oHostKeyAlgorithms=+ssh-rsa', '-P', '10022', '-r',
+                         self.ssh_address() + ":" + remote_source, local_dest]
+        return process_command_array(command_array)

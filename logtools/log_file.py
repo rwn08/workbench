@@ -10,28 +10,12 @@ Base type for log files. This should be sub-classed to perform any custom parsin
 
 import datetime
 import html
+import os
+import traceback
 from enum import Enum
 
 from logtools.log_entry import LogEntry, EntrySource, EntryType
-
-
-class TimeRange:
-    """
-    TODO: refactor to it's own file
-    """
-
-    def __init__(self, dt: datetime, delta=None):
-        self.dt1 = dt
-        self.dt2 = None
-        if delta is not None:
-            self.dt2 = dt + delta
-
-    def in_range(self, dt: datetime):
-        if self.dt1 > dt:
-            return False
-        if self.dt2 < dt:
-            return False
-        return True
+from logtools.time_range import TimeRange
 
 
 class LogType(Enum):
@@ -43,6 +27,7 @@ class LogType(Enum):
     mw = 1
     pa = 2
     cherry = 3
+    llama = 4
 
 
 class LogFile:
@@ -64,6 +49,61 @@ class LogFile:
         self.full_parse = full_parse
         self.earliest_time = None
         self.latest_time = None
+
+        self.read_parse()
+
+    def read_parse(self):
+        """
+        Read and parse the file - creating entries for each line
+        """
+
+        file_path = self.file_path
+
+        # Fail gracefully if the file doesn't exist
+        if not os.path.exists(file_path):
+            return
+
+        try:
+            with open(file_path, 'r', encoding="ISO-8859-1") as file:
+                lines = file.readlines()
+
+                # Record a last known time, so we can tag non-timestamped entries
+                self.reset_to_epoch()
+                utc = self.last_known_utc
+                count = 0
+
+                for line in lines:
+
+                    # Create item and add to list
+                    item = self.create_entry(line, self.full_parse)
+                    self.items.append(item)
+
+                    if item.is_canonical:
+                        # Get any known UTC and update the file's running UTC (this assumes events are sequential)
+                        utc = item.datetime
+                        # OR grab the last known UTC
+                        utc = self.update_utc_sequence(utc)
+
+                    else:
+                        if len(line) > 2:
+                            self.poor_formatted_items.append(item)
+
+                    item.datetime = utc
+
+                    count += 1
+                    if count % 100000 == 0:
+                        print("Line parse count " + str(count))
+        except BaseException as err:
+            print("File open error: " + file_path)
+            print(err)
+            traceback.print_tb(err.__traceback__)
+
+    def create_entry(self, line, full_parse):
+        """
+        Create an appropriate entry from the line.
+        """
+        raise Exception("Sub-classes MUST implement")
+        return None
 
     def reset_to_epoch(self):
         """
@@ -192,6 +232,7 @@ class LogFile:
             source = log
             merge = self
 
+        # Copy source (TODO: Use copy)
         result.items.extend(source.items)
         result.poor_formatted_items.extend(source.poor_formatted_items)
 
@@ -204,6 +245,8 @@ class LogFile:
 
         for poor in merge.poor_formatted_items:
             result.poor_formatted_items.append(poor)
+
+        result.update_time_span()
 
         # print("Merge source: " + str(len(source.items)))
         # print("Merge merge: " + str(len(merge.items)))
@@ -222,7 +265,7 @@ class LogFile:
     def full_parse(self):
         """
         Loops through all log entries and ensures that they have been fully parsed (in the event
-        that lazy paring has been used, so full parsing has been postponed).
+        that lazy parsing has been used, so full parsing has been postponed).
         :return:
         """
         for item in self.items:
@@ -438,6 +481,11 @@ class LogFile:
 
         return result
 
+    def combine_logs(self, files_list=None):
+        """
+        TODO: FIXME: Implement as copy of one of the sub-class versions, but implement methods for file filters
+        """
+
     def html_doc_head(self):
         """
         The fixed HTML header when serializing as HTML.
@@ -460,6 +508,8 @@ p.gold     {color: gold;}
 .nds     {background-color:White;}
 .drv     {background-color:WhiteSmoke;}
 .pa     {background-color:LightGoldenrodYellow;}
+.lla     {background-color:#ffffe5;}
+.che     {background-color:#ffe6ea;}
 
 .hi     {background-color: gold;}
 
@@ -523,6 +573,10 @@ p.grey     {color: grey;}
                 item_class = "drv"
             if item.source == EntrySource.middleware:
                 item_class = "nds"
+            if item.source == EntrySource.llama:
+                item_class = "lla"
+            if item.source == EntrySource.cherry:
+                item_class = "che"
 
             if item.entry_type == EntryType.mil:
                 item_class += " blue"

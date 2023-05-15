@@ -7,6 +7,8 @@
 """
 Central module includes - REVIEW
 """
+import inspect
+
 from logtools.log_file import *
 
 from logtools.log_file_pa import *
@@ -15,6 +17,7 @@ from logtools.log_file_cherry import *
 from logtools.log_file_llama import *
 from logtools.run_reports import *
 from logtools.log_list import *
+from logtools.llama_device import *
 
 log_mw = None
 log_pa = None
@@ -30,6 +33,24 @@ def load_q_logs():
     log_pa = LogFilePa()
     log_mw = LogFileMw(full_parse=True)
     log_master = log_mw.merge(log_pa)
+
+
+def hint():
+    print_classes()
+
+
+def print_classes():
+    for name, obj in inspect.getmembers(sys.modules[__name__]):
+        clz = type(obj)
+        if inspect.isclass(obj):
+            # print(obj)
+            # print("clz: " + str(clz))
+            if str(clz) == "<class 'enum.EnumMeta'>":
+                print("Enum: " + name)
+            else:
+                print(name)
+
+            # print("")
 
 
 print("Welcome to Sky log tools")

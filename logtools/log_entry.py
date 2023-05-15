@@ -22,6 +22,8 @@ class EntrySource(IntEnum):
     driver = 1
     middleware = 2
     user = 3
+    llama = 4
+    cherry = 5
 
 
 class EntryType(IntEnum):
@@ -63,7 +65,7 @@ class LogEntry(object):
     An entry in a log file (often a single line).
     Has built-in support for a timestamp, entrytype, sourcetype
     """
-    def __init__(self, raw, parent_log, full_parse=True):
+    def __init__(self, raw, parent_log, full_parse=True, entry_source=EntrySource.unknown):
         """
         Constructor
         """
@@ -76,7 +78,7 @@ class LogEntry(object):
 
         self.parse_level = ParseLevel.none
         self.entry_type = EntryType.unknown
-        self.source = EntrySource.unknown
+        self.source = entry_source
         # May need refactoring, "canonical" being a quick check that the parser SHOULD work when doing full parsing
         self.is_canonical = False
 

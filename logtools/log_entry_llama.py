@@ -1,0 +1,218 @@
+import datetime
+
+from logtools import LogEntry, EntrySource, extract_delimited, EntryType, skip_whitespace
+
+
+class LogEntryLlama(LogEntry):
+    """
+    Llama log file entry
+    """
+
+    # Type (the type numbering is completely arbitrary)
+    # 1  2022 Aug 10 09:13:59.021268 audio_server[4803]:  AudioALSADeviceParser/D (4803/4803):
+    # 2  2022-10-13:09:29:26:829368:CHK Check RFC
+    # 3  2022-10-13 08:32:23 /media/apps/etc/certs does not exist
+    # 4  221013-09:29:37.053375 WEBCONFIG: generated uuid is f98e81bc-fb66-4517-816e-674c6dfae3f7
+    # 5  Oct 13 08:29:26.280190 : udhcpc : deconfig,wlan0:0,,,,DNS=,
+    # 6  13.10.2022_08:32.20: /lib/rdk/swupdate_utility.sh: cdl_flashed_file_name file not found !!!
+    # 7  [101322-09:32:26:428191296] [pid=15664] DOWNLOAD_APP_MODULE = notowoff2
+    # 8  Thu Oct 13 08:30:10 UTC 2022:Arguments - 1st:check-entry, 2nd:vm_cpu_temp-check.sh, 3rd:
+    # 9  10-13-22-08-37AM-core_log.txt
+    #        |   |  |  |  |  |      |
+    #        4   8  11 14 17 20     27
+    # 1  nnnn AAA nn nn:nn:nn.nnnnnn audio_server[4803]:  AudioALSADeviceParser/D (4803/4803):
+    # 2  nnnn-nn-nn:nn:nn:nn:nnnnnn:CHK Check RFC
+    # 3  nnnn-nn-nn nn:nn:nn /media/apps/etc/certs does not exist
+    # 4  nnnnnn-nn:nn:nn.nnnnnn WEBCONFIG: generated uuid is f98e81bc-fb66-4517-816e-674c6dfae3f7
+    # 5  AAA nn nn:nn:nn.nnnnnn : udhcpc : deconfig,wlan0:0,,,,DNS=,
+    # 6  nn.nn.nnnn_nn:nn.nn: /lib/rdk/swupdate_utility.sh: cdl_flashed_file_name file not found !!!
+    # 7  [nnnnnn-nn:nn:nn:nnnnnnnn] [pid=15664] DOWNLOAD_APP_MODULE = notowoff2
+    # 8  AAA AAA nn nn:nn:nn AAA nnnn:Arguments - 1st:check-entry, 2nd:vm_cpu_temp-check.sh, 3rd:
+    # 9  nn-nn-nn-nn-nnAA-AAre_log.txt
+    #        |   |  |  |  |  |      |
+    #        4   8  11 14 17 20     27
+
+    # Replacing alpha chars with 'A', digits with 'n' and keeping all other chars, gives a signature:
+    line_signatures = [
+        "nnnn AAA nn nn:nn:",
+        "nnnn-nn-nn:nn:nn:n",
+        "nnnn-nn-nn nn:nn:n",
+        "nnnnnn-nn:nn:nn.nn",
+        "AAA nn nn:nn:nn.nn",
+        "nn.nn.nnnn_nn:nn.n",
+        "[nnnnnn-nn:nn:nn:n",
+        "AAA AAA nn nn:nn:n",
+        "nn-nn-nn-nn-nnAA-A"
+    ]
+
+    # Reference for format codes:
+    # https://docs.python.org/3/library/datetime.html#datetime.datetime.strptime
+    # [length, format-string]
+    line_formats = [
+        [0, "padding to map type to index"],
+        [27, "%Y %b %d %H:%M:%S.%f"],
+        [26, "%Y-%m-%d:%H:%M:%S:%f"],
+        [19, "%Y-%m-%d %H:%M:%S"],
+        [22, "%y%m%d-%H:%M:%S.%f"],
+        [22, "%b %d %H:%M:%S.%f"],
+        [19, "%d.%m.%Y_%H:%M.%S"],
+        [23, "[%m%d%y-%H:%M:%S:%f"],
+        [28, "%a %b %d %H:%M:%S UTC %Y"],
+        [16, "%m-%d-%y-%I-%M%p"]
+    ]
+
+    def __init__(self, raw, parent_log, full_parse=True):
+        """
+        init
+        """
+        super(LogEntryLlama, self).__init__(raw, parent_log, full_parse, entry_source=EntrySource.llama)
+        self.canonical_time_type = 0
+
+    def __parse_time__(self):
+        """
+        Implementation of the time parsing function
+        """
+        self.canonical_time_type = LogEntryLlama.get_canonical_sub_type(self.raw)
+        self.is_canonical = self.canonical_time_type != 0
+        if self.is_canonical:
+            self.datetime = LogEntryLlama.get_date_microsecond_time(self.raw, self.canonical_time_type)
+
+    # You can fail fast without flagging failed ANY non-full status sets fail
+    def __parse_full__(self):
+        """
+        Implementation of the full parsing function
+
+        Llama
+        2022 Aug 10 09:13:59.021268 audio_server[4803]:  AudioALSADeviceParser/D (4803/4803): 	current mCardIndex = 0,
+        """
+
+        # FIXME: HACK
+        return
+
+        if self.is_canonical:
+
+            self.source = EntrySource.unknown
+
+            tag_start = self.raw.find("[", 18)
+
+            # tag end is the first " " after the start of the sub-type
+            tag_end = self.raw.find("]", tag_start)
+
+            bracket_term = extract_delimited(self.raw)
+
+            if bracket_term is not None:
+                items = bracket_term.split(',')
+
+                # TODO FIXME: Range checks
+                mod = 'unknown'
+                level = '?'
+                try:
+                    mod = items[0].partition("=")[2].strip()
+                    level = items[1].partition("=")[2].strip()
+                except:
+                    # FIXME:
+                    # print(mod)
+                    # print(level)
+                    pass
+                # UTC timestamp        module                 level     Free
+                # 220503-10:16:38.001 [mod=SystemServerTiming,lvl=DEBUG] StartAlarmManagerService took to complete: 2ms
+
+                # !ERROR etc
+                if level == "DEBUG":
+                    self.entry_type = EntryType.debug
+                    # print("Milestone")
+                elif level == "INFO":
+                    self.entry_type = EntryType.info
+                    # print("Error")
+                elif level == "WARN":
+                    self.entry_type = EntryType.warning
+                    # print("Warning")
+                elif level == "ERROR":
+                    self.entry_type = EntryType.error
+                    # print("Info")
+                elif level == "TRACE":
+                    self.entry_type = EntryType.trace
+                elif level == "priority":
+                    self.entry_type = EntryType.priority
+                else:
+                    print("Unknown level:" + level)
+
+                self.items["module"] = mod
+
+                # Everything else after tag_end is "free"-text
+                first_non_whitespace = skip_whitespace(self.raw, tag_end + 1)
+                self.items["free"] = self.raw[first_non_whitespace:]
+
+    @staticmethod
+    def get_canonical_sub_type(line):
+        """
+        A simple check to ensure the line looks well-formed, i.e. long enough to have a time field.
+        """
+        if len(line) < 18:
+            return 0
+
+        sub_type = 0
+
+        scan = line[:18]
+        sig = ""
+        for c in scan:
+            if c.isdigit():
+                sig += "n"
+            elif c.isalpha():
+                sig += "A"
+            else:
+                sig += c
+
+        if sig in LogEntryLlama.line_signatures:
+            sub_type = LogEntryLlama.line_signatures.index(sig) + 1
+            # print(str(sub_type) + " " + line)
+        else:
+            # print("Problem line: " + line + "   " + sig)
+            pass
+
+        return sub_type
+
+    @staticmethod
+    def is_canonical(line):
+        """
+        TODO: Remove - unused (I think) and expensive calculation of sub-type that gets discarded
+        """
+        sub_type = LogEntryLlama.get_canonical_sub_type(line)
+        return sub_type != 0
+
+    @staticmethod
+    def get_date_microsecond_time(line, sub_type=0):
+        """
+        Gets the UTC datetime and adds the microsecond time.
+        This is a streamlined version using fixed field positions.
+
+        Llama
+        2022 Aug 10 09:13:59.021268 audio_server[4803]:  AudioALSADeviceParser/D (4803/4803): 	current mCardIndex = 0
+            |   |  |  |  |  |      |
+            4   8  11 14 17 20     27
+        """
+        result = None
+
+        if sub_type != 0:
+            type_data = LogEntryLlama.line_formats[sub_type]
+            length = type_data[0]
+            format_str = type_data[1]
+            time_str = line[:length]
+
+            try:
+                result = datetime.datetime.strptime(time_str, format_str)
+
+                # Hack! Type 5 doesn't include YEAR, so we'll patch it with the current year.
+                # Naturally this will be a problem at some time as the log time MAY NOT be in
+                # the parser run-time year. For now it's better than nothing.
+                if sub_type == 5 and result.year == 1900:
+                    year = datetime.datetime.today().year
+                    result = result.replace(year=year)
+            except BaseException as err:
+                print("get_date_microsecond_time " + str(err))
+                # traceback.print_tb(err.__traceback__)
+        else:
+            print(f"get_date_microsecond_time failed usec sanity check {line}")
+            pass
+
+        return result
