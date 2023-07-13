@@ -81,7 +81,7 @@ def run_chosen():
         cmd = glass.get_cmd_by_title(cmd_title)
         if cmd is None:
             return
-        run_glass_cmd(glass.generate_curl_rpc(cmd[2]))
+        run_glass_cmd(glass.generate_curl_rpc(glass.cmd_command(cmd)))
 
 
 root = Tk()
@@ -149,7 +149,6 @@ formatted = []
 # for cmd in formatted:
 #     combo_list.append(cmd['name'])
 
-
 combo_list = glass.get_cmd_name_list()
 
 pick = tk.StringVar()   # Not needed
@@ -157,5 +156,8 @@ combo_cmd = ttk.Combobox(frm, values=combo_list, textvariable=pick, postcommand=
 
 combo_cmd.grid(column=0, row=5, columnspan=3, sticky=tk.EW)
 combo_cmd.current()
+
+# Regenerate the cmds source if needed (e.g. inserting a new param)
+glass.cmds_reserialise()
 
 root.mainloop()
