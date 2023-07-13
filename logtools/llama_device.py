@@ -3,7 +3,7 @@ import subprocess
 import sys
 
 
-def process_command_array(command_array, quiet=False):
+def process_command_array(command_array, quiet=False, callback_ssh_timeout=None):
     """
     Creates a new process
     TODO: We MAY want a version of this which does NOT create a new process
@@ -18,6 +18,11 @@ def process_command_array(command_array, quiet=False):
             # print(sys.stderr, "ERROR: %s" % error)
             print("ERROR:")
             print("".join(error))
+
+            # Crude error handling for establishing ssh connection
+            if error[0].find("timed out") != -1:
+                if callback_ssh_timeout is not None:
+                    callback_ssh_timeout()
     else:
         # print(result)
         if not quiet:
@@ -51,6 +56,7 @@ def check_on_vpn():
 class LlamaDevice:
     def __init__(self, ip=None, vpn_check=True):
         env_llama_ip = os.environ.get('LLAMA_IP')
+        self.callback_ssh_timeout = None
 
         if ip is None:
             ip = env_llama_ip
@@ -118,6 +124,9 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
     def set_logging_debug(self):
         return self.post_ssh_command("appsservicectl set-log-level DEBUG")
 
+    def set_logging_info(self):
+        return self.post_ssh_command("appsservicectl set-log-level INFO")
+
     def set_video_bk_red(self):
         return self.post_ssh_command('appsservicectl set-test-preference compositorbkgndcolor "#800000"')
 
@@ -135,8 +144,8 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
 
     def post_ssh_command(self, command):
 
-        command_array = ['ssh', '-oHostKeyAlgorithms=+ssh-rsa', '-p', '10022', self.ssh_address(), command]
-        return process_command_array(command_array)
+        command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa', '-p', '10022', self.ssh_address(), command]
+        return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
     def logs_copy(self, remote_source="/opt/logs/", local_dest="."):
         return self.scp_copy(remote_source, local_dest)
@@ -154,4 +163,4 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         """
         command_array = ['scp', '-oHostKeyAlgorithms=+ssh-rsa', '-P', '10022', '-r',
                          self.ssh_address() + ":" + remote_source, local_dest]
-        return process_command_array(command_array)
+        return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)

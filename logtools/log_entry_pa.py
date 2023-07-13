@@ -1,4 +1,4 @@
-from logtools import LogEntry, EntrySource, get_json_node, convert_ms_time, is_string_type, ParseLevel
+from logtools import LogEntry, EntrySource
 
 
 class LogEntryPa(LogEntry):
@@ -79,6 +79,7 @@ class LogEntryPa(LogEntry):
         """
         The implementation of the super parse time.
         """
+        from logtools import get_json_node
         evt0 = get_json_node(self.raw, ["eventLog", 0])
 
         if evt0 is not None:
@@ -86,6 +87,7 @@ class LogEntryPa(LogEntry):
             time_ms_txt = evt0.get("timems")
 
             if time_ms_txt:
+                from logtools.log_time import convert_ms_time
                 time = convert_ms_time(time_ms_txt)
                 if time:
                     self.datetime = time
@@ -100,6 +102,9 @@ class LogEntryPa(LogEntry):
         """
         The implementation of the super parse full.
         """
+        from logtools import get_json_node, is_string_type
+        from logtools.log_entry import ParseLevel
+
         evt0 = get_json_node(self.raw, ["eventLog", 0])
         # Events
         if evt0 is not None:
