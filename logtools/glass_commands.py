@@ -4,92 +4,87 @@ glass_cmds = [
     {
         "title": "hdmiMode",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"hdmiMode"}}',
-        "desc": "todo",
+        "desc": "DeviceBridge requesting how Cherry is set to use HDMI (off/normal/allm). Note this is ONLY updated when a new Cherry app is run.",
     },
     {
         "title": "pairedDeviceMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedDeviceMAC"}}',
-        "desc": "todo",
+        "desc": "DeviceBridge pairedDeviceMAC is the Glass IP",
     },
     {
         "title": "deviceMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"deviceMAC"}}',
-        "desc": "todo",
+        "desc": "DeviceBridge deviceMAC is the Live (Cherry) IP",
     },
     {
         "title": "networkedStandbyMode",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"networkedStandbyMode"}}',
-        "desc": "todo",
+        "desc": "DeviceBridge networkedStandbyMode",
     },
     {
         "title": "pairedHostMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostMAC"}}',
-        "desc": "todo",
+        "desc": "FIXME",
     },
     {
         "title": "pairedHostSerialNumber",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostSerialNumber"}}',
-        "desc": "todo",
+        "desc": "FIXME",
     },
     {
         "title": "pairedHostFirmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostFirmwareVersion"}}',
-        "desc": "todo",
+        "desc": "FIXME",
     },
     {
         "title": "firmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"firmwareVersion"}}',
-        "desc": "todo",
+        "desc": "DeviceBridge firmwareVersion is the Live (Cherry) version",
     },
     {
         "title": "pairedFirmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedFirmwareVersion"}}',
-        "desc": "todo",
-    },
-    {
-        "title": "hdmiMode",
-        "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"hdmiMode"}}',
-        "desc": "todo",
+        "desc": "DeviceBridge pairedFirmwareVersion is the Glass version",
     },
     {
         "title": "hdmiPhysicalAddress",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"hdmiPhysicalAddress"}}',
-        "desc": "todo",
+        "desc": "DeviceBridge reporting the HDMI id of the Cherry",
     },
     {
         "title": "getLowLatencyState",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.getLowLatencyState","params":{}}',
-        "desc": "todo",
+        "desc": "The low latency state of the Glass panel. NOT the ALLM state of the Cherry.",
     },
     {
-        "title": "setLowLatencyState = 1",
+        "title": "* setLowLatencyState = 1",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.setLowLatencyState","params":{"LowLatencyState":"1"}}',
         "desc": "todo",
     },
     {
-        "title": "setLowLatencyState = 0",
+        "title": "* setLowLatencyState = 0",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.setLowLatencyState","params":{"LowLatencyState":"0"}}',
         "desc": "todo",
     },
     {
         "title": "STANDBY",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "STANDBY","standbyReason": "APIShell"}}',
-        "desc": "todo",
+        "desc": "Puts the Glass into STANDBY",
     },
     {
         "title": "DEEP_SLEEP",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "DEEP_SLEEP","standbyReason": "APIShell"}}',
-        "desc": "todo",
+        "desc": "Puts the Glass into DEEP_SLEEP",
     },
     {
         "title": "LIGHT_SLEEP",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "LIGHT_SLEEP","standbyReason": "APIShell"}}',
-        "desc": "todo",
+        "desc": "Puts the Glass into LIGHT_SLEEP",
     },
     {
         "title": "ON",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "ON","standbyReason": "APIShell"}}',
-        "desc": "todo",
+        "desc": "Turns the Glass ON",
     },
     {
         "title": "getAllBacklightDimmingModes",
@@ -122,17 +117,17 @@ glass_cmds = [
         "desc": "todo",
     },
     {
-        "title": "AVInput.startInput -> 1",
+        "title": "* AVInput.startInput -> 1",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 0, "typeOfInput": "HDMI"}}',
         "desc": "todo",
     },
     {
-        "title": "AVInput.startInput -> 2",
+        "title": "* AVInput.startInput -> 2",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 1, "typeOfInput": "HDMI"}}',
         "desc": "todo",
     },
     {
-        "title": "AVInput.startInput -> 3",
+        "title": "* AVInput.startInput -> 3",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 2, "typeOfInput": "HDMI"}}',
         "desc": "todo",
     },
@@ -162,7 +157,7 @@ glass_cmds = [
         "desc": "todo",
     },
     {
-        "title": "Module activate: DisplaySettings",
+        "title": "* Module activate: DisplaySettings",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.DisplaySettings"}}',
         "desc": "todo",
     },
@@ -192,7 +187,7 @@ glass_cmds = [
         "desc": "todo",
     },
     {
-        "title": "Module activate: AVInput",
+        "title": "* Module activate: AVInput",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.AVInput"}}',
         "desc": "todo",
     },
@@ -217,7 +212,7 @@ glass_cmds = [
         "desc": "todo",
     },
     {
-        "title": "todo",
+        "title": "* Module activate: HdmiInput",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.HdmiInput"}}',
         "desc": "todo",
     },
@@ -242,12 +237,12 @@ glass_cmds = [
         "desc": "todo",
     },
     {
-        "title": "todo",
+        "title": "* HdmiInput.startHdmiInput HDMI 1",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiInput.startHdmiInput","params": {"portId": "0"}}',
         "desc": "todo",
     },
     {
-        "title": "todo",
+        "title": "* HdmiInput.startHdmiInput HDMI 2",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiInput.startHdmiInput","params": {"portId": "1"}}',
         "desc": "todo",
     }
