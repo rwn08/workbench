@@ -8,7 +8,7 @@ import tkinter as tk
 import glass_commands as glass
 import json as json
 
-from logtools.glass_ui_settings import glass_ui_settings
+from logtools.glassuisettings import GlassUiSettings
 from logtools.ui.video_frame import VideoFrame
 
 """
@@ -20,7 +20,7 @@ Tabs
 
 
 # TODO: Tabs
-# TODO: Command issued txt panel
+# TODO: Copy command/output
 
 
 def focus_out_ip(val):
@@ -31,7 +31,7 @@ def focus_out_ip(val):
     print('focus out - disabled')
     return
     ip = entry.get()
-    l.ip = ip
+    llama.ip = ip
 
 
 def key_ip(val):
@@ -40,8 +40,8 @@ def key_ip(val):
     """
     ip = val.get()
     print('key:' + ip)
-    l.ip = ip
-    settings.set('ip', ip)
+    llama.ip = ip
+    settings.set_ip(ip)
 
 
 def ssh_timeout():
@@ -58,7 +58,10 @@ def click_info():
 
 
 def run_glass_cmd(cmd):
-    response_array = l.post_ssh_command(cmd)
+    text_command.delete(1.0, END)
+    text_command.insert(1.0, cmd)
+
+    response_array = llama.post_ssh_command(cmd)
     if len(response_array) > 0:
         # TODO: Consider an object for the output and injecting this.
         global raw_text_output
@@ -119,6 +122,7 @@ def dialog_about():
 
 def changed_output_format(var):
     val = var.get()
+    settings.set_output_format(val)
     update_output_panel(raw_text_output)
     return
     # This may be needed later
@@ -132,14 +136,12 @@ def changed_output_format(var):
 # MAIN ======================================================================
 
 # Configure ------------
-settings = glass_ui_settings()
+settings = GlassUiSettings()
 raw_text_output = ""
 
-ip = settings.get('ip')
-if ip is None:
-    ip = "192.168.1.20"
-l = ll.LlamaDevice(ip, vpn_check=False)
-l.callback_ssh_timeout = ssh_timeout
+# ip = settings.get('ip', "192.168.1.20")
+llama = ll.LlamaDevice(settings.ip, vpn_check=False)
+llama.callback_ssh_timeout = ssh_timeout
 
 # UI =======================================================
 root = Tk()
@@ -201,29 +203,13 @@ ip_var = StringVar()
 ip_var.trace("w", lambda name, index,mode, var=ip_var: key_ip(var))
 entry = ttk.Entry(frm, textvariable=ip_var)
 entry.grid(column=1, row=0, columnspan=2)
-entry.insert(0, ip)
+entry.insert(0, settings.get_ip())
 entry.bind('<FocusOut>', focus_out_ip)
 # This fires BEFORE the entry is updated! - No good.
 # entry.bind('<Key>', key_ip)
 
 # Video =====
-# vdb_frame = LabelFrame(frm, text="Video", borderwidth=1, relief="solid", padx=10, pady=10)
-# vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
-# vdb_frame.columnconfigure(0, weight=2)
-#
-# ttk.Label(vdb_frame, text="Tiles").grid(column=0, row=2, sticky=tk.W)
-# ttk.Label(vdb_frame, text="Overlay").grid(column=0, row=3, sticky=tk.W)
-#
-# vdb_tiles_on = ttk.Button(vdb_frame, text="On", command=click_vdb_tiles_on)
-# vdb_tiles_on.grid(column=1, row=2)
-# vdb_tiles_off = ttk.Button(vdb_frame, text="Off", command=click_vdb_tiles_off)
-# vdb_tiles_off.grid(column=2, row=2)
-# vdb_overlay_on = ttk.Button(vdb_frame, text="On", command=click_vdb_overlay_on)
-# vdb_overlay_on.grid(column=1, row=3)
-# vdb_overlay_off = ttk.Button(vdb_frame, text="Off", command=click_vdb_overlay_off)
-# vdb_overlay_off.grid(column=2, row=3)
-
-vdb_frame = VideoFrame(frm, llama=l)
+vdb_frame = VideoFrame(frm, llama=llama)
 vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
 vdb_frame.columnconfigure(0, weight=2)
 
@@ -238,7 +224,7 @@ cmd_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pa
 cmd_frame.columnconfigure(0, weight=2)
 
 combo_list = glass.get_cmd_name_list()
-combo_cmd = ttk.Combobox(cmd_frame, values=combo_list)
+combo_cmd = ttk.Combobox(cmd_frame, values=combo_list, state="readonly")
 # Fires on selection rather than after loss of focus
 combo_cmd.bind("<<ComboboxSelected>>", pick_chosen)
 combo_cmd.grid(column=0, row=0, columnspan=3, sticky=tk.EW)
@@ -253,19 +239,22 @@ ttk.Button(cmd_frame, text="Run", command=run_chosen).grid(column=1, row=3)
 
 # Output =====
 # text_command = tkinter.Text(wrap="word")
-
+label_command = ttk.Label(frm, text="Command")
+label_command.grid(column=5, row=0, sticky=tk.W)
 text_command = tkinter.scrolledtext.ScrolledText(frm, wrap="word", height=3)
-text_command.grid(column=5, row=0, rowspan=1, columnspan=2, sticky=tk.NSEW)
-text_command.insert(1.0, "Test cmd")
+text_command.grid(column=5, row=1, rowspan=1, columnspan=2, sticky=tk.NSEW)
+# text_command.insert(1.0, "Test cmd")
 
+label_output = ttk.Label(frm, text="Response")
+label_output.grid(column=5, row=2, sticky=tk.W)
 text_output = tkinter.scrolledtext.ScrolledText(frm, wrap="word")
-text_output.grid(column=5, row=2, rowspan=4, columnspan=2, sticky=tk.NSEW)
-text_output.insert(1.0, "Test text")
+text_output.grid(column=5, row=3, rowspan=4, columnspan=2, sticky=tk.NSEW)
+# text_output.insert(1.0, "Test text")
 
 output_format_var = StringVar()
-output_format_var.set('raw')
-combo_output_format = ttk.Combobox(frm, textvariable=output_format_var, values=('raw', 'pretty'), state='aaa')
-combo_output_format.grid(column=5, row=6)
+output_format_var.set(settings.get_output_format())
+combo_output_format = ttk.Combobox(frm, textvariable=output_format_var, values=('raw', 'pretty'), state='readonly')
+combo_output_format.grid(column=5, row=8, sticky=tk.W)
 output_format_var.trace("w", lambda name, index, mode, var=output_format_var: changed_output_format(var))
 
 #  END of UI ================

@@ -1,11 +1,13 @@
 import json
 import os as os
 
-class glass_ui_settings:
 
-    def __init__(self):
+class SimpleSettings:
+    """
+    Generic settings JSON file
+    """
 
-        path = os.path.join(os.getcwd(), "glass_ui_settings.json")
+    def __init__(self, path):
         self.path = path
         self.data = {}
 
@@ -19,8 +21,11 @@ class glass_ui_settings:
     def set(self, name, value):
         self.data[name] = value
 
-    def get(self, name):
+    def get(self, name, default=None):
         result = self.data.get(name)
+        if result is None:
+            self.set(name, default)
+            result = default
         return result
 
     def save(self):
