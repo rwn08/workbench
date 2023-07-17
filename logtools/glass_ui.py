@@ -1,5 +1,4 @@
 import pprint
-import sys
 import tkinter.messagebox
 from tkinter import *
 from tkinter import ttk, scrolledtext
@@ -10,6 +9,7 @@ import glass_commands as glass
 import json as json
 
 from logtools.glass_ui_settings import glass_ui_settings
+from logtools.ui.video_frame import VideoFrame
 
 """
 Tabs
@@ -18,29 +18,9 @@ Tabs
     Logs
 """
 
+
 # TODO: Tabs
 # TODO: Command issued txt panel
-# TODO: Output RAW or Pretty
-
-
-def click_vdb_tiles_on():
-    print("Video tiles on")
-    l.set_video_debug_tiles()
-
-
-def click_vdb_tiles_off():
-    print("Video tiles off")
-    l.set_video_debug_tiles_off()
-
-
-def click_vdb_overlay_on():
-    print("Video overlay on")
-    l.set_video_debug_overlay()
-
-
-def click_vdb_overlay_off():
-    print("Video overlay off")
-    l.set_video_debug_overlay_off()
 
 
 def focus_out_ip(val):
@@ -48,19 +28,26 @@ def focus_out_ip(val):
     Focus out only fires when something else gets keyboard focus.
     So if you change IP value and exit this doesn't trigger (see key_ip)
     """
-    print('focus out')
+    print('focus out - disabled')
+    return
     ip = entry.get()
     l.ip = ip
 
+
 def key_ip(val):
-    print('key')
-    ip = entry.get()
+    """
+
+    """
+    ip = val.get()
+    print('key:' + ip)
+    l.ip = ip
     settings.set('ip', ip)
+
 
 def ssh_timeout():
     tk.messagebox.showwarning("Warning",
-                                   "Unable to communicate with Glass device. Please check the Glass IP.\n\nVPN "
-                                   "use can also cause this.")
+                              "Unable to communicate with Glass device. Please check the Glass IP.\n\nVPN "
+                              "use can also cause this.")
 
 
 def click_info():
@@ -73,16 +60,20 @@ def click_info():
 def run_glass_cmd(cmd):
     response_array = l.post_ssh_command(cmd)
     if len(response_array) > 0:
-        update_output_panel("".join(response_array))
+        # TODO: Consider an object for the output and injecting this.
+        global raw_text_output
+        raw_text_output = "".join(response_array)
+        update_output_panel(raw_text_output)
 
 
 def update_output_panel(json_str):
     # result = json.dumps(json_blob[0], indent=4)
-    result = None
-    try:
-        result = pprint.pformat(json.loads(json_str))
-    except:
-        result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + json_str
+    result = json_str
+    if output_format_var.get() == 'pretty':
+        try:
+            result = pprint.pformat(json.loads(json_str))
+        except:
+            result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + json_str
     text_output.delete(1.0, tk.END)
     text_output.insert(1.0, result)
 
@@ -99,6 +90,7 @@ def pick_chosen(dummy):
         text_desc.insert(1.0, desc)
         text_desc.configure(state='disabled')
 
+
 def run_chosen():
     cmd_title = combo_cmd.get()
     if len(cmd_title) > 0:
@@ -107,23 +99,49 @@ def run_chosen():
             return
         run_glass_cmd(glass.generate_curl_rpc(glass.cmd_command(cmd)))
 
+
 def on_closing():
     if tk.messagebox.askokcancel("Quit", "Do you want to quit?"):
         settings.save()
         root.destroy()
 
+
 def donothing():
+    # TODO: Remove me
     win = Toplevel(root)
     button = Button(win, text="Do nothing button")
     button.pack()
 
+
 def dialog_about():
+    # TODO: Add detail for About box
     tk.messagebox.showinfo("showinfo", "Glass UI\n2023")
 
+def changed_output_format(var):
+    val = var.get()
+    update_output_panel(raw_text_output)
+    return
+    # This may be needed later
+    if val == 'raw':
+        pass
+    else:
+        if var == 'pretty':
+            pass
 
-# MAIN ========
+
+# MAIN ======================================================================
+
+# Configure ------------
 settings = glass_ui_settings()
+raw_text_output = ""
 
+ip = settings.get('ip')
+if ip is None:
+    ip = "192.168.1.20"
+l = ll.LlamaDevice(ip, vpn_check=False)
+l.callback_ssh_timeout = ssh_timeout
+
+# UI =======================================================
 root = Tk()
 root.title("Glass UI")
 root.protocol("WM_DELETE_WINDOW", on_closing)
@@ -162,39 +180,52 @@ menubar.add_cascade(label="Help", menu=help_menu)
 
 root.config(menu=menubar)
 
-
+# PAGES =======
+# tabControl = ttk.Notebook(root)
 
 frm = ttk.Frame(root, padding=10)
+# tabControl.add(frm, text='Tab 1')
+
+# frm2 = ttk.Frame(tabControl, padding=10, border=3)
+# tabControl.add(frm2, text='Tab 2')
+#
+# tabControl.pack(expand=1, fill='both')
+
 frm.grid(sticky=tk.NSEW)
 frm.columnconfigure(0, weight=1)
 
 # IP ======
 ttk.Label(frm, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
-entry = ttk.Entry(frm)
+# https://stackoverflow.com/questions/6548837/how-do-i-get-an-event-callback-when-a-tkinter-entry-widget-is-modified
+ip_var = StringVar()
+ip_var.trace("w", lambda name, index,mode, var=ip_var: key_ip(var))
+entry = ttk.Entry(frm, textvariable=ip_var)
 entry.grid(column=1, row=0, columnspan=2)
-ip = settings.get('ip')
-if ip is None:
-    ip = "192.168.1.20"
 entry.insert(0, ip)
 entry.bind('<FocusOut>', focus_out_ip)
-entry.bind('<Key>', key_ip)
+# This fires BEFORE the entry is updated! - No good.
+# entry.bind('<Key>', key_ip)
 
 # Video =====
-vdb_frame = LabelFrame(frm, text="Video", borderwidth=1, relief="solid", padx=10, pady=10)
+# vdb_frame = LabelFrame(frm, text="Video", borderwidth=1, relief="solid", padx=10, pady=10)
+# vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
+# vdb_frame.columnconfigure(0, weight=2)
+#
+# ttk.Label(vdb_frame, text="Tiles").grid(column=0, row=2, sticky=tk.W)
+# ttk.Label(vdb_frame, text="Overlay").grid(column=0, row=3, sticky=tk.W)
+#
+# vdb_tiles_on = ttk.Button(vdb_frame, text="On", command=click_vdb_tiles_on)
+# vdb_tiles_on.grid(column=1, row=2)
+# vdb_tiles_off = ttk.Button(vdb_frame, text="Off", command=click_vdb_tiles_off)
+# vdb_tiles_off.grid(column=2, row=2)
+# vdb_overlay_on = ttk.Button(vdb_frame, text="On", command=click_vdb_overlay_on)
+# vdb_overlay_on.grid(column=1, row=3)
+# vdb_overlay_off = ttk.Button(vdb_frame, text="Off", command=click_vdb_overlay_off)
+# vdb_overlay_off.grid(column=2, row=3)
+
+vdb_frame = VideoFrame(frm, llama=l)
 vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
 vdb_frame.columnconfigure(0, weight=2)
-
-ttk.Label(vdb_frame, text="Tiles").grid(column=0, row=2, sticky=tk.W)
-ttk.Label(vdb_frame, text="Overlay").grid(column=0, row=3, sticky=tk.W)
-
-vdb_tiles_on = ttk.Button(vdb_frame, text="On", command=click_vdb_tiles_on)
-vdb_tiles_on.grid(column=1, row=2)
-vdb_tiles_off = ttk.Button(vdb_frame, text="Off", command=click_vdb_tiles_off)
-vdb_tiles_off.grid(column=2, row=2)
-vdb_overlay_on = ttk.Button(vdb_frame, text="On", command=click_vdb_overlay_on)
-vdb_overlay_on.grid(column=1, row=3)
-vdb_overlay_off = ttk.Button(vdb_frame, text="Off", command=click_vdb_overlay_off)
-vdb_overlay_off.grid(column=2, row=3)
 
 # Info =====
 
@@ -223,23 +254,26 @@ ttk.Button(cmd_frame, text="Run", command=run_chosen).grid(column=1, row=3)
 # Output =====
 # text_command = tkinter.Text(wrap="word")
 
+text_command = tkinter.scrolledtext.ScrolledText(frm, wrap="word", height=3)
+text_command.grid(column=5, row=0, rowspan=1, columnspan=2, sticky=tk.NSEW)
+text_command.insert(1.0, "Test cmd")
 
 text_output = tkinter.scrolledtext.ScrolledText(frm, wrap="word")
-text_output.grid(column=5, row=0, rowspan=2, sticky=tk.NSEW)
+text_output.grid(column=5, row=2, rowspan=4, columnspan=2, sticky=tk.NSEW)
 text_output.insert(1.0, "Test text")
 
+output_format_var = StringVar()
+output_format_var.set('raw')
+combo_output_format = ttk.Combobox(frm, textvariable=output_format_var, values=('raw', 'pretty'), state='aaa')
+combo_output_format.grid(column=5, row=6)
+output_format_var.trace("w", lambda name, index, mode, var=output_format_var: changed_output_format(var))
 
+#  END of UI ================
 
-ip = entry.get()
-l = ll.LlamaDevice(ip, vpn_check=False)
-l.callback_ssh_timeout = ssh_timeout
 
 w, h = frm.grid_size()
 
 print(f"%w + %h")
-
-
-
 
 # Regenerate the cmds source if needed (e.g. inserting a new param)
 # glass.cmds_reserialise()

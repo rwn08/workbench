@@ -143,8 +143,16 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         return self.post_ssh_command("appsservicectl set-test-preference compositordebugmode false")
 
     def post_ssh_command(self, command):
+        # Discussion here:
+        # https://stackoverflow.com/questions/4936807/how-to-set-ssh-timeout
+        # regarding accepting SSH keys
+        # -o BatchMode=yes -o StrictHostKeyChecking=no
 
-        command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa', '-p', '10022', self.ssh_address(), command]
+        # Was
+        # command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa', '-p', '10022', self.ssh_address(), command]
+        command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
+                         '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
+                         '-p', '10022', self.ssh_address(), command]
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
     def logs_copy(self, remote_source="/opt/logs/", local_dest="."):
