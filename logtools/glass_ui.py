@@ -18,7 +18,7 @@ Tabs
     Logs
 """
 
-
+# TODO: Restructure around panels/pack
 # TODO: Tabs
 # TODO: Copy command/output
 
@@ -30,8 +30,6 @@ def focus_out_ip(val):
     """
     print('focus out - disabled')
     return
-    ip = entry.get()
-    llama.ip = ip
 
 
 def key_ip(val):
@@ -125,12 +123,6 @@ def changed_output_format(var):
     settings.set_output_format(val)
     update_output_panel(raw_text_output)
     return
-    # This may be needed later
-    if val == 'raw':
-        pass
-    else:
-        if var == 'pretty':
-            pass
 
 
 # MAIN ======================================================================
@@ -139,7 +131,6 @@ def changed_output_format(var):
 settings = GlassUiSettings()
 raw_text_output = ""
 
-# ip = settings.get('ip', "192.168.1.20")
 llama = ll.LlamaDevice(settings.ip, vpn_check=False)
 llama.callback_ssh_timeout = ssh_timeout
 
@@ -158,16 +149,11 @@ file_menu = Menu(menubar, tearoff=0)
 
 file_menu.add_command(label="Open", command=donothing)
 file_menu.add_separator()
-# TODO: destroy DOESN'T trigger the on_closing fn
+# destroy DOESN'T trigger the on_closing fn
 file_menu.add_command(label="Exit", command=on_closing)
 menubar.add_cascade(label="File", menu=file_menu)
 
 edit_menu = Menu(menubar, tearoff=0)
-edit_menu.add_command(label="Undo", command=donothing)
-edit_menu.add_separator()
-edit_menu.add_command(label="Cut", command=donothing)
-edit_menu.add_command(label="Copy", command=donothing)
-edit_menu.add_command(label="Paste", command=donothing)
 edit_menu.add_command(label="Delete", command=donothing)
 edit_menu.add_command(label="Select All", command=donothing)
 menubar.add_cascade(label="Edit", menu=edit_menu)
@@ -262,7 +248,7 @@ output_format_var.trace("w", lambda name, index, mode, var=output_format_var: ch
 
 w, h = frm.grid_size()
 
-print(f"%w + %h")
+print(f"{w} + {h}")
 
 # Regenerate the cmds source if needed (e.g. inserting a new param)
 # glass.cmds_reserialise()
