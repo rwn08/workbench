@@ -21,9 +21,11 @@ Tabs
     Images
 """
 
-# TODO: Restructure around panels/pack
+
 # TODO: Tabs
-# TODO: Copy command/output
+# TODO: Copy/purge logs
+# TODO: Re-flash
+
 
 
 def focus_out_ip(val):

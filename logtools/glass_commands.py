@@ -1,10 +1,65 @@
 import json
 
+
 glass_cmds = [
     {
         "title": "Llama restart",
         "cmd": "/sbin/shutdown -r now",
         "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS Inputs",
+        "cmd": "curl -s http://127.0.0.1:9001/as/system/inputs",
+        "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS Information",
+        "cmd": "curl -s http://127.0.0.1:9001/as/system/information",
+        "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS HDMI",
+        "cmd": "curl -s http://127.0.0.1:9001/as/system/hdmi",
+        "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS State",
+        "cmd": "curl -s http://127.0.0.1:9001/as/system/state",
+        "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS API Versions",
+        "cmd": "curl -s http://127.0.0.1:9001/as/system/apiversions",
+        "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS CEC",
+        "cmd": "curl -s http://127.0.0.1:9001/as/system/cec",
+        "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS Audio",
+        "cmd": "curl -s http://127.0.0.1:9001/as/audio",
+        "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS Entitlements",
+        "cmd": "curl -s http://127.0.0.1:9001/as/system/entitlements",
+        "desc": "",
+        "target": "raw",
+    },
+    {
+        "title": "AS Sleep",
+        "cmd": "curl -s http://127.0.0.1:9001/as/system/action/sleep?type=active&reason=SLEEP_TIMER",
+        "desc": "UNTESTED",
         "target": "raw",
     },
     {
