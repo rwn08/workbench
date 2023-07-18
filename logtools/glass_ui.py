@@ -9,6 +9,7 @@ import glass_commands as glass
 import json as json
 
 from logtools.glassuisettings import GlassUiSettings
+from logtools.ui.commands_frame import CommandsFrame
 from logtools.ui.video_frame import VideoFrame
 
 """
@@ -78,27 +79,6 @@ def update_output_panel(json_str):
     text_output.delete(1.0, tk.END)
     text_output.insert(1.0, result)
 
-
-def pick_chosen(dummy):
-    print("Pick combo: " + combo_cmd.get())
-
-    cmd_title = combo_cmd.get()
-    if len(cmd_title) > 0:
-        cmd = glass.get_cmd_by_title(cmd_title)
-        desc = glass.cmd_desc(cmd)
-        text_desc.configure(state='normal')
-        text_desc.delete(1.0, tk.END)
-        text_desc.insert(1.0, desc)
-        text_desc.configure(state='disabled')
-
-
-def run_chosen():
-    cmd_title = combo_cmd.get()
-    if len(cmd_title) > 0:
-        cmd = glass.get_cmd_by_title(cmd_title)
-        if cmd is None:
-            return
-        run_glass_cmd(glass.generate_curl_rpc(glass.cmd_command(cmd)))
 
 
 def on_closing():
@@ -205,23 +185,12 @@ vdb_overlay_off = ttk.Button(frm, text="System info", command=click_info)
 vdb_overlay_off.grid(column=0, row=4)
 
 # Cmds =====
-cmd_frame = tkinter.LabelFrame(frm, text="Commands", borderwidth=1, relief="solid", padx=10, pady=10)
-cmd_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
-cmd_frame.columnconfigure(0, weight=2)
 
-combo_list = glass.get_cmd_name_list()
-combo_cmd = ttk.Combobox(cmd_frame, values=combo_list, state="readonly")
-# Fires on selection rather than after loss of focus
-combo_cmd.bind("<<ComboboxSelected>>", pick_chosen)
-combo_cmd.grid(column=0, row=0, columnspan=3, sticky=tk.EW)
-combo_cmd.current()
-
-desc_label = ttk.Label(cmd_frame, text="Description")
-desc_label.grid(column=0, row=1, sticky=tk.W)
-# text_desc = tkinter.Text(cmd_frame, wrap="word", height=4, state="disabled")
-text_desc = tkinter.Text(cmd_frame, wrap="word", height=4, state="normal")
-text_desc.grid(column=0, row=2, columnspan=2)
-ttk.Button(cmd_frame, text="Run", command=run_chosen).grid(column=1, row=3)
+commands_frame = CommandsFrame(frm, llama=llama)
+commands_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.W + tk.E)
+frm.columnconfigure(0, weight=2)
+# Command delegate
+commands_frame.run_glass_command = run_glass_cmd
 
 # Output =====
 # text_command = tkinter.Text(wrap="word")
@@ -230,6 +199,7 @@ label_command.grid(column=5, row=0, sticky=tk.W)
 text_command = tkinter.scrolledtext.ScrolledText(frm, wrap="word", height=3)
 text_command.grid(column=5, row=1, rowspan=1, columnspan=2, sticky=tk.NSEW)
 # text_command.insert(1.0, "Test cmd")
+
 
 label_output = ttk.Label(frm, text="Response")
 label_output.grid(column=5, row=2, sticky=tk.W)

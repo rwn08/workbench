@@ -1,0 +1,52 @@
+import tkinter
+import tkinter as tk
+from tkinter import LabelFrame, ttk
+import logtools.glass_commands as glass
+
+
+class CommandsFrame(LabelFrame):
+
+    def pick_chosen(self, dummy):
+        print("Pick combo: " + self.combo_cmd.get())
+
+        cmd_title = self.combo_cmd.get()
+        if len(cmd_title) > 0:
+            cmd = glass.get_cmd_by_title(cmd_title)
+            desc = glass.cmd_desc(cmd)
+            if self.text_desc is not None:
+                text_desc = self.text_desc
+                text_desc.configure(state='normal')
+                text_desc.delete(1.0, tk.END)
+                text_desc.insert(1.0, desc)
+                text_desc.configure(state='disabled')
+
+    def run_chosen(self):
+        cmd_title = self.combo_cmd.get()
+        if len(cmd_title) > 0:
+            cmd = glass.get_cmd_by_title(cmd_title)
+            if cmd is None:
+                return
+            self.run_glass_command(glass.generate_ssh_command(cmd))
+
+    def __init__(self, parent, llama):
+        super().__init__(parent, text="Commands", borderwidth=1, relief="solid", padx=10, pady=10)
+        self.llama = llama
+
+        # Delegate
+        self.run_glass_command = None
+
+        combo_list = glass.get_cmd_name_list()
+        self.combo_cmd = ttk.Combobox(self, values=combo_list, state="readonly")
+        # Fires on selection rather than after loss of focus
+        self.combo_cmd.bind("<<ComboboxSelected>>", self.pick_chosen)
+        # self.combo_cmd.grid(column=0, row=0, columnspan=3, sticky=tk.EW)
+        self.combo_cmd.pack(fill="x")
+
+        # self.combo_cmd.current()
+
+        desc_label = ttk.Label(self, text="Description")
+        desc_label.pack(side="left", anchor=tk.NW)
+        self.text_desc = tkinter.Text(self, wrap="word", height=4, state="normal")
+        self.text_desc.pack(fill="x")
+        button_run = ttk.Button(self, text="Run", command=self.run_chosen)
+        button_run.pack(side="right")

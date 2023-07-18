@@ -2,249 +2,304 @@ import json
 
 glass_cmds = [
     {
+        "title": "Llama restart",
+        "cmd": "/sbin/shutdown -r now",
+        "desc": "",
+        "target": "raw",
+    },
+    {
         "title": "hdmiMode",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"hdmiMode"}}',
         "desc": "DeviceBridge requesting how Cherry is set to use HDMI (off/normal/allm). Note this is ONLY updated when a new Cherry app is run.",
+        "target": "rdk",
     },
     {
         "title": "pairedDeviceMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedDeviceMAC"}}',
         "desc": "DeviceBridge pairedDeviceMAC is the Glass IP",
+        "target": "rdk",
     },
     {
         "title": "deviceMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"deviceMAC"}}',
         "desc": "DeviceBridge deviceMAC is the Live (Cherry) IP",
+        "target": "rdk",
     },
     {
         "title": "networkedStandbyMode",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"networkedStandbyMode"}}',
         "desc": "DeviceBridge networkedStandbyMode",
+        "target": "rdk",
     },
     {
         "title": "pairedHostMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostMAC"}}',
         "desc": "FIXME",
+        "target": "rdk",
     },
     {
         "title": "pairedHostSerialNumber",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostSerialNumber"}}',
         "desc": "FIXME",
+        "target": "rdk",
     },
     {
         "title": "pairedHostFirmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostFirmwareVersion"}}',
         "desc": "FIXME",
+        "target": "rdk",
     },
     {
         "title": "firmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"firmwareVersion"}}',
         "desc": "DeviceBridge firmwareVersion is the Live (Cherry) version",
+        "target": "rdk",
     },
     {
         "title": "pairedFirmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedFirmwareVersion"}}',
         "desc": "DeviceBridge pairedFirmwareVersion is the Glass version",
+        "target": "rdk",
     },
     {
         "title": "hdmiPhysicalAddress",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"hdmiPhysicalAddress"}}',
         "desc": "DeviceBridge reporting the HDMI id of the Cherry",
+        "target": "rdk",
     },
     {
         "title": "getLowLatencyState",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.getLowLatencyState","params":{}}',
         "desc": "The low latency state of the Glass panel. NOT the ALLM state of the Cherry.",
+        "target": "rdk",
     },
     {
         "title": "* setLowLatencyState = 1",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.setLowLatencyState","params":{"LowLatencyState":"1"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* setLowLatencyState = 0",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.setLowLatencyState","params":{"LowLatencyState":"0"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "STANDBY",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "STANDBY","standbyReason": "APIShell"}}',
         "desc": "Puts the Glass into STANDBY",
+        "target": "rdk",
     },
     {
         "title": "DEEP_SLEEP",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "DEEP_SLEEP","standbyReason": "APIShell"}}',
         "desc": "Puts the Glass into DEEP_SLEEP",
+        "target": "rdk",
     },
     {
         "title": "LIGHT_SLEEP",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "LIGHT_SLEEP","standbyReason": "APIShell"}}',
         "desc": "Puts the Glass into LIGHT_SLEEP",
+        "target": "rdk",
     },
     {
         "title": "ON",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "ON","standbyReason": "APIShell"}}',
         "desc": "Turns the Glass ON",
+        "target": "rdk",
     },
     {
         "title": "getAllBacklightDimmingModes",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.tv.ControlSettings.2.getAllBacklightDimmingModes"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "getPictureMode",
         "cmd": '{"jsonrpc":"2.0", "id":3, "method":"org.rdk.tv.ControlSettings.2.getPictureMode"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "getSupportedPictureModes",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.tv.ControlSettings.2.getSupportedPictureModes"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "getVideoFormat",
         "cmd": '{"jsonrpc":"2.0","id":1234567890, "method":"org.rdk.tv.ControlSettings.2.getVideoFormat"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "getVideoFrameRate",
         "cmd": '{"jsonrpc":"2.0", "id":3, "method":"org.rdk.tv.ControlSettings.1.getVideoFrameRate", "params":{}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "getVideoResolution",
         "cmd": '{"jsonrpc":"2.0", "id":3, "method":"org.rdk.tv.ControlSettings.1.getVideoResolution", "params":{}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* AVInput.startInput -> 1",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 0, "typeOfInput": "HDMI"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* AVInput.startInput -> 2",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 1, "typeOfInput": "HDMI"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* AVInput.startInput -> 3",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 2, "typeOfInput": "HDMI"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "AVInput.getInputDevices",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.getInputDevices","params":{"typeOfInput": "HDMI"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "HdmiCecSink.getActiveSource",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiCecSink.getActiveSource"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "HdmiCecSink.getDeviceList",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiCecSink.getDeviceList"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "systeminfo",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "DeviceInfo.1.systeminfo"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "Controller.1.status",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.status"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* Module activate: DisplaySettings",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.DisplaySettings"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "getConnectedVideoDisplays",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.1.getConnectedVideoDisplays"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "DisplaySettings.getActiveInput HDMI 0 (None)",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.getActiveInput","params": {"videoDisplay": "HDMI0"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "DisplaySettings.getActiveInput HDMI 1",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.getActiveInput","params": {"videoDisplay": "HDMI1"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "DisplaySettings.getActiveInput HDMI 2",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.getActiveInput","params": {"videoDisplay": "HDMI2"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "DisplaySettings.getActiveInput HDMI 3",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.getActiveInput","params": {"videoDisplay": "HDMI3"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* Module activate: AVInput",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.AVInput"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "AVInput.getSupportedGameFeatures",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.AVInput.getSupportedGameFeatures"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "AVInput.getGameFeatureStatus ALLM, HDMI 1",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.AVInput.getGameFeatureStatus", "params": {"portId": 0,"gameFeature": "ALLM"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "AVInput.getGameFeatureStatus ALLM, HDMI 2",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.AVInput.getGameFeatureStatus", "params": {"portId": 1,"gameFeature": "ALLM"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "AVInput.getGameFeatureStatus ALLM, HDMI 3",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.AVInput.getGameFeatureStatus", "params": {"portId": 2,"gameFeature": "ALLM"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* Module activate: HdmiInput",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.HdmiInput"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "HdmiInput.getSupportedGameFeatures",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.HdmiInput.getSupportedGameFeatures"}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "HdmiInput.getHdmiGameFeatureStatus ALLM, HDMI 1",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.HdmiInput.getHdmiGameFeatureStatus", "params": {"portId": 0,"gameFeature": "ALLM"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "HdmiInput.getHdmiGameFeatureStatus ALLM, HDMI 2",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.HdmiInput.getHdmiGameFeatureStatus", "params": {"portId": 1,"gameFeature": "ALLM"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "HdmiInput.getHdmiGameFeatureStatus ALLM, HDMI 3",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.HdmiInput.getHdmiGameFeatureStatus", "params": {"portId": 2,"gameFeature": "ALLM"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* HdmiInput.startHdmiInput HDMI 1",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiInput.startHdmiInput","params": {"portId": "0"}}',
         "desc": "todo",
+        "target": "rdk",
     },
     {
         "title": "* HdmiInput.startHdmiInput HDMI 2",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiInput.startHdmiInput","params": {"portId": "1"}}',
         "desc": "todo",
+        "target": "rdk",
     }
 ]
 
@@ -274,9 +329,19 @@ def get_cmd_name_list():
 
 
 def generate_curl_rpc(json_str):
+    """
+    If target is RDK
+    """
     cmd = "curl -X POST -s -d \'" + json_str + "\' http://127.0.0.1:9998/jsonrpc;echo"
     return cmd
 
+
+def generate_ssh_command(cmd):
+    target = cmd_get_with_default(cmd, "target", "rdk")
+    result = cmd_command(cmd)  # default to raw
+    if target == "rdk":
+        result = generate_curl_rpc(result)
+    return result
 
 def cmd_title(cmd):
     return cmd.get('title')
@@ -290,6 +355,13 @@ def cmd_command(cmd):
     return cmd.get('cmd')
 
 
+def cmd_get_with_default(cmd, name, default):
+    result = cmd.get(name)
+    if result is None:
+        result = default
+    return result
+
+
 def cmds_reserialise():
     """
     Pretty serialise the commands - this lets you control order and programmatically add params if needed
@@ -301,6 +373,7 @@ def cmds_reserialise():
         title = cmd.get('title')
         desc = cmd.get('desc')
         command = cmd.get('cmd')
+        target = cmd_get_with_default(cmd, 'target', "rdk")  # rdk, raw (determines the 'wrapper' curl endpoint)
 
         # Close the previous with the necessary comma separator
         if not first:
@@ -311,6 +384,7 @@ def cmds_reserialise():
         print('        "title": "' + title + '",')
         print('        "cmd": ' + "'" + command + "'" + ',')
         print('        "desc": "' + desc + '",')
+        print('        "target": "' + target + '",')
 
     print("    }")
     print("]")
