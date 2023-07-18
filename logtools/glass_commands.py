@@ -1,5 +1,6 @@
 import json
 
+from logtools import get_with_default
 
 glass_cmds = [
     {
@@ -358,29 +359,72 @@ glass_cmds = [
     }
 ]
 
-
-def get_cmd_by_title(title):
-    if len(title) == 0:
-        return None
-
-    result = None
-    for cmd in glass_cmds:
-        if cmd.get('title') == title:
-            result = cmd
-            break
-    return result
+default_commands = None
 
 
-def get_cmd_name_list():
-    cmd_list = []
-    count = 0
-    for cmd in glass_cmds:
-        count += 1
-        title = cmd.get('title')
-        if len(title) > 0:
-            cmd_list.append(title)
-    print("Total commands: " + str(count))
-    return cmd_list
+def get_commands():
+    global default_commands
+    if default_commands is None:
+        default_commands = GlassCommands()
+    return default_commands
+
+
+class GlassCommands:
+    def __init__(self):
+        self.commands = []
+        for cmd in glass_cmds:
+            command = Command(title=cmd.get("title"), command=cmd.get("cmd"), description=cmd.get("desc"),
+                              target=cmd.get("target"))
+            self.commands.append(command)
+
+    def get_cmd_by_title(self, title):
+        if len(title) == 0:
+            return None
+
+        result = None
+        for cmd in self.commands:
+            if cmd.get_title() == title:
+                result = cmd
+                break
+        return result
+
+    def get_cmd_name_list(self):
+        cmd_list = []
+        count = 0
+        for cmd in self.commands:
+            count += 1
+            title = cmd.get_title()
+            if len(title) > 0:
+                cmd_list.append(title)
+        print("Total commands: " + str(count))
+        return cmd_list
+
+
+class Command:
+    def __init__(self, title, command, description, target):
+        self.title = title
+        self.command = command
+        self.description = description
+        self.target = target
+
+    def generate_ssh_command(self):
+        target = self.get_target()
+        result = self.get_command()  # default to raw
+        if target == "rdk":
+            result = generate_curl_rpc(result)
+        return result
+
+    def get_title(self):
+        return self.title
+
+    def get_description(self):
+        return self.description
+
+    def get_command(self):
+        return self.command
+
+    def get_target(self):
+        return self.target
 
 
 def generate_curl_rpc(json_str):
@@ -389,32 +433,6 @@ def generate_curl_rpc(json_str):
     """
     cmd = "curl -X POST -s -d \'" + json_str + "\' http://127.0.0.1:9998/jsonrpc;echo"
     return cmd
-
-
-def generate_ssh_command(cmd):
-    target = cmd_get_with_default(cmd, "target", "rdk")
-    result = cmd_command(cmd)  # default to raw
-    if target == "rdk":
-        result = generate_curl_rpc(result)
-    return result
-
-def cmd_title(cmd):
-    return cmd.get('title')
-
-
-def cmd_desc(cmd):
-    return cmd.get('desc')
-
-
-def cmd_command(cmd):
-    return cmd.get('cmd')
-
-
-def cmd_get_with_default(cmd, name, default):
-    result = cmd.get(name)
-    if result is None:
-        result = default
-    return result
 
 
 def cmds_reserialise():
@@ -428,7 +446,7 @@ def cmds_reserialise():
         title = cmd.get('title')
         desc = cmd.get('desc')
         command = cmd.get('cmd')
-        target = cmd_get_with_default(cmd, 'target', "rdk")  # rdk, raw (determines the 'wrapper' curl endpoint)
+        target = get_with_default(cmd, 'target', "rdk")  # rdk, raw (determines the 'wrapper' curl endpoint)
 
         # Close the previous with the necessary comma separator
         if not first:

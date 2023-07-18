@@ -25,7 +25,8 @@ Tabs
 # TODO: Tabs
 # TODO: Copy/purge logs
 # TODO: Re-flash
-
+# TODO: Main UI as class - manage local vars
+# TODO: Commands as objects
 
 
 def focus_out_ip(val):
@@ -61,9 +62,8 @@ def click_info():
 
 
 def run_glass_cmd(cmd):
-    # text_command.delete(1.0, END)
-    # text_command.insert(1.0, cmd)
 
+    # TODO: Option for non-ssh commands (i.e. Cherry/ADB etc)
     response_array = llama.post_ssh_command(cmd)
     if len(response_array) > 0:
         # TODO: Consider an object for the output and injecting this.

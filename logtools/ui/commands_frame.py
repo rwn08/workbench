@@ -11,8 +11,8 @@ class CommandsFrame(LabelFrame):
 
         cmd_title = self.combo_cmd.get()
         if len(cmd_title) > 0:
-            cmd = glass.get_cmd_by_title(cmd_title)
-            desc = glass.cmd_desc(cmd)
+            cmd = self.glass_commands.get_cmd_by_title(cmd_title)
+            desc = cmd.get_description()
             if self.text_desc is not None:
                 text_desc = self.text_desc
                 text_desc.configure(state='normal')
@@ -20,17 +20,17 @@ class CommandsFrame(LabelFrame):
                 text_desc.insert(1.0, desc)
                 text_desc.configure(state='disabled')
 
-            command_string = glass.generate_ssh_command(cmd)
+            command_string = cmd.generate_ssh_command()
             self.text_command.delete(1.0, tk.END)
             self.text_command.insert(1.0, command_string)
 
     def run_chosen(self):
         cmd_title = self.combo_cmd.get()
         if len(cmd_title) > 0:
-            cmd = glass.get_cmd_by_title(cmd_title)
+            cmd = self.glass_commands.get_cmd_by_title(cmd_title)
             if cmd is None:
                 return
-            self.run_glass_command(glass.generate_ssh_command(cmd))
+            self.run_glass_command(cmd.generate_ssh_command())
 
     def __init__(self, parent, llama):
         super().__init__(parent, text="Commands", borderwidth=1, relief="solid", padx=10, pady=10)
@@ -38,8 +38,9 @@ class CommandsFrame(LabelFrame):
 
         # Delegate
         self.run_glass_command = None
+        self.glass_commands = glass.get_commands()
 
-        combo_list = glass.get_cmd_name_list()
+        combo_list = self.glass_commands.get_cmd_name_list()
         self.combo_cmd = ttk.Combobox(self, values=combo_list, state="readonly")
         # Fires on selection rather than after loss of focus
         self.combo_cmd.bind("<<ComboboxSelected>>", self.pick_chosen)

@@ -40,3 +40,10 @@ def get_json_node(json_node, path):
     else:
         result = cur_node
     return result
+
+
+def get_with_default(node, name, default):
+    result = node.get(name)
+    if result is None:
+        result = default
+    return result
