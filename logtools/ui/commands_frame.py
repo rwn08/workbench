@@ -53,7 +53,7 @@ class CommandsFrame(LabelFrame):
         self.text_desc = tkinter.Text(self, wrap="word", height=4, state="normal")
         self.text_desc.pack(fill="x", expand=True)
 
-        label_command = tk.Label(self, text="Command", bg="green")
+        label_command = tk.Label(self, text="Command")
         label_command.pack(side="top", anchor=tk.W)
         self.text_command = scrolledtext.ScrolledText(self, wrap="word", height=3)
         self.text_command.pack(fill="x", expand=True)

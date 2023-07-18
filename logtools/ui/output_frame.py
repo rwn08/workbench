@@ -37,17 +37,19 @@ class OutputFrame(LabelFrame):
         self.copy_to_clipboard = None
 
         self.text_output = tkinter.scrolledtext.ScrolledText(self, wrap="word")
-        self.text_output.grid(column=0, row=0, rowspan=4, columnspan=2, sticky=tk.NSEW)
-        # text_output.insert(1.0, "Test text")
+        # self.text_output.grid(column=0, row=0, rowspan=4, columnspan=2, sticky=tk.NSEW)
+        self.text_output.pack(side=tk.TOP, fill="both", expand=True)
 
         self.output_format_var = tkinter.StringVar()
         self.output_format_var.set(settings.get_output_format())
         combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var, values=('raw', 'pretty'), state='readonly')
-        combo_output_format.grid(column=0, row=4, sticky=tk.W)
+        # combo_output_format.grid(column=0, row=4, sticky=tk.W)
+        combo_output_format.pack(side=tk.LEFT, anchor=tk.W)
         self.output_format_var.trace("w", lambda name, index, mode, var=self.output_format_var: self.changed_output_format(var))
 
         button_copy = ttk.Button(self, text="Copy", command=self.click_copy)
-        button_copy.grid(column=1, row=4)
+        # button_copy.grid(column=1, row=4)
+        button_copy.pack(side=tk.RIGHT)
 
 
 

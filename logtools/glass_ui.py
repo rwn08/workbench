@@ -150,44 +150,55 @@ frm = ttk.Frame(root, padding=10)
 frm.grid(sticky=tk.NSEW)
 frm.columnconfigure(0, weight=1)
 
+# bg = "red"  # debug
+bg = None
+
 # IP ========================================================================
-ttk.Label(frm, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
+ip_frame = Frame(frm, bg=bg, padx=10, pady=10)
+ttk.Label(ip_frame, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
 # https://stackoverflow.com/questions/6548837/how-do-i-get-an-event-callback-when-a-tkinter-entry-widget-is-modified
 ip_var = StringVar()
 ip_var.trace("w", lambda name, index,mode, var=ip_var: key_ip(var))
-entry = ttk.Entry(frm, textvariable=ip_var)
+entry = ttk.Entry(ip_frame, textvariable=ip_var)
 entry.grid(column=1, row=0, columnspan=2)
 entry.insert(0, settings.get_ip())
 entry.bind('<FocusOut>', focus_out_ip)
 # This fires BEFORE the entry is updated! - No good.
 # entry.bind('<Key>', key_ip)
 
+# ip_frame.grid(column=0, row=0, rowspan=2)
+ip_frame.pack(side=tk.TOP)
+
 # LEFT PANEL ==================================
+left_frame = Frame(frm, bg=bg)
 # Video =====
-vdb_frame = VideoFrame(frm, llama=llama)
-vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
+vdb_frame = VideoFrame(left_frame, llama=llama)
+vdb_frame.grid(column=0, row=1, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
 vdb_frame.columnconfigure(0, weight=2)
 
 # Info =====
 
-vdb_overlay_off = ttk.Button(frm, text="System info", command=click_info)
-vdb_overlay_off.grid(column=0, row=4)
+vdb_overlay_off = ttk.Button(left_frame, text="System info", command=click_info)
+vdb_overlay_off.grid(column=0, row=3)
 
 # Cmds =====
 
-commands_frame = CommandsFrame(frm, llama=llama)
-commands_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.W + tk.E)
+commands_frame = CommandsFrame(left_frame, llama=llama)
+commands_frame.grid(column=0, row=4, columnspan=3, pady=10, sticky=tk.W + tk.E)
 frm.columnconfigure(0, weight=2)
 # Command delegate
 commands_frame.run_glass_command = run_glass_cmd
+
+# left_frame.grid(column=0, row=1)
+left_frame.pack(side=tk.LEFT, anchor=tk.NW, padx=10)
 
 # RIGHT HAND PANEL ============================
 
 # Output =====
 
-
 output_frame = OutputFrame(frm, settings=settings)
-output_frame.grid(column=5, row=0)
+# output_frame.grid(column=5, row=0)
+output_frame.pack(side=tk.LEFT, fill=BOTH, expand=True)
 output_frame.copy_to_clipboard = copy_to_clipboard
 #  END of UI ================
 
