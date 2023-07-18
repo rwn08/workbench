@@ -10,6 +10,7 @@ import json as json
 
 from logtools.glassuisettings import GlassUiSettings
 from logtools.ui.commands_frame import CommandsFrame
+from logtools.ui.output_frame import OutputFrame
 from logtools.ui.video_frame import VideoFrame
 
 """
@@ -17,6 +18,7 @@ Tabs
     Debug/video
     Screen capture
     Logs
+    Images
 """
 
 # TODO: Restructure around panels/pack
@@ -57,27 +59,15 @@ def click_info():
 
 
 def run_glass_cmd(cmd):
-    text_command.delete(1.0, END)
-    text_command.insert(1.0, cmd)
+    # text_command.delete(1.0, END)
+    # text_command.insert(1.0, cmd)
 
     response_array = llama.post_ssh_command(cmd)
     if len(response_array) > 0:
         # TODO: Consider an object for the output and injecting this.
-        global raw_text_output
-        raw_text_output = "".join(response_array)
-        update_output_panel(raw_text_output)
-
-
-def update_output_panel(json_str):
-    # result = json.dumps(json_blob[0], indent=4)
-    result = json_str
-    if output_format_var.get() == 'pretty':
-        try:
-            result = pprint.pformat(json.loads(json_str))
-        except:
-            result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + json_str
-    text_output.delete(1.0, tk.END)
-    text_output.insert(1.0, result)
+        global output_frame
+        output_frame.raw_text_output = "".join(response_array)
+        output_frame.update_output_panel(output_frame.raw_text_output)
 
 
 
@@ -98,18 +88,16 @@ def dialog_about():
     # TODO: Add detail for About box
     tk.messagebox.showinfo("showinfo", "Glass UI\n2023")
 
-def changed_output_format(var):
-    val = var.get()
-    settings.set_output_format(val)
-    update_output_panel(raw_text_output)
-    return
 
+def copy_to_clipboard(text):
+    global root
+    root.clipboard_clear()
+    root.clipboard_append(text)
 
 # MAIN ======================================================================
 
 # Configure ------------
 settings = GlassUiSettings()
-raw_text_output = ""
 
 llama = ll.LlamaDevice(settings.ip, vpn_check=False)
 llama.callback_ssh_timeout = ssh_timeout
@@ -162,7 +150,7 @@ frm = ttk.Frame(root, padding=10)
 frm.grid(sticky=tk.NSEW)
 frm.columnconfigure(0, weight=1)
 
-# IP ======
+# IP ========================================================================
 ttk.Label(frm, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
 # https://stackoverflow.com/questions/6548837/how-do-i-get-an-event-callback-when-a-tkinter-entry-widget-is-modified
 ip_var = StringVar()
@@ -174,6 +162,7 @@ entry.bind('<FocusOut>', focus_out_ip)
 # This fires BEFORE the entry is updated! - No good.
 # entry.bind('<Key>', key_ip)
 
+# LEFT PANEL ==================================
 # Video =====
 vdb_frame = VideoFrame(frm, llama=llama)
 vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
@@ -192,27 +181,14 @@ frm.columnconfigure(0, weight=2)
 # Command delegate
 commands_frame.run_glass_command = run_glass_cmd
 
+# RIGHT HAND PANEL ============================
+
 # Output =====
-# text_command = tkinter.Text(wrap="word")
-label_command = ttk.Label(frm, text="Command")
-label_command.grid(column=5, row=0, sticky=tk.W)
-text_command = tkinter.scrolledtext.ScrolledText(frm, wrap="word", height=3)
-text_command.grid(column=5, row=1, rowspan=1, columnspan=2, sticky=tk.NSEW)
-# text_command.insert(1.0, "Test cmd")
 
 
-label_output = ttk.Label(frm, text="Response")
-label_output.grid(column=5, row=2, sticky=tk.W)
-text_output = tkinter.scrolledtext.ScrolledText(frm, wrap="word")
-text_output.grid(column=5, row=3, rowspan=4, columnspan=2, sticky=tk.NSEW)
-# text_output.insert(1.0, "Test text")
-
-output_format_var = StringVar()
-output_format_var.set(settings.get_output_format())
-combo_output_format = ttk.Combobox(frm, textvariable=output_format_var, values=('raw', 'pretty'), state='readonly')
-combo_output_format.grid(column=5, row=8, sticky=tk.W)
-output_format_var.trace("w", lambda name, index, mode, var=output_format_var: changed_output_format(var))
-
+output_frame = OutputFrame(frm, settings=settings)
+output_frame.grid(column=5, row=0)
+output_frame.copy_to_clipboard = copy_to_clipboard
 #  END of UI ================
 
 
