@@ -41,7 +41,7 @@ class OutputFrame(ttk.LabelFrame):
         self.text_output.pack(side=tk.TOP, fill="both", expand=True)
 
         self.output_format_var = tkinter.StringVar()
-        self.output_format_var.set(settings.get_output_format())
+        self.output_format_var.set(settings.get(settings.OUTPUT_FORMAT))
         combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var, values=('raw', 'pretty'), state='readonly')
         # combo_output_format.grid(column=0, row=4, sticky=tk.W)
         combo_output_format.pack(side=tk.LEFT, anchor=tk.W)
