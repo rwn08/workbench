@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import LabelFrame, ttk
 
 
-class VideoFrame(LabelFrame):
+class VideoFrame(ttk.LabelFrame):
 
     def click_vdb_tiles_on(self):
         print("Video tiles on")
@@ -21,7 +21,7 @@ class VideoFrame(LabelFrame):
         self.llama.set_video_debug_overlay_off()
 
     def __init__(self, parent, llama):
-        super().__init__(parent, text="Video", borderwidth=1, relief="solid", padx=10, pady=10)
+        super().__init__(parent, text="Video", borderwidth=1, relief="solid", padding=10)
         self.llama = llama
         ttk.Label(self, text="Tiles").grid(column=0, row=2, sticky=tk.W)
         ttk.Label(self, text="Overlay").grid(column=0, row=3, sticky=tk.W)

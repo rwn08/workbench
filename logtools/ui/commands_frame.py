@@ -1,10 +1,10 @@
 import tkinter
 import tkinter as tk
-from tkinter import LabelFrame, ttk, scrolledtext
+from tkinter import ttk, scrolledtext
 import logtools.glass_commands as glass
 
 
-class CommandsFrame(LabelFrame):
+class CommandsFrame(ttk.LabelFrame):
 
     def pick_chosen(self, dummy):
         print("Pick combo: " + self.combo_cmd.get())
@@ -33,7 +33,7 @@ class CommandsFrame(LabelFrame):
             self.run_glass_command(cmd.generate_ssh_command())
 
     def __init__(self, parent, llama):
-        super().__init__(parent, text="Commands", borderwidth=1, relief="solid", padx=10, pady=10)
+        super().__init__(parent, text="Commands", borderwidth=1, relief="solid", padding=10)
         self.llama = llama
 
         # Delegate
@@ -49,12 +49,12 @@ class CommandsFrame(LabelFrame):
 
         # self.combo_cmd.current()
 
-        desc_label = tk.Label(self, text="Description")
+        desc_label = ttk.Label(self, text="Description")
         desc_label.pack(side="top", anchor=tk.W)
         self.text_desc = tkinter.Text(self, wrap="word", height=4, state="normal")
         self.text_desc.pack(fill="x", expand=True)
 
-        label_command = tk.Label(self, text="Command")
+        label_command = ttk.Label(self, text="Command")
         label_command.pack(side="top", anchor=tk.W)
         self.text_command = scrolledtext.ScrolledText(self, wrap="word", height=3)
         self.text_command.pack(fill="x", expand=True)

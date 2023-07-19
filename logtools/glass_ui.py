@@ -109,8 +109,9 @@ root = Tk()
 root.title("Glass UI")
 root.protocol("WM_DELETE_WINDOW", on_closing)
 
-root.columnconfigure(0, weight=1, minsize=340)
-root.rowconfigure(0, weight=1)
+# TODO: Why does this fix scaling?
+# root.columnconfigure(0, weight=1, minsize=240)
+# root.rowconfigure(0, weight=1)
 
 # Menu =====
 menubar = Menu(root)
@@ -137,26 +138,14 @@ menubar.add_cascade(label="Help", menu=help_menu)
 # menubar.delete(0)
 
 root.config(menu=menubar)
-
-# PAGES =======
-# tabControl = ttk.Notebook(root)
-
-frm = ttk.Frame(root, padding=10)
-# tabControl.add(frm, text='Tab 1')
-
-# frm2 = ttk.Frame(tabControl, padding=10, border=3)
-# tabControl.add(frm2, text='Tab 2')
-#
-# tabControl.pack(expand=1, fill='both')
-
-frm.grid(sticky=tk.NSEW)
-frm.columnconfigure(0, weight=1)
+frm_main = ttk.Frame(root, padding=10)
+frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
 
 # bg = "red"  # debug
 bg = None
 
 # IP ========================================================================
-ip_frame = Frame(frm, bg=bg, padx=10, pady=10)
+ip_frame = Frame(frm_main, bg=bg, padx=10, pady=10)
 ttk.Label(ip_frame, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
 # https://stackoverflow.com/questions/6548837/how-do-i-get-an-event-callback-when-a-tkinter-entry-widget-is-modified
 ip_var = StringVar()
@@ -171,8 +160,33 @@ entry.bind('<FocusOut>', focus_out_ip)
 # ip_frame.grid(column=0, row=0, rowspan=2)
 ip_frame.pack(side=tk.TOP)
 
+# PAGES =======
+
+style = ttk.Style()
+style.configure("BW.TNotebook", foreground="black", background="blue")
+tabControl = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
+style2 = ttk.Style()
+style2.configure("BW.TFrame", foreground="black", background="green")
+
+frm = ttk.Frame(tabControl, borderwidth=3, style="BW.TFrame")
+frm2 = ttk.Frame(tabControl, padding=10, borderwidth=3, style="BW.TFrame")
+frm.pack(fill='both', expand=True)
+frm2.pack(fill='both', expand=True)
+button_test = ttk.Button(frm2, text="Hello")
+button_test.pack(side=tk.TOP)
+tabControl.add(frm, text='Device')
+
+# frm2 = ttk.Frame(tabControl, padding=10, border=3)
+tabControl.add(frm2, text='Logs')
+tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+#
+# tabControl.pack(expand=1, fill='both')
+
+# frm.grid(sticky=tk.NSEW)
+# frm.columnconfigure(0, weight=1)
+
 # LEFT PANEL ==================================
-left_frame = Frame(frm, bg=bg)
+left_frame = ttk.Frame(frm)
 # Video =====
 vdb_frame = VideoFrame(left_frame, llama=llama)
 vdb_frame.grid(column=0, row=1, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer

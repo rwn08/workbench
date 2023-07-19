@@ -2,11 +2,11 @@ import json
 import pprint
 import tkinter
 import tkinter as tk
-from tkinter import LabelFrame, ttk, scrolledtext
+from tkinter import ttk, scrolledtext
 import logtools.glass_commands as glass
 
 
-class OutputFrame(LabelFrame):
+class OutputFrame(ttk.LabelFrame):
 
     def update_output_panel(self, json_str):
         # result = json.dumps(json_blob[0], indent=4)
@@ -29,7 +29,7 @@ class OutputFrame(LabelFrame):
         self.copy_to_clipboard(self.text_output.get(1.0, tk.END))
 
     def __init__(self, parent, settings):
-        super().__init__(parent, text="Response", borderwidth=1, relief="solid", padx=10, pady=10)
+        super().__init__(parent, text="Response", borderwidth=1, relief="solid", padding=10)
         self.settings = settings
 
         self.raw_text_output = ""

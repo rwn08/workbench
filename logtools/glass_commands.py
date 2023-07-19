@@ -7,61 +7,61 @@ glass_cmds = [
         "title": "Llama restart",
         "cmd": "/sbin/shutdown -r now",
         "desc": "",
-        "target": "raw",
+        "target": "ssh",
     },
     {
         "title": "AS Inputs",
         "cmd": "curl -s http://127.0.0.1:9001/as/system/inputs",
-        "desc": "",
-        "target": "raw",
+        "desc": "Status of HDMI inputs",
+        "target": "ssh",
     },
     {
         "title": "AS Information",
         "cmd": "curl -s http://127.0.0.1:9001/as/system/information",
         "desc": "",
-        "target": "raw",
+        "target": "ssh",
     },
     {
         "title": "AS HDMI",
         "cmd": "curl -s http://127.0.0.1:9001/as/system/hdmi",
         "desc": "",
-        "target": "raw",
+        "target": "ssh",
     },
     {
         "title": "AS State",
         "cmd": "curl -s http://127.0.0.1:9001/as/system/state",
-        "desc": "",
-        "target": "raw",
+        "desc": "Power related states",
+        "target": "ssh",
     },
     {
         "title": "AS API Versions",
         "cmd": "curl -s http://127.0.0.1:9001/as/system/apiversions",
         "desc": "",
-        "target": "raw",
+        "target": "ssh",
     },
     {
         "title": "AS CEC",
         "cmd": "curl -s http://127.0.0.1:9001/as/system/cec",
         "desc": "",
-        "target": "raw",
+        "target": "ssh",
     },
     {
         "title": "AS Audio",
         "cmd": "curl -s http://127.0.0.1:9001/as/audio",
         "desc": "",
-        "target": "raw",
+        "target": "ssh",
     },
     {
         "title": "AS Entitlements",
         "cmd": "curl -s http://127.0.0.1:9001/as/system/entitlements",
         "desc": "",
-        "target": "raw",
+        "target": "ssh",
     },
     {
         "title": "AS Sleep",
         "cmd": "curl -s http://127.0.0.1:9001/as/system/action/sleep?type=active&reason=SLEEP_TIMER",
         "desc": "UNTESTED",
-        "target": "raw",
+        "target": "ssh",
     },
     {
         "title": "hdmiMode",
@@ -407,7 +407,7 @@ class Command:
         self.description = description
         self.target = target
 
-    def generate_ssh_command(self):
+    def generate_ssh_command(self) -> str:
         target = self.get_target()
         result = self.get_command()  # default to raw
         if target == "rdk":
@@ -426,6 +426,8 @@ class Command:
     def get_target(self):
         return self.target
 
+    # def __str__(self):
+    #     return self.title
 
 def generate_curl_rpc(json_str):
     """
