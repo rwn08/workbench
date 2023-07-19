@@ -2,7 +2,15 @@ import json
 
 from logtools import get_with_default
 
+# alias cherry_version='adb shell getprop ro.odm.build.sky.release.version'
+
 glass_cmds = [
+    {
+        "title": "Cherry version",
+        "cmd": "adb shell getprop ro.odm.build.sky.release.version",
+        "desc": "",
+        "target": "raw",
+    },
     {
         "title": "Llama restart",
         "cmd": "/sbin/shutdown -r now",

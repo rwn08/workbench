@@ -10,6 +10,7 @@ import json as json
 
 from logtools.glassuisettings import GlassUiSettings
 from logtools.ui.commands_frame import CommandsFrame
+from logtools.ui.logs_frame import LogsFrame
 from logtools.ui.output_frame import OutputFrame
 from logtools.ui.video_frame import VideoFrame
 
@@ -22,11 +23,12 @@ Tabs
 """
 
 
-# TODO: Tabs
 # TODO: Copy/purge logs
+
+
 # TODO: Re-flash
 # TODO: Main UI as class - manage local vars
-# TODO: Commands as objects
+# TODO: Commands - support raw
 
 
 def focus_out_ip(val):
@@ -62,6 +64,13 @@ def click_info():
 
 
 def run_glass_cmd(cmd):
+
+    # Interesting idea - handle multiple types, but not yet needed
+    # if type(cmd) == glass.Command:
+    #     print("Command")
+    #
+    # else:
+    #     print("String")
 
     # TODO: Option for non-ssh commands (i.e. Cherry/ADB etc)
     response_array = llama.post_ssh_command(cmd)
@@ -109,24 +118,20 @@ root = Tk()
 root.title("Glass UI")
 root.protocol("WM_DELETE_WINDOW", on_closing)
 
-# TODO: Why does this fix scaling?
-# root.columnconfigure(0, weight=1, minsize=240)
-# root.rowconfigure(0, weight=1)
-
 # Menu =====
 menubar = Menu(root)
 
 file_menu = Menu(menubar, tearoff=0)
 
-file_menu.add_command(label="Open", command=donothing)
+file_menu.add_command(label="Open (TODO)", command=donothing)
 file_menu.add_separator()
 # destroy DOESN'T trigger the on_closing fn
 file_menu.add_command(label="Exit", command=on_closing)
 menubar.add_cascade(label="File", menu=file_menu)
 
 edit_menu = Menu(menubar, tearoff=0)
-edit_menu.add_command(label="Delete", command=donothing)
-edit_menu.add_command(label="Select All", command=donothing)
+edit_menu.add_command(label="Delete (TODO)", command=donothing)
+edit_menu.add_command(label="Select All (TODO)", command=donothing)
 menubar.add_cascade(label="Edit", menu=edit_menu)
 
 help_menu = Menu(menubar, tearoff=0)
@@ -157,7 +162,6 @@ entry.bind('<FocusOut>', focus_out_ip)
 # This fires BEFORE the entry is updated! - No good.
 # entry.bind('<Key>', key_ip)
 
-# ip_frame.grid(column=0, row=0, rowspan=2)
 ip_frame.pack(side=tk.TOP)
 
 # PAGES =======
@@ -168,25 +172,25 @@ tabControl = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
 style2 = ttk.Style()
 style2.configure("BW.TFrame", foreground="black", background="green")
 
-frm = ttk.Frame(tabControl, borderwidth=3, style="BW.TFrame")
-frm2 = ttk.Frame(tabControl, padding=10, borderwidth=3, style="BW.TFrame")
-frm.pack(fill='both', expand=True)
-frm2.pack(fill='both', expand=True)
-button_test = ttk.Button(frm2, text="Hello")
-button_test.pack(side=tk.TOP)
-tabControl.add(frm, text='Device')
+frm_device = ttk.Frame(tabControl, borderwidth=3, style="BW.TFrame")
+frm_logs = LogsFrame(tabControl, llama)
+frm_images = ttk.Frame(tabControl, padding=10, borderwidth=3, style="BW.TFrame")
 
-# frm2 = ttk.Frame(tabControl, padding=10, border=3)
-tabControl.add(frm2, text='Logs')
+frm_device.pack(fill='both', expand=True)
+frm_logs.pack(fill='both', expand=True)
+frm_images.pack(fill='both', expand=True)
+
+# button_test = ttk.Button(frm_logs, text="Hello")
+# button_test.pack(side=tk.TOP)
+
+tabControl.add(frm_device, text='Device')
+tabControl.add(frm_logs, text='Logs')
+tabControl.add(frm_images, text='Images')
+
 tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-#
-# tabControl.pack(expand=1, fill='both')
-
-# frm.grid(sticky=tk.NSEW)
-# frm.columnconfigure(0, weight=1)
 
 # LEFT PANEL ==================================
-left_frame = ttk.Frame(frm)
+left_frame = ttk.Frame(frm_device)
 # Video =====
 vdb_frame = VideoFrame(left_frame, llama=llama)
 vdb_frame.grid(column=0, row=1, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
@@ -201,25 +205,23 @@ vdb_overlay_off.grid(column=0, row=3)
 
 commands_frame = CommandsFrame(left_frame, llama=llama)
 commands_frame.grid(column=0, row=4, columnspan=3, pady=10, sticky=tk.W + tk.E)
-frm.columnconfigure(0, weight=2)
+frm_device.columnconfigure(0, weight=2)
 # Command delegate
 commands_frame.run_glass_command = run_glass_cmd
 
-# left_frame.grid(column=0, row=1)
 left_frame.pack(side=tk.LEFT, anchor=tk.NW, padx=10)
 
 # RIGHT HAND PANEL ============================
 
 # Output =====
 
-output_frame = OutputFrame(frm, settings=settings)
-# output_frame.grid(column=5, row=0)
+output_frame = OutputFrame(frm_device, settings=settings)
 output_frame.pack(side=tk.LEFT, fill=BOTH, expand=True)
 output_frame.copy_to_clipboard = copy_to_clipboard
 #  END of UI ================
 
 
-w, h = frm.grid_size()
+w, h = frm_device.grid_size()
 
 print(f"{w} + {h}")
 
