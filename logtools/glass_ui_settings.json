@@ -1,4 +1,6 @@
 {
-    "ip": "192.168.1.18",
-    "output_format": "pretty"
+    "ip": "192.168.1.20",
+    "output_format": "pretty",
+    "cherry_image_path": "/Users/rwn08/Downloads/cherry_images",
+    "llama_image_path": "/Users/rwn08/Downloads/llama_images"
 }

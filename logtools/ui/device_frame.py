@@ -10,7 +10,7 @@ from logtools.ui.output_frame import OutputFrame
 from logtools.ui.video_frame import VideoFrame
 
 
-class DeviceFrame(ttk.LabelFrame):
+class DeviceFrame(ttk.Frame):
 
     def click_info(self):
         print("Info")
@@ -18,7 +18,7 @@ class DeviceFrame(ttk.LabelFrame):
         cmd = glass.generate_curl_rpc(json_str)
         self.run_glass_cmd(cmd)
 
-    def run_glass_cmd(self, cmd):
+    def run_glass_cmd(self, cmd, cmd_type="ssh", output_is_json=True):
         # FIXME: Review commands vs strings and who handles output?
 
         # Interesting idea - handle multiple types, but not yet needed
@@ -29,14 +29,22 @@ class DeviceFrame(ttk.LabelFrame):
         #     print("String")
 
         # TODO: Option for non-ssh commands (i.e. Cherry/ADB etc)
-        response_array = self.llama.post_ssh_command(cmd)
+        if cmd_type == "adb":
+            llama_ip = self.settings.get(self.settings.IP)
+            response_array_err = self.llama.post_local_command("adb connect " + llama_ip)
+            response_array = self.llama.post_local_command(cmd)
+        else:
+            if cmd_type == "raw":
+                response_array = self.llama.post_local_command(cmd)
+            else:
+                response_array = self.llama.post_ssh_command(cmd)
         if len(response_array) > 0:
 
             self.output_frame.raw_text_output = "".join(response_array)
-            self.output_frame.update_output_panel(self.output_frame.raw_text_output)
+            self.output_frame.update_output_panel(self.output_frame.raw_text_output, output_is_json)
 
     def __init__(self, parent, llama, settings, copy_to_clipboard):
-        super().__init__(parent, text="Response", borderwidth=1, relief="solid", padding=10)
+        super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
         self.settings = settings
 
@@ -45,11 +53,11 @@ class DeviceFrame(ttk.LabelFrame):
         left_frame = ttk.Frame(self)
         # Video =====
         vdb_frame = VideoFrame(left_frame, llama=llama)
-        vdb_frame.grid(column=0, row=1, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
+        vdb_frame.grid(column=0, row=1, columnspan=3, sticky=tk.W + tk.E)  # Pad is outer
         vdb_frame.columnconfigure(0, weight=2)
 
         # Info =====
-        vdb_overlay_off = ttk.Button(left_frame, text="System info", command=self.click_info)
+        vdb_overlay_off = ttk.Button(left_frame, text="System info", padding=10, command=self.click_info)
         vdb_overlay_off.grid(column=0, row=3)
 
         # Cmds =====

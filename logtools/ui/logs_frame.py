@@ -2,6 +2,8 @@ import tkinter
 import tkinter as tk
 from tkinter import LabelFrame, ttk
 
+from logtools.ui.path_widget import PathWidget
+
 
 class LogsFrame(ttk.Frame):
 
@@ -28,7 +30,7 @@ class LogsFrame(ttk.Frame):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
 
-        self.text_path = tkinter.Text(self, height=1)
+        self.text_path = PathWidget(self, "Logs path")
         self.text_path.grid(column=0, row=0, columnspan=2)
 
         self.text_output = tkinter.Text(self, height=20)

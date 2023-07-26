@@ -9,6 +9,9 @@ class CommandsFrame(ttk.LabelFrame):
     def pick_chosen(self, dummy):
         print("Pick combo: " + self.combo_cmd.get())
 
+        # Chosen index
+        idx = self.combo_cmd.current()
+
         cmd_title = self.combo_cmd.get()
         if len(cmd_title) > 0:
             cmd = self.glass_commands.get_cmd_by_title(cmd_title)
@@ -20,11 +23,18 @@ class CommandsFrame(ttk.LabelFrame):
                 text_desc.insert(1.0, desc)
                 text_desc.configure(state='disabled')
 
+            cmd_type = cmd.get_target()
+            self.combo_cmd_types.set(cmd_type)
+
             command_string = cmd.generate_ssh_command()
             self.text_command.delete(1.0, tk.END)
             self.text_command.insert(1.0, command_string)
 
     def run_chosen(self):
+        # FIXME: DEPRECATE - see run_command
+        """
+        This runs the selected command (from the combo)
+        """
         cmd_title = self.combo_cmd.get()
         if len(cmd_title) > 0:
             cmd = self.glass_commands.get_cmd_by_title(cmd_title)
@@ -32,16 +42,29 @@ class CommandsFrame(ttk.LabelFrame):
                 return
             self.run_glass_command(cmd.generate_ssh_command())
 
+    def run_command(self):
+        """
+        
+        """
+        cmd = self.text_command.get(1.0, tk.END)
+        if len(cmd) > 0:
+            cmd_type = self.combo_cmd_types.get()
+
+            # FIXME: HACK - get from cmd
+            output_is_json = (cmd_type != "adb")
+            self.run_glass_command(cmd, cmd_type, output_is_json)
+
     def __init__(self, parent, llama):
         super().__init__(parent, text="Commands", borderwidth=1, relief="solid", padding=10)
         self.llama = llama
 
         # Delegate
         self.run_glass_command = None
-        self.glass_commands = glass.get_commands()
+        self.glass_commands = glass.get_default_commands()
 
         combo_list = self.glass_commands.get_cmd_name_list()
         self.combo_cmd = ttk.Combobox(self, values=combo_list, state="readonly")
+
         # Fires on selection rather than after loss of focus
         self.combo_cmd.bind("<<ComboboxSelected>>", self.pick_chosen)
         # self.combo_cmd.grid(column=0, row=0, columnspan=3, sticky=tk.EW)
@@ -59,6 +82,11 @@ class CommandsFrame(ttk.LabelFrame):
         self.text_command = scrolledtext.ScrolledText(self, wrap="word", height=3)
         self.text_command.pack(fill="x", expand=True)
 
-        button_run = ttk.Button(self, text="Run", command=self.run_chosen)
+        # TODO:
+        combo_command_types_list = ["rdk", "ssh", "raw"]
+        self.combo_cmd_types = ttk.Combobox(self, values=combo_command_types_list, state="readonly")
+        self.combo_cmd_types.pack(side=tk.LEFT)
+
+        button_run = ttk.Button(self, text="Run", command=self.run_command)
         button_run.pack(side="right")
 

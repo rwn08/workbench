@@ -149,8 +149,8 @@ frm_logs.pack(fill='both', expand=True)
 frm_images.pack(fill='both', expand=True)
 
 tabControl.add(frm_device, text='Device')
-tabControl.add(frm_logs, text='Logs')
-tabControl.add(frm_images, text='Images')
+tabControl.add(frm_logs, text='Logs (WIP)')
+tabControl.add(frm_images, text='Images (WIP)')
 
 tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 

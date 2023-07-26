@@ -8,10 +8,10 @@ import logtools.glass_commands as glass
 
 class OutputFrame(ttk.LabelFrame):
 
-    def update_output_panel(self, json_str):
+    def update_output_panel(self, json_str, is_json=True):
         # result = json.dumps(json_blob[0], indent=4)
         result = json_str
-        if self.output_format_var.get() == 'pretty':
+        if is_json and self.output_format_var.get() == 'pretty':
             try:
                 result = pprint.pformat(json.loads(json_str))
             except:
@@ -21,7 +21,7 @@ class OutputFrame(ttk.LabelFrame):
 
     def changed_output_format(self, var):
         val = var.get()
-        self.settings.set_output_format(val)
+        self.settings.set(self.settings.OUTPUT_FORMAT, val)
         self.update_output_panel(self.raw_text_output)
         return
 

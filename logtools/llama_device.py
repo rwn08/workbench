@@ -18,6 +18,7 @@ def process_command_array(command_array, quiet=False, callback_ssh_timeout=None)
             # print(sys.stderr, "ERROR: %s" % error)
             print("ERROR:")
             print("".join(error))
+            result.extend(error)
 
             # Crude error handling for establishing ssh connection
             if error[0].find("timed out") != -1:
@@ -30,6 +31,29 @@ def process_command_array(command_array, quiet=False, callback_ssh_timeout=None)
 
     return result
 
+def default_line_handler(line):
+    print(line)
+
+# FIXME: myrun
+def myrun(cmd, line_handler=default_line_handler, quiet=False, callback_ssh_timeout=None):
+    """
+    from
+    http://blog.kagesenshi.org/2008/02/teeing-python-subprocesspopen-output.html
+    """
+    print(" ".join(cmd))
+
+    p = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, encoding='utf-8')
+    stdout = []
+    while True:
+        line = p.stdout.readline()
+        stdout.append(line)
+
+        if line_handler is not None:
+            line_handler(line)
+        if line == '' and p.poll() is not None:
+            break
+    return ''.join(stdout)
 
 def check_on_vpn():
     """
@@ -155,10 +179,14 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
                          '-p', '10022', self.ssh_address(), command]
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
-    def logs_copy(self, remote_source="/opt/logs/", local_dest="."):
-        return self.scp_copy(remote_source, local_dest)
+    def post_local_command(self, command):
+        command_array = command.split(' ')
+        return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
-    def scp_copy(self, remote_source="/opt/logs/", local_dest="."):
+    def logs_copy(self, remote_source="/opt/logs/", local_dest="."):
+        return self.scp_download(remote_source, local_dest)
+
+    def scp_download(self, remote_source="/opt/logs/", local_dest="."):
         """
         scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
 
@@ -172,3 +200,14 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         command_array = ['scp', '-oHostKeyAlgorithms=+ssh-rsa', '-P', '10022', '-r',
                          self.ssh_address() + ":" + remote_source, local_dest]
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
+
+    def scp_upload(self, local_source=".", remote_dest="/opt/logs/", line_handler=None):
+        """
+
+        scp -oHostKeyAlgorithms=+ssh-rsa -P 10022 $LLAMA_IMAGE root@$LLAMA_IP:/tmp
+
+        Add -v for verbose
+        """
+        command_array = ['scp', '-o HostKeyAlgorithms=+ssh-rsa', '-P', '10022', '-v',
+                         local_source, self.ssh_address() + ":" + remote_dest]
+        return myrun(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)

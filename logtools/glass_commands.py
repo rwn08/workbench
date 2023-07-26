@@ -2,14 +2,37 @@ import json
 
 from logtools import get_with_default
 
-# alias cherry_version='adb shell getprop ro.odm.build.sky.release.version'
 
 glass_cmds = [
     {
+        "title": "Cherry version (image)",
+        "cmd": "adb shell getprop ro.odm.build.sky.release.version",
+        "desc": "The Cherry firmware version (image name)",
+        "target": "adb",
+    },
+    {
+        "title": "Cherry sw version",
+        "cmd": "adb shell getprop ro.odm.build.sky.swrelease.version",
+        "desc": "The Cherry release version (short name)",
+        "target": "adb",
+    },
+    {
+        "title": "Cherry hardware model",
+        "cmd": "adb shell getprop ro.product.model",
+        "desc": "The Cherry model",
+        "target": "adb",
+    },
+    {
+        "title": "Cherry MAC",
+        "cmd": "adb shell cat /mnt/vendor/persist/br_mac",
+        "desc": "The Cherry MAC address",
+        "target": "adb",
+    },
+    {
         "title": "Cherry version",
         "cmd": "adb shell getprop ro.odm.build.sky.release.version",
-        "desc": "",
-        "target": "raw",
+        "desc": "The Cherry firmware version",
+        "target": "adb",
     },
     {
         "title": "Llama restart",
@@ -171,6 +194,12 @@ glass_cmds = [
         "title": "ON",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "ON","standbyReason": "APIShell"}}',
         "desc": "Turns the Glass ON",
+        "target": "rdk",
+    },
+    {
+        "title": "Wipe device for pairing",
+        "cmd": '{"jsonrpc": "2.0", "id":1, "method": "org.rdk.DeviceBridge.1.wipeDeviceForNewPairing", "params": {}}',
+        "desc": "Wipe Cherry for (re)pairing",
         "target": "rdk",
     },
     {
@@ -370,7 +399,7 @@ glass_cmds = [
 default_commands = None
 
 
-def get_commands():
+def get_default_commands():
     global default_commands
     if default_commands is None:
         default_commands = GlassCommands()
@@ -437,6 +466,7 @@ class Command:
     # def __str__(self):
     #     return self.title
 
+
 def generate_curl_rpc(json_str):
     """
     If target is RDK
@@ -482,10 +512,11 @@ def json_format_cmd_array():
     """
     formatted = []
     for cmd in glass_cmds:
-        print(cmd[2])
+        cmd_text = cmd.get("cmd")
+        print(cmd_text)
         obj = {}
-        inner = json.loads(cmd[2])
-        obj['cmd'] = cmd[2]
+        inner = json.loads(cmd_text)
+        obj['cmd'] = cmd_text
         obj['name'] = inner['method']
         obj['desc'] = ''
         formatted.append(obj)
