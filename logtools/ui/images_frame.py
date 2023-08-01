@@ -20,11 +20,12 @@ class ImagesFrame(ttk.Frame):
             return
         # TODO: Test
         self.settings.set(setting_name, path)
-        files = os.listdir(path)
-        files.sort()
-        output_list.delete(0, tk.END)
-        for file in files:
-            output_list.insert(tk.END, file)
+        if os.path.exists(path):
+            files = os.listdir(path)
+            files.sort()
+            output_list.delete(0, tk.END)
+            for file in files:
+                output_list.insert(tk.END, file)
 
     def tick(self, line):
         non_cr_line = line.replace('\n', '')

@@ -146,7 +146,8 @@ ip_frame.pack(side=tk.TOP)
 # PAGES =======
 
 style = ttk.Style()
-style.configure("BW.TNotebook", foreground="black", background="blue")
+# style.configure("BW.TNotebook", foreground="black", background="blue")
+style.configure("BW.TNotebook", foreground="black")
 tabControl = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
 style2 = ttk.Style()
 style2.configure("BW.TFrame", foreground="black", background="green")
