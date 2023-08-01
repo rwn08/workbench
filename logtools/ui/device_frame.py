@@ -2,6 +2,7 @@ import json
 import pprint
 import tkinter
 import tkinter as tk
+import webbrowser
 from tkinter import ttk, scrolledtext
 import logtools.glass_commands as glass
 # from logtools.glass_ui import llama
@@ -18,6 +19,16 @@ class DeviceFrame(ttk.Frame):
         cmd = glass.generate_curl_rpc(json_str)
         self.run_glass_cmd(cmd)
 
+    def click_adb_fix(self):
+        """
+        Restart the ADB server
+            adb kill-server
+            adb start-server
+        """
+        print("ADB Kick")
+        self.run_glass_cmd("adb kill-server", "adb", output_is_json=False)
+        self.run_glass_cmd("adb start-server", "adb", output_is_json=False)
+
     def run_glass_cmd(self, cmd, cmd_type="ssh", output_is_json=True):
         # FIXME: Review commands vs strings and who handles output?
 
@@ -28,7 +39,9 @@ class DeviceFrame(ttk.Frame):
         # else:
         #     print("String")
 
-        # TODO: Option for non-ssh commands (i.e. Cherry/ADB etc)
+        self.output_frame.update_output_panel("", False)
+
+        # Option for non-ssh commands (i.e. Cherry/ADB etc)
         if cmd_type == "adb":
             llama_ip = self.settings.get(self.settings.IP)
             response_array_err = self.llama.post_local_command("adb connect " + llama_ip)
@@ -37,7 +50,16 @@ class DeviceFrame(ttk.Frame):
             if cmd_type == "raw":
                 response_array = self.llama.post_local_command(cmd)
             else:
-                response_array = self.llama.post_ssh_command(cmd)
+                if cmd_type == "url":
+                    response_array = ['See browser']
+                    # HACK - why are we getting \n at the end of our url?
+                    cmd = cmd.replace('\n', '')
+                    cmd = cmd.replace('$LLAMA_IP', self.llama.ip)
+                    webbrowser.open_new_tab(cmd)
+                    # HACK - we MAY want to hit urls that have JSON responses
+                    output_is_json = False
+                else:
+                    response_array = self.llama.post_ssh_command(cmd)
         if len(response_array) > 0:
 
             self.output_frame.raw_text_output = "".join(response_array)
@@ -57,8 +79,11 @@ class DeviceFrame(ttk.Frame):
         vdb_frame.columnconfigure(0, weight=2)
 
         # Info =====
-        vdb_overlay_off = ttk.Button(left_frame, text="System info", padding=10, command=self.click_info)
-        vdb_overlay_off.grid(column=0, row=3)
+        info = ttk.Button(left_frame, text="System info", padding=10, command=self.click_info)
+        info.grid(column=0, row=3)
+
+        adb_fix = ttk.Button(left_frame, text="ADB Fix", padding=10, command=self.click_adb_fix)
+        adb_fix.grid(column=1, row=3)
 
         # Cmds =====
         commands_frame = CommandsFrame(left_frame, llama=llama)

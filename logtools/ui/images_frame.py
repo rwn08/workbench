@@ -67,7 +67,7 @@ class ImagesFrame(ttk.Frame):
 
         # Llama
         self.llama_folder = PathWidget(frm_llama, text="Glass images path:", path=llama_path, on_changed=self.on_llama_path_changed)
-        self.llama_folder.pack(side=tk.TOP)
+        self.llama_folder.pack(side=tk.TOP, fill='x')
 
         self.list_llama_images = tk.Listbox(frm_llama, width=60)
         self.list_llama_images.pack(side=tk.TOP)
@@ -77,7 +77,7 @@ class ImagesFrame(ttk.Frame):
 
         # Cherry
         self.cherry_folder = PathWidget(frm_cherry, text="Cherry images path:", path=cherry_path, on_changed=self.on_cherry_path_changed)
-        self.cherry_folder.pack(side=tk.TOP)
+        self.cherry_folder.pack(side=tk.TOP, fill='x')
 
         self.list_cherry_images = tk.Listbox(frm_cherry, width=60)
         self.list_cherry_images.pack(side=tk.TOP)

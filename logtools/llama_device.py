@@ -136,6 +136,18 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
     def logs_delete(self):
         return self.post_ssh_command("rm -rf /opt/logs/*")
 
+    # REVIEW: Create a Cherry class?
+    def ensure_adb_connected(self):
+        self.post_local_command("adb connect " + self.ip)
+
+    def cherry_logs_list(self):
+        self.ensure_adb_connected()
+        return self.post_local_command("adb shell ls -l /opt/logs/")
+
+    def cherry_logs_delete(self):
+        self.ensure_adb_connected()
+        return self.post_local_command("adb shell rm -rf /opt/logs/*")
+
     def restart(self):
         return self.post_ssh_command("/sbin/shutdown -r now")
 
@@ -197,7 +209,9 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
 
         Add -v for verbose
         """
-        command_array = ['scp', '-oHostKeyAlgorithms=+ssh-rsa', '-P', '10022', '-r',
+        command_array = ['scp', '-oHostKeyAlgorithms=+ssh-rsa',
+                         '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
+                         '-P', '10022', '-r',
                          self.ssh_address() + ":" + remote_source, local_dest]
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
@@ -208,6 +222,8 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
 
         Add -v for verbose
         """
-        command_array = ['scp', '-o HostKeyAlgorithms=+ssh-rsa', '-P', '10022', '-v',
+        command_array = ['scp', '-o HostKeyAlgorithms=+ssh-rsa',
+                         '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
+                         '-P', '10022', '-v',
                          local_source, self.ssh_address() + ":" + remote_dest]
         return myrun(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)

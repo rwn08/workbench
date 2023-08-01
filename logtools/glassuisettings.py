@@ -14,6 +14,7 @@ class GlassUiSettings(SimpleSettings):
     IP = "ip"
     CHERRY_IMAGE_PATH = "cherry_image_path"
     LLAMA_IMAGE_PATH = "llama_image_path"
+    LOGS_PATH = "logs_path"
 
     def __init__(self):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")

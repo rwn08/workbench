@@ -1,32 +1,76 @@
 import tkinter
 import tkinter as tk
-from tkinter import ttk, filedialog
+from tkinter import ttk, filedialog, StringVar
 
 
 class PathWidget(ttk.Frame):
+    """
+    A widget comprising:
+        A folder prompt
+        A text entry field
+        A "..." button linking to a folder select dialog
+        e.g.
+            Select log folder: [   type here    ]  [...]
+    An on_changed fn is triggered when either:
+        Folder select dialog is closed
+        Text is changed and user hits <Return>
+        Text is changed and an idle period (default 2sec) expires
+    """
+
+    def check_for_update(self, dummy=None):
+        """
+        We should only send an update if the path has changed.
+        """
+        print("Check")
+        if self.on_changed is not None:
+            path = self.text_path.get()
+            if path != self.last_updated_path:
+                print("  Update path")
+                self.on_changed(path)
+                self.last_updated_path = path
 
     def click_select_dir(self):
 
-        folder_selected = filedialog.askdirectory(initialdir=self.path)
-        self.text_path.delete(1.0, tk.END)
-        self.text_path.insert(1.0, folder_selected)
-        if self.on_changed is not None:
-            self.on_changed(folder_selected)
+        folder_selected = filedialog.askdirectory(initialdir=self.path.get())
+
+        # Cancel is None
+        if not folder_selected:
+            return
+
+        self.text_path.delete(0, tk.END)
+        self.text_path.insert(0, folder_selected)
+
+        self.check_for_update()
+
+    def on_text_changed(self, str_var):
+        # There is an autoupdate timer which is fired if the user stops typing for
+        print("on_text_changed: " + str_var.get())
+        if self.after_id:
+            self.after_cancel(self.after_id)
+            self.after_id = None
+        if self.idle_refresh_ms_timer:
+            self.after_id = self.after(self.idle_refresh_ms_timer, self.check_for_update)
 
     def get_folder(self):
-        return self.text_path.get(1.0, tk.END)
+        return self.text_path.get()
 
     def __init__(self, parent, text="", path="", on_changed=None):
         super().__init__(parent)
-        self.path = path
+        self.path = StringVar()
         self.on_changed = on_changed
+        self.last_updated_path = None       # The last path we've sent an update for
+        self.after_id = None                # The last timer ID (used to cancel/refresh idle timeout)
+        self.idle_refresh_ms_timer = 2000   # Auto refresh after manual typing after 'idle' ms. None == disable.
 
         label_path = ttk.Label(self, text=text)
         label_path.pack(side=tk.LEFT)
 
-        self.text_path = tkinter.Text(self, height=1, borderwidth=1)
-        self.text_path.insert(1.0, path)
-        self.text_path.pack(side=tk.LEFT, fill="x")
+        self.path.trace("w", lambda name, index, mode,  sv=self.path: self.on_text_changed(sv))
+
+        self.text_path = tkinter.Entry(self, borderwidth=1, textvariable=self.path, width=60)
+        self.text_path.insert(0, path)
+        self.text_path.pack(side=tk.LEFT, fill="x", expand=100)
+        self.text_path.bind('<Return>', self.check_for_update)
 
         button_dir = ttk.Button(self, text="...", command=self.click_select_dir)
-        button_dir.pack(side=tk.LEFT)
+        button_dir.pack(side=tk.RIGHT)

@@ -12,16 +12,27 @@ from logtools.ui.device_frame import DeviceFrame
 from logtools.ui.images_frame import ImagesFrame
 from logtools.ui.logs_frame import LogsFrame
 
+import logtools.glass_commands as glass
+
+
 """
 Tabs
     Screen capture
 """
 
-# TODO: Copy/purge logs
-
+# +++ MAIN UI - remove WIPS +++
+# TODO: Copy/purge logs - first cut
+"""
+    Keep path in settings
+    Warning if folders not empty
+    Button colors???
+"""
 # TODO: Re-flash
+"""
+
+"""
+
 # TODO: Main UI as class - manage local vars
-# TODO: Commands - support raw
 
 
 def focus_out_ip(val):
@@ -141,7 +152,7 @@ style2 = ttk.Style()
 style2.configure("BW.TFrame", foreground="black", background="green")
 
 frm_device = DeviceFrame(tabControl, llama, settings, copy_to_clipboard)
-frm_logs = LogsFrame(tabControl, llama)
+frm_logs = LogsFrame(tabControl, llama, settings)
 frm_images = ImagesFrame(tabControl, llama, settings)
 
 frm_device.pack(fill='both', expand=True)
@@ -157,6 +168,9 @@ tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 w, h = frm_device.grid_size()
 
 print(f"{w} + {h}")
+
+glass_commands = glass.get_default_commands()
+print("Command types " + str(", ".join(glass_commands.get_cmd_attribute_set("target"))))
 
 # Regenerate the cmds source if needed (e.g. inserting a new param)
 # glass.cmds_reserialise()

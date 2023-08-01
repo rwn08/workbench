@@ -6,10 +6,20 @@ import logtools.glass_commands as glass
 
 class CommandsFrame(ttk.LabelFrame):
 
+    def pick_chosen_group(self, dummy):
+        print("Pick combo group: " + self.group_combo.get())
+        # self.glass_commands.
+
+        # Generate command list (text)
+        value = self.group_combo.get()
+        cmds = self.glass_commands.get_cmd_name_list('group', value)
+
+        self.combo_cmd['values'] = cmds
+
     def pick_chosen(self, dummy):
         print("Pick combo: " + self.combo_cmd.get())
 
-        # Chosen index
+        # Chosen index (unused)
         idx = self.combo_cmd.current()
 
         cmd_title = self.combo_cmd.get()
@@ -30,27 +40,15 @@ class CommandsFrame(ttk.LabelFrame):
             self.text_command.delete(1.0, tk.END)
             self.text_command.insert(1.0, command_string)
 
-    def run_chosen(self):
-        # FIXME: DEPRECATE - see run_command
-        """
-        This runs the selected command (from the combo)
-        """
-        cmd_title = self.combo_cmd.get()
-        if len(cmd_title) > 0:
-            cmd = self.glass_commands.get_cmd_by_title(cmd_title)
-            if cmd is None:
-                return
-            self.run_glass_command(cmd.generate_ssh_command())
-
     def run_command(self):
         """
-        
+        Runs the command in the 'command' text box (even if it's been edited)
         """
         cmd = self.text_command.get(1.0, tk.END)
         if len(cmd) > 0:
             cmd_type = self.combo_cmd_types.get()
 
-            # FIXME: HACK - get from cmd
+            # TODO: get JSON format from cmd
             output_is_json = (cmd_type != "adb")
             self.run_glass_command(cmd, cmd_type, output_is_json)
 
@@ -61,6 +59,20 @@ class CommandsFrame(ttk.LabelFrame):
         # Delegate
         self.run_glass_command = None
         self.glass_commands = glass.get_default_commands()
+
+        group_frame = ttk.Frame(self)
+
+        group_label = ttk.Label(group_frame, text="Filter")
+        group_label.pack(side=tk.LEFT, anchor=tk.E)
+
+        group_list = list(self.glass_commands.get_cmd_attribute_set('group'))
+        group_list.sort()
+        group_list.insert(0, 'All')
+        self.group_combo = ttk.Combobox(group_frame, values=group_list, state="readonly")
+        self.group_combo.bind("<<ComboboxSelected>>", self.pick_chosen_group)
+        self.group_combo.pack(side=tk.RIGHT, anchor=tk.E)
+
+        group_frame.pack(side=tk.TOP, anchor=tk.E)
 
         combo_list = self.glass_commands.get_cmd_name_list()
         self.combo_cmd = ttk.Combobox(self, values=combo_list, state="readonly")
@@ -79,14 +91,12 @@ class CommandsFrame(ttk.LabelFrame):
 
         label_command = ttk.Label(self, text="Command")
         label_command.pack(side="top", anchor=tk.W)
-        self.text_command = scrolledtext.ScrolledText(self, wrap="word", height=3)
+        self.text_command = scrolledtext.ScrolledText(self, wrap="word", height=4)
         self.text_command.pack(fill="x", expand=True)
 
-        # TODO:
-        combo_command_types_list = ["rdk", "ssh", "raw"]
+        combo_command_types_list = list(self.glass_commands.get_cmd_attribute_set("target"))
         self.combo_cmd_types = ttk.Combobox(self, values=combo_command_types_list, state="readonly")
         self.combo_cmd_types.pack(side=tk.LEFT)
 
         button_run = ttk.Button(self, text="Run", command=self.run_command)
         button_run.pack(side="right")
-

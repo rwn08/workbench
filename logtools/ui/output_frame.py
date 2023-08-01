@@ -18,6 +18,7 @@ class OutputFrame(ttk.LabelFrame):
                 result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + json_str
         self.text_output.delete(1.0, tk.END)
         self.text_output.insert(1.0, result)
+        self.text_output.update()
 
     def changed_output_format(self, var):
         val = var.get()
