@@ -2,7 +2,7 @@ import tkinter
 import tkinter as tk
 from tkinter import LabelFrame, ttk
 
-from logtools.ui.path_widget import PathWidget
+from .path_widget import PathWidget
 
 
 class LogsFrame(ttk.Frame):

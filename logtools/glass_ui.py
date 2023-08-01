@@ -7,12 +7,12 @@ import llama_device as ll
 import tkinter as tk
 import json as json
 
-from logtools.glassuisettings import GlassUiSettings
-from logtools.ui.device_frame import DeviceFrame
-from logtools.ui.images_frame import ImagesFrame
-from logtools.ui.logs_frame import LogsFrame
+from glassuisettings import GlassUiSettings
+from ui.device_frame import DeviceFrame
+from ui.images_frame import ImagesFrame
+from ui.logs_frame import LogsFrame
 
-import logtools.glass_commands as glass
+import glass_commands as glass
 
 
 """

@@ -18,6 +18,7 @@ from logtools.log_file_llama import *
 from logtools.run_reports import *
 from logtools.log_list import *
 from logtools.llama_device import *
+from logtools.json_utils import *
 
 log_mw = None
 log_pa = None

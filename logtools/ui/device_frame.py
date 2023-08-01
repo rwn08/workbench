@@ -4,12 +4,13 @@ import tkinter
 import tkinter as tk
 import webbrowser
 from tkinter import ttk, scrolledtext
-import logtools.glass_commands as glass
+import glass_commands as glass
 # from logtools.glass_ui import llama
-from logtools.ui.commands_frame import CommandsFrame
-from logtools.ui.output_frame import OutputFrame
-from logtools.ui.video_frame import VideoFrame
+#from logtools.ui.commands_frame import CommandsFrame
+from .output_frame import OutputFrame
+from .video_frame import VideoFrame
 
+from .commands_frame import CommandsFrame
 
 class DeviceFrame(ttk.Frame):
 

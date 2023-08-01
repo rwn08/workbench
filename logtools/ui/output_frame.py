@@ -3,7 +3,7 @@ import pprint
 import tkinter
 import tkinter as tk
 from tkinter import ttk, scrolledtext
-import logtools.glass_commands as glass
+import glass_commands as glass
 
 
 class OutputFrame(ttk.LabelFrame):

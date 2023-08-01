@@ -1,6 +1,6 @@
 import os as os
 
-from logtools.simple_settings import SimpleSettings
+from simple_settings import SimpleSettings
 
 
 class GlassUiSettings(SimpleSettings):

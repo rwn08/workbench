@@ -13,6 +13,34 @@ Functions should be broken down to the level where they perform one operation we
 
 Jan 2020
 
+----
+
+## UPDATE 2023
+
+Introducing Glass UI - a UI front end to drive interactions with Glass/Live.
+AS, Device Bridge, Video debug...
+
+Glass UI is written in Python/tkInter it has been developed on Mac, minimal testing on Windows *should* work on Unix. Requires the following tools:
+* ssh
+* adb
+
+### To run
+_Command line_  
+cd python_logtools/logtools
+python3 glass_ui.py
+
+OR  
+
+_Pycharm_  
+Launch the glass_ui.py module in Pycharm 
+
+### Coming soon
+* Log downloads
+* Log parsing
+* Image uploads
+
+----
+
 _Richard Wakelin_
 
 Example Functions
