@@ -227,3 +227,13 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
                          '-P', '10022', '-v',
                          local_source, self.ssh_address() + ":" + remote_dest]
         return myrun(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)
+
+    def post_ssh_command_line_callback(self, command, line_handler=None):
+        """
+        Experimental - slight variation allowing use of a callback for real-time line processing
+        """
+        command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
+                         '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
+                         '-t', '-p', '10022', self.ssh_address(), command]
+        return myrun(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)
+
