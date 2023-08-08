@@ -30,7 +30,9 @@ class PathWidget(ttk.Frame):
                 self.last_updated_path = path
 
     def click_select_dir(self):
-
+        """
+        Open a folder select dialog
+        """
         folder_selected = filedialog.askdirectory(initialdir=self.path.get())
 
         # Cancel is None
@@ -43,6 +45,9 @@ class PathWidget(ttk.Frame):
         self.check_for_update()
 
     def on_text_changed(self, str_var):
+        """
+        Fired every time the text is edited
+        """
         # There is an autoupdate timer which is fired if the user stops typing for
         print("on_text_changed: " + str_var.get())
         if self.after_id:
@@ -52,6 +57,9 @@ class PathWidget(ttk.Frame):
             self.after_id = self.after(self.idle_refresh_ms_timer, self.check_for_update)
 
     def get_folder(self):
+        """
+        Gets the selected text (path). The path does NOT have to exist at this point.
+        """
         return self.text_path.get()
 
     def __init__(self, parent, text="", path="", on_changed=None):

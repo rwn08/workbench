@@ -483,7 +483,7 @@ class LogFile:
 
     def combine_logs(self, files_list=None):
         """
-        TODO: FIXME: Implement as copy of one of the sub-class versions, but implement methods for file filters
+        FIXME: Implement as copy of one of the sub-class versions, but implement methods for file filters
         """
 
     def html_doc_head(self):

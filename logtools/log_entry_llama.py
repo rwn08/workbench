@@ -86,7 +86,7 @@ class LogEntryLlama(LogEntry):
         2022 Aug 10 09:13:59.021268 audio_server[4803]:  AudioALSADeviceParser/D (4803/4803): 	current mCardIndex = 0,
         """
 
-        # FIXME: HACK
+        # FIXME: implement
         return
 
         if self.is_canonical:
@@ -103,7 +103,7 @@ class LogEntryLlama(LogEntry):
             if bracket_term is not None:
                 items = bracket_term.split(',')
 
-                # TODO FIXME: Range checks
+                # FIXME: Range checks
                 mod = 'unknown'
                 level = '?'
                 try:
@@ -202,7 +202,7 @@ class LogEntryLlama(LogEntry):
             try:
                 result = datetime.datetime.strptime(time_str, format_str)
 
-                # Hack! Type 5 doesn't include YEAR, so we'll patch it with the current year.
+                # HACK: Type 5 doesn't include YEAR, so we'll patch it with the current year.
                 # Naturally this will be a problem at some time as the log time MAY NOT be in
                 # the parser run-time year. For now it's better than nothing.
                 if sub_type == 5 and result.year == 1900:

@@ -41,44 +41,50 @@ class GlassUI:
 
     def key_ip(self, val):
         """
-
+        Key handler for any change to the IP address field.
         """
         ip = val.get()
-        print('key:' + ip)
+        print('key: ' + ip)
         self.llama.ip = ip
         self.settings.set(self.settings.IP, ip)
 
-    def ssh_timeout(self):
+    @staticmethod
+    def ssh_timeout():
+        """
+        Callback function for ssh failures
+        """
         tk.messagebox.showwarning("Warning",
                                   "Unable to communicate with Glass device. Please check the Glass IP.\n\nVPN "
                                   "use can also cause this.")
 
     def on_closing(self):
+        """
+        On app exit -
+        """
         if tk.messagebox.askokcancel("Quit", "Do you want to quit?"):
             self.settings.save()
-            root.destroy()
+            self.root.destroy()
 
     def donothing(self):
         # TODO: Remove me
-        win = Toplevel(root)
+        win = Toplevel(self.root)
         button = Button(win, text="Do nothing button")
         button.pack()
 
-    def dialog_about(self):
+    @staticmethod
+    def dialog_about():
         # TODO: Add detail for About box
         tk.messagebox.showinfo("showinfo", "Glass UI\n2023")
 
-    def copy_to_clipboard(text):
-        global root
-        root.clipboard_clear()
-        root.clipboard_append(text)
+    def copy_to_clipboard(self, text):
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
 
     def __init__(self, settings, root, llama):
         self.settings = settings
+        self.root = root
         self.llama = llama
-        # MAIN ======================================================================
 
-        llama = ll.LlamaDevice(settings.ip, vpn_check=False)
         llama.callback_ssh_timeout = self.ssh_timeout
 
         # UI =======================================================
@@ -149,7 +155,7 @@ class GlassUI:
         frm_images.pack(fill='both', expand=True)
 
         tabControl.add(frm_device, text='Device')
-        tabControl.add(frm_logs, text='Logs (WIP)')
+        tabControl.add(frm_logs, text='Logs')
         tabControl.add(frm_images, text='Images')
 
         tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)

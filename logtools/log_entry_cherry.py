@@ -49,7 +49,7 @@ class LogEntryCherry(LogEntry):
             if bracket_term is not None:
                 items = bracket_term.split(',')
 
-                # TODO FIXME: Range checks
+                # FIXME: Range checks
                 mod = 'unknown'
                 level = '?'
                 try:

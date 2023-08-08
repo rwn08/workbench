@@ -6,11 +6,12 @@ import webbrowser
 from tkinter import ttk, scrolledtext
 import glass_commands as glass
 # from logtools.glass_ui import llama
-#from logtools.ui.commands_frame import CommandsFrame
+# from logtools.ui.commands_frame import CommandsFrame
 from .output_frame import OutputFrame
 from .video_frame import VideoFrame
 
 from .commands_frame import CommandsFrame
+
 
 class DeviceFrame(ttk.Frame):
 
@@ -31,12 +32,11 @@ class DeviceFrame(ttk.Frame):
         self.run_glass_cmd("adb start-server", "adb", output_is_json=False)
 
     def run_glass_cmd(self, cmd, cmd_type="ssh", output_is_json=True):
-        # FIXME: Review commands vs strings and who handles output?
+        # Review commands vs strings and who handles output?
 
         # Interesting idea - handle multiple types, but not yet needed
         # if type(cmd) == glass.Command:
         #     print("Command")
-        #
         # else:
         #     print("String")
 
@@ -62,7 +62,6 @@ class DeviceFrame(ttk.Frame):
                 else:
                     response_array = self.llama.post_ssh_command(cmd)
         if len(response_array) > 0:
-
             self.output_frame.raw_text_output = "".join(response_array)
             self.output_frame.update_output_panel(self.output_frame.raw_text_output, output_is_json)
 
@@ -70,7 +69,6 @@ class DeviceFrame(ttk.Frame):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
         self.settings = settings
-
 
         # LEFT PANEL ==================================
         left_frame = ttk.Frame(self)
@@ -101,7 +99,3 @@ class DeviceFrame(ttk.Frame):
         self.output_frame = OutputFrame(self, settings=settings)
         self.output_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         self.output_frame.copy_to_clipboard = copy_to_clipboard
-
-
-
-

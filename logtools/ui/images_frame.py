@@ -4,21 +4,34 @@ import tkinter as tk
 from tkinter import ttk
 
 from .path_widget import PathWidget
-from llama_device import myrun
+from llama_device import process_command_async
+
 
 class ImagesFrame(ttk.Frame):
+    """
+    The UI frame for Llama/Cherry images
+    """
 
     def on_llama_path_changed(self, path):
+        """
+        Handler for changes to llama image path Entry field
+        """
         self.on_path_changed(self.settings.LLAMA_IMAGE_PATH, path, self.list_llama_images)
 
     def on_cherry_path_changed(self, path):
+        """
+        Handler for changes to cherry image path Entry field
+        """
         self.on_path_changed(self.settings.CHERRY_IMAGE_PATH, path, self.list_cherry_images)
 
     def on_path_changed(self, setting_name, path, output_list):
+        """
+        Generic handler for UI Entry input changed for a path
+        """
         print("Changed: " + path)
         if len(path) == 0:
             return
-        # TODO: Test
+
         self.settings.set(setting_name, path)
         if os.path.exists(path):
             files = os.listdir(path)
@@ -28,6 +41,10 @@ class ImagesFrame(ttk.Frame):
                 output_list.insert(tk.END, file)
 
     def async_line_update(self, line):
+        """
+        This is the callback fn for the image flash (async) functions as debug lines appear from STDOUT we echo them
+        and try (crudely) to estimate progres.
+        """
         non_cr_line = line.replace('\n', '')
         print(non_cr_line)
         self.text_output.insert(tk.END, line)
@@ -57,6 +74,10 @@ class ImagesFrame(ttk.Frame):
             pass
 
     def click_flash_llama(self):
+        """
+        Flash the Llama
+        TODO: Robust handling of output - detect errors, don't block UI thread
+        """
         path = self.llama_folder.get_folder().replace('\n', '')
         selected = self.list_llama_images.curselection()
         if not selected:
@@ -69,10 +90,9 @@ class ImagesFrame(ttk.Frame):
 
         result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
 
-        # TODO: Robust handling of output - detect errors, don't block UI thread
-
         # FlashApp /tmp $LLAMA_IMAGE
-        result = self.llama.post_ssh_command_line_callback('FlashApp /tmp ' + image_name, line_handler=self.async_line_update)
+        result = self.llama.post_ssh_command_line_callback('FlashApp /tmp ' + image_name,
+                                                           line_handler=self.async_line_update)
         if result.find("Image flashing completed successfully") != -1:
             self.progress_bar['value'] = 100
             result = self.llama.restart()
@@ -81,10 +101,11 @@ class ImagesFrame(ttk.Frame):
             self.progress_bar['value'] = 0
             self.async_line_update("Flash failed.")
 
-        print("Done")
-        print(result)
-
     def click_flash_cherry(self):
+        """
+        Flash the image to the Cherry
+        TODO: Robust handling of output - detect errors, don't block UI thread
+        """
         path = self.cherry_folder.get_folder().replace('\n', '')
         selected = self.list_cherry_images.curselection()
         if not selected:
@@ -95,23 +116,21 @@ class ImagesFrame(ttk.Frame):
 
         file_path = os.path.join(path, image_name)
 
-        # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
-        result = myrun(['adb', 'push', '-p', file_path, "/mnt/CDL/SKVC11LER_ota.bin"], line_handler=self.async_line_update)
+        response_array_err = self.llama.post_local_command("adb connect " + self.settings.get(self.settings.IP))
 
-        # TODO: Robust handling of output - detect errors - don't block UI thread
+        # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
+        result = process_command_async(['adb', 'push', '-p', file_path, "/mnt/CDL/SKVC11LER_ota.bin"],
+                                       line_handler=self.async_line_update)
 
         # 'adb shell "FlashApp"'
-        result = myrun(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)
+        result = process_command_async(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)
         if result.find("Successfully updated the OTA Image") != -1:
             self.progress_bar['value'] = 100
-            result = myrun(['adb', 'reboot'], line_handler=self.async_line_update)
+            result = process_command_async(['adb', 'reboot'], line_handler=self.async_line_update)
             self.async_line_update("OK\nCherry rebooting...")
         else:
             self.progress_bar['value'] = 0
             self.async_line_update("Flash failed.")
-
-        print("Done")
-        print(result)
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
@@ -130,7 +149,8 @@ class ImagesFrame(ttk.Frame):
         tab_devices.add(frm_cherry, text="Live")
 
         # Llama
-        self.llama_folder = PathWidget(frm_llama, text="Glass images path:", path=llama_path, on_changed=self.on_llama_path_changed)
+        self.llama_folder = PathWidget(frm_llama, text="Glass images path:", path=llama_path,
+                                       on_changed=self.on_llama_path_changed)
         self.llama_folder.pack(side=tk.TOP, fill='x')
 
         self.list_llama_images = tk.Listbox(frm_llama, width=60)
@@ -140,7 +160,8 @@ class ImagesFrame(ttk.Frame):
         button_flash_llama.pack(side=tk.TOP)
 
         # Cherry
-        self.cherry_folder = PathWidget(frm_cherry, text="Cherry images path:", path=cherry_path, on_changed=self.on_cherry_path_changed)
+        self.cherry_folder = PathWidget(frm_cherry, text="Cherry images path:", path=cherry_path,
+                                        on_changed=self.on_cherry_path_changed)
         self.cherry_folder.pack(side=tk.TOP, fill='x')
 
         self.list_cherry_images = tk.Listbox(frm_cherry, width=60)

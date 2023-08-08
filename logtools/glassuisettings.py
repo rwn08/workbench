@@ -20,4 +20,4 @@ class GlassUiSettings(SimpleSettings):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")
         super().__init__(path)
 
-        self.ip = self.get(self.IP, "192.168.1.20")
+        self.ip = self.get(self.IP, default="192.168.1.20")

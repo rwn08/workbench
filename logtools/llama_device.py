@@ -31,11 +31,12 @@ def process_command_array(command_array, quiet=False, callback_ssh_timeout=None)
 
     return result
 
+
 def default_line_handler(line):
     print(line)
 
-# FIXME: myrun
-def myrun(cmd, line_handler=default_line_handler, quiet=False, callback_ssh_timeout=None):
+
+def process_command_async(cmd, line_handler=default_line_handler, quiet=False, callback_ssh_timeout=None):
     """
     from
     http://blog.kagesenshi.org/2008/02/teeing-python-subprocesspopen-output.html
@@ -55,6 +56,7 @@ def myrun(cmd, line_handler=default_line_handler, quiet=False, callback_ssh_time
             break
     return ''.join(stdout)
 
+
 def check_on_vpn():
     """
     Simple (crude) check to see if we're inside the Sky VPN.
@@ -63,7 +65,7 @@ def check_on_vpn():
     Don't know if this is portable - ONLY tested on Mac.
     Mac example:
         64 bytes from 10.72.49.71: icmp_seq=0 ttl=60 time=33.482 ms
-    All failures default to concluding NOT on VPN - could be a source of false -'ves.
+    All failures default to concluding NOT on VPN - could be a source of false negatives.
     """
     # TODO: Consider changing to our.intranet.sky
     command_array = ['ping', '-c', '1', 'wiki.at.sky']
@@ -99,7 +101,6 @@ class LlamaDevice:
                 print("*** WARNING: You appear to be on SKY VPN ***")
 
         print(os.environ.get('HOME'))
-
 
     """
     scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
@@ -148,6 +149,16 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         self.ensure_adb_connected()
         return self.post_local_command("adb shell rm -rf /opt/logs/*")
 
+    def cherry_logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None):
+        """
+        adb pull /opt/logs/ <target>
+        """
+        # FIXME: Implement
+        self.ensure_adb_connected()
+        command_array = ['adb', 'pull', remote_source, local_target]
+        return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+                                     line_handler=line_handler)
+
     def restart(self):
         return self.post_ssh_command("/sbin/shutdown -r now")
 
@@ -195,10 +206,13 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         command_array = command.split(' ')
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
-    def logs_copy(self, remote_source="/opt/logs/", local_dest="."):
-        return self.scp_download(remote_source, local_dest)
+    def logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None):
+        """
+        Copy the device logs.
+        """
+        return self.scp_download(remote_source, local_target, line_handler)
 
-    def scp_download(self, remote_source="/opt/logs/", local_dest="."):
+    def scp_download(self, remote_source="/opt/logs/", local_target=".", line_handler=None):
         """
         scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
 
@@ -211,22 +225,23 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         """
         command_array = ['scp', '-oHostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
-                         '-P', '10022', '-r',
-                         self.ssh_address() + ":" + remote_source, local_dest]
-        return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
+                         '-P', '10022', '-r', '-v',
+                         self.ssh_address() + ":" + remote_source, local_target]
+        return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+                                     line_handler=line_handler)
 
-    def scp_upload(self, local_source=".", remote_dest="/opt/logs/", line_handler=None):
+    def scp_upload(self, local_source=".", remote_target="/opt/logs/", line_handler=None):
         """
 
         scp -oHostKeyAlgorithms=+ssh-rsa -P 10022 $LLAMA_IMAGE root@$LLAMA_IP:/tmp
-
         Add -v for verbose
         """
         command_array = ['scp', '-o HostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-P', '10022', '-v',
-                         local_source, self.ssh_address() + ":" + remote_dest]
-        return myrun(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)
+                         local_source, self.ssh_address() + ":" + remote_target]
+        return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+                                     line_handler=line_handler)
 
     def post_ssh_command_line_callback(self, command, line_handler=None):
         """
@@ -235,5 +250,5 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-t', '-p', '10022', self.ssh_address(), command]
-        return myrun(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)
-
+        return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+                                     line_handler=line_handler)
