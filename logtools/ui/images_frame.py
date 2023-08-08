@@ -69,7 +69,7 @@ class ImagesFrame(ttk.Frame):
 
         result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
 
-        # TODO: Robust handling of output - detect errors
+        # TODO: Robust handling of output - detect errors, don't block UI thread
 
         # FlashApp /tmp $LLAMA_IMAGE
         result = self.llama.post_ssh_command_line_callback('FlashApp /tmp ' + image_name, line_handler=self.async_line_update)
@@ -98,7 +98,7 @@ class ImagesFrame(ttk.Frame):
         # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
         result = myrun(['adb', 'push', '-p', file_path, "/mnt/CDL/SKVC11LER_ota.bin"], line_handler=self.async_line_update)
 
-        # TODO: Robust handling of output - detect errors
+        # TODO: Robust handling of output - detect errors - don't block UI thread
 
         # 'adb shell "FlashApp"'
         result = myrun(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)

@@ -27,10 +27,6 @@ Tabs
     Warning if folders not empty
     Button colors???
 """
-# TODO: Re-flash
-"""
-
-"""
 
 # TODO: Main UI as class - manage local vars
 
@@ -162,7 +158,7 @@ frm_images.pack(fill='both', expand=True)
 
 tabControl.add(frm_device, text='Device')
 tabControl.add(frm_logs, text='Logs (WIP)')
-tabControl.add(frm_images, text='Images (WIP)')
+tabControl.add(frm_images, text='Images')
 
 tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
