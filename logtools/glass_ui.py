@@ -15,161 +15,167 @@ from ui.logs_frame import LogsFrame
 import glass_commands as glass
 
 
-"""
-Tabs
-    Screen capture
-"""
-
-# +++ MAIN UI - remove WIPS +++
-# TODO: Copy/purge logs - first cut
-"""
-    Keep path in settings
-    Warning if folders not empty
-    Button colors???
-"""
-
-# TODO: Main UI as class - manage local vars
-
-
-def focus_out_ip(val):
+class GlassUI:
     """
-    Focus out only fires when something else gets keyboard focus.
-    So if you change IP value and exit this doesn't trigger (see key_ip)
-    """
-    print('focus out - disabled')
-    return
-
-
-def key_ip(val):
+    Tabs
+        Screen capture
+        Logtools - create HTML
     """
 
+    # +++ MAIN UI - remove WIPS +++
+    # TODO: Copy/purge logs - first cut
+
     """
-    ip = val.get()
-    print('key:' + ip)
-    llama.ip = ip
-    settings.set(settings.IP, ip)
+        Keep path in settings
+        Warning if folders not empty
+        Button colors???
+    """
+
+    def focus_out_ip(self, val):
+        """
+        Focus out only fires when something else gets keyboard focus.
+        So if you change IP value and exit this doesn't trigger (see key_ip)
+        """
+        print('focus out - disabled')
+        return
+
+    def key_ip(self, val):
+        """
+
+        """
+        ip = val.get()
+        print('key:' + ip)
+        self.llama.ip = ip
+        self.settings.set(self.settings.IP, ip)
+
+    def ssh_timeout(self):
+        tk.messagebox.showwarning("Warning",
+                                  "Unable to communicate with Glass device. Please check the Glass IP.\n\nVPN "
+                                  "use can also cause this.")
+
+    def on_closing(self):
+        if tk.messagebox.askokcancel("Quit", "Do you want to quit?"):
+            self.settings.save()
+            root.destroy()
+
+    def donothing(self):
+        # TODO: Remove me
+        win = Toplevel(root)
+        button = Button(win, text="Do nothing button")
+        button.pack()
+
+    def dialog_about(self):
+        # TODO: Add detail for About box
+        tk.messagebox.showinfo("showinfo", "Glass UI\n2023")
+
+    def copy_to_clipboard(text):
+        global root
+        root.clipboard_clear()
+        root.clipboard_append(text)
+
+    def __init__(self, settings, root, llama):
+        self.settings = settings
+        self.llama = llama
+        # MAIN ======================================================================
+
+        llama = ll.LlamaDevice(settings.ip, vpn_check=False)
+        llama.callback_ssh_timeout = self.ssh_timeout
+
+        # UI =======================================================
+        root.title("Glass UI")
+        root.protocol("WM_DELETE_WINDOW", self.on_closing)
+
+        # Menu =====
+        menubar = Menu(root)
+
+        file_menu = Menu(menubar, tearoff=0)
+
+        file_menu.add_command(label="Open (TODO)", command=self.donothing)
+        file_menu.add_separator()
+        # destroy DOESN'T trigger the on_closing fn
+        file_menu.add_command(label="Exit", command=self.on_closing)
+        menubar.add_cascade(label="File", menu=file_menu)
+
+        edit_menu = Menu(menubar, tearoff=0)
+        edit_menu.add_command(label="Delete (TODO)", command=self.donothing)
+        edit_menu.add_command(label="Select All (TODO)", command=self.donothing)
+        menubar.add_cascade(label="Edit", menu=edit_menu)
+
+        help_menu = Menu(menubar, tearoff=0)
+        # help_menu.add_command(label="Help Index", command=self.donothing)
+        help_menu.add_command(label="About...", command=self.dialog_about)
+        menubar.add_cascade(label="Help", menu=help_menu)
+
+        # Don't think you can get rid of the Python menu item
+        # menubar.delete(0)
+
+        root.config(menu=menubar)
+        frm_main = ttk.Frame(root, padding=10)
+        frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
+
+        # bg = "red"  # debug
+        bg = None
+
+        # IP ========================================================================
+        ip_frame = Frame(frm_main, bg=bg, padx=10, pady=10)
+        ttk.Label(ip_frame, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
+        # https://stackoverflow.com/questions/6548837/how-do-i-get-an-event-callback-when-a-tkinter-entry-widget-is-modified
+        ip_var = StringVar()
+        ip_var.trace("w", lambda name, index, mode, var=ip_var: self.key_ip(var))
+        entry = ttk.Entry(ip_frame, textvariable=ip_var)
+        entry.grid(column=1, row=0, columnspan=2)
+        entry.insert(0, settings.get(settings.IP))
+        entry.bind('<FocusOut>', self.focus_out_ip)
+        # This fires BEFORE the entry is updated! - No good.
+        # entry.bind('<Key>', key_ip)
+
+        ip_frame.pack(side=tk.TOP)
+
+        # PAGES =======
+
+        style = ttk.Style()
+        # style.configure("BW.TNotebook", foreground="black", background="blue")
+        style.configure("BW.TNotebook", foreground="black")
+        tabControl = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
+        style2 = ttk.Style()
+        style2.configure("BW.TFrame", foreground="black", background="green")
+
+        frm_device = DeviceFrame(tabControl, llama, settings, self.copy_to_clipboard)
+        frm_logs = LogsFrame(tabControl, llama, settings)
+        frm_images = ImagesFrame(tabControl, llama, settings)
+
+        frm_device.pack(fill='both', expand=True)
+        frm_logs.pack(fill='both', expand=True)
+        frm_images.pack(fill='both', expand=True)
+
+        tabControl.add(frm_device, text='Device')
+        tabControl.add(frm_logs, text='Logs (WIP)')
+        tabControl.add(frm_images, text='Images')
+
+        tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        w, h = frm_device.grid_size()
+
+        print(f"{w} + {h}")
+
+        glass_commands = glass.get_default_commands()
+        print("Command types " + str(", ".join(glass_commands.get_cmd_attribute_set("target"))))
+
+        # Regenerate the cmds source if needed (e.g. inserting a new param)
+        # glass.cmds_reserialise()
 
 
-def ssh_timeout():
-    tk.messagebox.showwarning("Warning",
-                              "Unable to communicate with Glass device. Please check the Glass IP.\n\nVPN "
-                              "use can also cause this.")
+class Program:
+    def __init__(self):
+        self.settings = GlassUiSettings()
+        self.root = Tk()
+        self.llama = ll.LlamaDevice(self.settings.ip, vpn_check=False)
+
+        self.glass_ui = GlassUI(self.settings, self.root, self.llama)
+
+    def run(self):
+        self.root.mainloop()
 
 
-def on_closing():
-    if tk.messagebox.askokcancel("Quit", "Do you want to quit?"):
-        settings.save()
-        root.destroy()
-
-
-def donothing():
-    # TODO: Remove me
-    win = Toplevel(root)
-    button = Button(win, text="Do nothing button")
-    button.pack()
-
-
-def dialog_about():
-    # TODO: Add detail for About box
-    tk.messagebox.showinfo("showinfo", "Glass UI\n2023")
-
-
-def copy_to_clipboard(text):
-    global root
-    root.clipboard_clear()
-    root.clipboard_append(text)
-
-
-# MAIN ======================================================================
-
-# Configure ------------
-settings = GlassUiSettings()
-
-llama = ll.LlamaDevice(settings.ip, vpn_check=False)
-llama.callback_ssh_timeout = ssh_timeout
-
-# UI =======================================================
-root = Tk()
-root.title("Glass UI")
-root.protocol("WM_DELETE_WINDOW", on_closing)
-
-# Menu =====
-menubar = Menu(root)
-
-file_menu = Menu(menubar, tearoff=0)
-
-file_menu.add_command(label="Open (TODO)", command=donothing)
-file_menu.add_separator()
-# destroy DOESN'T trigger the on_closing fn
-file_menu.add_command(label="Exit", command=on_closing)
-menubar.add_cascade(label="File", menu=file_menu)
-
-edit_menu = Menu(menubar, tearoff=0)
-edit_menu.add_command(label="Delete (TODO)", command=donothing)
-edit_menu.add_command(label="Select All (TODO)", command=donothing)
-menubar.add_cascade(label="Edit", menu=edit_menu)
-
-help_menu = Menu(menubar, tearoff=0)
-# help_menu.add_command(label="Help Index", command=donothing)
-help_menu.add_command(label="About...", command=dialog_about)
-menubar.add_cascade(label="Help", menu=help_menu)
-
-# Don't think you can get rid of the Python menu item
-# menubar.delete(0)
-
-root.config(menu=menubar)
-frm_main = ttk.Frame(root, padding=10)
-frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
-
-# bg = "red"  # debug
-bg = None
-
-# IP ========================================================================
-ip_frame = Frame(frm_main, bg=bg, padx=10, pady=10)
-ttk.Label(ip_frame, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
-# https://stackoverflow.com/questions/6548837/how-do-i-get-an-event-callback-when-a-tkinter-entry-widget-is-modified
-ip_var = StringVar()
-ip_var.trace("w", lambda name, index, mode, var=ip_var: key_ip(var))
-entry = ttk.Entry(ip_frame, textvariable=ip_var)
-entry.grid(column=1, row=0, columnspan=2)
-entry.insert(0, settings.get(settings.IP))
-entry.bind('<FocusOut>', focus_out_ip)
-# This fires BEFORE the entry is updated! - No good.
-# entry.bind('<Key>', key_ip)
-
-ip_frame.pack(side=tk.TOP)
-
-# PAGES =======
-
-style = ttk.Style()
-# style.configure("BW.TNotebook", foreground="black", background="blue")
-style.configure("BW.TNotebook", foreground="black")
-tabControl = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
-style2 = ttk.Style()
-style2.configure("BW.TFrame", foreground="black", background="green")
-
-frm_device = DeviceFrame(tabControl, llama, settings, copy_to_clipboard)
-frm_logs = LogsFrame(tabControl, llama, settings)
-frm_images = ImagesFrame(tabControl, llama, settings)
-
-frm_device.pack(fill='both', expand=True)
-frm_logs.pack(fill='both', expand=True)
-frm_images.pack(fill='both', expand=True)
-
-tabControl.add(frm_device, text='Device')
-tabControl.add(frm_logs, text='Logs (WIP)')
-tabControl.add(frm_images, text='Images')
-
-tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-
-w, h = frm_device.grid_size()
-
-print(f"{w} + {h}")
-
-glass_commands = glass.get_default_commands()
-print("Command types " + str(", ".join(glass_commands.get_cmd_attribute_set("target"))))
-
-# Regenerate the cmds source if needed (e.g. inserting a new param)
-# glass.cmds_reserialise()
-
-root.mainloop()
+if __name__ == '__main__':
+    Program().run()
