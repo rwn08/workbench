@@ -53,11 +53,10 @@ class DeviceFrame(ttk.Frame):
             else:
                 if cmd_type == "url":
                     response_array = ['See browser']
-                    # HACK - why are we getting \n at the end of our url?
+                    # We're getting \n at the end of our url - remove it
                     cmd = cmd.replace('\n', '')
                     cmd = cmd.replace('$LLAMA_IP', self.llama.ip)
                     webbrowser.open_new_tab(cmd)
-                    # HACK - we MAY want to hit urls that have JSON responses
                     output_is_json = False
                 else:
                     response_array = self.llama.post_ssh_command(cmd)

@@ -221,7 +221,7 @@ class LogFile:
         if __name__ == "__main__":
             print("Merging...")
 
-        # FIXME: Dummy name
+        # Dummy name
         result = LogFile("Merge")
 
         # Make "source" the longest list and "merge" the other one

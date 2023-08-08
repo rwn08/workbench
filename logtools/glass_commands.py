@@ -694,6 +694,13 @@ class Command:
     def get_target(self):
         return self.target
 
+    def get_response_is_json(self):
+        # TODO: populate from data
+        if self.target == "url":
+            return False
+        else:
+            return True
+
     # def __str__(self):
     #     return self.title
 

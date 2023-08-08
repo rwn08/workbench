@@ -97,7 +97,7 @@ def combine_logs():
 
     pprint(f"Files: {files}")
 
-    # FIXME: dummy filename
+    # Dummy filename
     master = LogFile("dummy")
 
     for file in files:

@@ -153,7 +153,6 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         """
         adb pull /opt/logs/ <target>
         """
-        # FIXME: Implement
         self.ensure_adb_connected()
         command_array = ['adb', 'pull', remote_source, local_target]
         return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,

@@ -22,12 +22,7 @@ class GlassUI:
         Logtools - create HTML
     """
 
-    # +++ MAIN UI - remove WIPS +++
-    # TODO: Copy/purge logs - first cut
-
     """
-        Keep path in settings
-        Warning if folders not empty
         Button colors???
     """
 
@@ -59,7 +54,7 @@ class GlassUI:
 
     def on_closing(self):
         """
-        On app exit -
+        On app exit - check and save settings
         """
         if tk.messagebox.askokcancel("Quit", "Do you want to quit?"):
             self.settings.save()
