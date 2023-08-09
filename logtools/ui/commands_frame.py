@@ -98,5 +98,7 @@ class CommandsFrame(ttk.LabelFrame):
         self.combo_cmd_types = ttk.Combobox(self, values=combo_command_types_list, state="readonly")
         self.combo_cmd_types.pack(side=tk.LEFT)
 
-        button_run = ttk.Button(self, text="Run", command=self.run_command)
+        # ttk.Button on Mac apparently doesn't respond to style backgrounds.
+        # Using default="active" to prompt highlight - not sure about portability.
+        button_run = ttk.Button(self, text="Run", command=self.run_command, default="active")
         button_run.pack(side="right")

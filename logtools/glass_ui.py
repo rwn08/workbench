@@ -26,6 +26,9 @@ class GlassUI:
         Button colors???
     """
 
+    # TODO: WS monitor tab
+
+
     def focus_out_ip(self, val):
         """
         Focus out only fires when something else gets keyboard focus.
