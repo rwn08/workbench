@@ -8,6 +8,7 @@ import tkinter as tk
 import json as json
 
 from glassuisettings import GlassUiSettings
+from ui.process_logs_frame import ProcessLogsFrame
 from ui.device_frame import DeviceFrame
 from ui.images_frame import ImagesFrame
 from ui.logs_frame import LogsFrame
@@ -23,10 +24,18 @@ class GlassUI:
     """
 
     """
-        Button colors???
+    Button colors??? ttk styles don't play well with Mac.
     """
 
+    # TODO: Module parsing of Llama logs
     # TODO: WS monitor tab
+
+    # TODO: Button to download both llama and cherry logs on "Manage" page
+    # TODO: Button to reset llama_and cherry on Manage
+    # TODO: Add command aliases
+    # TODO: Buttons for Omnia and RDK portal on Images page
+
+    # TODO: Pull in MARK, GOOD, BAD, OK, FIXME tokens as line annotations
 
 
     def focus_out_ip(self, val):
@@ -146,14 +155,17 @@ class GlassUI:
 
         frm_device = DeviceFrame(tabControl, llama, settings, self.copy_to_clipboard)
         frm_logs = LogsFrame(tabControl, llama, settings)
+        frm_process_logs = ProcessLogsFrame(tabControl, llama, settings)
         frm_images = ImagesFrame(tabControl, llama, settings)
 
         frm_device.pack(fill='both', expand=True)
         frm_logs.pack(fill='both', expand=True)
+        frm_process_logs.pack(fill='both', expand=True)
         frm_images.pack(fill='both', expand=True)
 
         tabControl.add(frm_device, text='Device')
-        tabControl.add(frm_logs, text='Logs')
+        tabControl.add(frm_logs, text='Manage Logs')
+        tabControl.add(frm_process_logs, text='Process Logs (WIP)')
         tabControl.add(frm_images, text='Images')
 
         tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -165,17 +177,20 @@ class GlassUI:
         glass_commands = glass.get_default_commands()
         print("Command types " + str(", ".join(glass_commands.get_cmd_attribute_set("target"))))
 
-        # Regenerate the cmds source if needed (e.g. inserting a new param)
-        # glass.cmds_reserialise()
-
 
 class Program:
+    """
+    Top level container for app life-cycle/tkInter.
+    """
     def __init__(self):
         self.settings = GlassUiSettings()
         self.root = Tk()
         self.llama = ll.LlamaDevice(self.settings.ip, vpn_check=False)
 
         self.glass_ui = GlassUI(self.settings, self.root, self.llama)
+
+        # Regenerate the cmds source if needed (e.g. inserting a new param)
+        glass.cmds_reserialise()
 
     def run(self):
         self.root.mainloop()

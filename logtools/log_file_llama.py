@@ -12,7 +12,8 @@ import json
 import traceback
 from pprint import pprint
 
-from logtools import LogFile, LogType, os
+from logtools import LogFile, LogType, os, file_utils
+from logtools.file_utils import create_file_list, file_list_exclude
 from logtools.log_entry_llama import LogEntryLlama
 import glob
 
@@ -88,12 +89,8 @@ if __name__ == "__main__":
 
 
 def combine_logs():
-    files = glob.glob("./*")
 
-    if "./log_llama.html" in files:
-        files.remove("./log_llama.html")
-    if "./log_combined.log" in files:
-        files.remove("./log_combined.log")
+    files = create_file_list(".", exclusion_list=['combined.log', '.html', '.wav', 'skyversion.txt', 'version.txt', 'rdk_shell.log'])
 
     pprint(f"Files: {files}")
 
@@ -103,6 +100,8 @@ def combine_logs():
     for file in files:
         log = LogFileLlama(file)
         master = master.merge(log)
+
+    # FIXME: JUNK!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
     mods = master.evaluate_values("module")
     print(f"Modules: {len(mods)}")
@@ -129,7 +128,8 @@ def test_sub_types():
         "13.10.2022_08:32.20: /lib/rdk/swupdate_utility.sh: cdl_flashed_file_name file not found !!!",
         "[101322-09:32:26:428191296] [pid=15664] DOWNLOAD_APP_MODULE = notowoff2",
         "Thu Oct 13 08:30:10 UTC 2022:Arguments - 1st:check-entry, 2nd:vm_cpu_temp-check.sh, 3rd:",
-        "10-13-22-08-37AM-core_log.txt"
+        "10-13-22-08-37AM-core_log.txt",
+        "10.08.2023_14:26:17: /lib/rdk/swupdate_utility.sh: Looks like previous upgrade failed but flashed image status is showing success"
     ]
 
     for line in lines:

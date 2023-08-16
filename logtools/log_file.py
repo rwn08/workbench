@@ -134,18 +134,20 @@ class LogFile:
         """
         Review: Print a summary of a log file.
         """
-        print("File " + self.file_path)
-        print(f"  Items {len(self.items)}")
-        # print(f"  Const items {self.constItems}")
-        # print(f"{self.consts_to_string()}")
-        print("Time range")
-        print(f"  {self.earliest_time}")
-        print(f"  {self.latest_time}")
-        print(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
+        result = []
+        result.append("File " + self.file_path)
+        result.append(f"  Items {len(self.items)}")
+        # result.append(f"  Const items {self.constItems}")
+        # result.append(f"{self.consts_to_string()}")
+        result.append("Time range")
+        result.append(f"  {self.earliest_time}")
+        result.append(f"  {self.latest_time}")
+        result.append(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
         if deep:
             for line in self.poor_formatted_items:
-                print(line)
-        print(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
+                result.append(line.__str__())
+            result.append(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
+        return "\n".join(result)
 
     def update_time_span(self):
         self.earliest_time = None

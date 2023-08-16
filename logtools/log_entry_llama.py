@@ -1,11 +1,20 @@
 import datetime
 
 from logtools import LogEntry, EntrySource, extract_delimited, EntryType, skip_whitespace
-
+from string_utils import is_at
 
 class LogEntryLlama(LogEntry):
     """
     Llama log file entry
+
+    Monday
+    Tuesday
+    Wednesday
+    Thursday
+    Friday
+    Saturday
+    Sunday
+         6789
     """
 
     # Type (the type numbering is completely arbitrary)
@@ -18,6 +27,7 @@ class LogEntryLlama(LogEntry):
     # 7  [101322-09:32:26:428191296] [pid=15664] DOWNLOAD_APP_MODULE = notowoff2
     # 8  Thu Oct 13 08:30:10 UTC 2022:Arguments - 1st:check-entry, 2nd:vm_cpu_temp-check.sh, 3rd:
     # 9  10-13-22-08-37AM-core_log.txt
+    # 10 10.08.2023_14:26:17: /lib/rdk/swupdate_utility.sh: Looks like previous upgrade failed but flashed image status is showing success
     #        |   |  |  |  |  |      |
     #        4   8  11 14 17 20     27
     # 1  nnnn AAA nn nn:nn:nn.nnnnnn audio_server[4803]:  AudioALSADeviceParser/D (4803/4803):
@@ -29,6 +39,7 @@ class LogEntryLlama(LogEntry):
     # 7  [nnnnnn-nn:nn:nn:nnnnnnnn] [pid=15664] DOWNLOAD_APP_MODULE = notowoff2
     # 8  AAA AAA nn nn:nn:nn AAA nnnn:Arguments - 1st:check-entry, 2nd:vm_cpu_temp-check.sh, 3rd:
     # 9  nn-nn-nn-nn-nnAA-AAre_log.txt
+    # 10 nn.nn.nnnn_nn:nn:nn: /lib/rdk/swupdate_utility.sh: Looks like previous upgrade failed but flashed image status is showing success
     #        |   |  |  |  |  |      |
     #        4   8  11 14 17 20     27
 
@@ -42,7 +53,8 @@ class LogEntryLlama(LogEntry):
         "nn.nn.nnnn_nn:nn.n",
         "[nnnnnn-nn:nn:nn:n",
         "AAA AAA nn nn:nn:n",
-        "nn-nn-nn-nn-nnAA-A"
+        "nn-nn-nn-nn-nnAA-A",
+        "nn.nn.nnnn_nn:nn:n"
     ]
 
     # Reference for format codes:
@@ -58,7 +70,8 @@ class LogEntryLlama(LogEntry):
         [19, "%d.%m.%Y_%H:%M.%S"],
         [23, "[%m%d%y-%H:%M:%S:%f"],
         [28, "%a %b %d %H:%M:%S UTC %Y"],
-        [16, "%m-%d-%y-%I-%M%p"]
+        [16, "%m-%d-%y-%I-%M%p"],
+        [19, "%d.%m.%Y_%H:%M:%S"]
     ]
 
     def __init__(self, raw, parent_log, full_parse=True):
@@ -86,62 +99,46 @@ class LogEntryLlama(LogEntry):
         2022 Aug 10 09:13:59.021268 audio_server[4803]:  AudioALSADeviceParser/D (4803/4803): 	current mCardIndex = 0,
         """
 
-        # FIXME: implement
-        return
+        """
+        2023 Aug 10 14:23:56.118419 asproxy[8103]: adding ws executor for '/as/test/apps/<uuid>/updates'
+        2023 Aug 10 14:23:56.221959 WPEFramework[10407]: [11747] ERROR [helpers.cpp:441] getCommandOutput: Calling external command: 'cat /etc/device.properties | grep WIFI_SUPPORT | cut -d= -f2'
+        |    :    |    :    |    :    |    :    |    :    |         |         |         |         |
+        0         10        20        30        40        50
+        
+        2023 Aug 10 14:23:56.221959 WPEFramework[
+        10407]: [
+        11747] ERROR [
+        helpers.cpp:441] getCommandOutput: Calling external command: 'cat /etc/device.properties | grep WIFI_SUPPORT | cut -d= -f2'
+
+        TODO: pid
+        TODO: error
+        TODO: source file + line
+        """
 
         if self.is_canonical:
 
             self.source = EntrySource.unknown
+            mod = 'unknown'
+            level = '?'
 
-            tag_start = self.raw.find("[", 18)
+            if is_at(self.raw, ' ', 27):
+                # WPEFramework[
+                open_bracket = self.raw.find('[', 28)
+                if open_bracket != -1:
+                    mod = self.raw[28:open_bracket]
 
-            # tag end is the first " " after the start of the sub-type
-            tag_end = self.raw.find("]", tag_start)
+                    # Hack: Consolidate kernel entries
+                    if mod.startswith("kernel"):
+                        mod = "kernel"
 
-            bracket_term = extract_delimited(self.raw)
 
-            if bracket_term is not None:
-                items = bracket_term.split(',')
+            # self.entry_type = EntryType.from_string(level)
 
-                # FIXME: Range checks
-                mod = 'unknown'
-                level = '?'
-                try:
-                    mod = items[0].partition("=")[2].strip()
-                    level = items[1].partition("=")[2].strip()
-                except:
-                    # FIXME:
-                    # print(mod)
-                    # print(level)
-                    pass
-                # UTC timestamp        module                 level     Free
-                # 220503-10:16:38.001 [mod=SystemServerTiming,lvl=DEBUG] StartAlarmManagerService took to complete: 2ms
+            self.items["module"] = mod
 
-                # !ERROR etc
-                if level == "DEBUG":
-                    self.entry_type = EntryType.debug
-                    # print("Milestone")
-                elif level == "INFO":
-                    self.entry_type = EntryType.info
-                    # print("Error")
-                elif level == "WARN":
-                    self.entry_type = EntryType.warning
-                    # print("Warning")
-                elif level == "ERROR":
-                    self.entry_type = EntryType.error
-                    # print("Info")
-                elif level == "TRACE":
-                    self.entry_type = EntryType.trace
-                elif level == "priority":
-                    self.entry_type = EntryType.priority
-                else:
-                    print("Unknown level:" + level)
-
-                self.items["module"] = mod
-
-                # Everything else after tag_end is "free"-text
-                first_non_whitespace = skip_whitespace(self.raw, tag_end + 1)
-                self.items["free"] = self.raw[first_non_whitespace:]
+            # Everything else after tag_end is "free"-text
+            # first_non_whitespace = skip_whitespace(self.raw, tag_end + 1)
+            # self.items["free"] = self.raw[first_non_whitespace:]
 
     @staticmethod
     def get_canonical_sub_type(line):

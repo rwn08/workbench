@@ -47,6 +47,29 @@ class EntryType(IntEnum):
     priority = 14
     # State changes in this list?
 
+    @staticmethod
+    def from_string(level):
+        """
+        Text to a EntryType
+        NOT EXHAUSTIVE
+        """
+        result = EntryType.unknown
+
+        if level == "DEBUG":
+            result = EntryType.debug
+        elif level == "INFO":
+            result = EntryType.info
+        elif level == "WARN":
+            result = EntryType.warning
+        elif level == "ERROR":
+            result = EntryType.error
+        elif level == "TRACE":
+            result = EntryType.trace
+        elif level == "priority":
+            result = EntryType.priority
+
+        return result
+
 
 class ParseLevel(IntEnum):
     """

@@ -32,8 +32,8 @@ class LogEntryCherry(LogEntry):
         220503-10:16:38.001 [mod=SystemServerTiming,lvl=DEBUG] StartAlarmManagerService took to complete: 2ms
         220503-10:16:38.001 [mod=SystemServer,lvl= INFO] StartInputManagerService
         220503-10:16:38.002 [mod=InputManager,lvl= INFO] Initializing input manager, mUseDevInputEventForAudioJack=true
-
-
+        |    :    |    :    |    :    |    :    |    :    |         |         |         |         |
+        0         10        20        30        40        50
         """
         if self.is_canonical:
 
@@ -44,12 +44,13 @@ class LogEntryCherry(LogEntry):
             # tag end is the first " " after the start of the sub-type
             tag_end = self.raw.find("]", tag_start)
 
+            # [mod = InputManager, lvl = INFO]
             bracket_term = extract_delimited(self.raw)
 
             if bracket_term is not None:
                 items = bracket_term.split(',')
 
-                # FIXME: Range checks
+                # TODO: Range checks rather than consume exceptions?
                 mod = 'unknown'
                 level = '?'
                 try:
@@ -62,26 +63,7 @@ class LogEntryCherry(LogEntry):
                 # UTC timestamp        module                 level     Free
                 # 220503-10:16:38.001 [mod=SystemServerTiming,lvl=DEBUG] StartAlarmManagerService took to complete: 2ms
 
-                # !ERROR etc
-                if level == "DEBUG":
-                    self.entry_type = EntryType.debug
-                    # print("Milestone")
-                elif level == "INFO":
-                    self.entry_type = EntryType.info
-                    # print("Error")
-                elif level == "WARN":
-                    self.entry_type = EntryType.warning
-                    # print("Warning")
-                elif level == "ERROR":
-                    self.entry_type = EntryType.error
-                    # print("Info")
-                elif level == "TRACE":
-                    self.entry_type = EntryType.trace
-                elif level == "priority":
-                    self.entry_type = EntryType.priority
-                else:
-                    if len(level) > 0:
-                        print("Unknown level:" + level)
+                self.entry_type = EntryType.from_string(level)
 
                 self.items["module"] = mod
 

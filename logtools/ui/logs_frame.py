@@ -62,8 +62,8 @@ class LogsFrame(ttk.Frame):
                 else:
                     return False
         else:
-            # Create
-            os.mkdir(path)
+            # Create (recursively if needed)
+            os.makedirs(path)
 
         return True
 

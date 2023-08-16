@@ -73,6 +73,13 @@ glass_cmds = [
         "group": "Llama",
     },
     {
+        "title": "Llama processes (top)",
+        "cmd": 'top -b -n1 | head -n35',
+        "desc": "Snapshot of top processes CPU use",
+        "target": "ssh",
+        "group": "Llama",
+    },
+    {
         "title": "AS Inputs",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/inputs',
         "desc": "Status of HDMI inputs",
@@ -254,6 +261,106 @@ glass_cmds = [
         "target": "ssh",
         "group": "AS",
     },
+    {
+        "title": "AppService help",
+        "cmd": 'appsservicectl --help',
+        "desc": "Print help for appservicectl module (appsserviced manager)",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService log level DEBUG",
+        "cmd": 'appsservicectl set-log-level DEBUG',
+        "desc": "Sets DEBUG level logging",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService log level INFO (highest?)",
+        "cmd": 'appsservicectl set-log-level INFO',
+        "desc": "Sets INFO level logging",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService log level MILESTONE",
+        "cmd": 'appsservicectl set-log-level MILESTONE',
+        "desc": "Sets MILESTONE level logging",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService log level WARNING",
+        "cmd": 'appsservicectl set-log-level WARNING',
+        "desc": "Sets WARNING level logging",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService log level ERROR",
+        "cmd": 'appsservicectl set-log-level ERROR',
+        "desc": "Sets ERROR level logging",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService log level FATAL",
+        "cmd": 'appsservicectl set-log-level FATAL',
+        "desc": "Sets FATAL level logging",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService compositor bk color BLACK (default)",
+        "cmd": 'appsservicectl set-test-preference compositorbkgndcolor "#000000"',
+        "desc": "Sets the compositor background color to the default BLACK",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService compositor bk color MAGENTA",
+        "cmd": 'appsservicectl set-test-preference compositorbkgndcolor "#800080"',
+        "desc": "Sets the compositor background color to magenta",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService compositor bk color RED",
+        "cmd": 'appsservicectl set-test-preference compositorbkgndcolor "#800000"',
+        "desc": "Sets the compositor background color to red",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService video overlay ON",
+        "cmd": 'appsservicectl set-test-preference compositordebugoverlay true',
+        "desc": "Adds the overlay ",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService video overlay OFF",
+        "cmd": 'appsservicectl set-test-preference compositordebugoverlay false',
+        "desc": "FIXME",
+        "target": "ssh",
+        "group": "AppService",
+    },
+
+    {
+        "title": "AppService compositor tiles ON",
+        "cmd": 'appsservicectl set-test-preference compositordebugmode true',
+        "desc": "FIXME",
+        "target": "ssh",
+        "group": "AppService",
+    },
+    {
+        "title": "AppService compositor tiles OFF",
+        "cmd": 'appsservicectl set-test-preference compositordebugmode false',
+        "desc": "FIXME",
+        "target": "ssh",
+        "group": "AppService",
+    },
+
     {
         "title": "get connection status",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getConnectionStatus","params":{}}',
@@ -708,18 +815,25 @@ class GlassCommands:
         for cmd in glass_cmds:
             command = Command(title=cmd.get("title"), command=cmd.get("cmd"), description=cmd.get("desc"),
                               target=cmd.get("target"), group=cmd.get("group"))
+            command.alias = cmd.get('alias')
             self.commands.append(command)
 
-    def get_cmd_by_title(self, title):
-        if len(title) == 0:
+    def get_cmd_by_attribute(self, attribute, value):
+        if not value:
             return None
 
         result = None
         for cmd in self.commands:
-            if cmd.get_title() == title:
+            if cmd.__getattribute__(attribute) == value:
                 result = cmd
                 break
         return result
+
+    def get_cmd_by_title(self, title):
+        return self.get_cmd_by_attribute('title', title)
+
+    def get_cmd_by_alias(self, alias):
+        return self.get_cmd_by_attribute('alias', alias)
 
     def get_cmd_name_list(self, attribute=None, value=None):
         cmd_list = []
@@ -758,6 +872,7 @@ class Command:
         self.description = description
         self.target = target
         self.group = group
+        self.alias = None
 
     def generate_ssh_command(self) -> str:
         target = self.get_target()
@@ -810,7 +925,7 @@ def cmds_reserialise():
         command = cmd.get('cmd')
         target = get_with_default(cmd, 'target', "rdk")  # rdk, raw (determines the 'wrapper' curl endpoint)
         group = get_with_default(cmd, 'group', target)  # rdk, raw (determines the 'wrapper' curl endpoint)
-
+        alias = get_with_default(cmd, 'alias', title.replace(' ', ''))
         # Close the previous with the necessary comma separator
         if not first:
             print("    },")
@@ -818,6 +933,7 @@ def cmds_reserialise():
 
         print("    {")
         print('        "title": "' + title + '",')
+        print('        "alias": "' + alias + '",')
         print('        "cmd": ' + "'" + command + "'" + ',')
         print('        "desc": "' + desc + '",')
         print('        "target": "' + target + '",')
