@@ -190,7 +190,7 @@ class Program:
         self.glass_ui = GlassUI(self.settings, self.root, self.llama)
 
         # Regenerate the cmds source if needed (e.g. inserting a new param)
-        glass.cmds_reserialise()
+        # glass.cmds_reserialise()
 
     def run(self):
         self.root.mainloop()

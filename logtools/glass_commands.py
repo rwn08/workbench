@@ -11,6 +11,7 @@ from json_utils import get_with_default
 glass_cmds = [
     {
         "title": "Cherry processes (top)",
+        "alias": "Cherryprocesses(top)",
         "cmd": 'adb shell top -b -n1 -m20',
         "desc": "The Cherry process list as shown by 'top' (default to 20 - change or remove m parameter). NOTE: sh will appear high in the list as the command is processed through ssh.",
         "target": "adb",
@@ -18,6 +19,7 @@ glass_cmds = [
     },
     {
         "title": "Cherry version (image)",
+        "alias": "Cherryversion(image)",
         "cmd": 'adb shell getprop ro.odm.build.sky.release.version',
         "desc": "The Cherry firmware version (image name)",
         "target": "adb",
@@ -25,6 +27,7 @@ glass_cmds = [
     },
     {
         "title": "Cherry sw version",
+        "alias": "Cherryswversion",
         "cmd": 'adb shell getprop ro.odm.build.sky.swrelease.version',
         "desc": "The Cherry release version (short name)",
         "target": "adb",
@@ -32,6 +35,7 @@ glass_cmds = [
     },
     {
         "title": "Cherry hardware model",
+        "alias": "Cherryhardwaremodel",
         "cmd": 'adb shell getprop ro.product.model',
         "desc": "The Cherry model",
         "target": "adb",
@@ -39,6 +43,7 @@ glass_cmds = [
     },
     {
         "title": "Cherry MAC",
+        "alias": "CherryMAC",
         "cmd": 'adb shell cat /mnt/vendor/persist/br_mac',
         "desc": "The Cherry MAC address",
         "target": "adb",
@@ -46,6 +51,7 @@ glass_cmds = [
     },
     {
         "title": "Cherry check XConf exclusion",
+        "alias": "CherrycheckXConfexclusion",
         "cmd": 'adb shell ls /opt/swupdate.conf',
         "desc": "Checks if the Cherry XConf exclusion file is present.",
         "target": "adb",
@@ -53,6 +59,7 @@ glass_cmds = [
     },
     {
         "title": "Cherry set XConf exclusion (DISABLE XConf)",
+        "alias": "CherrysetXConfexclusion(DISABLEXConf)",
         "cmd": 'adb shell touch /opt/swupdate.conf',
         "desc": "Creates the Cherry XConf exclusion file.",
         "target": "adb",
@@ -60,6 +67,7 @@ glass_cmds = [
     },
     {
         "title": "Cherry remove XConf exclusion",
+        "alias": "CherryremoveXConfexclusion",
         "cmd": 'adb shell rm /opt/swupdate.conf',
         "desc": "Removes the Cherry XConf exclusion file.",
         "target": "adb",
@@ -67,6 +75,7 @@ glass_cmds = [
     },
     {
         "title": "Llama restart",
+        "alias": "Llamarestart",
         "cmd": '/sbin/shutdown -r now',
         "desc": "",
         "target": "ssh",
@@ -74,6 +83,7 @@ glass_cmds = [
     },
     {
         "title": "Llama processes (top)",
+        "alias": "Llamaprocesses(top)",
         "cmd": 'top -b -n1 | head -n35',
         "desc": "Snapshot of top processes CPU use",
         "target": "ssh",
@@ -81,6 +91,7 @@ glass_cmds = [
     },
     {
         "title": "AS Inputs",
+        "alias": "ASInputs",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/inputs',
         "desc": "Status of HDMI inputs",
         "target": "ssh",
@@ -88,6 +99,7 @@ glass_cmds = [
     },
     {
         "title": "AS Information",
+        "alias": "ASInformation",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/information',
         "desc": "Comprehensive information",
         "target": "ssh",
@@ -95,6 +107,7 @@ glass_cmds = [
     },
     {
         "title": "AS Device Information",
+        "alias": "ASDeviceInformation",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/deviceinformation',
         "desc": "Brief information",
         "target": "ssh",
@@ -102,6 +115,7 @@ glass_cmds = [
     },
     {
         "title": "AS HDMI",
+        "alias": "ASHDMI",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/hdmi',
         "desc": "",
         "target": "ssh",
@@ -109,6 +123,7 @@ glass_cmds = [
     },
     {
         "title": "AS State",
+        "alias": "ASState",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/state',
         "desc": "Power related states",
         "target": "ssh",
@@ -116,6 +131,7 @@ glass_cmds = [
     },
     {
         "title": "AS API Versions",
+        "alias": "ASAPIVersions",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/apiversions',
         "desc": "",
         "target": "ssh",
@@ -123,6 +139,7 @@ glass_cmds = [
     },
     {
         "title": "AS CEC",
+        "alias": "ASCEC",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/cec',
         "desc": "",
         "target": "ssh",
@@ -130,6 +147,7 @@ glass_cmds = [
     },
     {
         "title": "AS Audio",
+        "alias": "ASAudio",
         "cmd": 'curl -s http://127.0.0.1:9001/as/audio',
         "desc": "",
         "target": "ssh",
@@ -137,6 +155,7 @@ glass_cmds = [
     },
     {
         "title": "AS Apps",
+        "alias": "ASApps",
         "cmd": 'curl -s http://127.0.0.1:9001/as/apps',
         "desc": "",
         "target": "ssh",
@@ -144,6 +163,7 @@ glass_cmds = [
     },
     {
         "title": "AS Entitlements",
+        "alias": "ASEntitlements",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/entitlements',
         "desc": "",
         "target": "ssh",
@@ -151,6 +171,7 @@ glass_cmds = [
     },
     {
         "title": "AS Display",
+        "alias": "ASDisplay",
         "cmd": 'curl -s http://127.0.0.1:9001/as/display',
         "desc": "???",
         "target": "ssh",
@@ -158,6 +179,7 @@ glass_cmds = [
     },
     {
         "title": "AS Services",
+        "alias": "ASServices",
         "cmd": 'curl -s http://127.0.0.1:9001/as/services',
         "desc": "???",
         "target": "ssh",
@@ -165,6 +187,7 @@ glass_cmds = [
     },
     {
         "title": "AS OTT",
+        "alias": "ASOTT",
         "cmd": 'curl -s http://127.0.0.1:9001/as/ott',
         "desc": "???",
         "target": "ssh",
@@ -172,6 +195,7 @@ glass_cmds = [
     },
     {
         "title": "AS Pin",
+        "alias": "ASPin",
         "cmd": 'curl -s http://127.0.0.1:9001/as/pin',
         "desc": "Status of PIN retries",
         "target": "ssh",
@@ -179,6 +203,7 @@ glass_cmds = [
     },
     {
         "title": "AS IPConfig",
+        "alias": "ASIPConfig",
         "cmd": 'curl -s http://127.0.0.1:9001/as/network/ipconfig/settings',
         "desc": "IPConfig status",
         "target": "ssh",
@@ -186,6 +211,7 @@ glass_cmds = [
     },
     {
         "title": "AS Bootstate",
+        "alias": "ASBootstate",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/bootstate',
         "desc": "Bootstate - TODO: More detail, NORMAL is the only output I've seen",
         "target": "ssh",
@@ -193,6 +219,7 @@ glass_cmds = [
     },
     {
         "title": "AS Time",
+        "alias": "ASTime",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/time',
         "desc": "Time and UTC offset (BST=3600)",
         "target": "ssh",
@@ -200,6 +227,7 @@ glass_cmds = [
     },
     {
         "title": "AS Bluetooth paired devices",
+        "alias": "ASBluetoothpaireddevices",
         "cmd": 'curl -s http://127.0.0.1:9001/as/bluetooth/paireddevices',
         "desc": "Lists Bluetooth devices and their status",
         "target": "ssh",
@@ -207,6 +235,7 @@ glass_cmds = [
     },
     {
         "title": "AS Current build config",
+        "alias": "ASCurrentbuildconfig",
         "cmd": 'curl -s http://127.0.0.1:9001/as/configmanager/currentbuildconfig',
         "desc": "Configuration of the current build",
         "target": "ssh",
@@ -214,6 +243,7 @@ glass_cmds = [
     },
     {
         "title": "AS Current dynamic config",
+        "alias": "ASCurrentdynamicconfig",
         "cmd": 'curl -s http://127.0.0.1:9001/as/configmanager/currentdynamicconfig',
         "desc": "Current dynamic config info (verbose)",
         "target": "ssh",
@@ -221,6 +251,7 @@ glass_cmds = [
     },
     {
         "title": "AS Capabilities",
+        "alias": "ASCapabilities",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/capabilities',
         "desc": "Capabilities; hdr, uhd...",
         "target": "ssh",
@@ -228,6 +259,7 @@ glass_cmds = [
     },
     {
         "title": "AS Maintenance status",
+        "alias": "ASMaintenancestatus",
         "cmd": 'curl -s http://127.0.0.1:9001/as/test/maintenancestatus',
         "desc": "*Might* be the countdown to the next maintenance window.",
         "target": "ssh",
@@ -235,6 +267,7 @@ glass_cmds = [
     },
     {
         "title": "AS Player preferences",
+        "alias": "ASPlayerpreferences",
         "cmd": 'curl -s http://127.0.0.1:9001/as/test/playerpreferences',
         "desc": "jspp player prefs.",
         "target": "ssh",
@@ -242,6 +275,7 @@ glass_cmds = [
     },
     {
         "title": "AS preferences",
+        "alias": "ASpreferences",
         "cmd": 'curl -s http://127.0.0.1:9001/as/test/preferences',
         "desc": "Preferences inc accountId and DeviceID",
         "target": "ssh",
@@ -249,6 +283,7 @@ glass_cmds = [
     },
     {
         "title": "AS Get stubbed",
+        "alias": "ASGetstubbed",
         "cmd": 'curl -s http://127.0.0.1:9001/as/test/getstubbed',
         "desc": "Looks like AS calls which are stubbed. You can try them (change the URL keeping /as/).",
         "target": "ssh",
@@ -256,6 +291,7 @@ glass_cmds = [
     },
     {
         "title": "AS Sleep",
+        "alias": "ASSleep",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/action/sleep?type=active&reason=SLEEP_TIMER',
         "desc": "FIXME - looks like this doesn't work",
         "target": "ssh",
@@ -263,6 +299,7 @@ glass_cmds = [
     },
     {
         "title": "AppService help",
+        "alias": "AppServicehelp",
         "cmd": 'appsservicectl --help',
         "desc": "Print help for appservicectl module (appsserviced manager)",
         "target": "ssh",
@@ -270,6 +307,7 @@ glass_cmds = [
     },
     {
         "title": "AppService log level DEBUG",
+        "alias": "AppServiceloglevelDEBUG",
         "cmd": 'appsservicectl set-log-level DEBUG',
         "desc": "Sets DEBUG level logging",
         "target": "ssh",
@@ -277,6 +315,7 @@ glass_cmds = [
     },
     {
         "title": "AppService log level INFO (highest?)",
+        "alias": "AppServiceloglevelINFO(highest?)",
         "cmd": 'appsservicectl set-log-level INFO',
         "desc": "Sets INFO level logging",
         "target": "ssh",
@@ -284,6 +323,7 @@ glass_cmds = [
     },
     {
         "title": "AppService log level MILESTONE",
+        "alias": "AppServiceloglevelMILESTONE",
         "cmd": 'appsservicectl set-log-level MILESTONE',
         "desc": "Sets MILESTONE level logging",
         "target": "ssh",
@@ -291,6 +331,7 @@ glass_cmds = [
     },
     {
         "title": "AppService log level WARNING",
+        "alias": "AppServiceloglevelWARNING",
         "cmd": 'appsservicectl set-log-level WARNING',
         "desc": "Sets WARNING level logging",
         "target": "ssh",
@@ -298,6 +339,7 @@ glass_cmds = [
     },
     {
         "title": "AppService log level ERROR",
+        "alias": "AppServiceloglevelERROR",
         "cmd": 'appsservicectl set-log-level ERROR',
         "desc": "Sets ERROR level logging",
         "target": "ssh",
@@ -305,6 +347,7 @@ glass_cmds = [
     },
     {
         "title": "AppService log level FATAL",
+        "alias": "AppServiceloglevelFATAL",
         "cmd": 'appsservicectl set-log-level FATAL',
         "desc": "Sets FATAL level logging",
         "target": "ssh",
@@ -312,6 +355,7 @@ glass_cmds = [
     },
     {
         "title": "AppService compositor bk color BLACK (default)",
+        "alias": "AppServicecompositorbkcolorBLACK(default)",
         "cmd": 'appsservicectl set-test-preference compositorbkgndcolor "#000000"',
         "desc": "Sets the compositor background color to the default BLACK",
         "target": "ssh",
@@ -319,6 +363,7 @@ glass_cmds = [
     },
     {
         "title": "AppService compositor bk color MAGENTA",
+        "alias": "AppServicecompositorbkcolorMAGENTA",
         "cmd": 'appsservicectl set-test-preference compositorbkgndcolor "#800080"',
         "desc": "Sets the compositor background color to magenta",
         "target": "ssh",
@@ -326,6 +371,7 @@ glass_cmds = [
     },
     {
         "title": "AppService compositor bk color RED",
+        "alias": "AppServicecompositorbkcolorRED",
         "cmd": 'appsservicectl set-test-preference compositorbkgndcolor "#800000"',
         "desc": "Sets the compositor background color to red",
         "target": "ssh",
@@ -333,6 +379,7 @@ glass_cmds = [
     },
     {
         "title": "AppService video overlay ON",
+        "alias": "AppServicevideooverlayON",
         "cmd": 'appsservicectl set-test-preference compositordebugoverlay true',
         "desc": "Adds the overlay ",
         "target": "ssh",
@@ -340,14 +387,15 @@ glass_cmds = [
     },
     {
         "title": "AppService video overlay OFF",
+        "alias": "AppServicevideooverlayOFF",
         "cmd": 'appsservicectl set-test-preference compositordebugoverlay false',
         "desc": "FIXME",
         "target": "ssh",
         "group": "AppService",
     },
-
     {
         "title": "AppService compositor tiles ON",
+        "alias": "AppServicecompositortilesON",
         "cmd": 'appsservicectl set-test-preference compositordebugmode true',
         "desc": "FIXME",
         "target": "ssh",
@@ -355,14 +403,15 @@ glass_cmds = [
     },
     {
         "title": "AppService compositor tiles OFF",
+        "alias": "AppServicecompositortilesOFF",
         "cmd": 'appsservicectl set-test-preference compositordebugmode false',
         "desc": "FIXME",
         "target": "ssh",
         "group": "AppService",
     },
-
     {
         "title": "get connection status",
+        "alias": "getconnectionstatus",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getConnectionStatus","params":{}}',
         "desc": "DeviceBridge requesting the connection status.",
         "target": "rdk",
@@ -370,6 +419,7 @@ glass_cmds = [
     },
     {
         "title": "Reboot device (Cherry)",
+        "alias": "Rebootdevice(Cherry)",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.rebootDevice","params":{}}',
         "desc": "DeviceBridge requesting the Cherry reboot.",
         "target": "rdk",
@@ -377,6 +427,7 @@ glass_cmds = [
     },
     {
         "title": "hdmiMode",
+        "alias": "hdmiMode",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"hdmiMode"}}',
         "desc": "DeviceBridge requesting how Cherry is set to use HDMI (off/normal/allm). Note this is ONLY updated when a new Cherry app is run.",
         "target": "rdk",
@@ -384,6 +435,7 @@ glass_cmds = [
     },
     {
         "title": "pairedDeviceMAC",
+        "alias": "pairedDeviceMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedDeviceMAC"}}',
         "desc": "DeviceBridge pairedDeviceMAC is the Glass IP",
         "target": "rdk",
@@ -391,6 +443,7 @@ glass_cmds = [
     },
     {
         "title": "deviceMAC",
+        "alias": "deviceMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"deviceMAC"}}',
         "desc": "DeviceBridge deviceMAC is the Live (Cherry) MAC",
         "target": "rdk",
@@ -398,6 +451,7 @@ glass_cmds = [
     },
     {
         "title": "networkedStandbyMode",
+        "alias": "networkedStandbyMode",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"networkedStandbyMode"}}',
         "desc": "DeviceBridge networkedStandbyMode",
         "target": "rdk",
@@ -405,6 +459,7 @@ glass_cmds = [
     },
     {
         "title": "pairedHostMAC",
+        "alias": "pairedHostMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostMAC"}}',
         "desc": "FIXME",
         "target": "rdk",
@@ -412,6 +467,7 @@ glass_cmds = [
     },
     {
         "title": "pairedHostSerialNumber",
+        "alias": "pairedHostSerialNumber",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostSerialNumber"}}',
         "desc": "FIXME",
         "target": "rdk",
@@ -419,6 +475,7 @@ glass_cmds = [
     },
     {
         "title": "pairedHostFirmwareVersion",
+        "alias": "pairedHostFirmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostFirmwareVersion"}}',
         "desc": "FIXME",
         "target": "rdk",
@@ -426,6 +483,7 @@ glass_cmds = [
     },
     {
         "title": "firmwareVersion",
+        "alias": "firmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"firmwareVersion"}}',
         "desc": "DeviceBridge firmwareVersion is the Live (Cherry) version",
         "target": "rdk",
@@ -433,6 +491,7 @@ glass_cmds = [
     },
     {
         "title": "pairedFirmwareVersion",
+        "alias": "pairedFirmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedFirmwareVersion"}}',
         "desc": "DeviceBridge pairedFirmwareVersion is the Glass version",
         "target": "rdk",
@@ -440,6 +499,7 @@ glass_cmds = [
     },
     {
         "title": "hdmiPhysicalAddress",
+        "alias": "hdmiPhysicalAddress",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"hdmiPhysicalAddress"}}',
         "desc": "DeviceBridge reporting the HDMI id of the Cherry",
         "target": "rdk",
@@ -447,6 +507,7 @@ glass_cmds = [
     },
     {
         "title": "getLowLatencyState",
+        "alias": "getLowLatencyState",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.getLowLatencyState","params":{}}',
         "desc": "The low latency state of the Glass panel. NOT the ALLM state of the Cherry.",
         "target": "rdk",
@@ -454,6 +515,7 @@ glass_cmds = [
     },
     {
         "title": "* setLowLatencyState = 1",
+        "alias": "*setLowLatencyState=1",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.setLowLatencyState","params":{"LowLatencyState":"1"}}',
         "desc": "todo",
         "target": "rdk",
@@ -461,6 +523,7 @@ glass_cmds = [
     },
     {
         "title": "* setLowLatencyState = 0",
+        "alias": "*setLowLatencyState=0",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.tv.ControlSettings.2.setLowLatencyState","params":{"LowLatencyState":"0"}}',
         "desc": "todo",
         "target": "rdk",
@@ -468,6 +531,7 @@ glass_cmds = [
     },
     {
         "title": "STANDBY",
+        "alias": "STANDBY",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "STANDBY","standbyReason": "APIShell"}}',
         "desc": "Puts the Glass into STANDBY",
         "target": "rdk",
@@ -475,6 +539,7 @@ glass_cmds = [
     },
     {
         "title": "DEEP_SLEEP",
+        "alias": "DEEP_SLEEP",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "DEEP_SLEEP","standbyReason": "APIShell"}}',
         "desc": "Puts the Glass into DEEP_SLEEP",
         "target": "rdk",
@@ -482,6 +547,7 @@ glass_cmds = [
     },
     {
         "title": "LIGHT_SLEEP",
+        "alias": "LIGHT_SLEEP",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "LIGHT_SLEEP","standbyReason": "APIShell"}}',
         "desc": "Puts the Glass into LIGHT_SLEEP",
         "target": "rdk",
@@ -489,6 +555,7 @@ glass_cmds = [
     },
     {
         "title": "ON",
+        "alias": "ON",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.System.setPowerState", "params": {"powerState": "ON","standbyReason": "APIShell"}}',
         "desc": "Turns the Glass ON",
         "target": "rdk",
@@ -496,6 +563,7 @@ glass_cmds = [
     },
     {
         "title": "Wipe device for pairing",
+        "alias": "Wipedeviceforpairing",
         "cmd": '{"jsonrpc": "2.0", "id":1, "method": "org.rdk.DeviceBridge.1.wipeDeviceForNewPairing", "params": {}}',
         "desc": "Wipe Cherry for (re)pairing",
         "target": "rdk",
@@ -503,6 +571,7 @@ glass_cmds = [
     },
     {
         "title": "getAllBacklightDimmingModes",
+        "alias": "getAllBacklightDimmingModes",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.tv.ControlSettings.2.getAllBacklightDimmingModes"}',
         "desc": "todo",
         "target": "rdk",
@@ -510,6 +579,7 @@ glass_cmds = [
     },
     {
         "title": "getPictureMode",
+        "alias": "getPictureMode",
         "cmd": '{"jsonrpc":"2.0", "id":3, "method":"org.rdk.tv.ControlSettings.2.getPictureMode"}',
         "desc": "todo",
         "target": "rdk",
@@ -517,6 +587,7 @@ glass_cmds = [
     },
     {
         "title": "getSupportedPictureModes",
+        "alias": "getSupportedPictureModes",
         "cmd": '{"jsonrpc":"2.0", "id":1234567890, "method":"org.rdk.tv.ControlSettings.2.getSupportedPictureModes"}',
         "desc": "todo",
         "target": "rdk",
@@ -524,6 +595,7 @@ glass_cmds = [
     },
     {
         "title": "getVideoFormat",
+        "alias": "getVideoFormat",
         "cmd": '{"jsonrpc":"2.0","id":1234567890, "method":"org.rdk.tv.ControlSettings.2.getVideoFormat"}',
         "desc": "todo",
         "target": "rdk",
@@ -531,6 +603,7 @@ glass_cmds = [
     },
     {
         "title": "getVideoFrameRate",
+        "alias": "getVideoFrameRate",
         "cmd": '{"jsonrpc":"2.0", "id":3, "method":"org.rdk.tv.ControlSettings.1.getVideoFrameRate", "params":{}}',
         "desc": "todo",
         "target": "rdk",
@@ -538,6 +611,7 @@ glass_cmds = [
     },
     {
         "title": "getVideoResolution",
+        "alias": "getVideoResolution",
         "cmd": '{"jsonrpc":"2.0", "id":3, "method":"org.rdk.tv.ControlSettings.1.getVideoResolution", "params":{}}',
         "desc": "todo",
         "target": "rdk",
@@ -545,6 +619,7 @@ glass_cmds = [
     },
     {
         "title": "* AVInput.startInput -> 1",
+        "alias": "*AVInput.startInput->1",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 0, "typeOfInput": "HDMI"}}',
         "desc": "todo",
         "target": "rdk",
@@ -552,6 +627,7 @@ glass_cmds = [
     },
     {
         "title": "* AVInput.startInput -> 2",
+        "alias": "*AVInput.startInput->2",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 1, "typeOfInput": "HDMI"}}',
         "desc": "todo",
         "target": "rdk",
@@ -559,6 +635,7 @@ glass_cmds = [
     },
     {
         "title": "* AVInput.startInput -> 3",
+        "alias": "*AVInput.startInput->3",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.startInput","params":{"portId": 2, "typeOfInput": "HDMI"}}',
         "desc": "todo",
         "target": "rdk",
@@ -566,6 +643,7 @@ glass_cmds = [
     },
     {
         "title": "AVInput.getInputDevices",
+        "alias": "AVInput.getInputDevices",
         "cmd": '{"jsonrpc":"2.0","id":1,"method":"org.rdk.AVInput.getInputDevices","params":{"typeOfInput": "HDMI"}}',
         "desc": "todo",
         "target": "rdk",
@@ -573,6 +651,7 @@ glass_cmds = [
     },
     {
         "title": "HdmiCecSink.getActiveSource",
+        "alias": "HdmiCecSink.getActiveSource",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiCecSink.getActiveSource"}',
         "desc": "todo",
         "target": "rdk",
@@ -580,6 +659,7 @@ glass_cmds = [
     },
     {
         "title": "HdmiCecSink.getDeviceList",
+        "alias": "HdmiCecSink.getDeviceList",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiCecSink.getDeviceList"}',
         "desc": "todo",
         "target": "rdk",
@@ -587,6 +667,7 @@ glass_cmds = [
     },
     {
         "title": "systeminfo",
+        "alias": "systeminfo",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "DeviceInfo.1.systeminfo"}',
         "desc": "todo",
         "target": "rdk",
@@ -594,6 +675,7 @@ glass_cmds = [
     },
     {
         "title": "Controller.1.status",
+        "alias": "Controller.1.status",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.status"}',
         "desc": "todo",
         "target": "rdk",
@@ -601,6 +683,7 @@ glass_cmds = [
     },
     {
         "title": "* Module activate: DisplaySettings",
+        "alias": "*Moduleactivate:DisplaySettings",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.DisplaySettings"}}',
         "desc": "todo",
         "target": "rdk",
@@ -608,6 +691,7 @@ glass_cmds = [
     },
     {
         "title": "getConnectedVideoDisplays",
+        "alias": "getConnectedVideoDisplays",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.1.getConnectedVideoDisplays"}',
         "desc": "todo",
         "target": "rdk",
@@ -615,6 +699,7 @@ glass_cmds = [
     },
     {
         "title": "DisplaySettings.getActiveInput HDMI 0 (None)",
+        "alias": "DisplaySettings.getActiveInputHDMI0(None)",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.getActiveInput","params": {"videoDisplay": "HDMI0"}}',
         "desc": "todo",
         "target": "rdk",
@@ -622,6 +707,7 @@ glass_cmds = [
     },
     {
         "title": "DisplaySettings.getActiveInput HDMI 1",
+        "alias": "DisplaySettings.getActiveInputHDMI1",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.getActiveInput","params": {"videoDisplay": "HDMI1"}}',
         "desc": "todo",
         "target": "rdk",
@@ -629,6 +715,7 @@ glass_cmds = [
     },
     {
         "title": "DisplaySettings.getActiveInput HDMI 2",
+        "alias": "DisplaySettings.getActiveInputHDMI2",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.getActiveInput","params": {"videoDisplay": "HDMI2"}}',
         "desc": "todo",
         "target": "rdk",
@@ -636,6 +723,7 @@ glass_cmds = [
     },
     {
         "title": "DisplaySettings.getActiveInput HDMI 3",
+        "alias": "DisplaySettings.getActiveInputHDMI3",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.DisplaySettings.getActiveInput","params": {"videoDisplay": "HDMI3"}}',
         "desc": "todo",
         "target": "rdk",
@@ -643,6 +731,7 @@ glass_cmds = [
     },
     {
         "title": "* Module activate: AVInput",
+        "alias": "*Moduleactivate:AVInput",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.AVInput"}}',
         "desc": "todo",
         "target": "rdk",
@@ -650,6 +739,7 @@ glass_cmds = [
     },
     {
         "title": "AVInput.getSupportedGameFeatures",
+        "alias": "AVInput.getSupportedGameFeatures",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.AVInput.getSupportedGameFeatures"}',
         "desc": "todo",
         "target": "rdk",
@@ -657,6 +747,7 @@ glass_cmds = [
     },
     {
         "title": "AVInput.getGameFeatureStatus ALLM, HDMI 1",
+        "alias": "AVInput.getGameFeatureStatusALLM,HDMI1",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.AVInput.getGameFeatureStatus", "params": {"portId": 0,"gameFeature": "ALLM"}}',
         "desc": "todo",
         "target": "rdk",
@@ -664,6 +755,7 @@ glass_cmds = [
     },
     {
         "title": "AVInput.getGameFeatureStatus ALLM, HDMI 2",
+        "alias": "AVInput.getGameFeatureStatusALLM,HDMI2",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.AVInput.getGameFeatureStatus", "params": {"portId": 1,"gameFeature": "ALLM"}}',
         "desc": "todo",
         "target": "rdk",
@@ -671,6 +763,7 @@ glass_cmds = [
     },
     {
         "title": "AVInput.getGameFeatureStatus ALLM, HDMI 3",
+        "alias": "AVInput.getGameFeatureStatusALLM,HDMI3",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.AVInput.getGameFeatureStatus", "params": {"portId": 2,"gameFeature": "ALLM"}}',
         "desc": "todo",
         "target": "rdk",
@@ -678,6 +771,7 @@ glass_cmds = [
     },
     {
         "title": "* Module activate: HdmiInput",
+        "alias": "*Moduleactivate:HdmiInput",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.HdmiInput"}}',
         "desc": "This is needed to wake the HdmiInput module.",
         "target": "rdk",
@@ -685,6 +779,7 @@ glass_cmds = [
     },
     {
         "title": "HdmiInput.getSupportedGameFeatures",
+        "alias": "HdmiInput.getSupportedGameFeatures",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.HdmiInput.getSupportedGameFeatures"}',
         "desc": "todo",
         "target": "rdk",
@@ -692,6 +787,7 @@ glass_cmds = [
     },
     {
         "title": "HdmiInput.getHdmiGameFeatureStatus ALLM, HDMI 1",
+        "alias": "HdmiInput.getHdmiGameFeatureStatusALLM,HDMI1",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.HdmiInput.getHdmiGameFeatureStatus", "params": {"portId": 0,"gameFeature": "ALLM"}}',
         "desc": "todo",
         "target": "rdk",
@@ -699,6 +795,7 @@ glass_cmds = [
     },
     {
         "title": "HdmiInput.getHdmiGameFeatureStatus ALLM, HDMI 2",
+        "alias": "HdmiInput.getHdmiGameFeatureStatusALLM,HDMI2",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.HdmiInput.getHdmiGameFeatureStatus", "params": {"portId": 1,"gameFeature": "ALLM"}}',
         "desc": "todo",
         "target": "rdk",
@@ -706,6 +803,7 @@ glass_cmds = [
     },
     {
         "title": "HdmiInput.getHdmiGameFeatureStatus ALLM, HDMI 3",
+        "alias": "HdmiInput.getHdmiGameFeatureStatusALLM,HDMI3",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "org.rdk.HdmiInput.getHdmiGameFeatureStatus", "params": {"portId": 2,"gameFeature": "ALLM"}}',
         "desc": "todo",
         "target": "rdk",
@@ -713,6 +811,7 @@ glass_cmds = [
     },
     {
         "title": "* HdmiInput.startHdmiInput HDMI 1",
+        "alias": "*HdmiInput.startHdmiInputHDMI1",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiInput.startHdmiInput","params": {"portId": "0"}}',
         "desc": "todo",
         "target": "rdk",
@@ -720,6 +819,7 @@ glass_cmds = [
     },
     {
         "title": "* HdmiInput.startHdmiInput HDMI 2",
+        "alias": "*HdmiInput.startHdmiInputHDMI2",
         "cmd": '{"jsonrpc": "2.0","id": 42,"method": "org.rdk.HdmiInput.startHdmiInput","params": {"portId": "1"}}',
         "desc": "todo",
         "target": "rdk",
@@ -727,6 +827,7 @@ glass_cmds = [
     },
     {
         "title": "AVCast connection status",
+        "alias": "AVCastconnectionstatus",
         "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.AVCast.1.getConnectionStatus", "params":{}}',
         "desc": "todo",
         "target": "rdk",
@@ -734,6 +835,7 @@ glass_cmds = [
     },
     {
         "title": "AVCast device status",
+        "alias": "AVCastdevicestatus",
         "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.AVCast.1.getDeviceStatus", "params":{}}',
         "desc": "todo",
         "target": "rdk",
@@ -741,6 +843,7 @@ glass_cmds = [
     },
     {
         "title": "AVCast audio capabilities",
+        "alias": "AVCastaudiocapabilities",
         "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.AVCast.1.getAudioCapabilities", "params":{}}',
         "desc": "todo",
         "target": "rdk",
@@ -748,6 +851,7 @@ glass_cmds = [
     },
     {
         "title": "AVCast video capabilities",
+        "alias": "AVCastvideocapabilities",
         "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.AVCast.1.getVideoCapabilities", "params":{}}',
         "desc": "todo",
         "target": "rdk",
@@ -769,6 +873,7 @@ glass_cmds = [
     },
     {
         "title": "RDK Portal",
+        "alias": "RDKPortal",
         "cmd": 'https://rdkportal.ccp.xcal.tv/builds?image_name=SKTL11AEI_',
         "desc": "Home of Llama/Glass firmware images. (URL defaults to Llama UK images)",
         "target": "url",
@@ -776,6 +881,7 @@ glass_cmds = [
     },
     {
         "title": "RDK Analytics Portal",
+        "alias": "RDKAnalyticsPortal",
         "cmd": 'https://rdkanalyticsportal.r53.xcal.sky/home/#/logs/file',
         "desc": "Home of Llama/Glass logs. (See also Omnia)",
         "target": "url",
@@ -783,6 +889,7 @@ glass_cmds = [
     },
     {
         "title": "Screen Gateway",
+        "alias": "ScreenGateway",
         "cmd": 'http://$LLAMA_IP:5800',
         "desc": "",
         "target": "url",
@@ -790,14 +897,13 @@ glass_cmds = [
     },
     {
         "title": "Appserviced Gateway",
+        "alias": "AppservicedGateway",
         "cmd": 'http://$LLAMA_IP:8090/index.html',
         "desc": "",
         "target": "url",
         "group": "[UTILITIES]",
     }
-
 ]
-
 
 default_commands = None
 
@@ -915,6 +1021,8 @@ def generate_curl_rpc(json_str):
 def cmds_reserialise():
     """
     Pretty serialise the commands - this lets you control order and programmatically add params if needed
+
+    TODO: Output to string and copy to clipboard - one command had \n embedded, so doesn't play nicely with Print
     """
     print("glass_cmds = [")
     first = True
