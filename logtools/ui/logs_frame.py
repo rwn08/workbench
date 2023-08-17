@@ -108,6 +108,17 @@ class LogsFrame(ttk.Frame):
             return
         self.settings.set(self.settings.LOGS_PATH, path)
 
+    def click_glass_restart(self):
+        print("click_glass_restart  ")
+        self.llama.restart()
+
+    def click_live_restart(self):
+        print("click_live_restart  ")
+        # FIXME: Cherry restart
+
+        # self.llama.cherry_logs_delete()
+
+
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
@@ -123,21 +134,27 @@ class LogsFrame(ttk.Frame):
         self.text_output.grid(column=4, row=1, rowspan=4)
 
         ttk.Label(self, text="Glass").grid(column=0, row=2, sticky=tk.W)
-        ttk.Label(self, text="Live").grid(column=0, row=3, sticky=tk.W)
+        ttk.Label(self, text="Live").grid(column=0, row=4, sticky=tk.W)
 
         glass_delete_logs = ttk.Button(self, text="Delete", command=self.click_glass_delete)
         glass_delete_logs.grid(column=1, row=2)
         glass_list_logs = ttk.Button(self, text="List", command=self.click_glass_list)
         glass_list_logs.grid(column=2, row=2)
         live_delete_logs = ttk.Button(self, text="Delete", command=self.click_live_delete)
-        live_delete_logs.grid(column=1, row=3)
+        live_delete_logs.grid(column=1, row=4)
         live_list_logs = ttk.Button(self, text="List", command=self.click_live_list)
-        live_list_logs.grid(column=2, row=3)
+        live_list_logs.grid(column=2, row=4)
 
         glass_download_logs = ttk.Button(self, text="Download", command=self.click_glass_download)
         glass_download_logs.grid(column=3, row=2)
         live_download_logs = ttk.Button(self, text="Download", command=self.click_live_download)
-        live_download_logs.grid(column=3, row=3)
+        live_download_logs.grid(column=3, row=4)
+
+        glass_restart = ttk.Button(self, text="Restart", command=self.click_glass_restart)
+        glass_restart.grid(column=1, row=3)
+        live_restart = ttk.Button(self, text="Restart", command=self.click_live_restart)
+        live_restart.grid(column=1, row=5)
+
 
         # vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
         # vdb_frame.columnconfigure(0, weight=2)

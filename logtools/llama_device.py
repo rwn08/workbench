@@ -36,6 +36,30 @@ def default_line_handler(line):
     print(line)
 
 
+def find_array(array, find_str, start_idx=0, end_idx=None):
+    """
+    Find a string in any of the entries of a string array.
+    Use -'ve indicies for distance from end.
+    Returns array index if found. -1 if not found.
+    """
+    if start_idx < 0:
+        start_idx = len(array) + start_idx
+    start_idx = max(start_idx, 0)
+    if end_idx is None:
+        end_idx = len(array) - 1
+    else:
+        if end_idx < 0:
+            end_idx = len(array) + end_idx
+        end_idx = max(end_idx, 0)
+
+    span = range(start_idx, end_idx)
+    for i in span:
+        print(array[i])
+        if array[i].find(find_str) != -1:
+            return i
+    return -1
+
+
 def process_command_async(cmd, line_handler=default_line_handler, quiet=False, callback_ssh_timeout=None):
     """
     from
@@ -46,14 +70,24 @@ def process_command_async(cmd, line_handler=default_line_handler, quiet=False, c
     p = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, encoding='utf-8')
     stdout = []
+    poll = None  # Popen return code
+
     while True:
         line = p.stdout.readline()
         stdout.append(line)
 
         if line_handler is not None:
             line_handler(line)
-        if line == '' and p.poll() is not None:
-            break
+        if line == '':
+            poll = p.poll()
+            if poll is not None:
+                print(str(p.poll()))
+                if poll != 0:
+                    # Error - check for timeout
+                    if find_array(stdout, "timed out", -3) != -1:
+                        if callback_ssh_timeout is not None:
+                            callback_ssh_timeout()
+                break
     return ''.join(stdout)
 
 
@@ -222,7 +256,7 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
 
         Add -v for verbose
         """
-        command_array = ['scp', '-oHostKeyAlgorithms=+ssh-rsa',
+        command_array = ['scp', '-o ConnectTimeout=3', '-oHostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-P', '10022', '-r', '-v',
                          self.ssh_address() + ":" + remote_source, local_target]

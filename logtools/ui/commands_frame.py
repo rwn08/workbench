@@ -8,7 +8,6 @@ class CommandsFrame(ttk.LabelFrame):
 
     def pick_chosen_group(self, dummy):
         print("Pick combo group: " + self.group_combo.get())
-        # self.glass_commands.
 
         # Generate command list (text)
         value = self.group_combo.get()

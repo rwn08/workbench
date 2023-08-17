@@ -31,8 +31,6 @@ class GlassUI:
     # TODO: WS monitor tab
 
     # TODO: Button to download both llama and cherry logs on "Manage" page
-    # TODO: Button to reset llama_and cherry on Manage
-    # TODO: Add command aliases
     # TODO: Buttons for Omnia and RDK portal on Images page
 
     # TODO: Pull in MARK, GOOD, BAD, OK, FIXME tokens as line annotations
