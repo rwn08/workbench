@@ -130,17 +130,22 @@ class LogsFrame(ttk.Frame):
         self.text_path.on_changed = self.on_logs_path_changed
         self.text_path.grid(column=0, row=0, columnspan=5)
 
-        self.text_output = tkinter.Text(self, height=20)
+        self.text_output = tkinter.Text(self, width=120, height=20)
         self.text_output.grid(column=4, row=1, rowspan=4)
 
         ttk.Label(self, text="Glass").grid(column=0, row=2, sticky=tk.W)
         ttk.Label(self, text="Live").grid(column=0, row=4, sticky=tk.W)
 
-        glass_delete_logs = ttk.Button(self, text="Delete", command=self.click_glass_delete)
+        # TODO: Refactor styles globally
+        style = ttk.Style()
+        # style.configure("BW.TNotebook", foreground="black", background="blue")
+        style.configure("Warning.TButton", foreground="red")
+
+        glass_delete_logs = ttk.Button(self, text="Delete", command=self.click_glass_delete, style="Warning.TButton")
         glass_delete_logs.grid(column=1, row=2)
         glass_list_logs = ttk.Button(self, text="List", command=self.click_glass_list)
         glass_list_logs.grid(column=2, row=2)
-        live_delete_logs = ttk.Button(self, text="Delete", command=self.click_live_delete)
+        live_delete_logs = ttk.Button(self, text="Delete", command=self.click_live_delete, style="Warning.TButton")
         live_delete_logs.grid(column=1, row=4)
         live_list_logs = ttk.Button(self, text="List", command=self.click_live_list)
         live_list_logs.grid(column=2, row=4)

@@ -4,7 +4,9 @@ import tkinter as tk
 from tkinter import ttk
 
 from .path_widget import PathWidget
-from llama_device import process_command_async
+from logtools.llama_device import process_command_async
+
+from logtools.glass_commands import get_default_commands
 
 
 class ImagesFrame(ttk.Frame):
@@ -33,12 +35,7 @@ class ImagesFrame(ttk.Frame):
             return
 
         self.settings.set(setting_name, path)
-        if os.path.exists(path):
-            files = os.listdir(path)
-            files.sort()
-            output_list.delete(0, tk.END)
-            for file in files:
-                output_list.insert(tk.END, file)
+        self.refresh_images(path, output_list)
 
     def async_line_update(self, line):
         """
@@ -132,6 +129,30 @@ class ImagesFrame(ttk.Frame):
             self.progress_bar['value'] = 0
             self.async_line_update("Flash failed.")
 
+    def click_launch_omnia(self):
+        self.llama.process_glass_alias_async("LaunchOmnia")
+
+    def click_launch_rdk_portal(self):
+        self.llama.process_glass_alias_async("LaunchRdkPortal")
+
+    def refresh_images(self, path, output_list):
+        output_list.delete(0, tk.END)
+        if os.path.exists(path):
+            files = os.listdir(path)
+            files.sort()
+            for file in files:
+                output_list.insert(tk.END, file)
+
+    def click_refresh_cherry_images(self):
+        path = self.cherry_folder.get_folder()
+        output_list = self.list_cherry_images
+        self.refresh_images(path, output_list)
+
+    def click_refresh_llama_images(self):
+        path = self.llama_folder.get_folder()
+        output_list = self.list_llama_images
+        self.refresh_images(path, output_list)
+
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
@@ -159,6 +180,13 @@ class ImagesFrame(ttk.Frame):
         button_flash_llama = ttk.Button(frm_llama, text="Flash", command=self.click_flash_llama)
         button_flash_llama.pack(side=tk.TOP)
 
+
+        button_refresh_llama__images = ttk.Button(frm_llama, text="Refresh", command=self.click_refresh_llama_images)
+        button_refresh_llama__images.pack(side=tk.LEFT)
+
+        button_omnia = ttk.Button(frm_llama, text="Launch RDK Portal", command=self.click_launch_rdk_portal)
+        button_omnia.pack(side=tk.LEFT)
+
         # Cherry
         self.cherry_folder = PathWidget(frm_cherry, text="Cherry images path:", path=cherry_path,
                                         on_changed=self.on_cherry_path_changed)
@@ -169,6 +197,12 @@ class ImagesFrame(ttk.Frame):
 
         button_flash_cherry = ttk.Button(frm_cherry, text="Flash", command=self.click_flash_cherry)
         button_flash_cherry.pack(side=tk.TOP)
+
+        button_refresh_cherry_images = ttk.Button(frm_cherry, text="Refresh", command=self.click_refresh_cherry_images)
+        button_refresh_cherry_images.pack(side=tk.LEFT)
+
+        button_omnia = ttk.Button(frm_cherry, text="Launch Omnia", command=self.click_launch_omnia)
+        button_omnia.pack(side=tk.LEFT)
 
         tab_devices.pack(side=tk.TOP)
 

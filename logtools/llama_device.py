@@ -1,6 +1,9 @@
 import os
 import subprocess
 import sys
+import webbrowser
+
+from logtools.glass_commands import Command, get_default_commands
 
 
 def process_command_array(command_array, quiet=False, callback_ssh_timeout=None):
@@ -65,7 +68,8 @@ def process_command_async(cmd, line_handler=default_line_handler, quiet=False, c
     from
     http://blog.kagesenshi.org/2008/02/teeing-python-subprocesspopen-output.html
     """
-    print(" ".join(cmd))
+    if not quiet:
+        print(" ".join(cmd))
 
     p = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, encoding='utf-8')
@@ -84,10 +88,13 @@ def process_command_async(cmd, line_handler=default_line_handler, quiet=False, c
                 print(str(p.poll()))
                 if poll != 0:
                     # Error - check for timeout
-                    if find_array(stdout, "timed out", -3) != -1:
-                        if callback_ssh_timeout is not None:
+                    if callback_ssh_timeout is not None:
+                        if find_array(stdout, "timed out", -3) != -1:
                             callback_ssh_timeout()
                 break
+    if not quiet:
+        print("".join(stdout))
+
     return ''.join(stdout)
 
 
@@ -139,23 +146,23 @@ class LlamaDevice:
     """
     scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
 
-LIST LOGS
-ssh -oHostKeyAlgorithms=+ssh-rsa -p 10022 root@192.168.1.18 "ls -l /opt/logs"
-
-Nuke logs
-ssh -p 10022 root@192.168.1.18 "rm -rf /opt/logs/*"
-Advise reboot afterwards as some files stop updating (I assume sw is retaining broken file handles)
-
-Shutdown
-ssh -p 10022 -f root@192.168.1.18 "/sbin/shutdown -r now"
-- for some reason needs the fully qualified path (prob due to lack of shell)
-- -f option to force background - otherwise ssh doesn't exit 
-
-Example of remote shell init
-ssh user@hostname ". ~/.bashrc;/cd path-to-file/;. filename.sh"
-
-Check partner ID
-ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDeviceId"
+    LIST LOGS
+    ssh -oHostKeyAlgorithms=+ssh-rsa -p 10022 root@192.168.1.18 "ls -l /opt/logs"
+    
+    Nuke logs
+    ssh -p 10022 root@192.168.1.18 "rm -rf /opt/logs/*"
+    Advise reboot afterwards as some files stop updating (I assume sw is retaining broken file handles)
+    
+    Shutdown
+    ssh -p 10022 -f root@192.168.1.18 "/sbin/shutdown -r now"
+    - for some reason needs the fully qualified path (prob due to lack of shell)
+    - -f option to force background - otherwise ssh doesn't exit 
+    
+    Example of remote shell init
+    ssh user@hostname ". ~/.bashrc;/cd path-to-file/;. filename.sh"
+    
+    Check partner ID
+    ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDeviceId"
 
     """
 
@@ -276,7 +283,7 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
         return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                      line_handler=line_handler)
 
-    def post_ssh_command_line_callback(self, command, line_handler=None):
+    def post_ssh_command_line_callback(self, command, line_handler=None, callback_ssh_timeout=None):
         """
         Experimental - slight variation allowing use of a callback for real-time line processing
         """
@@ -285,3 +292,53 @@ ssh -p 10022 root@192.168.1.18 "curl http://127.0.0.1:50050/authService/getDevic
                          '-t', '-p', '10022', self.ssh_address(), command]
         return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                      line_handler=line_handler)
+
+    def process_glass_alias_async(self, glass_cmd_alias: str, line_handler=default_line_handler, quiet=False,
+                                  callback_ssh_timeout=None) -> {list, bool}:
+        commands = get_default_commands()
+        cmd = commands.get_cmd_by_alias(glass_cmd_alias)
+        if cmd:
+            return self.process_glass_command_async(cmd, line_handler, quiet, callback_ssh_timeout)
+
+        return None, False
+
+    def process_glass_command_async(self, glass_cmd: Command, line_handler=default_line_handler, quiet=False,
+                                    callback_ssh_timeout=None) -> {list, bool}:
+        """
+        Run a GlassCommand async with options for having a line handler.
+
+        TODO: This is nearly a copy of "device_frame.run_glass_cmd" which should be reworked to call this.
+        TODO: Run, Post, Process - need to unify a naming convention across the app.
+
+        This is an "async" method - well it isn't - it has a 'line handler'
+        TODO: Review sync vs async functions - all should be async
+        """
+
+        cmd_type = glass_cmd.get_target()
+        cmd = glass_cmd.get_command()
+        output_is_json = True
+        if callback_ssh_timeout is None:
+            callback_ssh_timeout = self.callback_ssh_timeout
+
+        # TODO This needs an async option for post_local_command...
+
+        # Option for non-ssh commands (i.e. Cherry/ADB etc)
+        if cmd_type == "adb":
+            response_array_err = self.post_local_command("adb connect " + self.ip)
+            response_array = self.post_local_command(cmd)
+        else:
+            if cmd_type == "raw":
+                response_array = self.post_local_command(cmd)
+            else:
+                if cmd_type == "url":
+                    response_array = ['See browser']
+                    # We're getting \n at the end of our url - remove it
+                    cmd = cmd.replace('\n', '')
+                    cmd = cmd.replace('$LLAMA_IP', self.ip)
+                    webbrowser.open_new_tab(cmd)
+                    output_is_json = False
+                else:
+                    response_array = self.post_ssh_command_line_callback(cmd, line_handler,
+                                                                         callback_ssh_timeout=callback_ssh_timeout)
+
+        return response_array, output_is_json

@@ -80,5 +80,5 @@ class PathWidget(ttk.Frame):
         self.text_path.pack(side=tk.LEFT, fill="x", expand=100)
         self.text_path.bind('<Return>', self.check_for_update)
 
-        button_dir = ttk.Button(self, text="...", command=self.click_select_dir)
+        button_dir = ttk.Button(self, text="...", command=self.click_select_dir, width=0)
         button_dir.pack(side=tk.RIGHT)

@@ -75,7 +75,7 @@ glass_cmds = [
     },
     {
         "title": "Llama restart",
-        "alias": "Llamarestart",
+        "alias": "LlamaRestart",
         "cmd": '/sbin/shutdown -r now',
         "desc": "",
         "target": "ssh",
@@ -419,7 +419,7 @@ glass_cmds = [
     },
     {
         "title": "Reboot device (Cherry)",
-        "alias": "Rebootdevice(Cherry)",
+        "alias": "RebootCherry",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.rebootDevice","params":{}}',
         "desc": "DeviceBridge requesting the Cherry reboot.",
         "target": "rdk",
@@ -866,6 +866,7 @@ glass_cmds = [
     },
     {
         "title": "Omnia",
+        "alias": "LaunchOmnia",
         "cmd": 'https://omnia.si.producthub.sky',
         "desc": "Home of Logs and Cherry/Live firmware images.",
         "target": "url",
@@ -873,7 +874,7 @@ glass_cmds = [
     },
     {
         "title": "RDK Portal",
-        "alias": "RDKPortal",
+        "alias": "LaunchRdkPortal",
         "cmd": 'https://rdkportal.ccp.xcal.tv/builds?image_name=SKTL11AEI_',
         "desc": "Home of Llama/Glass firmware images. (URL defaults to Llama UK images)",
         "target": "url",
@@ -909,6 +910,9 @@ default_commands = None
 
 
 def get_default_commands():
+    """
+    Getter for global (pseudo-singleton) GlassCommands object (lazily instantiated).
+    """
     global default_commands
     if default_commands is None:
         default_commands = GlassCommands()
@@ -916,6 +920,9 @@ def get_default_commands():
 
 
 class GlassCommands:
+    """
+    The collection of Glass commands
+    """
     def __init__(self):
         self.commands = []
         for cmd in glass_cmds:

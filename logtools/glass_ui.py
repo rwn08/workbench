@@ -31,10 +31,8 @@ class GlassUI:
     # TODO: WS monitor tab
 
     # TODO: Button to download both llama and cherry logs on "Manage" page
-    # TODO: Buttons for Omnia and RDK portal on Images page
 
-    # TODO: Pull in MARK, GOOD, BAD, OK, FIXME tokens as line annotations
-
+    # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations
 
     def focus_out_ip(self, val):
         """
@@ -70,10 +68,10 @@ class GlassUI:
             self.settings.save()
             self.root.destroy()
 
-    def donothing(self):
+    def donothing(self, alias=""):
         # TODO: Remove me
         win = Toplevel(self.root)
-        button = Button(win, text="Do nothing button")
+        button = Button(win, text="Do nothing button: " + alias)
         button.pack()
 
     @staticmethod
@@ -84,6 +82,28 @@ class GlassUI:
     def copy_to_clipboard(self, text):
         self.root.clipboard_clear()
         self.root.clipboard_append(text)
+
+    def restart_glass(self):
+        self.llama.process_glass_alias_async("LlamaRestart")
+
+    def restart_cherry(self):
+        self.llama.process_glass_alias_async("RebootCherry")
+
+    # GO Menu
+    def go_apps_gateway(self):
+        self.llama.process_glass_alias_async("AppservicedGateway")
+
+    def go_screen_gateway(self):
+        self.llama.process_glass_alias_async("ScreenGateway")
+
+    def go_rdk_portal(self):
+        self.llama.process_glass_alias_async("LaunchRdkPortal")
+
+    def go_rdk_logs_portal(self):
+        self.llama.process_glass_alias_async("RDKAnalyticsPortal")
+
+    def go_omnia(self):
+        self.llama.process_glass_alias_async("LaunchOmnia")
 
     def __init__(self, settings, root, llama):
         self.settings = settings
@@ -101,16 +121,28 @@ class GlassUI:
 
         file_menu = Menu(menubar, tearoff=0)
 
-        file_menu.add_command(label="Open (TODO)", command=self.donothing)
-        file_menu.add_separator()
         # destroy DOESN'T trigger the on_closing fn
         file_menu.add_command(label="Exit", command=self.on_closing)
         menubar.add_cascade(label="File", menu=file_menu)
 
-        edit_menu = Menu(menubar, tearoff=0)
-        edit_menu.add_command(label="Delete (TODO)", command=self.donothing)
-        edit_menu.add_command(label="Select All (TODO)", command=self.donothing)
-        menubar.add_cascade(label="Edit", menu=edit_menu)
+        # edit_menu = Menu(menubar, tearoff=0)
+        # edit_menu.add_command(label="Delete (TODO)", command=self.donothing)
+        # edit_menu.add_command(label="Select All (TODO)", command=self.donothing)
+        # menubar.add_cascade(label="Edit", menu=edit_menu)
+
+        device_menu = Menu(menubar, tearoff=0)
+        device_menu.add_command(label="Restart Glass", command=self.restart_glass)
+        device_menu.add_command(label="Restart Live (FIXME)", command=self.restart_cherry)
+        menubar.add_cascade(label="Device", menu=device_menu)
+
+        device_menu = Menu(menubar, tearoff=0)
+        device_menu.add_command(label="Appserviced Gateway", command=self.go_apps_gateway)
+        device_menu.add_command(label="Screen Gateway", command=self.go_screen_gateway)
+        device_menu.add_separator()
+        device_menu.add_command(label="RDK Portal (images)", command=self.go_rdk_portal)
+        device_menu.add_command(label="RDK Analytics Portal (logs)", command=self.go_rdk_logs_portal)
+        device_menu.add_command(label="Omnia", command=self.go_omnia)
+        menubar.add_cascade(label="Go", menu=device_menu)
 
         help_menu = Menu(menubar, tearoff=0)
         # help_menu.add_command(label="Help Index", command=self.donothing)
@@ -180,6 +212,7 @@ class Program:
     """
     Top level container for app life-cycle/tkInter.
     """
+
     def __init__(self):
         self.settings = GlassUiSettings()
         self.root = Tk()
