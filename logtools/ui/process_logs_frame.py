@@ -44,7 +44,7 @@ class ProcessLogsFrame(ttk.Frame):
         print(summary)
 
     def click_glass_export_merged(self):
-        print("click_glass~_export_merged")
+        print("click_glass_export_merged")
 
         # FIXME: Better resolution of working folder
         path = self.text_path.get_folder()

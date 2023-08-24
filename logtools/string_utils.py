@@ -231,7 +231,7 @@ def blank_numbers(s):
     mode = 0
 
     for c in s:
-        add_char = c
+        add_char = c                        # The candidate char to write
 
         if c.isdecimal():
             add_char = '#'
@@ -242,14 +242,65 @@ def blank_numbers(s):
                 if mode == 1:
                     mode = 0
         else:
-            if mode == 2:
+            if mode == 2:                   # HEX
                 if c in string.hexdigits:
                     add_char = '#'
-                else:
+                else:                       # Back to text
                     mode = 0
             elif mode == 1:
                 if c == 'x' or c == 'X':
                     mode = 2
+                else:
+                    mode = 0
+
+        result += add_char
+
+    return result
+
+
+def blank_numbers_RENAME_ME(s, force_single=False):
+    """
+    Replaces decimal digits with '#', also does HEX in 0xff (AND #ff format... NOT YET!!!)
+
+    If force_single=True ONLY 1 '#' digit will be shown (Except Hex prefixed with #, #FF becomes ##... NOT YET!!!)
+    """
+    result = ''
+
+    # 0 - text/decimals
+    # 1 - Possible hex ('0' previous)
+    # 2 - Hex
+    mode = 0
+    run = False             # Run of digits
+
+    for c in s:
+        add_char = c                        # The candidate char to write
+
+        if c.isdecimal():
+            add_char = '#'
+            if run and force_single:
+                add_char = ''
+            run = True
+
+            if c == '0':
+                if mode == 0:
+                    mode = 1
+            else:
+                if mode == 1:
+                    mode = 0
+        else:
+            if mode == 2:                   # HEX
+                if c in string.hexdigits:
+                    add_char = '#'
+                    if run and force_single:
+                        add_char = ''
+                    run = True
+                else:                       # Back to text
+                    mode = 0
+                    run = False
+            elif mode == 1:
+                if c == 'x' or c == 'X':
+                    mode = 2
+                    run = False
                 else:
                     mode = 0
 

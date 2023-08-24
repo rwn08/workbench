@@ -43,6 +43,9 @@ def get_json_node(json_node, path):
 
 
 def get_with_default(node, name, default):
+    """
+    Gets a json child attribute, OR default if not present
+    """
     result = node.get(name)
     if result is None:
         result = default

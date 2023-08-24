@@ -31,6 +31,32 @@ class DeviceFrame(ttk.Frame):
         self.run_glass_cmd("adb kill-server", "adb", output_is_json=False)
         self.run_glass_cmd("adb start-server", "adb", output_is_json=False)
 
+    def click_summary(self):
+        print("Summary")
+        info, is_json = self.llama.process_glass_alias_async("ASInformation")
+
+        left_curl = info.find('{')
+        info = info[left_curl:]
+        from json import loads
+        j = loads(info)
+        result = []
+        result.append("Glass MAC: " + j.get('MACAddress'))
+        result.append("Glass version: " + j.get('modelNumber'))
+        self.output_frame.update_output_panel("\n".join(result), is_json=False)
+
+    def click_glass_top(self):
+        print("Glass top")
+        result, is_json = self.llama.process_glass_alias_async("LlamaTop")
+        self.output_frame.update_output_panel(result, is_json=False)
+
+    def click_live_top(self):
+        """
+        FIXME: Test Cherry Top
+        """
+        print("Live top")
+        result, is_jspn = self.llama.process_glass_alias_async("CherryTop")
+        self.output_frame.update_output_panel(result, is_json=False)
+
     def run_glass_cmd(self, cmd, cmd_type="ssh", output_is_json=True):
         # Review commands vs strings and who handles output?
 
@@ -49,6 +75,8 @@ class DeviceFrame(ttk.Frame):
             response_array = self.llama.post_local_command(cmd)
         else:
             if cmd_type == "raw":
+                cmd = cmd.replace('\n', '')
+                cmd = cmd.replace('$LLAMA_IP', self.llama.ip)
                 response_array = self.llama.post_local_command(cmd)
             else:
                 if cmd_type == "url":
@@ -83,9 +111,17 @@ class DeviceFrame(ttk.Frame):
         adb_fix = ttk.Button(left_frame, text="ADB Fix", padding=10, command=self.click_adb_fix)
         adb_fix.grid(column=1, row=3)
 
+        bt0 = ttk.Button(left_frame, text="Summary", padding=10, command=self.click_summary)
+        bt0.grid(column=0, row=4)
+
+        bt1 = ttk.Button(left_frame, text="Glass Top", padding=10, command=self.click_glass_top)
+        bt1.grid(column=1, row=4)
+        bt2 = ttk.Button(left_frame, text="Live Top", padding=10, command=self.click_live_top)
+        bt2.grid(column=2, row=4)
+
         # Cmds =====
         commands_frame = CommandsFrame(left_frame, llama=llama)
-        commands_frame.grid(column=0, row=4, columnspan=3, pady=10, sticky=tk.W + tk.E)
+        commands_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.W + tk.E)
         self.columnconfigure(0, weight=2)
         # Command delegate
         commands_frame.run_glass_command = self.run_glass_cmd

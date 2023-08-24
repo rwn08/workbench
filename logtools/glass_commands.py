@@ -11,7 +11,7 @@ from json_utils import get_with_default
 glass_cmds = [
     {
         "title": "Cherry processes (top)",
-        "alias": "Cherryprocesses(top)",
+        "alias": "CherryTop",
         "cmd": 'adb shell top -b -n1 -m20',
         "desc": "The Cherry process list as shown by 'top' (default to 20 - change or remove m parameter). NOTE: sh will appear high in the list as the command is processed through ssh.",
         "target": "adb",
@@ -83,7 +83,7 @@ glass_cmds = [
     },
     {
         "title": "Llama processes (top)",
-        "alias": "Llamaprocesses(top)",
+        "alias": "LlamaTop",
         "cmd": 'top -b -n1 | head -n35',
         "desc": "Snapshot of top processes CPU use",
         "target": "ssh",
@@ -296,6 +296,15 @@ glass_cmds = [
         "desc": "FIXME - looks like this doesn't work",
         "target": "ssh",
         "group": "AS",
+    },
+    {
+        "title": "Service controller",
+        "alias": "ThunderService",
+        "cmd": 'curl -X GET http://127.0.0.1:9998/Service/Controller',
+        "desc": "Comprehensive info on services and their state",
+        "target": "ssh",
+        "group": "Thunder",
+        "notes": "TODO: see https://wiki.rdkcentral.com/pages/viewpage.action?pageId=90117335"
     },
     {
         "title": "AppService help",
@@ -900,8 +909,24 @@ glass_cmds = [
         "title": "Appserviced Gateway",
         "alias": "AppservicedGateway",
         "cmd": 'http://$LLAMA_IP:8090/index.html',
-        "desc": "",
+        "desc": "Launch the Appserviced Gateway in web browser.",
         "target": "url",
+        "group": "[UTILITIES]",
+    },
+    {
+        "title": "Web inspector",
+        "alias": "WebInspector",
+        "cmd": 'http://$LLAMA_IP:10000',
+        "desc": "Launch the Web inspector in web browser. When the browser loads click 'Inspect' button.",
+        "target": "url",
+        "group": "[UTILITIES]",
+    },
+    {
+        "title": "Fix SSH key",
+        "alias": "FixSshKey",
+        "cmd": 'ssh-keygen -R [$LLAMA_IP]:10022',
+        "desc": "FIXME: A fix for a changed SSH key. Remove the SSH key from your .ssh/known_hosts file.",
+        "target": "raw",
         "group": "[UTILITIES]",
     }
 ]
@@ -1029,33 +1054,43 @@ def cmds_reserialise():
     """
     Pretty serialise the commands - this lets you control order and programmatically add params if needed
 
-    TODO: Output to string and copy to clipboard - one command had \n embedded, so doesn't play nicely with Print
+    Output to string escaping \n in desc - one command had \n embedded, so doesn't play nicely with Print
     """
-    print("glass_cmds = [")
+    result = []
+    result.append("glass_cmds = [")
     first = True
 
     for cmd in glass_cmds:
         title = cmd.get('title')
-        desc = cmd.get('desc')
+        desc = cmd.get('desc').replace('\n', '\\n')
         command = cmd.get('cmd')
         target = get_with_default(cmd, 'target', "rdk")  # rdk, raw (determines the 'wrapper' curl endpoint)
         group = get_with_default(cmd, 'group', target)  # rdk, raw (determines the 'wrapper' curl endpoint)
         alias = get_with_default(cmd, 'alias', title.replace(' ', ''))
+        format = cmd.get('format')
+        if not format:
+            if command.find("json") != -1:
+                format = "json"
+            else:
+                format = "raw"
         # Close the previous with the necessary comma separator
         if not first:
-            print("    },")
+            result.append("    },")
         first = False
 
-        print("    {")
-        print('        "title": "' + title + '",')
-        print('        "alias": "' + alias + '",')
-        print('        "cmd": ' + "'" + command + "'" + ',')
-        print('        "desc": "' + desc + '",')
-        print('        "target": "' + target + '",')
-        print('        "group": "' + group + '",')
+        result.append("    {")
+        result.append('        "title": "' + title + '",')
+        result.append('        "alias": "' + alias + '",')
+        result.append('        "cmd": ' + "'" + command + "'" + ',')
+        result.append('        "desc": "' + desc + '",')
+        result.append('        "target": "' + target + '",')
+        result.append('        "group": "' + group + '",')
+        result.append('        "format": "' + format + '",')
 
-    print("    }")
-    print("]")
+    result.append("    }")
+    result.append("]")
+
+    return "\n".join(result)
 
 
 def json_format_cmd_array():
@@ -1086,3 +1121,5 @@ def json_format_cmd_array():
     # magic happens here to make it pretty-printed
     file.write(json.dumps(formatted, indent=4))
     file.close()
+
+

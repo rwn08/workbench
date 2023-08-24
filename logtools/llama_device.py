@@ -328,6 +328,8 @@ class LlamaDevice:
             response_array = self.post_local_command(cmd)
         else:
             if cmd_type == "raw":
+                cmd = cmd.replace('\n', '')
+                cmd = cmd.replace('$LLAMA_IP', self.ip)
                 response_array = self.post_local_command(cmd)
             else:
                 if cmd_type == "url":

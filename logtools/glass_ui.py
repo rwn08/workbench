@@ -20,16 +20,17 @@ class GlassUI:
     """
     Tabs
         Screen capture
-        Logtools - create HTML
     """
 
     """
-    Button colors??? ttk styles don't play well with Mac.
+    Button colors - ttk styles don't play well with Mac, bk doesn't work although foreground does.
     """
+
+    # FEATURE: Add Cherry details to SUMMARY button
+    # FEATURE: Add colors to Video panel
 
     # TODO: Module parsing of Llama logs
     # TODO: WS monitor tab
-
     # TODO: Button to download both llama and cherry logs on "Manage" page
 
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations
@@ -96,6 +97,9 @@ class GlassUI:
     def go_screen_gateway(self):
         self.llama.process_glass_alias_async("ScreenGateway")
 
+    def go_web_inspector(self):
+        self.llama.process_glass_alias_async("WebInspector")
+
     def go_rdk_portal(self):
         self.llama.process_glass_alias_async("LaunchRdkPortal")
 
@@ -138,6 +142,7 @@ class GlassUI:
         device_menu = Menu(menubar, tearoff=0)
         device_menu.add_command(label="Appserviced Gateway", command=self.go_apps_gateway)
         device_menu.add_command(label="Screen Gateway", command=self.go_screen_gateway)
+        device_menu.add_command(label="Web Inspector", command=self.go_web_inspector)
         device_menu.add_separator()
         device_menu.add_command(label="RDK Portal (images)", command=self.go_rdk_portal)
         device_menu.add_command(label="RDK Analytics Portal (logs)", command=self.go_rdk_logs_portal)
@@ -221,7 +226,10 @@ class Program:
         self.glass_ui = GlassUI(self.settings, self.root, self.llama)
 
         # Regenerate the cmds source if needed (e.g. inserting a new param)
-        # glass.cmds_reserialise()
+        text = glass.cmds_reserialise()
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
+        print(text)
 
     def run(self):
         self.root.mainloop()
