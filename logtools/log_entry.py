@@ -7,9 +7,8 @@
 """
 Represents a single entry in a log file (often a single line).
 """
-from enum import Enum
-from enum import IntEnum
 import math
+from enum import IntEnum
 
 from logtools.string_utils import blank_numbers
 

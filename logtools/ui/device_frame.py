@@ -1,16 +1,15 @@
-import json
-import pprint
-import tkinter
 import tkinter as tk
 import webbrowser
-from tkinter import ttk, scrolledtext
-import glass_commands as glass
+from tkinter import ttk
+
+import logtools.glass_commands as glass
+
+from .commands_frame import CommandsFrame
 # from logtools.glass_ui import llama
 # from logtools.ui.commands_frame import CommandsFrame
 from .output_frame import OutputFrame
 from .video_frame import VideoFrame
-
-from .commands_frame import CommandsFrame
+from logtools.json_utils import get_json_node
 
 
 class DeviceFrame(ttk.Frame):
@@ -31,17 +30,30 @@ class DeviceFrame(ttk.Frame):
         self.run_glass_cmd("adb kill-server", "adb", output_is_json=False)
         self.run_glass_cmd("adb start-server", "adb", output_is_json=False)
 
+    @staticmethod
+    def string_to_json(text):
+        """
+        Sanitise text to extract blob of JSON (everything before opening '{' is ignored).
+        """
+        left_curl = text.find('{')
+        body = text[left_curl:]
+        from json import loads
+        j = loads(body)
+        return j
+
     def click_summary(self):
         print("Summary")
         info, is_json = self.llama.process_glass_alias_async("ASInformation")
+        j_info = self.string_to_json(info)
 
-        left_curl = info.find('{')
-        info = info[left_curl:]
-        from json import loads
-        j = loads(info)
+        device_mac, is_json = self.llama.process_glass_alias_async("deviceMAC")
+        device_info = self.string_to_json(device_mac)
+
         result = []
-        result.append("Glass MAC: " + j.get('MACAddress'))
-        result.append("Glass version: " + j.get('modelNumber'))
+        result.append("Glass MAC: " + j_info.get('MACAddress'))
+        result.append("Glass version: " + j_info.get('modelNumber'))
+
+        result.append("Live MAC:  " + get_json_node(device_info, ["result", "deviceMAC"]))
         self.output_frame.update_output_panel("\n".join(result), is_json=False)
 
     def click_glass_top(self):

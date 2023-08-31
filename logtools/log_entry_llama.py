@@ -1,7 +1,8 @@
 import datetime
 
-from logtools import LogEntry, EntrySource, extract_delimited, EntryType, skip_whitespace
+from logtools import LogEntry, EntrySource
 from string_utils import is_at
+
 
 class LogEntryLlama(LogEntry):
     """

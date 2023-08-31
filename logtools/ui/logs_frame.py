@@ -1,7 +1,7 @@
 import os.path
 import tkinter
 import tkinter as tk
-from tkinter import LabelFrame, ttk
+from tkinter import ttk
 
 from .path_widget import PathWidget
 

@@ -1,6 +1,5 @@
 import os
 import subprocess
-import sys
 import webbrowser
 
 from logtools.glass_commands import Command, get_default_commands
@@ -214,8 +213,14 @@ class LlamaDevice:
     def set_logging_info(self):
         return self.post_ssh_command("appsservicectl set-log-level INFO")
 
+    def set_video_bk(self, color="#000000"):
+        return self.post_ssh_command('appsservicectl set-test-preference compositorbkgndcolor "' + color + '"')
+
+    def set_video_bk_magenta(self):
+        return self.set_video_bk("#800080")
+
     def set_video_bk_red(self):
-        return self.post_ssh_command('appsservicectl set-test-preference compositorbkgndcolor "#800000"')
+        return self.set_video_bk("#800000")
 
     def set_video_debug_overlay(self):
         return self.post_ssh_command("appsservicectl set-test-preference compositordebugoverlay true")
@@ -340,6 +345,11 @@ class LlamaDevice:
                     webbrowser.open_new_tab(cmd)
                     output_is_json = False
                 else:
+                    # FIXME: Reconcile against generate_ssh_command uses...
+                    if cmd_type == "rdk":
+                        cmd = glass_cmd.generate_ssh_command()
+
+                    # RDK
                     response_array = self.post_ssh_command_line_callback(cmd, line_handler,
                                                                          callback_ssh_timeout=callback_ssh_timeout)
 

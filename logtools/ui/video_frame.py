@@ -20,6 +20,15 @@ class VideoFrame(ttk.LabelFrame):
         print("Video overlay off")
         self.llama.set_video_debug_overlay_off()
 
+    def pick_video_color(self, dummy):
+        color = self.combo_video_color.get()
+        if color == "red":
+            self.llama.set_video_bk_red()
+        elif color == "magenta":
+            self.llama.set_video_bk_magenta()
+        else:
+            self.llama.set_video_bk()
+
     def __init__(self, parent, llama):
         super().__init__(parent, text="Video", borderwidth=1, relief="solid", padding=10)
         self.llama = llama
@@ -37,3 +46,10 @@ class VideoFrame(ttk.LabelFrame):
 
         # vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
         # vdb_frame.columnconfigure(0, weight=2)
+
+        ttk.Label(self, text="Transparent video").grid(column=4, row=2, sticky=tk.W)
+
+        combo_video_color_list = list(["black", "red", "magenta"])
+        self.combo_video_color = ttk.Combobox(self, values=combo_video_color_list, state="readonly", width=12)
+        self.combo_video_color.bind("<<ComboboxSelected>>", self.pick_video_color)
+        self.combo_video_color.grid(column=5, row=2)

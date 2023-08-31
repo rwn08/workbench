@@ -1,9 +1,8 @@
 import json
-from typing import Set, Any
-
-# from logtools import get_with_default
 
 from json_utils import get_with_default
+
+# from logtools import get_with_default
 
 # TODO: Review these commands
 # https://wiki.at.sky/display/CHY/AV+Cast+Thunder+API

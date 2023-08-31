@@ -1,19 +1,15 @@
-import pprint
+import tkinter as tk
 import tkinter.messagebox
 from tkinter import *
 from tkinter import ttk
 
+import glass_commands as glass
 import llama_device as ll
-import tkinter as tk
-import json as json
-
 from glassuisettings import GlassUiSettings
-from ui.process_logs_frame import ProcessLogsFrame
 from ui.device_frame import DeviceFrame
 from ui.images_frame import ImagesFrame
 from ui.logs_frame import LogsFrame
-
-import glass_commands as glass
+from ui.process_logs_frame import ProcessLogsFrame
 
 
 class GlassUI:
@@ -27,7 +23,6 @@ class GlassUI:
     """
 
     # FEATURE: Add Cherry details to SUMMARY button
-    # FEATURE: Add colors to Video panel
 
     # TODO: Module parsing of Llama logs
     # TODO: WS monitor tab
@@ -163,7 +158,7 @@ class GlassUI:
         frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
 
         # bg = "red"  # debug
-        bg = None
+        bg = ""         # Needs to be string
 
         # IP ========================================================================
         ip_frame = Frame(frm_main, bg=bg, padx=10, pady=10)

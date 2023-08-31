@@ -87,6 +87,7 @@ class ProcessLogsFrame(ttk.Frame):
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
+        self.llama_logs = None
         self.llama = llama
         self.settings = settings
 

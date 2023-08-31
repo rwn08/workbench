@@ -1,11 +1,13 @@
 import tkinter
 import tkinter as tk
 from tkinter import ttk, scrolledtext
-import glass_commands as glass
+import logtools.glass_commands as glass
 
 
 class CommandsFrame(ttk.LabelFrame):
-
+    """
+    The UI frame for the commands list.
+    """
     def pick_chosen_group(self, dummy):
         print("Pick combo group: " + self.group_combo.get())
 

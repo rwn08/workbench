@@ -1,12 +1,9 @@
 import os
-import tkinter
 import tkinter as tk
 from tkinter import ttk
 
-from .path_widget import PathWidget
 from logtools.llama_device import process_command_async
-
-from logtools.glass_commands import get_default_commands
+from .path_widget import PathWidget
 
 
 class ImagesFrame(ttk.Frame):

@@ -9,13 +9,11 @@ Sky Llama Middleware log file
 """
 import datetime
 import json
-import traceback
 from pprint import pprint
 
-from logtools import LogFile, LogType, os, file_utils
-from logtools.file_utils import create_file_list, file_list_exclude
+from logtools import LogFile, LogType
+from logtools.file_utils import create_file_list
 from logtools.log_entry_llama import LogEntryLlama
-import glob
 
 
 class LogFileLlama(LogFile):
