@@ -17,10 +17,10 @@ Jan 2020
 
 ## UPDATE 2023
 
-Introducing Glass UI - a UI front end to drive interactions with Glass/Live.
+Introducing Glass Workbench (formerly UI) - a UI front end to drive interactions with Glass/Live.
 AS, Device Bridge, Video debug...
 
-Glass UI is written in Python/tkInter it has been developed on Mac, minimal testing on Windows *should* work on Unix. Requires the following tools:
+Glass Workbench is written in Python/tkInter it has been developed on Mac, minimal testing on Windows *should* work on Unix. Requires the following tools:
 * ssh
 * adb
 

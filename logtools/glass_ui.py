@@ -43,11 +43,12 @@ class GlassUI:
         print('focus out - disabled')
         return
 
-    def key_ip(self, val):
+    def key_ip(self, event):
         """
         Key handler for any change to the IP address field.
         """
-        ip = val.get()
+        ip = event.widget.get()
+
         print('key: ' + ip)
         self.llama.ip = ip
         self.settings.set(self.settings.IP, ip)
@@ -78,7 +79,7 @@ class GlassUI:
     @staticmethod
     def dialog_about():
         # TODO: Add detail for About box
-        tk.messagebox.showinfo("showinfo", "Glass UI\n2023")
+        tk.messagebox.showinfo("showinfo", "Glass Workbench\n2023")
 
     def copy_to_clipboard(self, text):
         self.root.clipboard_clear()
@@ -117,7 +118,7 @@ class GlassUI:
         llama.callback_ssh_timeout = self.ssh_timeout
 
         # UI =======================================================
-        root.title("Glass UI")
+        root.title("Glass Workbench")
         root.protocol("WM_DELETE_WINDOW", self.on_closing)
 
         # Menu =====
@@ -167,26 +168,24 @@ class GlassUI:
         # IP ========================================================================
         ip_frame = Frame(frm_main, bg=bg, padx=10, pady=10)
         ttk.Label(ip_frame, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
-        # https://stackoverflow.com/questions/6548837/how-do-i-get-an-event-callback-when-a-tkinter-entry-widget-is-modified
-        ip_var = StringVar()
-        ip_var.trace("w", lambda name, index, mode, var=ip_var: self.key_ip(var))
-        entry = ttk.Entry(ip_frame, textvariable=ip_var)
+
+        entry = ttk.Entry(ip_frame)
         entry.grid(column=1, row=0, columnspan=2)
         entry.insert(0, settings.get(settings.IP))
-        entry.bind('<FocusOut>', self.focus_out_ip)
-        # This fires BEFORE the entry is updated! - No good.
-        # entry.bind('<Key>', key_ip)
+        # This fires AFTER the entry is updated! - just what we need.
+        # All event bindings here: https://python-course.eu/tkinter/events-and-binds-in-tkinter.php
+        entry.bind("<KeyRelease>", self.key_ip)
 
         ip_frame.pack(side=tk.TOP)
 
         # PAGES =======
 
-        style = ttk.Style()
-        # style.configure("BW.TNotebook", foreground="black", background="blue")
-        style.configure("BW.TNotebook", foreground="black")
+        # style = ttk.Style()
+        # # style.configure("BW.TNotebook", foreground="black", background="blue")
+        # style.configure("BW.TNotebook", foreground="black")
         tabControl = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
-        style2 = ttk.Style()
-        style2.configure("BW.TFrame", foreground="black", background="green")
+        # style2 = ttk.Style()
+        # style2.configure("BW.TFrame", foreground="black", background="green")
 
         frm_device = DeviceFrame(tabControl, llama, settings, self.copy_to_clipboard)
         frm_logs = LogsFrame(tabControl, llama, settings)
@@ -219,17 +218,17 @@ class Program:
     """
 
     def __init__(self):
-        self.settings = GlassUiSettings()
         self.root = Tk()
+        self.settings = GlassUiSettings()
         self.llama = ll.LlamaDevice(self.settings.ip, vpn_check=False)
 
         self.glass_ui = GlassUI(self.settings, self.root, self.llama)
 
         # Regenerate the cmds source if needed (e.g. inserting a new param)
-        text = glass.cmds_reserialise()
-        self.root.clipboard_clear()
-        self.root.clipboard_append(text)
-        print(text)
+        # text = glass.cmds_reserialise()
+        # self.root.clipboard_clear()
+        # self.root.clipboard_append(text)
+        # print(text)
 
     def run(self):
         self.root.mainloop()

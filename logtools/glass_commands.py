@@ -1070,6 +1070,7 @@ class GlassCommands:
             command = Command(title=cmd.get("title"), command=cmd.get("cmd"), description=cmd.get("desc"),
                               target=cmd.get("target"), group=cmd.get("group"))
             command.alias = cmd.get('alias')
+            command.format = cmd.get('format')
             self.commands.append(command)
 
     def get_cmd_by_attribute(self, attribute, value):
@@ -1127,6 +1128,7 @@ class Command:
         self.target = target
         self.group = group
         self.alias = None
+        self.format = None
 
     def generate_ssh_command(self) -> str:
         target = self.get_target()
@@ -1147,12 +1149,11 @@ class Command:
     def get_target(self):
         return self.target
 
+    def get_format(self):
+        return self.format
+
     def get_response_is_json(self):
-        # TODO: populate from data
-        if self.target == "url":
-            return False
-        else:
-            return True
+        return self.format == "json"
 
     # def __str__(self):
     #     return self.title

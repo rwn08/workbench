@@ -1,4 +1,5 @@
 import os as os
+from tkinter import ttk
 
 from simple_settings import SimpleSettings
 
@@ -8,6 +9,8 @@ class GlassUiSettings(SimpleSettings):
     Glass specific settings
 
     Defs to avoid client code understanding json structure.
+
+    Settings need creating after tk initialisation - the styles require tk styles DB.
     """
 
     OUTPUT_FORMAT = "output_format"
@@ -17,8 +20,15 @@ class GlassUiSettings(SimpleSettings):
     LOGS_PATH = "logs_path"
     PROCESS_LOGS_PATH = "process_logs_path"
 
+    STYLE_WARNING_BUTTON = "Warning.TButton"
+
     def __init__(self):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")
         super().__init__(path)
 
         self.ip = self.get(self.IP, default="192.168.1.20")
+
+        # Debatable if styles are part of settings
+        style = ttk.Style()
+        style.configure("Warning.TButton", foreground="#900")
+

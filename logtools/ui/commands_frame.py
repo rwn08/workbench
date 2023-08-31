@@ -34,6 +34,8 @@ class CommandsFrame(ttk.LabelFrame):
 
             cmd_type = cmd.get_target()
             self.combo_cmd_types.set(cmd_type)
+            cmd_format = cmd.get_format()
+            self.combo_cmd_formats.set(cmd_format)
 
             command_string = cmd.generate_ssh_command()
             self.text_command.delete(1.0, tk.END)
@@ -46,9 +48,9 @@ class CommandsFrame(ttk.LabelFrame):
         cmd = self.text_command.get(1.0, tk.END)
         if len(cmd) > 0:
             cmd_type = self.combo_cmd_types.get()
+            cmd_format = self.combo_cmd_formats.get()
 
-            # TODO: get JSON format from cmd
-            output_is_json = (cmd_type != "adb")
+            output_is_json = (cmd_format == "json")
             self.run_glass_command(cmd, cmd_type, output_is_json)
 
     def __init__(self, parent, llama):
@@ -96,6 +98,10 @@ class CommandsFrame(ttk.LabelFrame):
         combo_command_types_list = list(self.glass_commands.get_cmd_attribute_set("target"))
         self.combo_cmd_types = ttk.Combobox(self, values=combo_command_types_list, state="readonly")
         self.combo_cmd_types.pack(side=tk.LEFT)
+
+        combo_command_formats_list = list(self.glass_commands.get_cmd_attribute_set("format"))
+        self.combo_cmd_formats = ttk.Combobox(self, values=combo_command_formats_list, state="readonly")
+        self.combo_cmd_formats.pack(side=tk.LEFT)
 
         # ttk.Button on Mac apparently doesn't respond to style backgrounds.
         # Using default="active" to prompt highlight - not sure about portability.
