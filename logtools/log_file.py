@@ -9,11 +9,15 @@ Base type for log files. This should be sub-classed to perform any custom parsin
 """
 
 import datetime
+import glob
 import html
+import json
 import os
 import traceback
 from enum import Enum
+from pprint import pprint
 
+from logtools import create_file_path_list
 from logtools.log_entry import LogEntry, EntrySource, EntryType
 from logtools.time_range import TimeRange
 
@@ -35,11 +39,11 @@ class LogFile:
     Base type for logs.
     """
 
-    def __init__(self, file_path, log_type=LogType.unknown, full_parse=True):
+    def __init__(self, file_path: str, log_type=LogType.unknown, full_parse=True):
         """
         init
         """
-        self.items = []
+        self.items: [LogEntry] = []
         self.file_path = file_path
         self.constItems = {}
         self.log_type = log_type
@@ -483,10 +487,134 @@ class LogFile:
 
         return result
 
-    def combine_logs(self, files_list=None):
+    @staticmethod
+    def smart_combine(folder_path="."):
         """
-        FIXME: Implement as copy of one of the sub-class versions, but implement methods for file filters
+        Test a folder to see which types of logs it contains, then merge to appropriate log.
         """
+        from logtools import LogFileLlama
+        from logtools import LogFileCherry
+
+        log_classes = []
+        log_classes.append(LogFileLlama)
+        log_classes.append(LogFileCherry)
+
+        # Get file names ONLY for the folder
+        files = [f.name for f in os.scandir(folder_path) if f.is_file()]
+
+        combined_log = None
+
+        for cls in log_classes:
+            is_root = cls.is_root_folder(cls, folder_path, files)
+            if is_root:
+                print(str(is_root) + ' ' + cls.__name__)
+
+                # The list of top-level files isn't enough to merge - we need deep file list.
+                paths = create_file_path_list(folder_path, exclusion_list=cls.exclude_files())
+                # paths = [os.path.join(folder_path, name) for name in files]
+
+                combined_log = LogFile.combine_logs(files_list=paths, log_class=cls)
+                break
+
+        return combined_log
+
+    @staticmethod
+    def signature_files():
+        """
+        An array of file names that identify a folder as being of this log type.
+        """
+        print("LogFile signature_files - SUB-CLASS to implement - TODO - throw exception")
+        return []
+
+    @staticmethod
+    def exclude_files():
+        """
+        An array of file names (or fragments) to exclude from merge (combine) operations.
+        """
+        print("LogFile signature_files - SUB-CLASS to implement - TODO - throw exception")
+        return ['log_combined', 'combined.log', '.html', '.wav', 'skyversion.txt', 'version.txt', 'rdk_shell.log', '.tgz', '.gz']
+
+    @staticmethod
+    def is_root_folder(cls, root_folder, file_list):
+        """
+        Determine from a list of file names if this is a log folder for this class of logs
+
+        Requires only that ANY of the given file names is present.
+        """
+        result = False
+
+        key_files = cls.signature_files()
+        for key in key_files:
+            if key in file_list:
+                result = True
+                break
+
+        return result
+
+    @staticmethod
+    def pre_process_gz(folder_path):
+        """
+        Find .gz files and if their counterpart (unzipped) file is missing
+        unzip. Remove the .gz
+
+        NOTE: This has NO safety-checks - it can be used in any folder.
+        """
+        files_list = create_file_path_list(folder_path)
+
+        import gzip
+
+        for file in files_list:
+            ext = file[-3:]
+            if ext == ".gz":
+                unzipped = file[:-3]
+
+                if unzipped not in files_list:
+                    import shutil
+                    with gzip.open(file, 'rb') as f_in:
+                        with open(unzipped, 'wb') as f_out:
+                            shutil.copyfileobj(f_in, f_out)
+                os.remove(file)
+
+    @staticmethod
+    def combine_logs(folder_path=".", files_list=None, log_class=None):
+        """
+        Combine (merge) logs into one LogFile
+
+        FEATURE: Use class specific exclusions
+        """
+        # HACK: Preprocess GZ
+        LogFile.pre_process_gz(folder_path)
+
+        if files_list is None:
+            files_list = create_file_path_list(folder_path, exclusion_list=['combined.log', '.html', '.wav', 'skyversion.txt', 'version.txt', 'rdk_shell.log'])
+
+        pprint(f"Files: {files_list}")
+
+        # Dummy (generic) filename
+        master = LogFile("dummy")
+
+        for file in files_list:
+            log = log_class(file)
+            master = master.merge(log)
+
+        # FIXME: TEST CODE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+        mods = master.evaluate_values("module")
+        print(f"Modules: {len(mods)}")
+        print(json.dumps(mods, sort_keys=False, indent=4))
+
+        master.highlight_items_key_value("module", 'CommandAndControlServer')
+
+        master.update_time_span()
+        master.summary(deep=False)
+        interval = datetime.timedelta(seconds=1)
+        master.export_as_html("log_llama.html", interval)
+        master.export_as_mw("log_combined.log")
+        # END ========================
+
+
+
+        return master
 
     def html_doc_head(self):
         """
@@ -510,8 +638,12 @@ p.gold     {color: gold;}
 .nds     {background-color:White;}
 .drv     {background-color:WhiteSmoke;}
 .pa     {background-color:LightGoldenrodYellow;}
-.lla     {background-color:#ffffe5;}
-.che     {background-color:#ffe6ea;}
+.lla     {background-color:#e6f3ff;
+  border-left: 6px solid blue;
+}
+.che     {background-color:#ffe6ea;
+  border-left: 6px solid red;
+}
 
 .hi     {background-color: gold;}
 

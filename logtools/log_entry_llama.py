@@ -1,7 +1,7 @@
 import datetime
 
-from logtools import LogEntry, EntrySource
-from string_utils import is_at
+from logtools import LogEntry, EntrySource, EntryType
+from logtools.string_utils import is_at, extract_between
 
 
 class LogEntryLlama(LogEntry):
@@ -106,10 +106,10 @@ class LogEntryLlama(LogEntry):
         |    :    |    :    |    :    |    :    |    :    |         |         |         |         |
         0         10        20        30        40        50
         
-        2023 Aug 10 14:23:56.221959 WPEFramework[
-        10407]: [
-        11747] ERROR [
-        helpers.cpp:441] getCommandOutput: Calling external command: 'cat /etc/device.properties | grep WIFI_SUPPORT | cut -d= -f2'
+        2023 Aug 10 14:23:56.221959 WPEFramework[10407]: [11747] ERROR [helpers.cpp:441] getCommandOutput: Calling external command: 'cat /etc/device.properties | grep WIFI_SUPPORT | cut -d= -f2'
+
+        2023 Aug 08 09:23:51.566532 "tr69hostif"[8218]: 230808-09:23:51.565737 [mod=TR69HOSTIF, lvl=ERROR] [tid=8564] refreshInterfaceName: error getting interface name for Device.IP.Interface.8
+
 
         TODO: pid
         TODO: error
@@ -118,11 +118,17 @@ class LogEntryLlama(LogEntry):
 
         if self.is_canonical:
 
-            self.source = EntrySource.unknown
             mod = 'unknown'
             level = '?'
 
             if is_at(self.raw, ' ', 27):
+
+                level = extract_between(self.raw, ', lvl=', ']', 28)
+                if level is None:
+                    level = extract_between(self.raw, "] ", " [", 28)   # The delimiter spaces ARE important
+                    if level is None:
+                        level = '?'
+
                 # WPEFramework[
                 open_bracket = self.raw.find('[', 28)
                 if open_bracket != -1:
@@ -133,7 +139,7 @@ class LogEntryLlama(LogEntry):
                         mod = "kernel"
 
 
-            # self.entry_type = EntryType.from_string(level)
+            self.entry_type = EntryType.from_string(level)
 
             self.items["module"] = mod
 

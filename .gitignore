@@ -13,3 +13,4 @@ fn_panel-logs
 fn_cherry-logs
 logtools/logtools_output
 *.log
+/logtools/log_llama.html

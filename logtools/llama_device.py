@@ -198,6 +198,13 @@ class LlamaDevice:
         return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                      line_handler=line_handler)
 
+    def cherry_restart(self):
+        """
+        Restart the Cherry
+        """
+        return self.process_glass_alias_async("RebootCherry")
+
+
     def restart(self):
         return self.post_ssh_command("/sbin/shutdown -r now")
 

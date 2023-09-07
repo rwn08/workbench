@@ -16,9 +16,9 @@ class TimeRange:
     dr_evil = lt.TimeRange(dt_evil, interval)
     """
 
-    def __init__(self, dt: datetime, delta: timedelta = None):
+    def __init__(self, dt: datetime, delta: timedelta = None, end_time: datetime = None):
         self.dt1 = dt
-        self.dt2 = None
+        self.dt2 = end_time
         if delta is not None:
             self.dt2 = dt + delta
 

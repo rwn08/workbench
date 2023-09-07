@@ -194,14 +194,42 @@ def first_matched_delimiters(s, d1='[', d2=']'):
 
 
 def extract_delimited(s, d1='[', d2=']'):
+    """
+    Extract the string between d1 and d2, where d1 and d2 are single character
+    PAIRED delimiters, the extraction is based on matching pairs.
+
+    "Hello[world]" -> "world"
+    "Hello[[world]]" -> "[world]"  Skipped nested delimiters
+    "Hello[[world]", None   The outer '[' isn't paired
+    """
     try:
         indices = first_matched_delimiters(s, d1, d2)
         if len(indices) == 0:
             return None
 
-        return s[indices[0]+1: indices[1]]
+        return s[indices[0] + 1: indices[1]]
     except IndexError:
         return None
+
+
+def extract_between(s, left, right, start=0):
+    """
+    From string s, starting at (optional) 'start',
+    extract the string AFTER 'left' and before the following 'right'.
+
+    This has no concept of nesting.
+
+    e.g.
+    "Ignore [mod=TV, lvl=ERROR]", "[mod=", "," -> "TV"
+    """
+    result = None
+    left_idx = s.find(left, start)
+    if left_idx != -1:
+        right_start = left_idx + len(left)
+        right_idx = s.find(right, right_start)
+        if right_idx != -1:
+            result = s[right_start:right_idx]
+    return result
 
 
 def blank_digits(s):
@@ -231,7 +259,7 @@ def blank_numbers(s):
     mode = 0
 
     for c in s:
-        add_char = c                        # The candidate char to write
+        add_char = c  # The candidate char to write
 
         if c.isdecimal():
             add_char = '#'
@@ -242,10 +270,10 @@ def blank_numbers(s):
                 if mode == 1:
                     mode = 0
         else:
-            if mode == 2:                   # HEX
+            if mode == 2:  # HEX
                 if c in string.hexdigits:
                     add_char = '#'
-                else:                       # Back to text
+                else:  # Back to text
                     mode = 0
             elif mode == 1:
                 if c == 'x' or c == 'X':
@@ -270,10 +298,10 @@ def blank_numbers_RENAME_ME(s, force_single=False):
     # 1 - Possible hex ('0' previous)
     # 2 - Hex
     mode = 0
-    run = False             # Run of digits
+    run = False  # Run of digits
 
     for c in s:
-        add_char = c                        # The candidate char to write
+        add_char = c  # The candidate char to write
 
         if c.isdecimal():
             add_char = '#'
@@ -288,13 +316,13 @@ def blank_numbers_RENAME_ME(s, force_single=False):
                 if mode == 1:
                     mode = 0
         else:
-            if mode == 2:                   # HEX
+            if mode == 2:  # HEX
                 if c in string.hexdigits:
                     add_char = '#'
                     if run and force_single:
                         add_char = ''
                     run = True
-                else:                       # Back to text
+                else:  # Back to text
                     mode = 0
                     run = False
             elif mode == 1:

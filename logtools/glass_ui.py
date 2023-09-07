@@ -22,10 +22,17 @@ class GlassUI:
     Button colors - ttk styles don't play well with Mac, bk doesn't work although foreground does.
     """
 
-    # FEATURE: Add Cherry details to SUMMARY button
+    # FEATURE: Create marks (x key), fatal, signal 9...
+    # FEATURE: WS monitor tab
 
-    # TODO: Module parsing of Llama logs
-    # TODO: WS monitor tab
+    # FEATURE: Smart import of sub-folders
+    # Feature: list of imported logs
+
+    # FEATURE: Log summary panel: start, end, entries, masked, events
+    # FEATURE: Export merged as...
+
+    # TODO: Refactor HTML export
+
     # TODO: Button to download both llama and cherry logs on "Manage" page
 
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations
@@ -84,7 +91,7 @@ class GlassUI:
         self.llama.process_glass_alias_async("LlamaRestart")
 
     def restart_cherry(self):
-        self.llama.process_glass_alias_async("RebootCherry")
+        self.llama.cherry_restart()
 
     # GO Menu
     def go_apps_gateway(self):
@@ -132,7 +139,7 @@ class GlassUI:
 
         device_menu = Menu(menubar, tearoff=0)
         device_menu.add_command(label="Restart Glass", command=self.restart_glass)
-        device_menu.add_command(label="Restart Live (FIXME)", command=self.restart_cherry)
+        device_menu.add_command(label="Restart Live", command=self.restart_cherry)
         menubar.add_cascade(label="Device", menu=device_menu)
 
         device_menu = Menu(menubar, tearoff=0)
@@ -158,7 +165,7 @@ class GlassUI:
         frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
 
         # bg = "red"  # debug
-        bg = ""         # Needs to be string
+        bg = ""  # Needs to be string
 
         # IP ========================================================================
         ip_frame = Frame(frm_main, bg=bg, padx=10, pady=10)
@@ -224,6 +231,10 @@ class Program:
         # self.root.clipboard_clear()
         # self.root.clipboard_append(text)
         # print(text)
+        # Could we set-up a short call to discuss possible Hackweek projects? We have some outline ideas we’d like to flesh-out before pitching them.
+        # # FIXME: Test code
+        # from logtools import LogFile
+        # LogFile.smart_combine("/Users/rwn08/Downloads/war_room_logs/minimal_reboot/llama/logs")
 
     def run(self):
         self.root.mainloop()

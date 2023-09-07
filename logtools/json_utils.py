@@ -7,7 +7,7 @@
 """
 Misc functions for dealing with JSON objects (trees of lists/dictionaries)
 """
-from string_utils import *
+from logtools.string_utils import *
 
 
 def get_json_node(json_node, path):

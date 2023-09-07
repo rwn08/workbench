@@ -7,21 +7,22 @@ import fnmatch
 import os
 
 
-def create_file_list(path, pattern="*", exclusion_list=None):
+def create_file_path_list(path, pattern="*", exclusion_list=None):
     """
     Generate a list of all file paths recursively below the given path (folder)
     """
     matches = []
     for root, dir_names, filenames in os.walk(path):
         for filename in fnmatch.filter(filenames, pattern):
-            if not exclusion_list or not exclude_match(filename, exclusion_list):
+            if not exclusion_list or not is_exclude_match(filename, exclusion_list):
                 matches.append(os.path.join(root, filename))
     return matches
 
 
-def exclude_match(path, exclusions_list):
+def is_exclude_match(path, exclusions_list):
     """
     Returns True if any exclusion is found in path
+    Exclusions are sub-string matches (NOT regexes or path wildcard matches)
     """
     for ex in exclusions_list:
         if path.find(ex) != -1:
@@ -34,4 +35,19 @@ def file_list_exclude(paths, exclusions_list):
     Returns a copy of the file list with excluded entries removed.
     Exclusions list is a list of strings for matching (simple find NOT regex)
     """
-    return list(filter(lambda a: exclude_match(a, exclusions_list) is False, paths))
+    return list(filter(lambda a: is_exclude_match(a, exclusions_list) is False, paths))
+
+
+def delete_folder_contents(path):
+    """
+    Remove all folder contents (files and sub-folders)
+    https://stackoverflow.com/questions/185936/how-to-delete-the-contents-of-a-folder
+    """
+    import os
+    import shutil
+
+    for root, dirs, files in os.walk(path):
+        for f in files:
+            os.unlink(os.path.join(root, f))
+        for d in dirs:
+            shutil.rmtree(os.path.join(root, d))

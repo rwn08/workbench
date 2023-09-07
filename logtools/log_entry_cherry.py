@@ -37,8 +37,6 @@ class LogEntryCherry(LogEntry):
         """
         if self.is_canonical:
 
-            self.source = EntrySource.unknown
-
             tag_start = self.raw.find("[", 18)
 
             # tag end is the first " " after the start of the sub-type
@@ -57,6 +55,7 @@ class LogEntryCherry(LogEntry):
                     mod = items[0].partition("=")[2].strip()
                     level = items[1].partition("=")[2].strip()
                 except:
+                    print("Exception in Cherry line: " + self.raw)
                     print(mod)
                     print(level)
                     pass

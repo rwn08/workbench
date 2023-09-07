@@ -87,6 +87,7 @@ class LogEntry(object):
     An entry in a log file (often a single line).
     Has built-in support for a timestamp, entrytype, sourcetype
     """
+
     def __init__(self, raw, parent_log, full_parse=True, entry_source=EntrySource.unknown):
         """
         Constructor

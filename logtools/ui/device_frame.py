@@ -49,11 +49,21 @@ class DeviceFrame(ttk.Frame):
         device_mac, is_json = self.llama.process_glass_alias_async("deviceMAC")
         device_info = self.string_to_json(device_mac)
 
+        device_version, is_json = self.llama.process_glass_alias_async("firmwareVersion")
+        device_version = self.string_to_json(device_version)
+
+        appcat, is_json = self.llama.process_glass_alias_async("ASAppCatalogue")
+        appcat = self.string_to_json(appcat)
+
         result = []
         result.append("Glass MAC: " + j_info.get('MACAddress'))
         result.append("Glass version: " + j_info.get('modelNumber'))
 
         result.append("Live MAC:  " + get_json_node(device_info, ["result", "deviceMAC"]))
+        result.append("Live version:  " + get_json_node(device_version, ["result", "firmwareVersion"]))
+
+        result.append("AppCat URI:  " + get_json_node(appcat, ["appCatalogueURI"]))
+
         self.output_frame.update_output_panel("\n".join(result), is_json=False)
 
     def click_glass_top(self):
@@ -63,7 +73,7 @@ class DeviceFrame(ttk.Frame):
 
     def click_live_top(self):
         """
-        FIXME: Test Cherry Top
+        Cherry Top processes
         """
         print("Live top")
         result, is_jspn = self.llama.process_glass_alias_async("CherryTop")

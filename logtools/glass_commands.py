@@ -1,10 +1,11 @@
 import json
 
-from json_utils import get_with_default
+# from json_utils import get_with_default
+import json_utils
 
 # from logtools import get_with_default
 
-# TODO: Review these commands
+# Some extra commands/documentation here:
 # https://wiki.at.sky/display/CHY/AV+Cast+Thunder+API
 
 glass_cmds = [
@@ -174,6 +175,15 @@ glass_cmds = [
         "title": "AS Apps",
         "alias": "ASApps",
         "cmd": 'curl -s http://127.0.0.1:9001/as/apps',
+        "desc": "",
+        "target": "ssh",
+        "group": "AS",
+        "format": "json",
+    },
+    {
+        "title": "AS App Catalogue",
+        "alias": "ASAppCatalogue",
+        "cmd": 'curl -s http://127.0.0.1:9001/as/system/setting/appCatalogueURI',
         "desc": "",
         "target": "ssh",
         "group": "AS",
@@ -977,6 +987,15 @@ glass_cmds = [
         "alias": "TIP:SecretCAL/APPscene",
         "cmd": 'none',
         "desc": "Launch any Cherry/CAL app and enter:\nPLAY + 7327\n... to exit press 0",
+        "target": "tip",
+        "group": "[TIPS]",
+        "format": "raw",
+    },
+    {
+        "title": "TIP: Switch to CUG softcat",
+        "alias": "TIP:CugSoftcat",
+        "cmd": 'none',
+        "desc": "Launch the Cherry Trails (Minions) app and enter:\n284555 CUG\n284444 Pre-CUG",
         "target": "tip",
         "group": "[TIPS]",
         "format": "raw",

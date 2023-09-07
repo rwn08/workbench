@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .path_widget import PathWidget
+from logtools.file_utils import delete_folder_contents
 
 
 class LogsFrame(ttk.Frame):
@@ -32,20 +33,6 @@ class LogsFrame(ttk.Frame):
         logs = "".join(logs)
         self.update_output(logs)
 
-    def delete_folder_contents(self, path):
-        """
-        TODO: refactor - move to general utility
-        https://stackoverflow.com/questions/185936/how-to-delete-the-contents-of-a-folder
-        """
-        import os
-        import shutil
-
-        for root, dirs, files in os.walk(path):
-            for f in files:
-                os.unlink(os.path.join(root, f))
-            for d in dirs:
-                shutil.rmtree(os.path.join(root, d))
-
     def folder_empty_or_overwrite_check(self, path):
         """
         Ensure that the folder:
@@ -58,7 +45,7 @@ class LogsFrame(ttk.Frame):
             # Warn if not empty
             if dirs:
                 if tk.messagebox.askyesno("Folder not empty", "Folder not empty. Do you want to replace the contents?"):
-                    self.delete_folder_contents(path)
+                    delete_folder_contents(path)
                 else:
                     return False
         else:
@@ -114,9 +101,7 @@ class LogsFrame(ttk.Frame):
 
     def click_live_restart(self):
         print("click_live_restart  ")
-        # FIXME: Cherry restart
-
-        # self.llama.cherry_logs_delete()
+        self.llama.cherry_restart()
 
 
     def __init__(self, parent, llama, settings):
