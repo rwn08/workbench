@@ -47,23 +47,3 @@ class LogFileLlama(LogFile):
 
 if __name__ == "__main__":
     print("Llama logs run as __main__")
-
-#
-# def combine_logs():
-#     """
-#     TODO: DEPRECATE - see implementation in LogFile
-#     """
-#
-#     files = create_file_list(".", exclusion_list=['combined.log', '.html', '.wav', 'skyversion.txt', 'version.txt', 'rdk_shell.log'])
-#
-#     pprint(f"Files: {files}")
-#
-#     # Dummy filename
-#     master = LogFile("dummy")
-#
-#     for file in files:
-#         log = LogFileLlama(file)
-#         master = master.merge(log)
-#
-#     return master
-#

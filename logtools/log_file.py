@@ -10,7 +10,6 @@ Base type for log files. This should be sub-classed to perform any custom parsin
 
 import datetime
 import glob
-import html
 import json
 import os
 import traceback
@@ -56,6 +55,9 @@ class LogFile:
 
         self.read_parse()
 
+    def __repr__(self):
+        return str(self.__class__.__name__) + ": " + self.file_path
+
     def read_parse(self):
         """
         Read and parse the file - creating entries for each line
@@ -65,6 +67,9 @@ class LogFile:
 
         # Fail gracefully if the file doesn't exist
         if not os.path.exists(file_path):
+            return
+
+        if os.path.isdir(file_path):
             return
 
         try:
@@ -174,7 +179,15 @@ class LogFile:
         Find the date-based insertion index.
         Optionally provide a start_min_index as an optimisation
         Requires start_min_index MUST be a valid index
+
+        Backtracking - it has been found that it is possible (seen in Llama logs) for
+        log entries to back-track. I've NO idea why... The start_min_index
+        is an optimisation that works when sequential insertions are at the end of file
+        which can be very often.
         """
+
+        if utc is None:
+            print("Impossible to insert None time")
 
         item_count = len(self.items)
 
@@ -186,11 +199,19 @@ class LogFile:
         i_max = item_count - 1
 
         if i_min >= i_max:
-            # print("Past end of source -> so insert at end")
+            # print("Past end of source -> so reset end")
+            i_min = i_max
+
+        # Quick case - last entry is before (or same as) this utc
+        val_max = self.items[i_max].datetime
+        if val_max <= utc:
             return i_max + 1
 
+        # Confirm that the entry at i_min is before utc (or we'll need to backtrack)
         val_min = self.items[i_min].datetime
-        val_max = self.items[i_max].datetime
+        if val_min > utc:
+            i_min = 0
+            # print("Backtrack: min: " + str(val_min) + " > " + str(utc))
 
         i_mid = i_min
         # Iteration count
@@ -218,7 +239,62 @@ class LogFile:
 
         # print(f"Returning mid {val_mid}  result= {i_mid}  i={i}")
 
+        # Do some checks...
+        if False & True:
+            # noinspection "This code is unreachable"
+            if i_mid > 0:
+                if self.items[i_mid - 1].datetime > utc:
+                    print("Previous more than insert: (itter)" + str(i))
+                    print(self.items[i_mid - 3].datetime)
+                    print(self.items[i_mid - 2].datetime)
+                    print(self.items[i_mid - 1].datetime)
+                    print("UTC:" + str(utc))
+                    pass
+            if i_mid < i_max:
+                if self.items[i_mid].datetime < utc:
+                    print("Next less than insert: ")
+                    pass
         return i_mid
+
+    def _sort_items(self):
+        copy_items = self.items.copy()
+        self.items = []
+        idx = 0
+        for item in copy_items:
+            idx = self.find_insert_index(item.datetime, idx)
+            self.items.insert(idx, item)
+
+    def check_items_ordered(self, re_sort=True):
+        result = True   # Assume good/sorted
+        current: datetime.datetime | None = None
+        i = 0
+        for item in self.items:
+            if not current:
+                current = item.datetime
+            else:
+                if current > item.datetime:
+                    result = False
+                    print("Item out of sequence: " + str(i) + " " + str(re_sort))
+                    current = item.datetime
+                    if re_sort:
+                        self._sort_items()
+                        print("Re-sorted = " + str(self.check_items_ordered(re_sort=False)))
+                    else:
+                        print("No sort: " + self.file_path)
+                    break
+            i += 1
+        return result
+
+    def common_folder_name(self, log):
+        my_path = self.file_path
+        their_path = log.file_path
+        if os.path.isdir(my_path):
+            base = my_path
+        else:
+            base = os.path.dirname(my_path)
+        if my_path.find(base) != -1:
+            return base
+        return None
 
     def merge(self, log):
         """
@@ -228,9 +304,18 @@ class LogFile:
             print("Merging...")
 
         # Dummy name
-        result = LogFile("Merge")
+        name = self.common_folder_name(log)
+        if name is None:
+            name = "Merge"
 
-        # Make "source" the longest list and "merge" the other one
+        print("New: " + name)
+        # Create a log of an appropriate type if they match
+        if type(self) == type(log):
+            result = type(self)(name)
+        else:
+            result = LogFile(name)
+
+        # Make "source" the longest list and "merge" the shorter one
         source = self
         merge = log
 
@@ -238,12 +323,17 @@ class LogFile:
             source = log
             merge = self
 
+        # Consistency check - sadly we get logs with entries out of order...
+        self.check_items_ordered()
+        log.check_items_ordered()
+
         # Copy source (TODO: Use copy)
-        result.items.extend(source.items)
-        result.poor_formatted_items.extend(source.poor_formatted_items)
+        result.items = source.items.copy()
+        result.poor_formatted_items = source.poor_formatted_items.copy()
 
         # Now add in the "merge" items
         insert_index = 0
+
 
         for item in merge.items:
             insert_index = result.find_insert_index(item.datetime, insert_index)
@@ -514,7 +604,11 @@ class LogFile:
                 # paths = [os.path.join(folder_path, name) for name in files]
 
                 combined_log = LogFile.combine_logs(files_list=paths, log_class=cls)
+                # TODO: Remove me - post check, items should remain ordered
+                print("Post check...")
+                combined_log.check_items_ordered()
                 break
+
 
         return combined_log
 
@@ -532,7 +626,8 @@ class LogFile:
         An array of file names (or fragments) to exclude from merge (combine) operations.
         """
         print("LogFile signature_files - SUB-CLASS to implement - TODO - throw exception")
-        return ['log_combined', 'combined.log', '.html', '.wav', 'skyversion.txt', 'version.txt', 'rdk_shell.log', '.tgz', '.gz']
+        return ['log_combined', 'combined.log', '.html', '.wav', 'skyversion.txt', 'version.txt', 'rdk_shell.log',
+                '.tgz', '.gz']
 
     @staticmethod
     def is_root_folder(cls, root_folder, file_list):
@@ -582,28 +677,38 @@ class LogFile:
 
         FEATURE: Use class specific exclusions
         """
-        # HACK: Preprocess GZ
+        # Preprocess GZ
         LogFile.pre_process_gz(folder_path)
 
         if files_list is None:
-            files_list = create_file_path_list(folder_path, exclusion_list=['combined.log', '.html', '.wav', 'skyversion.txt', 'version.txt', 'rdk_shell.log'])
+            files_list = create_file_path_list(folder_path,
+                                               exclusion_list=['log_combined', 'combined.log',
+                                                               '.html', '.wav', 'skyversion.txt',
+                                                               'version.txt', 'rdk_shell.log'])
 
         pprint(f"Files: {files_list}")
 
         # Dummy (generic) filename
-        master = LogFile("dummy")
+        name = os.path.dirname(folder_path)
+        if name is None:
+            name = "dummy"
+        master = LogFile(name)
+        master = None
 
         for file in files_list:
             log = log_class(file)
-            master = master.merge(log)
+            if not master:
+                master = log
+            else:
+                master = master.merge(log)
 
         # FIXME: TEST CODE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-        mods = master.evaluate_values("module")
-        print(f"Modules: {len(mods)}")
-        print(json.dumps(mods, sort_keys=False, indent=4))
-
-        master.highlight_items_key_value("module", 'CommandAndControlServer')
+        # mods = master.evaluate_values("module")
+        # print(f"Modules: {len(mods)}")
+        # print(json.dumps(mods, sort_keys=False, indent=4))
+        #
+        # master.highlight_items_key_value("module", 'CommandAndControlServer')
 
         master.update_time_span()
         master.summary(deep=False)
@@ -612,175 +717,16 @@ class LogFile:
         master.export_as_mw("log_combined.log")
         # END ========================
 
-
-
         return master
 
-    def html_doc_head(self):
+    def export_as_html(self, path, interval=None):
         """
-        The fixed HTML header when serializing as HTML.
+        Wrapper to
         """
-        return """
-        <!DOCTYPE html>
-<html>
-<head>
-<style>
-body {font-family: monospace; background-color: white;}
-h1   {color: blue;}
-p    {color: black;}
-p {
-  margin: 0em;
-}
-p.red     {color: red;}
-p.orange     {color: DarkOrange;}
-p.gold     {color: gold;}
+        if not interval:
+            interval = datetime.timedelta(seconds=1)
 
-.nds     {background-color:White;}
-.drv     {background-color:WhiteSmoke;}
-.pa     {background-color:LightGoldenrodYellow;}
-.lla     {background-color:#e6f3ff;
-  border-left: 6px solid blue;
-}
-.che     {background-color:#ffe6ea;
-  border-left: 6px solid red;
-}
+        from logtools.log_file_export_html import LogFileExportHtml
+        exporter = LogFileExportHtml()
 
-.hi     {background-color: gold;}
-
-p.hi1      {background-color: gold;}
-p.gap      {background-color: DarkGrey;}
-
-p.black     {color: black;}
-p.dark     {color: DarkGrey;}
-p.magenta     {color: magenta;}
-
-p.green     {color: green;}
-p.blue     {color: blue;}
-p.grey     {color: grey;}
-</style>
-</head>
-<body>
-"""
-
-    def html_doc_tail(self):
-        """
-        The fixed HTML footer when serializing as HTML.
-        """
-        return """
-        
-</body>
-</html>
-        """
-
-    def html_item_head(self):
-        """
-        Unused
-        """
-        return None
-
-    def serialize_as_html(self, gap_interval=None):
-        """
-        Serialize as HTML
-        """
-        result = [self.html_doc_head()]
-
-        last_time = None
-
-        for item in self.items:
-
-            if item.masked:
-                continue
-
-            if gap_interval is not None:
-                if last_time is not None:
-                    interval = item.datetime - last_time
-                    if interval > gap_interval:
-                        result.append("<p class='gap'><br/></p>")
-
-            last_time = item.datetime
-
-            item_class = ""
-
-            if item.source == EntrySource.user:
-                item_class = "pa"
-            if item.source == EntrySource.driver:
-                item_class = "drv"
-            if item.source == EntrySource.middleware:
-                item_class = "nds"
-            if item.source == EntrySource.llama:
-                item_class = "lla"
-            if item.source == EntrySource.cherry:
-                item_class = "che"
-
-            if item.entry_type == EntryType.mil:
-                item_class += " blue"
-            elif item.entry_type == EntryType.error:
-                item_class += " red"
-            elif item.entry_type == EntryType.warning:
-                item_class += " orange"
-            elif item.entry_type == EntryType.fatal:
-                item_class = "hi red"
-            elif item.entry_type == EntryType.info:
-                item_class += " blue"
-            elif item.entry_type == EntryType.debug:
-                item_class += " black"
-            elif item.entry_type == EntryType.trace:
-                item_class += " dark"
-            elif item.entry_type == EntryType.priority:
-                item_class += " magenta"
-            elif item.entry_type == EntryType.kern_error:
-                item_class += " red"
-            elif item.entry_type == EntryType.kern_alert:
-                item_class += " red"
-            elif item.entry_type == EntryType.kern_warning:
-                item_class += " orange"
-            elif item.entry_type == EntryType.kern_info:
-                item_class += " orange"
-            elif item.entry_type == EntryType.kern_emerg:
-                item_class += " orange"
-            elif item.entry_type == EntryType.kern_notice:
-                item_class += " orange"
-
-            if item.highlight > 0:
-                item_class += " hi1"
-
-            # Expand the text string
-            if len(item_class) > 0:
-                item_class = ' class="' + item_class + '"'
-
-            result.append("<p" + item_class + ">")
-            result.append(html.escape(item.as_mw()))
-
-            file = item.items.get("M")
-            if file:
-                # href = "http://opengrok-uk-1.cisco.com:8080/source/s?refs=" + file + "&project=STB_SW"
-                # http://opengrok-uk-1.cisco.com:8080/source/search?q=&defs = & refs = & path = spm_client.c & hist = & type = & project = STB_SW
-
-                # href = "http://opengrok-uk-1.cisco.com:8080/source/search?path=" + file + "&project=STB_SW"
-                # http://opengrok-uk-1.synamedialabs.com:8080/source/
-                href = "http://opengrok-uk-1.synamedialabs.com:8080/source/search?path=" + file + "&project=STB_SW"
-                result.append('<a href="' + href + '">GROK</a>')
-
-                # Deep link (doesn't work - sub-paths vary)
-                # line_ref = ""
-                # line = item.items.get("L")
-                # if line:
-                #     line_ref = "#" + line
-                # # http://opengrok-uk-1.synamedialabs.com:8080/source/xref/STB_SW/DARWIN_PLATFORM/DARWIN_OFS/src/ofs.c#174
-                # href = "http://opengrok-uk-1.synamedialabs.com:8080/xref/STB_SW/DARWIN_PLATFORM/DARWIN_OFS/src/" + file + line_ref
-                # result.append(' <a href="' + href + '">source</a>')
-
-            result.append("</p>")
-
-        result.append(self.html_doc_tail())
-
-        return ''.join(result)
-
-    def export_as_html(self, file_path, gap_interval=None):
-        """
-        Serialize and save
-        """
-        text = self.serialize_as_html(gap_interval)
-
-        with open(file_path, mode="w") as file:
-            file.write(text)
+        exporter.export_as_html(self, path, interval)

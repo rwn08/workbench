@@ -15,23 +15,22 @@ from ui.process_logs_frame import ProcessLogsFrame
 class GlassUI:
     """
     Tabs
-        Screen capture
+        FEATURE: Screen capture?
+        FEATURE: WebSocket monitor
     """
 
     """
     Button colors - ttk styles don't play well with Mac, bk doesn't work although foreground does.
     """
+    # List logs imported (scrolling selection list of objects)
 
     # FEATURE: Create marks (x key), fatal, signal 9...
-    # FEATURE: WS monitor tab
 
     # FEATURE: Smart import of sub-folders
-    # Feature: list of imported logs
+    # Feature: Operations on list of imported logs; crop, filter
 
     # FEATURE: Log summary panel: start, end, entries, masked, events
     # FEATURE: Export merged as...
-
-    # TODO: Refactor HTML export
 
     # TODO: Button to download both llama and cherry logs on "Manage" page
 
@@ -231,12 +230,11 @@ class Program:
         # self.root.clipboard_clear()
         # self.root.clipboard_append(text)
         # print(text)
-        # Could we set-up a short call to discuss possible Hackweek projects? We have some outline ideas we’d like to flesh-out before pitching them.
-        # # FIXME: Test code
-        # from logtools import LogFile
-        # LogFile.smart_combine("/Users/rwn08/Downloads/war_room_logs/minimal_reboot/llama/logs")
 
     def run(self):
+        """
+        Trigger the tk event loop.
+        """
         self.root.mainloop()
 
 

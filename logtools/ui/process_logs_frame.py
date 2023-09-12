@@ -2,16 +2,16 @@ import os.path
 import tkinter
 import tkinter as tk
 import webbrowser
-from datetime import datetime, timedelta
-from tkinter import LabelFrame, ttk
+from datetime import timedelta
+from tkinter import ttk
 
+from .object_listbox import ObjectListBox
 from .path_widget import PathWidget
 import logtools.log_file as log_file
 import logtools.log_file_llama as log_llama
 import logtools.log_file_cherry as log_cherry
 from logtools import TimeRange
 
-from logtools.log_entry import LogEntry
 
 class ProcessLogsFrame(ttk.Frame):
     """
@@ -31,11 +31,18 @@ class ProcessLogsFrame(ttk.Frame):
         self.text_output.see(tk.END)
         self.text_output.update()
 
+    def add_log(self, log):
+        self.list_logs.add_object(log)
+
     def click_glass_import(self):
         print("click_glass_import")
 
-        os.chdir(path=self.text_path.get_folder())
-        self.llama_logs = log_file.LogFile.combine_logs(log_class=log_llama.LogFileLlama)
+        # os.chdir(path=self.text_path.get_folder())
+        self.llama_logs = log_file.LogFile.combine_logs(folder_path=self.text_path.get_folder(),
+                                                        log_class=log_llama.LogFileLlama)
+
+        self.add_log(self.llama_logs)
+
         summary = self.llama_logs.summary(deep=False) + "\n"
 
         # FIXME: Test code
@@ -45,13 +52,17 @@ class ProcessLogsFrame(ttk.Frame):
 
         self.update_output(summary)
 
-        print(summary)
+        # print(summary)
 
     def click_cherry_import(self):
         print("click_cherry_import")
 
-        os.chdir(path=self.text_path.get_folder())
-        self.cherry_logs = log_file.LogFile.combine_logs(log_class=log_cherry.LogFileCherry)
+        # os.chdir(path=self.text_path.get_folder())
+        self.cherry_logs = log_file.LogFile.combine_logs(folder_path= self.text_path.get_folder(),
+                                                         log_class=log_cherry.LogFileCherry)
+
+        self.add_log(self.cherry_logs)
+
         summary = self.cherry_logs.summary(deep=False) + "\n"
 
         # FIXME: Test code
@@ -61,7 +72,8 @@ class ProcessLogsFrame(ttk.Frame):
 
         self.update_output(summary)
 
-        print(summary)
+        # HACK
+        # print(summary)
 
     def click_cherry_glass_merge(self):
         # HACK: master file
@@ -70,6 +82,10 @@ class ProcessLogsFrame(ttk.Frame):
         self.master = self.master.merge(self.cherry_logs)
 
         master: log_file.LogFile = self.master
+
+        # FIXME: Don't add multiple-times
+        self.add_log(self.master)
+
         master.update_time_span()
         master.summary(deep=False)
 
@@ -215,4 +231,53 @@ class ProcessLogsFrame(ttk.Frame):
         button_mask.grid(column=0, row=8)
 
         button_mask = ttk.Button(self, text="Export Merged", command=self.click_cherry_glass_export)
-        button_mask.grid(column=1, row=8)
+        button_mask.grid(column=1, row=8, columnspan=3)
+
+
+        # HACK Test code
+        self.extras = [
+            SmallObject('object1', {'greet': "earth"}),
+            SmallObject('object2', {'hello': "world"}),
+            SmallObject('object3', {'welcome': "3rd planet"})
+        ]
+
+        self.list_logs = ObjectListBox(self, width=60, selectmode='multiple')
+        self.list_logs.grid(column=0, row=9)
+
+        for key in self.extras:
+            self.list_logs.insert_object('end', key)
+            # self.list_logs.add_object(key)
+
+        self.list_logs.bind('<Key-Return>', self.print_selection)
+
+        self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
+
+        # self.list_logs.
+
+        summary_frame = ttk.LabelFrame(self, text="Summary")
+        summary_frame.grid(column=5, row=8)
+
+    def print_selection(self, event):
+        sel = self.list_logs.get_selected()
+        for key in sel:
+            print(" >" + str(key))
+        try:
+            self.list_logs.delete('end', None)
+            self.list_logs.empty()
+        except:
+            pass
+
+    def selection_changed(self, event):
+        sel: [log_file.LogFile] = self.list_logs.get_selected()
+        for log in sel:
+            print(" >" + str(log))
+            # log.earliest_time
+
+class SmallObject():
+    def __init__(self, name, val):
+        self.name = name
+        self.val = val
+
+    def __repr__(self):
+        return self.name + " : " + str(self.val)
+

@@ -41,7 +41,7 @@ def default_line_handler(line):
 def find_array(array, find_str, start_idx=0, end_idx=None):
     """
     Find a string in any of the entries of a string array.
-    Use -'ve indicies for distance from end.
+    Use -'ve indices for distance from end.
     Returns array index if found. -1 if not found.
     """
     if start_idx < 0:
@@ -120,6 +120,9 @@ def check_on_vpn():
 
 
 class LlamaDevice:
+    """
+    Interfaces to the physical Llama.
+    """
     def __init__(self, ip=None, vpn_check=True):
         env_llama_ip = os.environ.get('LLAMA_IP')
         self.callback_ssh_timeout = None

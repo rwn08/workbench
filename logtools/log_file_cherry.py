@@ -43,19 +43,3 @@ class LogFileCherry(LogFile):
 
 if __name__ == "__main__":
     print("Cherry logs run as __main__")
-
-
-# def combine_logs():
-#     """
-#     TODO: DEPRECATE - see implementation in LogFile
-#     """
-#     files = glob.glob("./*.log")
-#
-#     pprint(f"Files: {files}")
-#
-#     # Dummy filename
-#     master = LogFile("dummy")
-#
-#     for file in files:
-#         log = LogFileCherry(file)
-#         master = master.merge(log)
