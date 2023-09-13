@@ -79,8 +79,8 @@ class LogEntryLlama(LogEntry):
         """
         init
         """
-        super(LogEntryLlama, self).__init__(raw, parent_log, full_parse, entry_source=EntrySource.llama)
         self.canonical_time_type = 0
+        super(LogEntryLlama, self).__init__(raw, parent_log, full_parse, entry_source=EntrySource.llama)
 
     def __parse_time__(self):
         """
@@ -134,7 +134,7 @@ class LogEntryLlama(LogEntry):
                 if open_bracket != -1:
                     mod = self.raw[28:open_bracket]
 
-                    # Hack: Consolidate kernel entries
+                    # Review: Consolidate kernel entries
                     if mod.startswith("kernel"):
                         mod = "kernel"
 
@@ -151,6 +151,9 @@ class LogEntryLlama(LogEntry):
     def get_canonical_sub_type(line):
         """
         A simple check to ensure the line looks well-formed, i.e. long enough to have a time field.
+        Sub_type is numbered NOT indexed, see:
+            line_signatures
+            line_formats - padded (entry 0 not used)
         """
         if len(line) < 18:
             return 0

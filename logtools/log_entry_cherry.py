@@ -48,9 +48,10 @@ class LogEntryCherry(LogEntry):
             if bracket_term is not None:
                 items = bracket_term.split(',')
 
-                # TODO: Range checks rather than consume exceptions?
+                # Review: Range checks rather than consume exceptions?
                 mod = 'unknown'
                 level = '?'
+
                 try:
                     mod = items[0].partition("=")[2].strip()
                     level = items[1].partition("=")[2].strip()

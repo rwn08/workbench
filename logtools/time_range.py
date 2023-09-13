@@ -44,7 +44,7 @@ def parse_duration(time_str):
 
     Modified from virhilo's answer at https://stackoverflow.com/a/4628148/851699
 
-    TODO: Does NOT deal with -'ve durations
+    NOTE: Does NOT deal with -'ve durations
 
     :param time_str: A string identifying a duration.  (eg. 2h13m)
     :return datetime.timedelta: A datetime.timedelta object

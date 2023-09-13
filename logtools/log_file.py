@@ -53,6 +53,8 @@ class LogFile:
         self.earliest_time = None
         self.latest_time = None
 
+        self.masked_count = -1      # Unknown
+
         self.read_parse()
 
     def __repr__(self):
@@ -146,6 +148,8 @@ class LogFile:
         result = []
         result.append("File " + self.file_path)
         result.append(f"  Items {len(self.items)}")
+        result.append("  Masked:   " + str(self.get_masked_count()))
+        result.append("  Unmasked: " + str(self.get_unmasked_count()))
         # result.append(f"  Const items {self.constItems}")
         # result.append(f"{self.consts_to_string()}")
         result.append("Time range")
@@ -327,7 +331,7 @@ class LogFile:
         self.check_items_ordered()
         log.check_items_ordered()
 
-        # Copy source (TODO: Use copy)
+        # Copy source
         result.items = source.items.copy()
         result.poor_formatted_items = source.poor_formatted_items.copy()
 
@@ -368,6 +372,36 @@ class LogFile:
             # All items SHOULD be LogEntry
             item.parse_full()
 
+    def refresh_masked_count(self):
+        """
+        Force a complete refresh of the masked_count (number of items masked).
+        """
+        count = 0
+        for item in self.items:
+            if item.masked:
+                count += 1
+        self.masked_count = count
+
+    def get_masked_count(self):
+        """
+        Gets the count of number of items masked - refreshing if it is not known.
+        """
+        if self.masked_count == -1:
+            self.refresh_masked_count()
+        return self.masked_count
+
+    def get_unmasked_count(self):
+        """
+        The count of unmasked items - this may need a refresh of the count
+        """
+        return len(self.items) - self.get_masked_count()
+
+    def set_mask_count_soiled(self):
+        """
+        Force the next get_mask_count to recalculate.
+        """
+        self.masked_count = -1
+
     def mask_items_key_value(self, key, value=None, mask=True):
         """
         Loops through all log entries and masks (on or off) if key is present and has value
@@ -382,6 +416,7 @@ class LogFile:
                     item.masked = mask
                 elif found_value == value:
                     item.masked = mask
+        self.set_mask_count_soiled()
 
     def mask_items_key_value_contains(self, key, value=None, mask=True):
         """
@@ -397,6 +432,7 @@ class LogFile:
                     item.masked = mask
                 elif found_value.find(value) != -1:
                     item.masked = mask
+        self.set_mask_count_soiled()
 
     def mask_items_by_type(self, entry_type, mask=True):
         """
@@ -406,8 +442,12 @@ class LogFile:
         for item in self.items:
             if item.entry_type == entry_type:
                 item.masked = mask
+        self.set_mask_count_soiled()
 
     def unmask_all_items(self):
+        """
+        Unmask all items
+        """
         self.mask_all_items(False)
 
     def mask_all_items(self, mask=True):
@@ -417,6 +457,12 @@ class LogFile:
         """
         for item in self.items:
             item.masked = mask
+
+        # Recalc masked_count (all or nothing)
+        if mask:
+            self.masked_count = len(self.items)
+        else:
+            self.masked_count = 0
 
     def mask_items_by_time(self, time_range: TimeRange):
         """
@@ -434,6 +480,7 @@ class LogFile:
                 mask = not time_range.in_range(item.datetime)
 
             item.masked = mask
+        self.set_mask_count_soiled()
 
     def highlight_items_by_type(self, entry_type, highlight=10, absolute=True):
         """
@@ -674,21 +721,17 @@ class LogFile:
     def combine_logs(folder_path=".", files_list=None, log_class=None):
         """
         Combine (merge) logs into one LogFile
-
-        FEATURE: Use class specific exclusions
         """
         # Preprocess GZ
         LogFile.pre_process_gz(folder_path)
 
         if files_list is None:
             files_list = create_file_path_list(folder_path,
-                                               exclusion_list=['log_combined', 'combined.log',
-                                                               '.html', '.wav', 'skyversion.txt',
-                                                               'version.txt', 'rdk_shell.log'])
+                                               exclusion_list=LogFile.exclude_files())
 
         pprint(f"Files: {files_list}")
 
-        # Dummy (generic) filename
+        # TODO: Dummy (generic) filename
         name = os.path.dirname(folder_path)
         if name is None:
             name = "dummy"
@@ -713,7 +756,7 @@ class LogFile:
         master.update_time_span()
         master.summary(deep=False)
         interval = datetime.timedelta(seconds=1)
-        master.export_as_html("log_llama.html", interval)
+        master.export_as_html("log_combined.html", interval)
         master.export_as_mw("log_combined.log")
         # END ========================
 
