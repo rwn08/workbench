@@ -25,10 +25,13 @@ Glass Workbench is written in Python/tkInter it has been developed on Mac, minim
 * ssh
 * adb
 
+### Repo host (official home)
+https://git.bskyb.com/RWN08/python_logtools
+
 ### To run
 _Command line_  
-cd python_logtools/logtools
-python3 glass_ui.py
+`cd python_logtools/logtools`
+`python3 glass_ui.py`
 
 OR  
 
