@@ -14,27 +14,22 @@ from ui.process_logs_frame import ProcessLogsFrame
 
 class GlassUI:
     """
-    Tabs
-        FEATURE: Screen capture?
-        FEATURE: WebSocket monitor
+    FEATURE: Tab: Screen capture?
+    FEATURE: Tab: WebSocket monitor
+    FEATURE: Realtime monitor of logs (tail -f feeding a non-terminating process)
+    FEATURE: ZIP logs (with mac address so format is similar to downloaded logs (for uploading pulled logs to Jira)
+    FEATURE: List of search items (greps) to highlight in imported logs.
     """
 
     """
+    Future: 
+    
+    
     Button colors - ttk styles don't play well with Mac, bk doesn't work although foreground does.
     """
-    # List logs imported (scrolling selection list of objects)
-
-    # FEATURE: Create marks (x key), fatal, signal 9...
-
-    # FEATURE: Smart import of sub-folders
-    # Feature: Operations on list of imported logs; crop, filter
-
-    # FEATURE: Log summary panel: start, end, entries, masked, events
-    # FEATURE: Export merged as...
 
     # TODO: Button to download both llama and cherry logs on "Manage" page
-
-    # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations
+    # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations (VS Code TodoTree plugin)
 
     def focus_out_ip(self, val):
         """

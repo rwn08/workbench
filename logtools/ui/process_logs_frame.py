@@ -3,7 +3,7 @@ import tkinter
 import tkinter as tk
 import webbrowser
 from datetime import timedelta
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, filedialog
 
 from .object_listbox import ObjectListBox
 from .path_widget import PathWidget
@@ -16,8 +16,23 @@ from logtools import TimeRange
 class ProcessLogsFrame(ttk.Frame):
     """
     Page for processing logs.
+
+    # Feature: Import a single log file (rather than whole folder)
+    # FEATURE: Smart import of sub-folders
+    # Feature: Operations on list of imported logs; highlight, filter
+    # FEATURE: Create marks (x key), fatal, signal 9...
+    # FEATURE: Log summary panel: start, end, entries, masked, events
+
+    TODO: Only update dates with button press
+    TODO: List of buttons that enable/disable with single file selection
+    TODO: Smart import
+
     """
+
     def update_output(self, text):
+        """
+        Over-write the output window
+        """
         self.text_output.delete(1.0, tk.END)
         self.text_output.insert(1.0, text)
 
@@ -32,69 +47,40 @@ class ProcessLogsFrame(ttk.Frame):
         self.text_output.update()
 
     def add_log(self, log):
-        self.list_logs.add_object(log)
+        """
+        Add an imported log to the list of logs
+        """
+        self.frm_logs_list.add_log(log)
+
 
     def click_glass_import(self):
+        """
+        Glass import from the PATH
+        """
         print("click_glass_import")
 
-        self.llama_logs = log_file.LogFile.combine_logs(folder_path=self.text_path.get_folder(),
-                                                        log_class=log_llama.LogFileLlama)
-        self.add_log(self.llama_logs)
-        self.show_summary(self.llama_logs)
-
+        llama_logs = log_file.LogFile.combine_logs(folder_path=self.text_path.get_folder(),
+                                                   log_class=log_llama.LogFileLlama)
+        self.add_log(llama_logs)
+        self.show_summary(llama_logs)
 
     def click_cherry_import(self):
+        """
+        Live import from the PATH
+        """
         print("click_cherry_import")
 
-        self.cherry_logs = log_file.LogFile.combine_logs(folder_path=self.text_path.get_folder(),
-                                                         log_class=log_cherry.LogFileCherry)
-        self.add_log(self.cherry_logs)
-        self.show_summary(self.cherry_logs)
+        cherry_logs = log_file.LogFile.combine_logs(folder_path=self.text_path.get_folder(),
+                                                    log_class=log_cherry.LogFileCherry)
+        self.add_log(cherry_logs)
+        # TODO: How about auto-select new item in list?
+        self.show_summary(cherry_logs)
 
-    def click_cherry_glass_merge(self):
-        # HACK: master file
-        self.master: log_file.LogFile = log_file.LogFile("dummy")
-        self.master = self.master.merge(self.llama_logs)
-        self.master = self.master.merge(self.cherry_logs)
-
-        master: log_file.LogFile = self.master
-
-        # FIXME: Don't add multiple-times
-        self.add_log(self.master)
-        self.show_summary(self.master)
-
-
-
-    def click_cherry_glass_export(self):
-
-        path = self.text_path.get_folder()
-
-        master = self.master
-        interval = timedelta(seconds=1)
-        path_html = os.path.join(path, "log_llama.html")
-        path_log = os.path.join(path, "log_combined.log")
-        master.export_as_html(path_html, interval)
-        master.export_as_mw(path_log)
-
-
-    def click_glass_export_merged(self):
-        print("click_glass_export_merged")
-
-        # FIXME: Better resolution of working folder
-        path = self.text_path.get_folder()
-
-        master = self.llama_logs
-
-        if master:
-            master.update_time_span()
-            master.summary(deep=False)
-            interval = timedelta(seconds=1)
-            path_html = os.path.join(path, "log_llama.html")
-            path_log = os.path.join(path, "log_combined.log")
-            master.export_as_html(path_html, interval)
-            master.export_as_mw(path_log)
 
     def click_view_in_browser(self):
+        """
+        FIXME: Use last saved file.
+        """
         print("click_glass_view_merged")
 
         # FIXME: Better resolution of working folder
@@ -104,11 +90,16 @@ class ProcessLogsFrame(ttk.Frame):
         webbrowser.open_new_tab("file://" + path_html)
 
     def click_filter_modules(self):
+        """
+        TODO: Test
+        """
         module_name = self.module_entry.get()
 
+        log = self.get_single_selected_log()
+
         lines = []
-        if self.llama_logs:
-            for line in self.llama_logs.items:
+        if log:
+            for line in log.items:
                 if line.items.get("module") == module_name:
                     lines.append(line.raw)
 
@@ -117,6 +108,9 @@ class ProcessLogsFrame(ttk.Frame):
         self.text_modules.insert(1.0, text)
 
     def on_logs_path_changed(self, path):
+        """
+        Save to settings when the path changes
+        """
         if not path:
             return
         self.settings.set(self.settings.PROCESS_LOGS_PATH, path)
@@ -153,11 +147,16 @@ class ProcessLogsFrame(ttk.Frame):
         else:
             tk.messagebox.showwarning("Nothing to do", "No log selected.")
 
+    def get_single_selected_log(self):
+        """Interface to the frm list of logs"""
+        return self.frm_logs_list.get_single_selected_log()
+
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
-        self.llama_logs = None
-        self.cherry_logs = None
-        self.master: log_file.LogFile | None = None
+        self.list_logs = None
+        # self.llama_logs = None
+        # self.cherry_logs = None
+        # self.master: log_file.LogFile | None = None
         self.llama = llama
         self.settings = settings
 
@@ -170,21 +169,13 @@ class ProcessLogsFrame(ttk.Frame):
         self.text_output = tkinter.Text(self, height=20)
         self.text_output.grid(column=4, row=1, rowspan=4)
 
-        ttk.Label(self, text="Glass").grid(column=0, row=2, sticky=tk.W)
-
-        glass_import_logs = ttk.Button(self, text="Import", command=self.click_glass_import)
+        glass_import_logs = ttk.Button(self, text="Import Glass", command=self.click_glass_import)
         glass_import_logs.grid(column=1, row=2)
-        glass_export_merged_logs = ttk.Button(self, text="Export merged", command=self.click_glass_export_merged)
-        glass_export_merged_logs.grid(column=2, row=2)
-        glass_view_merged_logs = ttk.Button(self, text="View merged", command=self.click_view_in_browser)
+        cherry_import_logs = ttk.Button(self, text="Import Live", command=self.click_cherry_import)
+        cherry_import_logs.grid(column=2, row=2)
+
+        glass_view_merged_logs = ttk.Button(self, text="View merged ℹ︎ℹ️", command=self.click_view_in_browser)
         glass_view_merged_logs.grid(column=3, row=2)
-
-        ttk.Label(self, text="Live").grid(column=0, row=3, sticky=tk.W)
-        cherry_import_logs = ttk.Button(self, text="Import", command=self.click_cherry_import)
-        cherry_import_logs.grid(column=1, row=3)
-
-        cherry_glass_merge_logs = ttk.Button(self, text="Merge Glass n Live", command=self.click_cherry_glass_merge)
-        cherry_glass_merge_logs.grid(column=2, row=3)
 
         self.module_entry = ttk.Entry(self)
         self.module_entry.grid(column=1, row=4)
@@ -212,34 +203,145 @@ class ProcessLogsFrame(ttk.Frame):
 
         # frm
 
-        button_mask = ttk.Button(self, text="Export Merged", command=self.click_cherry_glass_export)
-        button_mask.grid(column=1, row=8, columnspan=3)
-
-        self.list_logs = ObjectListBox(self, width=60, selectmode='multiple')
-        self.list_logs.grid(column=0, row=9)
-
-        self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
+        self.frm_logs_list = self.LogsListFrame(self, self.text_path)
+        self.frm_logs_list.grid(column=0, row=3, columnspan=4)
 
         summary_frame = ttk.LabelFrame(self, text="Summary")
-        summary_frame.grid(column=5, row=8)
+        summary_frame.grid(column=5, row=10)
 
-    def get_single_selected_log(self):
+    class LogsListFrame(ttk.LabelFrame):
         """
-        Get the selected log (as long as only one long is selected)
+        List of logs with controls
         """
-        result = None
-        selections: [log_file.LogFile] = self.list_logs.get_selected()
-        if len(selections) == 1:
-            result = selections[0]
-        return result
 
-    def selection_changed(self, event):
-        sel = self.get_single_selected_log()
-        if sel is not None:
-            self.show_summary(sel)
-        # for log in sel:
-        #     print(" >" + str(log))
-        #     # log.earliest_time
+        def add_log(self, log):
+            """
+            Add an imported log to the list of logs
+            """
+            self.list_logs.add_object(log)
+
+        def click_remove_selected(self):
+            """
+            Remove the selected log items from the imported list
+            """
+            self.list_logs.delete_selected()
+
+        def set_buttons_enable(self, buttons, enable: bool = True):
+            # FIXME: State doesn't appear to update
+            state = "disabled"
+            if enable:
+                state = "normal"
+            for b in buttons:
+                b.config(state=state)
+
+        def selection_changed(self, event):
+
+            selections: [log_file.LogFile] = self.list_logs.get_selected()
+            count = len(selections)
+            single_state = False
+            multi_state = False
+            if count == 1:
+                single_state = True
+                if count > 1:
+                    multi_state = True
+
+            self.set_buttons_enable(self.single_select_buttons, single_state)
+            self.set_buttons_enable(self.multi_select_buttons, multi_state)
+
+                # sel = self.get_single_selected_log()
+            # if sel is not None:
+                # HACK - add back in
+                # self.show_summary(sel)
+
+        def get_single_selected_log(self):
+            """
+            Get the selected log (as long as only one long is selected)
+            """
+            result = None
+            selections: [log_file.LogFile] = self.list_logs.get_selected()
+            if len(selections) == 1:
+                result = selections[0]
+            return result
+
+        def click_export_log_html(self):
+            """
+            Export log as HTML
+            """
+            print("click_export_log_html")
+
+            # FIXME: Better resolution of working folder
+            path = self.text_path.get_folder()
+            log = self.get_single_selected_log()
+
+            if log:
+                save_path = filedialog.asksaveasfilename(initialdir=path, initialfile='log_combined.html',
+                                                         defaultextension='.html')
+                if save_path is None:
+                    return
+
+                interval = timedelta(seconds=1)
+
+                log.export_as_html(save_path, interval)
+
+        def click_export_log_txt(self):
+            """
+            Export log as plain text
+            """
+            print("click_export_log_txt")
+
+            # FIXME: Better resolution of working folder
+            path = self.text_path.get_folder()
+            log = self.get_single_selected_log()
+
+            if log:
+                save_path = filedialog.asksaveasfilename(initialdir=path, initialfile='log_combined.txt',
+                                                         defaultextension='.txt')
+                if save_path is None:
+                    return
+
+                log.export_as_mw(save_path)
+
+        def click_merge_selected(self):
+            """
+            Merge selected
+            """
+            selected_logs = self.list_logs.get_selected()
+            if len(selected_logs) < 2:
+                tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform a merge.")
+                return
+
+            # HACK: file name??!
+            log: log_file.LogFile = log_file.LogFile("Merged - TODO: Review")
+
+            for l in selected_logs:
+                log = log.merge(l)
+
+            self.add_log(log)
+            self.show_summary(log)
+
+        def __init__(self, parent, text_path):
+            super().__init__(parent, text="Logs", borderwidth=1, relief="solid", padding=10)
+
+            self.list_logs = ObjectListBox(self, width=60, selectmode='multiple')
+            self.list_logs.pack(side=tk.LEFT, fill=tk.Y)
+
+            remove_log = ttk.Button(self, text="Remove", command=self.click_remove_selected)
+            remove_log.pack(side=tk.TOP, fill=tk.X)
+
+            div = ttk.Separator(self, orient=tk.HORIZONTAL)
+            div.pack(side=tk.TOP, fill=tk.X, pady=5)
+
+            bt_merge_logs = ttk.Button(self, text="Merge Selected", command=self.click_merge_selected)
+            bt_merge_logs.pack(side=tk.TOP)
+
+            export_as_html_logs = ttk.Button(self, text="Export as HTML", command=self.click_export_log_html)
+            export_as_html_logs.pack(side=tk.TOP)
+
+            self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
+            self.text_path = text_path   # HACK: this is a delegate for a PathWidget that gives us a path
+
+            self.single_select_buttons = [export_as_html_logs]
+            self.multi_select_buttons = [bt_merge_logs]
 
     # noinspection PyListCreation
     def show_summary(self, log):
@@ -259,7 +361,7 @@ class ProcessLogsFrame(ttk.Frame):
         summary = log.summary(deep=False) + "\n"
 
         # FIXME: Test code
-        modules = self.cherry_logs.evaluate_values("module")
+        modules = log.evaluate_values("module")
         summary += "\n".join(modules)
 
         self.update_output(summary)

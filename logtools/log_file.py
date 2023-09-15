@@ -302,6 +302,8 @@ class LogFile:
 
     def merge(self, log):
         """
+        FIXME: Review/rename - this creates a new log AND merges
+        - it's creating a new merged log, not 'merging' into this log. Confusing and MAY be too much.
         Merges - requires chronologically sorted logs (i.e. no sorting within each log)
         """
         if __name__ == "__main__":

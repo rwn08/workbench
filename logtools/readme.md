@@ -12,6 +12,7 @@ Functions should be broken down to the level where they perform one operation we
 
 
 Jan 2020
+_Richard Wakelin_
 
 ----
 
@@ -34,6 +35,33 @@ OR
 _Pycharm_  
 Launch the glass_ui.py module in Pycharm 
 
+
+## Conventions
+As Hackweek 2023 is about to kick off and LogTools will progress beyond a solo project, we need to agree on a few things:
+
+### Agile/Git
+* This has been a very agile project to date, in the short term (Hackweek) it will stay that way:
+  * Pick a feature, create a rough implementation, push it to a *branch*. Review the feature.
+  * Regularly review code for structure, tech debt:
+    * Call it what it IS (see comments below).
+    * Small reusable modules are good.
+    * Decoupling models and functionality from UI is important. Understand SOLID; callbacks and delegates are your friends.
+    * Refactor before we're swamped with TODOs.
+    * Don't neglect comments, esp class/method docstrings - they set expectations, think about corner cases - is the empty return case: [] or None?
+  * No pointing, no code reviews, no CI/CD pipeline.
+  * Unit tests are good for confidence in reusable components, but take a toll on agility - call it the way you see it.
+  * Master branch IS the product. 
+    * Don't break it (esp. by adding build/environment dependencies).
+    * It doesn't have to be fully working, just the best we have.
+
+### Code annotations
+We use the following comment prefixes - these play well with Pycharm's 'TODO' annotation system (text CASE isn't mandated, but CAPS is often used):
+FEATURE: Something that is user facing that adds value that we intend to deliver.
+FUTURE: Capture an idea that could turn into a feature.
+FIXME: A bug or important code-revision needing priority.
+HACK: A fudge, may be covering a bug, or preventing full functionality or temp test code.
+TODO: Minor feature or tech debt.
+
 ### Coming soon
 * Log downloads
 * Log parsing
@@ -41,7 +69,8 @@ Launch the glass_ui.py module in Pycharm
 
 ----
 
-_Richard Wakelin_
+# Original Logtools Documentation
+
 
 Example Functions
 -----------------

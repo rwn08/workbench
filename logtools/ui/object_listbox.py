@@ -105,24 +105,32 @@ class ObjectListBox(tk.Listbox):
 
         return result
 
-    def delete(self, first: str | int, last: str | int | None = ...) -> None:
+    def delete(self, first: str | int, last: str | int | None = None) -> None:
         """
         Override the Listbox delete to ensure that our object_store is kept
         in step with the 'string' entries we display.
         """
         self.consistency_check()
         size = self.size()
-        super().delete(first, last)
         if size == 0:
             return
         if first == 'end':
             first = size - 1
-        if last is None:
-            last = size
-        r = range(first, last)
+        if not last:
+            last = first
+        super().delete(first, last)
+        r = range(first, last + 1)
         for i in reversed(r):
             self.object_store.pop(i)
         self.consistency_check()
+
+    def delete_selected(self):
+        """
+        Deletes the selected indices
+        """
+        indices = self.curselection()
+        for i in reversed(indices):
+            self.delete(i)
 
     def consistency_check(self):
         """
