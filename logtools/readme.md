@@ -55,7 +55,7 @@ As Hackweek 2023 is about to kick off and LogTools will progress beyond a solo p
     * It doesn't have to be fully working, just the best we have.
 
 ### Code annotations
-We use the following comment prefixes - these play well with Pycharm's 'TODO' annotation system (text CASE isn't mandated, but CAPS is often used):
+We use the following comment prefixes - these play well with Pycharm's 'TODO' annotation system (text CASE isn't mandated, but CAPS is often used):  
 FEATURE: Something that is user facing that adds value that we intend to deliver.  
 FUTURE: Capture an idea that could turn into a feature.  
 FIXME: A bug or important code-revision needing priority.  
