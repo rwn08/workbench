@@ -11,7 +11,7 @@ Functions should be broken down to the level where they perform one operation we
 * Code duplication and maintenance overhead is reduced.
 
 
-Jan 2020
+Jan 2020  
 _Richard Wakelin_
 
 ----
@@ -30,8 +30,8 @@ https://git.bskyb.com/RWN08/python_logtools
 
 ### To run
 _Command line_  
-`cd python_logtools/logtools`
-`python3 glass_ui.py`
+`cd python_logtools/logtools`  
+`python3 glass_ui.py`  
 
 OR  
 
