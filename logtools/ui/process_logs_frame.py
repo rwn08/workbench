@@ -257,10 +257,9 @@ class ProcessLogsFrame(ttk.Frame):
             self.list_logs.delete_selected()
 
         def set_buttons_enable(self, buttons, enable: bool = True):
-            # FIXME: State doesn't appear to update
             state = "disabled"
             if enable:
-                state = "active"
+                state = "normal"
             for b in buttons:
                 b['state'] = state
 
@@ -306,7 +305,8 @@ class ProcessLogsFrame(ttk.Frame):
             if log:
                 save_path = filedialog.asksaveasfilename(initialdir=path, initialfile='log_combined.html',
                                                          defaultextension='.html')
-                if save_path is None:
+                # Cancel produced '' path - which is False, but not None
+                if not save_path:
                     return
 
                 interval = timedelta(seconds=1)
@@ -326,7 +326,7 @@ class ProcessLogsFrame(ttk.Frame):
             if log:
                 save_path = filedialog.asksaveasfilename(initialdir=path, initialfile='log_combined.txt',
                                                          defaultextension='.txt')
-                if save_path is None:
+                if not save_path:
                     return
 
                 log.export_as_mw(save_path)
