@@ -84,7 +84,6 @@ class ProcessLogsFrame(ttk.Frame):
         """
         self.frm_logs_list.add_log(log)
 
-
     def click_glass_import(self):
         """
         Glass import from the PATH
@@ -107,7 +106,6 @@ class ProcessLogsFrame(ttk.Frame):
         self.add_log(cherry_logs)
         # TODO: How about auto-select new item in list?
         self.show_summary(cherry_logs)
-
 
     def click_view_in_browser(self):
         """
@@ -235,7 +233,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         # frm
 
-        self.frm_logs_list = self.LogsListFrame(self, self.text_path)
+        self.frm_logs_list = self.LogsListFrame(self, settings=settings, text_path=self.text_path)
         self.frm_logs_list.grid(column=0, row=3, columnspan=4)
 
         summary_frame = ttk.LabelFrame(self, text="Summary")
@@ -262,9 +260,9 @@ class ProcessLogsFrame(ttk.Frame):
             # FIXME: State doesn't appear to update
             state = "disabled"
             if enable:
-                state = "normal"
+                state = "active"
             for b in buttons:
-                b.config(state=state)
+                b['state'] = state
 
         def selection_changed(self, event):
 
@@ -280,10 +278,10 @@ class ProcessLogsFrame(ttk.Frame):
             self.set_buttons_enable(self.single_select_buttons, single_state)
             self.set_buttons_enable(self.multi_select_buttons, multi_state)
 
-                # sel = self.get_single_selected_log()
+            # sel = self.get_single_selected_log()
             # if sel is not None:
-                # HACK - add back in
-                # self.show_summary(sel)
+            # HACK - add back in
+            # self.show_summary(sel)
 
         def get_single_selected_log(self):
             """
@@ -352,7 +350,7 @@ class ProcessLogsFrame(ttk.Frame):
             #  FIXME: Restore
             # self.show_summary(log)
 
-        def __init__(self, parent, text_path):
+        def __init__(self, parent, settings, text_path):
             super().__init__(parent, text="Logs", borderwidth=1, relief="solid", padding=10)
 
             self.list_logs = ObjectListBox(self, width=60, selectmode='multiple')
@@ -364,17 +362,23 @@ class ProcessLogsFrame(ttk.Frame):
             div = ttk.Separator(self, orient=tk.HORIZONTAL)
             div.pack(side=tk.TOP, fill=tk.X, pady=5)
 
-            bt_merge_logs = ttk.Button(self, text="Merge Selected", command=self.click_merge_selected)
+            button_style = settings.STYLE_TOGGLE_BUTTON
+
+            bt_merge_logs = ttk.Button(self, text="Merge Selected", command=self.click_merge_selected,
+                                       style=button_style)
             bt_merge_logs.pack(side=tk.TOP)
 
-            export_as_html_logs = ttk.Button(self, text="Export as HTML", command=self.click_export_log_html)
+            export_as_html_logs = ttk.Button(self, text="Export as HTML", command=self.click_export_log_html,
+                                             style=button_style)
             export_as_html_logs.pack(side=tk.TOP)
 
             self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
-            self.text_path = text_path   # HACK: this is a delegate for a PathWidget that gives us a path
+            self.text_path = text_path  # HACK: this is a delegate for a PathWidget that gives us a path
 
             self.single_select_buttons = [export_as_html_logs]
             self.multi_select_buttons = [bt_merge_logs]
+
+            self.selection_changed(None)
 
     # noinspection PyListCreation
     def show_summary(self, log):
@@ -393,7 +397,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         summary = log.summary(deep=False) + "\n"
 
-        # FIXME: Test code
+        # FIXME: Test code - dump the list of modules into the log summary window
         modules = log.evaluate_values("module")
         summary += "\n".join(modules)
 

@@ -21,6 +21,7 @@ class GlassUiSettings(SimpleSettings):
     PROCESS_LOGS_PATH = "process_logs_path"
 
     STYLE_WARNING_BUTTON = "Warning.TButton"
+    STYLE_TOGGLE_BUTTON = "Toggle.TButton"
 
     def __init__(self):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")
@@ -31,4 +32,8 @@ class GlassUiSettings(SimpleSettings):
         # Debatable if styles are part of settings
         style = ttk.Style()
         style.configure("Warning.TButton", foreground="#900")
+        style.configure("Toggle.TButton", foreground="#ddd")
 
+        style.map(
+            "Toggle.TButton", foreground=[("active", "#eee"), ("disabled", "#888")]
+        )
