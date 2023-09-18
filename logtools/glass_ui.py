@@ -15,16 +15,28 @@ from ui.process_logs_frame import ProcessLogsFrame
 class GlassUI:
     """
     FEATURE: Tab: Screen capture?
+    You can capture screen by jumping to the "Screen Gateway" (under Go menu item), but
+    it's a visual feature that would demo well (and prob not hard to implement). Could
+    add this to it's own "tab" in the main ui.
+
     FEATURE: Tab: WebSocket monitor
+    Import the existing (David's) WS code to monitor a WS in a similar way to the
+    main commands on the "device" tab. This would require a variation of the "process_command_async"
+    in the llama_device.py module to monitor (receive text line output) from a long running process.
+
     FEATURE: Realtime monitor of logs (tail -f feeding a non-terminating process)
+    Like WS above - maybe in its own tab allowing you real-time monitoring os certain/selected?
+    log files. Has the same requirement for a long running process method.
+
     FEATURE: ZIP logs (with mac address so format is similar to downloaded logs (for uploading pulled logs to Jira)
+    Maybe in the Manage Logs tab (when you've just downloaded them) - ZIP-up your logs (naming the files with time and MAC)
+    for upload to Jira.
+
     FEATURE: List of search items (greps) to highlight in imported logs.
     """
 
     """
     Future: 
-    
-    
     Button colors - ttk styles don't play well with Mac, bk doesn't work although foreground does.
     """
 

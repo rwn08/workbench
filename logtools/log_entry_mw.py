@@ -5,7 +5,7 @@ from logtools import LogEntry, EntrySource, EntryType, skip_whitespace
 
 class LogEntryMw(LogEntry):
     """
-    Middleware log file entry
+    Sky Q Middleware log file entry
     """
     def __init__(self, raw, parent_log, full_parse=True):
         """

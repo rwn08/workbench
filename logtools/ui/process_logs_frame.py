@@ -17,15 +17,47 @@ class ProcessLogsFrame(ttk.Frame):
     """
     Page for processing logs.
 
-    # Feature: Import a single log file (rather than whole folder)
-    # FEATURE: Smart import of sub-folders
+    Feature: Import a single log file (rather than whole folder)
+    The mechanism for importing a single log is there - we just need UI that allows selecting a
+    single log rather than a folder.
+
+    FEATURE: Smart import of sub-folders.
+    The LogFile import code can identify what type of log a folder contains.
+    But what would be good is if you've pulled a bunch of Cherry/Llama logs into a
+    group of sub-folders, have a variation of the current import which traverses sub-folders
+    and imports each (as it finds matches). Consider the following folders:
+    /my_investigation/
+        abcdef123000_llama_9am/
+            logs/               <- Import this as a Llama log
+        abcdef123000_llama_11am/
+            logs/               <- Import this as a Llama log
+        abcdef123001_cherry_10am/
+            logs/               <- Import this as a Cherry log
+
+
     # Feature: Operations on list of imported logs; highlight, filter
     # FEATURE: Create marks (x key), fatal, signal 9...
-    # FEATURE: Log summary panel: start, end, entries, masked, events
+    These features are quite close.
+    There is already a mechanism to mark LogEntries as highlighted - the HTML export uses
+    this to add some colours (probably needs review).
+    We could use this (or a similar mechanism) to:
+    1. Lay down a set of markers in the logs (App starts/ends, Hame keys, 4444, Avahi restarts etc)
+    2. User defined - you preferences for 'greps' - ideally imported from file, with the option to select from a list.
+
+    # FEATURE: Log summary panel - when selected in the process logs tab, see some basic info
+    about the selected log (WIP):
+    DONE
+        start
+        end,
+        entries,
+        masked,
+    TO DO:
+        events
 
     TODO: Only update dates with button press
     TODO: List of buttons that enable/disable with single file selection
-    TODO: Smart import
+    WIP - oddly buttons are enabling/disabling, but without color changes (which is useless)
+    I suspect this is tkinter "style" related.
 
     """
 
@@ -242,8 +274,8 @@ class ProcessLogsFrame(ttk.Frame):
             multi_state = False
             if count == 1:
                 single_state = True
-                if count > 1:
-                    multi_state = True
+            elif count > 1:
+                multi_state = True
 
             self.set_buttons_enable(self.single_select_buttons, single_state)
             self.set_buttons_enable(self.multi_select_buttons, multi_state)
@@ -317,7 +349,8 @@ class ProcessLogsFrame(ttk.Frame):
                 log = log.merge(l)
 
             self.add_log(log)
-            self.show_summary(log)
+            #  FIXME: Restore
+            # self.show_summary(log)
 
         def __init__(self, parent, text_path):
             super().__init__(parent, text="Logs", borderwidth=1, relief="solid", padding=10)

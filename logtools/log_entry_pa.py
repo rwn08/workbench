@@ -3,7 +3,7 @@ from logtools import LogEntry, EntrySource
 
 class LogEntryPa(LogEntry):
     """
-    A log entry for a PA file.
+    A log entry for a Sky Q PA file.
     """
 
     # Global - if enabled filters all key-presses from the MW serialization. A bit hacky.
