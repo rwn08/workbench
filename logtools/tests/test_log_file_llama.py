@@ -1,6 +1,6 @@
 import unittest
 
-from logtools.log_entry_llama import LogEntryLlama
+from log_entry_llama import LogEntryLlama
 
 
 class TestDateConversion(unittest.TestCase):

@@ -1,7 +1,7 @@
 import datetime
 
-from logtools import LogEntry, EntrySource, EntryType
-from logtools.string_utils import is_at, extract_between
+from log_entry import LogEntry, EntrySource, EntryType
+from string_utils import is_at, extract_between
 
 
 class LogEntryLlama(LogEntry):
@@ -79,7 +79,7 @@ class LogEntryLlama(LogEntry):
         """
         init
         """
-        self.canonical_time_type = 0
+        self.canonical_time_type = -1  # -1 == Not evaluated, 0 = NOT canonical
         super(LogEntryLlama, self).__init__(raw, parent_log, full_parse, entry_source=EntrySource.llama)
 
     def __parse_time__(self):
@@ -179,13 +179,13 @@ class LogEntryLlama(LogEntry):
 
         return sub_type
 
-    @staticmethod
-    def is_canonical(line):
+    def is_canonical(self):
         """
-        TODO: Remove - unused (I think) and expensive calculation of sub-type that gets discarded
+        This is NOT static as it is in some classes - it's an expensive calculation of sub-type that needs to be stored.
         """
-        sub_type = LogEntryLlama.get_canonical_sub_type(line)
-        return sub_type != 0
+        if self.canonical_time_type == -1:
+            self.canonical_time_type = LogEntryLlama.get_canonical_sub_type(self.raw)
+        return self.canonical_time_type != 0
 
     @staticmethod
     def get_date_microsecond_time(line, sub_type=0):
@@ -200,7 +200,7 @@ class LogEntryLlama(LogEntry):
         """
         result = None
 
-        if sub_type != 0:
+        if sub_type > 0:
             type_data = LogEntryLlama.line_formats[sub_type]
             length = type_data[0]
             format_str = type_data[1]
@@ -219,7 +219,7 @@ class LogEntryLlama(LogEntry):
                 print("get_date_microsecond_time " + str(err))
                 # traceback.print_tb(err.__traceback__)
         else:
-            print(f"get_date_microsecond_time failed usec sanity check {line}")
+            print(f"get_date_microsecond_time failed canonical sanity check {line}")
             pass
 
         return result

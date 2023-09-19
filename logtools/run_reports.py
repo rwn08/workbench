@@ -9,7 +9,10 @@ Reports
 import cProfile
 import os
 
-from logtools import LogFilePa, LogFileMw, EntryType, LogEntryPa
+from log_file_pa import LogFilePa
+from log_file_mw import LogFileMw
+from log_file import EntryType
+from log_entry_pa import LogEntryPa
 
 
 def print_evaluate(evaluate, title=None, threshold=0):

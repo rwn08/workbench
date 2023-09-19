@@ -11,9 +11,9 @@ import datetime
 import json
 from pprint import pprint
 
-from logtools import LogFile, LogType
-from logtools.file_utils import create_file_path_list
-from logtools.log_entry_llama import LogEntryLlama
+from log_file import LogFile, LogType
+from file_utils import create_file_path_list
+from log_entry_llama import LogEntryLlama
 
 
 class LogFileLlama(LogFile):

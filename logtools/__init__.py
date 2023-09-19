@@ -10,19 +10,20 @@ Central module includes - REVIEW
 import inspect
 import sys
 
-from logtools.string_utils import *
-from logtools.json_utils import *
-from logtools.file_utils import *
-from logtools.log_file import *
+from string_utils import *
+from json_utils import *
+from file_utils import *
+from log_file import *
+from log_entry import *
 
-from logtools.log_file_pa import *
-from logtools.log_file_mw import *
-from logtools.log_file_cherry import *
-from logtools.log_file_llama import *
-from logtools.run_reports import *
-from logtools.log_list import *
-from logtools.llama_device import *
-# from logtools.json_utils import *
+# from log_file_pa import LogFilePa
+# from log_file_mw import *
+from log_file_cherry import *
+from log_file_llama import *
+from run_reports import *
+from log_list import *
+from llama_device import *
+# from json_utils import *
 
 log_mw = None
 log_pa = None

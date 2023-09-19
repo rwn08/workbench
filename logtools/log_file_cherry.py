@@ -12,8 +12,8 @@ import json
 import traceback
 from pprint import pprint
 
-from logtools import LogFile, LogType, os
-from logtools.log_entry_cherry import LogEntryCherry
+from log_file import LogFile, LogType, os
+from log_entry_cherry import LogEntryCherry
 import glob
 
 

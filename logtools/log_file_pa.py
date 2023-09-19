@@ -12,10 +12,10 @@ import os
 
 # import log_file
 
-from logtools import LogFile, LogType
-from logtools.json_utils import *
-from logtools.index import *
-from logtools.log_entry_pa import LogEntryPa
+from log_file import LogFile, LogType
+from json_utils import *
+from index import *
+from log_entry_pa import LogEntryPa
 
 
 class LogFilePa(LogFile):

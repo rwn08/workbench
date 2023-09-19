@@ -2,14 +2,14 @@ import tkinter as tk
 import webbrowser
 from tkinter import ttk
 
-import logtools.glass_commands as glass
+import glass_commands as glass
 
 from .commands_frame import CommandsFrame
-# from logtools.glass_ui import llama
-# from logtools.ui.commands_frame import CommandsFrame
+# from glass_ui import llama
+# from ui.commands_frame import CommandsFrame
 from .output_frame import OutputFrame
 from .video_frame import VideoFrame
-from logtools.json_utils import get_json_node
+from json_utils import get_json_node
 
 
 class DeviceFrame(ttk.Frame):

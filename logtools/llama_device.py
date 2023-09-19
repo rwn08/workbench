@@ -2,7 +2,7 @@ import os
 import subprocess
 import webbrowser
 
-from logtools.glass_commands import Command, get_default_commands
+from glass_commands import Command, get_default_commands
 
 
 def process_command_array(command_array, quiet=False, callback_ssh_timeout=None):
@@ -107,8 +107,9 @@ def check_on_vpn():
         64 bytes from 10.72.49.71: icmp_seq=0 ttl=60 time=33.482 ms
     All failures default to concluding NOT on VPN - could be a source of false negatives.
     """
-    # TODO: Consider changing to our.intranet.sky
-    command_array = ['ping', '-c', '1', 'wiki.at.sky']
+    # REVIEW: Changed to our.intranet.sky (but has expired cert)
+    # today.at.sky AND wiki.at.sky are now accessible outside of VPN
+    command_array = ['ping', '-c', '1', 'our.intranet.sky']
     response = process_command_array(command_array, quiet=True)
     result = False
     for line in response:

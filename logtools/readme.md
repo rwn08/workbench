@@ -99,11 +99,11 @@ Release Checklist
 * Within python shell you CAN run a module, but it's verbose:
 
     `>>> import runpy`  
-    `>>> runpy.run_module("logtools.run_reports")`
+    `>>> runpy.run_module("run_reports")`
     
     Compare with:
     
-    `logtools.Reports.run()`
+    `Reports.run()`
     
     Where:
      

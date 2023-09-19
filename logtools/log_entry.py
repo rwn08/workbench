@@ -10,7 +10,7 @@ Represents a single entry in a log file (often a single line).
 import math
 from enum import IntEnum
 
-from logtools.string_utils import blank_numbers
+from string_utils import blank_numbers
 
 
 class EntrySource(IntEnum):

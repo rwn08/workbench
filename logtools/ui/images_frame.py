@@ -2,7 +2,7 @@ import os
 import tkinter as tk
 from tkinter import ttk
 
-from logtools.llama_device import process_command_async
+from llama_device import process_command_async
 from .path_widget import PathWidget
 
 

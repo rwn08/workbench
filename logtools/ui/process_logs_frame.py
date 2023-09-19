@@ -7,10 +7,10 @@ from tkinter import ttk, messagebox, filedialog
 
 from .object_listbox import ObjectListBox
 from .path_widget import PathWidget
-import logtools.log_file as log_file
-import logtools.log_file_llama as log_llama
-import logtools.log_file_cherry as log_cherry
-from logtools import TimeRange
+import log_file as log_file
+import log_file_llama as log_llama
+import log_file_cherry as log_cherry
+from time_range import TimeRange
 
 
 class ProcessLogsFrame(ttk.Frame):
@@ -53,12 +53,6 @@ class ProcessLogsFrame(ttk.Frame):
         masked,
     TO DO:
         events
-
-    TODO: Only update dates with button press
-    TODO: List of buttons that enable/disable with single file selection
-    WIP - oddly buttons are enabling/disabling, but without color changes (which is useless)
-    I suspect this is tkinter "style" related.
-
     """
 
     def update_output(self, text):
@@ -121,7 +115,7 @@ class ProcessLogsFrame(ttk.Frame):
 
     def click_filter_modules(self):
         """
-        TODO: Test
+        TODO: Requires selected log - add to list
         """
         module_name = self.module_entry.get()
 
@@ -177,6 +171,20 @@ class ProcessLogsFrame(ttk.Frame):
         else:
             tk.messagebox.showwarning("Nothing to do", "No log selected.")
 
+    def click_copy_times(self):
+        """
+        Copy the time range from the selected log to the time range entry fields
+        """
+        log = self.get_single_selected_log()
+
+        if log:
+            self.earliest_entry.delete(0, tk.END)
+            self.earliest_entry.insert(0, str(log.earliest_time))
+            self.latest_entry.delete(0, tk.END)
+            self.latest_entry.insert(0, str(log.latest_time))
+        else:
+            tk.messagebox.showwarning("Nothing to do", "No log selected.")
+
     def get_single_selected_log(self):
         """Interface to the frm list of logs"""
         return self.frm_logs_list.get_single_selected_log()
@@ -214,7 +222,7 @@ class ProcessLogsFrame(ttk.Frame):
         self.text_modules = tkinter.Text(self, height=20)
         self.text_modules.grid(column=4, row=5, rowspan=4)
 
-        # frm
+        # frm TIMES
 
         self.frame_time = ttk.LabelFrame(self, text="Times", borderwidth=1, relief="solid", padding=10)
         self.frame_time.grid(column=0, row=6)
@@ -226,10 +234,13 @@ class ProcessLogsFrame(ttk.Frame):
         ttk.Label(frm_time, text="Latest").grid(column=0, row=1, sticky=tk.W)
         self.latest_entry = ttk.Entry(frm_time, width=25)
         self.latest_entry.grid(column=1, row=1)
-        button_mask = ttk.Button(frm_time, text="Mask", command=self.click_time_mask)
-        button_mask.grid(column=0, row=2)
         button_unmask = ttk.Button(frm_time, text="Unmask all", command=self.click_unmask)
-        button_unmask.grid(column=1, row=2)
+        button_unmask.grid(column=0, row=2)
+        button_mask = ttk.Button(frm_time, text="Mask", command=self.click_time_mask)
+        button_mask.grid(column=1, row=2)
+
+        button_copy = ttk.Button(frm_time, text="Copy from selected", command=self.click_copy_times)
+        button_copy.grid(column=0, row=3)
 
         # frm
 
@@ -277,10 +288,11 @@ class ProcessLogsFrame(ttk.Frame):
             self.set_buttons_enable(self.single_select_buttons, single_state)
             self.set_buttons_enable(self.multi_select_buttons, multi_state)
 
-            # sel = self.get_single_selected_log()
-            # if sel is not None:
-            # HACK - add back in
-            # self.show_summary(sel)
+            sel = self.get_single_selected_log()
+            if sel is not None:
+                # Tell the parent/container about the selection
+                parent: ProcessLogsFrame = self.master
+                parent.show_summary(sel)
 
         def get_single_selected_log(self):
             """
@@ -354,7 +366,8 @@ class ProcessLogsFrame(ttk.Frame):
             super().__init__(parent, text="Logs", borderwidth=1, relief="solid", padding=10)
 
             self.list_logs = ObjectListBox(self, width=60, selectmode='multiple')
-            self.list_logs.pack(side=tk.LEFT, fill=tk.Y)
+            # Pad tuple=(left, right)
+            self.list_logs.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10))
 
             remove_log = ttk.Button(self, text="Remove", command=self.click_remove_selected)
             remove_log.pack(side=tk.TOP, fill=tk.X)
@@ -371,11 +384,14 @@ class ProcessLogsFrame(ttk.Frame):
             export_as_html_logs = ttk.Button(self, text="Export as HTML", command=self.click_export_log_html,
                                              style=button_style)
             export_as_html_logs.pack(side=tk.TOP)
+            export_as_txt_logs = ttk.Button(self, text="Export as TXT", command=self.click_export_log_txt,
+                                            style=button_style)
+            export_as_txt_logs.pack(side=tk.TOP)
 
             self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
-            self.text_path = text_path  # HACK: this is a delegate for a PathWidget that gives us a path
+            self.text_path = text_path  # Review: This is a delegate for a PathWidget that gives us a path
 
-            self.single_select_buttons = [export_as_html_logs]
+            self.single_select_buttons = [export_as_html_logs, export_as_txt_logs]
             self.multi_select_buttons = [bt_merge_logs]
 
             self.selection_changed(None)
@@ -388,12 +404,6 @@ class ProcessLogsFrame(ttk.Frame):
 
         log.update_time_span()
         log.summary(deep=False)
-
-        # FIXME: Move me????
-        self.earliest_entry.delete(0, tk.END)
-        self.earliest_entry.insert(0, str(log.earliest_time))
-        self.latest_entry.delete(0, tk.END)
-        self.latest_entry.insert(0, str(log.latest_time))
 
         summary = log.summary(deep=False) + "\n"
 

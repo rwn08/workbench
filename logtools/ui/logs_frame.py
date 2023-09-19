@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .path_widget import PathWidget
-from logtools.file_utils import delete_folder_contents
+from file_utils import delete_folder_contents
 
 
 class LogsFrame(ttk.Frame):

@@ -8,9 +8,9 @@
 Sky Q Middleware log file
 """
 
-from logtools import LogFile, LogType, os
-from logtools.log_entry_mw import LogEntryMw
-
+from log_file import LogFile, LogType
+from log_entry_mw import LogEntryMw
+import os
 
 class LogFileMw(LogFile):
     """

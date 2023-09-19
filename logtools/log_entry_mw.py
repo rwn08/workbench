@@ -1,6 +1,7 @@
 import datetime
 
-from logtools import LogEntry, EntrySource, EntryType, skip_whitespace
+from log_entry import LogEntry, EntrySource, EntryType
+from string_utils import skip_whitespace
 
 
 class LogEntryMw(LogEntry):

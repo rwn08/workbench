@@ -48,7 +48,7 @@
 		MINI_GUIDE_DISMISS_ACTION_ID
 		
 01002	Mini Guide Channel Browse
-		Generated when the user browses to a channel within the Mini Guide on the Gateway set top box	PA feature – Gateway STB Mini Guide
+		Generated when the user browses to a channel within the Mini Guide on the Gateway set top box	PA – Gateway STB Mini Guide
 		MINI_GUIDE_CHANNEL_TUNE_ACTION_ID
 		
 01003	Mini Guide Channel Browse

@@ -1,7 +1,7 @@
 """
 
 """
-from logtools import EntryType, EntrySource
+from log_entry import EntryType, EntrySource
 import html
 
 
@@ -55,6 +55,32 @@ class LogFileExportHtml:
     p.green     {color: green;}
     p.blue     {color: blue;}
     p.grey     {color: grey;}
+    
+    .index {
+        
+    }
+
+    li a {
+      display:block;
+      color: #b36a2e;
+    }
+
+    ul {
+      list-style-type: none;
+      margin: 0;
+      padding: 10px;
+      width: 25%;
+      background-color: rgb(35, 35, 35);
+      height: 100%; /* Full height */
+      top: 0;
+      right: 0;
+      position:fixed; /* Make it stick, even on scroll */
+      white-space: nowrap;
+      overflow: scroll; /* Enable scrolling if the sidenav has too much content */
+    }
+
+    
+    
     </style>
     </head>
     <body>
@@ -86,6 +112,9 @@ class LogFileExportHtml:
         result = [self.html_doc_head()]
 
         last_time = None
+        link = 1
+        # HACK test data
+        links = []
 
         for item in log_file.items:
 
@@ -145,11 +174,22 @@ class LogFileExportHtml:
             if item.highlight > 0:
                 item_class += " hi1"
 
+            item_link = ''
+            # HACK: ID
+            item_id = None
+            if item.entry_type == EntryType.error:
+                item_id = 'e' + str(link)
+                link += 1
+                links.append([item.raw[:50], item_id])
+
             # Expand the text string
             if len(item_class) > 0:
                 item_class = ' class="' + item_class + '"'
 
-            result.append("<p" + item_class + ">")
+            if item_id:
+                item_link = ' id="' + item_id + '"'
+
+            result.append("<p" + item_class + item_link + ">")
             result.append(html.escape(item.as_mw()))
 
             file = item.items.get("M")
@@ -177,10 +217,8 @@ class LogFileExportHtml:
 
         output = ''.join(result)
 
-        # HACK test data
-        links = ["abc", "def"]
 
-        output = output.replace("<!--HEAD-TOP-->", self.add_links(links))
+        output = output.replace("<!--BODY-TOP-->", self.add_links(links))
 
         return output
 
@@ -195,11 +233,12 @@ class LogFileExportHtml:
 
     def add_links(self, links):
         result = """
-        <div>
+    <div class="index">
+       <ul>
         """
 
         for link in links:
-            result += '<a href="' + link + '"></a>'
+            result += '<li><a href="#' + link[1] + '">' + link[0] + '</a></li>'
 
-        result += "</div>"
+        result += "</ul></div>"
         return result

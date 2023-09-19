@@ -11,7 +11,7 @@ import os
 import shutil
 import sys
 
-from logtools.string_utils import count_space_units
+from string_utils import count_space_units
 
 
 def open_header(header_name):

@@ -1,5 +1,5 @@
 from unittest import TestCase
-from logtools.string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited
+from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited
 
 
 class Test(TestCase):

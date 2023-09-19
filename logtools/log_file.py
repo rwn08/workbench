@@ -16,9 +16,9 @@ import traceback
 from enum import Enum
 from pprint import pprint
 
-from logtools import create_file_path_list
-from logtools.log_entry import LogEntry, EntrySource, EntryType
-from logtools.time_range import TimeRange
+from file_utils import create_file_path_list
+from log_entry import LogEntry, EntrySource, EntryType
+from time_range import TimeRange
 
 
 class LogType(Enum):
@@ -631,8 +631,8 @@ class LogFile:
         """
         Test a folder to see which types of logs it contains, then merge to appropriate log.
         """
-        from logtools import LogFileLlama
-        from logtools import LogFileCherry
+        from log_file_llama import LogFileLlama
+        from log_file_cherry import LogFileCherry
 
         log_classes = []
         log_classes.append(LogFileLlama)
@@ -771,7 +771,7 @@ class LogFile:
         if not interval:
             interval = datetime.timedelta(seconds=1)
 
-        from logtools.log_file_export_html import LogFileExportHtml
+        from log_file_export_html import LogFileExportHtml
         exporter = LogFileExportHtml()
 
         exporter.export_as_html(self, path, interval)
