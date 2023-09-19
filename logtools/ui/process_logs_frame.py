@@ -21,20 +21,6 @@ class ProcessLogsFrame(ttk.Frame):
     The mechanism for importing a single log is there - we just need UI that allows selecting a
     single log rather than a folder.
 
-    FEATURE: Smart import of sub-folders.
-    The LogFile import code can identify what type of log a folder contains.
-    But what would be good is if you've pulled a bunch of Cherry/Llama logs into a
-    group of sub-folders, have a variation of the current import which traverses sub-folders
-    and imports each (as it finds matches). Consider the following folders:
-    /my_investigation/
-        abcdef123000_llama_9am/
-            logs/               <- Import this as a Llama log
-        abcdef123000_llama_11am/
-            logs/               <- Import this as a Llama log
-        abcdef123001_cherry_10am/
-            logs/               <- Import this as a Cherry log
-
-
     # Feature: Operations on list of imported logs; highlight, filter
     # FEATURE: Create marks (x key), fatal, signal 9...
     These features are quite close.
@@ -42,7 +28,7 @@ class ProcessLogsFrame(ttk.Frame):
     this to add some colours (probably needs review).
     We could use this (or a similar mechanism) to:
     1. Lay down a set of markers in the logs (App starts/ends, Hame keys, 4444, Avahi restarts etc)
-    2. User defined - you preferences for 'greps' - ideally imported from file, with the option to select from a list.
+    2. User defined - your preferences for 'greps' - ideally imported from file, with the option to select from a list.
 
     # FEATURE: Log summary panel - when selected in the process logs tab, see some basic info
     about the selected log (WIP):
@@ -53,6 +39,10 @@ class ProcessLogsFrame(ttk.Frame):
         masked,
     TO DO:
         events
+
+    TODO: Filter button to grey out if no log selected
+    TODO: Show line counts for modules (select from list box)
+    TODO: Import a set of greps
     """
 
     def update_output(self, text):
@@ -87,7 +77,18 @@ class ProcessLogsFrame(ttk.Frame):
         llama_logs = log_file.LogFile.combine_logs(folder_path=self.text_path.get_folder(),
                                                    log_class=log_llama.LogFileLlama)
         self.add_log(llama_logs)
-        self.show_summary(llama_logs)
+        self.select_last()
+
+    def select_last(self):
+        """
+        Auto-select the last item from the list of logs - and show summary
+        """
+        lb: ObjectListBox = self.list_logs
+        lb.selection_clear(0, tk.END)
+        lb.selection_set(tk.END)
+        log = self.get_single_selected_log()
+        if log:
+            self.show_summary(log)
 
     def click_cherry_import(self):
         """
@@ -98,8 +99,42 @@ class ProcessLogsFrame(ttk.Frame):
         cherry_logs = log_file.LogFile.combine_logs(folder_path=self.text_path.get_folder(),
                                                     log_class=log_cherry.LogFileCherry)
         self.add_log(cherry_logs)
-        # TODO: How about auto-select new item in list?
-        self.show_summary(cherry_logs)
+        self.select_last()
+
+    def smart_import_folder(self, folder_path):
+        """
+        Smart import from a single folder (traverse children on failure)
+        """
+        print("Smart test: ===> " + folder_path)
+
+        logs = log_file.LogFile.smart_combine(folder_path)
+        if logs:
+            self.add_log(logs)
+        else:
+            dirlist = [item for item in os.listdir(folder_path) if os.path.isdir(os.path.join(folder_path, item))]
+            for directory in dirlist:
+                child_path = os.path.join(folder_path, directory)
+                self.smart_import_folder(child_path)
+
+    def click_smart_import(self):
+        """
+        Traverse folders under the PATH and identify folder log types and import accordingly
+
+        Consider the following folders:
+        /my_investigation/
+            abcdef123000_llama_9am/
+                logs/               <- Import this as a Llama log
+            abcdef123000_llama_11am/
+                logs/               <- Import this as a Llama log
+            abcdef123001_cherry_10am/
+                logs/               <- Import this as a Cherry log
+        """
+        print("click_smart_import")
+
+        folder_path = self.text_path.get_folder()
+        self.smart_import_folder(folder_path)
+
+        self.select_last()
 
     def click_view_in_browser(self):
         """
@@ -115,7 +150,7 @@ class ProcessLogsFrame(ttk.Frame):
 
     def click_filter_modules(self):
         """
-        TODO: Requires selected log - add to list
+        TODO: Requires selected log - add to button grey-out list
         """
         module_name = self.module_entry.get()
 
@@ -192,25 +227,31 @@ class ProcessLogsFrame(ttk.Frame):
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.list_logs = None
-        # self.llama_logs = None
-        # self.cherry_logs = None
-        # self.master: log_file.LogFile | None = None
         self.llama = llama
         self.settings = settings
 
         logs_path = settings.get(settings.PROCESS_LOGS_PATH, default="")
 
-        self.text_path = PathWidget(self, "Logs path", path=logs_path)
+        # Path
+        self.frm_import = ttk.LabelFrame(self, text="Import", padding=10)
+        self.text_path = PathWidget(self.frm_import, "Logs path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
-        self.text_path.grid(column=0, row=0, columnspan=8)
+        self.text_path.pack(side=tk.TOP)
+
+        glass_import_logs = ttk.Button(self.frm_import, text="Import as Glass", command=self.click_glass_import)
+        glass_import_logs.pack(side=tk.LEFT)
+        cherry_import_logs = ttk.Button(self.frm_import, text="Import as Live", command=self.click_cherry_import)
+        cherry_import_logs.pack(side=tk.LEFT)
+
+        cherry_import_logs = ttk.Button(self.frm_import, text="Smart Import", command=self.click_smart_import)
+        cherry_import_logs.pack(side=tk.LEFT)
+
+        self.frm_import.grid(column=0, row=0, columnspan=8)
+        # ----
+
 
         self.text_output = tkinter.Text(self, height=20)
         self.text_output.grid(column=4, row=1, rowspan=4)
-
-        glass_import_logs = ttk.Button(self, text="Import Glass", command=self.click_glass_import)
-        glass_import_logs.grid(column=1, row=2)
-        cherry_import_logs = ttk.Button(self, text="Import Live", command=self.click_cherry_import)
-        cherry_import_logs.grid(column=2, row=2)
 
         glass_view_merged_logs = ttk.Button(self, text="View merged ℹ︎ℹ️", command=self.click_view_in_browser)
         glass_view_merged_logs.grid(column=3, row=2)
@@ -246,6 +287,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         self.frm_logs_list = self.LogsListFrame(self, settings=settings, text_path=self.text_path)
         self.frm_logs_list.grid(column=0, row=3, columnspan=4)
+        self.list_logs = self.frm_logs_list.list_logs
 
         summary_frame = ttk.LabelFrame(self, text="Summary")
         summary_frame.grid(column=5, row=10)
@@ -381,10 +423,10 @@ class ProcessLogsFrame(ttk.Frame):
                                        style=button_style)
             bt_merge_logs.pack(side=tk.TOP)
 
-            export_as_html_logs = ttk.Button(self, text="Export as HTML", command=self.click_export_log_html,
+            export_as_html_logs = ttk.Button(self, text="Export as HTML...", command=self.click_export_log_html,
                                              style=button_style)
             export_as_html_logs.pack(side=tk.TOP)
-            export_as_txt_logs = ttk.Button(self, text="Export as TXT", command=self.click_export_log_txt,
+            export_as_txt_logs = ttk.Button(self, text="Export as TXT...", command=self.click_export_log_txt,
                                             style=button_style)
             export_as_txt_logs.pack(side=tk.TOP)
 

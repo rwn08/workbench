@@ -5,7 +5,7 @@
 #  Richard Wakelin
 
 """
-Sky Cherry Middleware log file
+Sky Cherry log file
 """
 import datetime
 import json

@@ -630,6 +630,8 @@ class LogFile:
     def smart_combine(folder_path="."):
         """
         Test a folder to see which types of logs it contains, then merge to appropriate log.
+
+        If the type of logs the folder has cannot be determined returns None
         """
         from log_file_llama import LogFileLlama
         from log_file_cherry import LogFileCherry
@@ -653,11 +655,11 @@ class LogFile:
                 # paths = [os.path.join(folder_path, name) for name in files]
 
                 combined_log = LogFile.combine_logs(files_list=paths, log_class=cls)
-                # TODO: Remove me - post check, items should remain ordered
-                print("Post check...")
-                combined_log.check_items_ordered()
-                break
 
+                # Remove me - post check, items should remain ordered
+                # print("Post check...")
+                # combined_log.check_items_ordered()
+                break
 
         return combined_log
 

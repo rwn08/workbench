@@ -5,7 +5,7 @@
 #  Richard Wakelin
 
 """
-Sky Llama Middleware log file
+Sky Llama log file
 """
 import datetime
 import json

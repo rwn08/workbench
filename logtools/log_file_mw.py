@@ -12,6 +12,7 @@ from log_file import LogFile, LogType
 from log_entry_mw import LogEntryMw
 import os
 
+
 class LogFileMw(LogFile):
     """
     Middleware log file

@@ -113,7 +113,6 @@ class LogFileExportHtml:
 
         last_time = None
         link = 1
-        # HACK test data
         links = []
 
         for item in log_file.items:
@@ -174,22 +173,22 @@ class LogFileExportHtml:
             if item.highlight > 0:
                 item_class += " hi1"
 
-            item_link = ''
-            # HACK: ID
-            item_id = None
+            item_id = ''        # The id declaration (default to empty) 'id="xyz"'
+            item_id_val = None  # The id value "xyz"
             if item.entry_type == EntryType.error:
-                item_id = 'e' + str(link)
+                item_id_val = 'e' + str(link)
                 link += 1
-                links.append([item.raw[:50], item_id])
+                # TODO: The link is the first part of the log line, then the 'id' for the href
+                links.append([item.raw[:50], item_id_val])
 
             # Expand the text string
             if len(item_class) > 0:
                 item_class = ' class="' + item_class + '"'
 
-            if item_id:
-                item_link = ' id="' + item_id + '"'
+            if item_id_val:
+                item_id = ' id="' + item_id_val + '"'
 
-            result.append("<p" + item_class + item_link + ">")
+            result.append("<p" + item_class + item_id + ">")
             result.append(html.escape(item.as_mw()))
 
             file = item.items.get("M")
