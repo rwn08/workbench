@@ -34,6 +34,9 @@ class GlassUiSettings(SimpleSettings):
         style.configure("Warning.TButton", foreground="#900")
         style.configure("Toggle.TButton", foreground="#ddd")
 
+        style.configure("TLabelframe", background="red", foreground="blue", bordercolor="green")
+        style.configure("TFrame", background="red", foreground="blue", bordercolor="green")
+
         # ttk styles are pretty poorly documented, some good supplementary documentation here:
         # https://ultrapythonic.com/ttk-and-ttk-style/
         # Note: active is hover state - NOT just 'normal' which isn't a state.

@@ -261,7 +261,10 @@ class LogFile:
         return i_mid
 
     def _sort_items(self):
-        copy_items = self.items.copy()
+        """
+        Sorts the items by rebuilding the list - only references to items are used.
+        """
+        copy_items = self.items.copy()  # This is a shallow copy
         self.items = []
         idx = 0
         for item in copy_items:
@@ -269,6 +272,10 @@ class LogFile:
             self.items.insert(idx, item)
 
     def check_items_ordered(self, re_sort=True):
+        """
+        Returns True if items were found to be sorted.
+        Optionally (on by default) re-sorts in place.
+        """
         result = True   # Assume good/sorted
         current: datetime.datetime | None = None
         i = 0
@@ -300,11 +307,10 @@ class LogFile:
             return base
         return None
 
-    def merge(self, log):
+    def merge_DEPRECATE(self, log):
         """
-        FIXME: Review/rename - this creates a new log AND merges
+        DEPRECATED - this is the original (working) version which ALWAYS creates a new log - re-write to do a true merge
         - it's creating a new merged log, not 'merging' into this log. Confusing and MAY be too much.
-        Merges - requires chronologically sorted logs (i.e. no sorting within each log)
         """
         if __name__ == "__main__":
             print("Merging...")
@@ -340,7 +346,6 @@ class LogFile:
         # Now add in the "merge" items
         insert_index = 0
 
-
         for item in merge.items:
             insert_index = result.find_insert_index(item.datetime, insert_index)
             result.items.insert(insert_index, item)
@@ -355,6 +360,59 @@ class LogFile:
         # print("Merge results: " + str(len(result.items)))
 
         return result
+
+    def create_new_merged(self, log):
+        """
+        This is close to the original version which ALWAYS creates a new log.
+        Creating a new log is typically overkill, but we'll provide this 'in case' we need a compatible method.
+        """
+        if __name__ == "__main__":
+            print("Merging...")
+
+        # Dummy name
+        name = self.common_folder_name(log)
+        if name is None:
+            name = "Merge"
+
+        # print("New: " + name)
+        # Create a log of an appropriate type if they match
+        if type(self) == type(log):
+            result = type(self)(name)
+        else:
+            result = LogFile(name)
+
+        # Consistency check - sadly we get logs with entries out of order...
+        self.check_items_ordered()
+        log.check_items_ordered()
+
+        result.merge(self)
+        return result.merge(log)
+
+    def merge(self, log):
+        """
+        Merges a log into this log - requires chronologically sorted logs (i.e. no sorting is performed within each log)
+        This DOES NOT sort this log prior to starting (optimization).
+        This DOES NOT change the class of this log - you may wish to create a generic LogFile and merge into that.
+        """
+
+        # TEST CODE: Consistency check - sadly we get logs with entries out of order...
+        # if not self.check_items_ordered(re_sort=False):
+        #     print("UNSORTED log!!!")
+        # log.check_items_ordered()
+
+        insert_index = 0
+
+        for item in log.items:
+            insert_index = self.find_insert_index(item.datetime, insert_index)
+            # TODO: This is a reference - NOT a copy, it should probably be a copy.
+            self.items.insert(insert_index, item)
+
+        for poor in log.poor_formatted_items:
+            self.poor_formatted_items.append(poor)
+
+        self.update_time_span()
+
+        return self
 
     def dump(self):
         """
@@ -730,16 +788,10 @@ class LogFile:
         LogFile.pre_process_gz(folder_path)
 
         if files_list is None:
-            files_list = create_file_path_list(folder_path,
-                                               exclusion_list=LogFile.exclude_files())
+            files_list = create_file_path_list(folder_path, exclusion_list=LogFile.exclude_files())
 
         pprint(f"Files: {files_list}")
 
-        # TODO: Dummy (generic) filename
-        name = os.path.dirname(folder_path)
-        if name is None:
-            name = "dummy"
-        master = LogFile(name)
         master = None
 
         for file in files_list:
@@ -749,20 +801,9 @@ class LogFile:
             else:
                 master = master.merge(log)
 
-        # FIXME: TEST CODE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
-        # mods = master.evaluate_values("module")
-        # print(f"Modules: {len(mods)}")
-        # print(json.dumps(mods, sort_keys=False, indent=4))
-        #
-        # master.highlight_items_key_value("module", 'CommandAndControlServer')
-
-        master.update_time_span()
-        master.summary(deep=False)
-        interval = datetime.timedelta(seconds=1)
-        master.export_as_html("log_combined.html", interval)
-        master.export_as_mw("log_combined.log")
-        # END ========================
+        if master:
+            master.update_time_span()
+            master.summary(deep=False)
 
         return master
 

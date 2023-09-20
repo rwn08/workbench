@@ -17,10 +17,6 @@ class ProcessLogsFrame(ttk.Frame):
     """
     Page for processing logs.
 
-    Feature: Import a single log file (rather than whole folder)
-    The mechanism for importing a single log is there - we just need UI that allows selecting a
-    single log rather than a folder.
-
     # Feature: Operations on list of imported logs; highlight, filter
     # FEATURE: Create marks (x key), fatal, signal 9...
     These features are quite close.
@@ -40,7 +36,7 @@ class ProcessLogsFrame(ttk.Frame):
     TO DO:
         events
 
-    TODO: Filter button to grey out if no log selected
+    FIXME: Layout is really nasty
     TODO: Show line counts for modules (select from list box)
     TODO: Import a set of greps
     """
@@ -101,6 +97,28 @@ class ProcessLogsFrame(ttk.Frame):
         self.add_log(cherry_logs)
         self.select_last()
 
+    def click_glass_file_import(self):
+        """
+        Live import selected file
+        """
+        print("click_llama_file_import")
+        file_path = tk.filedialog.askopenfilename()
+        if file_path:
+            log = log_llama.LogFileLlama(file_path)
+            self.add_log(log)
+            self.select_last()
+
+    def click_cherry_file_import(self):
+        """
+        Live import selected file
+        """
+        print("click_cherry_file_import")
+        file_path = tk.filedialog.askopenfilename()
+        if file_path:
+            log = log_cherry.LogFileCherry(file_path)
+            self.add_log(log)
+            self.select_last()
+
     def smart_import_folder(self, folder_path):
         """
         Smart import from a single folder (traverse children on failure)
@@ -150,7 +168,7 @@ class ProcessLogsFrame(ttk.Frame):
 
     def click_filter_modules(self):
         """
-        TODO: Requires selected log - add to button grey-out list
+        HACK: TEST CODE - dumps lines from the selected module
         """
         module_name = self.module_entry.get()
 
@@ -229,44 +247,62 @@ class ProcessLogsFrame(ttk.Frame):
         self.list_logs = None
         self.llama = llama
         self.settings = settings
+        button_style = settings.STYLE_TOGGLE_BUTTON
 
         logs_path = settings.get(settings.PROCESS_LOGS_PATH, default="")
 
+        # IMPORTS --------
+        self.frm_imports = ttk.LabelFrame(self, text="Import")
+
+        # Single
+        self.frm_file_import = ttk.LabelFrame(self.frm_imports, text="Import Single File", padding=10, style="TLabelframe")
+        glass_file_import_logs = ttk.Button(self.frm_file_import, text="Import Glass File...", command=self.click_glass_file_import)
+        glass_file_import_logs.pack(side=tk.LEFT)
+        cherry_file_import_logs = ttk.Button(self.frm_file_import, text="Import Live File...", command=self.click_cherry_file_import)
+        cherry_file_import_logs.pack(side=tk.LEFT)
+        self.frm_file_import.grid(column=1, row=0, padx=10)
+
         # Path
-        self.frm_import = ttk.LabelFrame(self, text="Import", padding=10)
-        self.text_path = PathWidget(self.frm_import, "Logs path", path=logs_path)
+        self.frm_import_folder = ttk.LabelFrame(self.frm_imports, text="Import Folder", padding=10)
+        self.text_path = PathWidget(self.frm_import_folder, "Logs path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
         self.text_path.pack(side=tk.TOP)
 
-        glass_import_logs = ttk.Button(self.frm_import, text="Import as Glass", command=self.click_glass_import)
+        glass_import_logs = ttk.Button(self.frm_import_folder, text="Import as Glass", command=self.click_glass_import)
         glass_import_logs.pack(side=tk.LEFT)
-        cherry_import_logs = ttk.Button(self.frm_import, text="Import as Live", command=self.click_cherry_import)
+        cherry_import_logs = ttk.Button(self.frm_import_folder, text="Import as Live", command=self.click_cherry_import)
         cherry_import_logs.pack(side=tk.LEFT)
 
-        cherry_import_logs = ttk.Button(self.frm_import, text="Smart Import", command=self.click_smart_import)
-        cherry_import_logs.pack(side=tk.LEFT)
+        smart_import_logs = ttk.Button(self.frm_import_folder, text="Smart Import", command=self.click_smart_import)
+        smart_import_logs.pack(side=tk.RIGHT)
 
-        self.frm_import.grid(column=0, row=0, columnspan=8)
-        # ----
+        self.frm_file_import.pack(side=tk.TOP)
+        self.frm_import_folder.pack(side=tk.TOP)
 
+        self.frm_logs_list = self.LogsListFrame(self.frm_imports, settings=settings, text_path=self.text_path, summary_delegate=self)
+        self.frm_logs_list.pack(side=tk.TOP)
 
-        self.text_output = tkinter.Text(self, height=20)
-        self.text_output.grid(column=4, row=1, rowspan=4)
+        self.frm_imports.grid(column=0, row=0)
+        # ---------------
 
-        glass_view_merged_logs = ttk.Button(self, text="View merged ℹ︎ℹ️", command=self.click_view_in_browser)
-        glass_view_merged_logs.grid(column=3, row=2)
+        self.frm_output = ttk.LabelFrame(self, text="Output")
+        self.frm_output.grid(column=2, row=0)
+        self.text_output = tkinter.Text(self.frm_output, height=20)
+        self.text_output.pack()
 
-        self.module_entry = ttk.Entry(self)
-        self.module_entry.grid(column=1, row=4)
-        filter_module = ttk.Button(self, text="Filter", command=self.click_filter_modules)
-        filter_module.grid(column=2, row=4)
-        self.text_modules = tkinter.Text(self, height=20)
-        self.text_modules.grid(column=4, row=5, rowspan=4)
+        glass_view_merged_logs = ttk.Button(self.frm_output, text="View merged ℹ︎ℹ️", command=self.click_view_in_browser)
+        glass_view_merged_logs.pack()
 
-        # frm TIMES
+        self.module_entry = ttk.Entry(self.frm_output)
+        self.module_entry.pack()
+        self.filter_module = ttk.Button(self.frm_output, text="Filter", command=self.click_filter_modules, style=button_style)
+        self.filter_module.pack()
+        self.text_modules = tkinter.Text(self.frm_output, height=20)
+        self.text_modules.pack()
 
-        self.frame_time = ttk.LabelFrame(self, text="Times", borderwidth=1, relief="solid", padding=10)
-        self.frame_time.grid(column=0, row=6)
+        # frm TIMES -------------
+        self.frame_time = ttk.LabelFrame(self.frm_imports, text="Times", borderwidth=1, relief="solid", padding=10)
+        self.frame_time.pack(side=tk.TOP)
         frm_time = self.frame_time
 
         ttk.Label(frm_time, text="Earliest").grid(column=0, row=0, sticky=tk.W)
@@ -282,15 +318,15 @@ class ProcessLogsFrame(ttk.Frame):
 
         button_copy = ttk.Button(frm_time, text="Copy from selected", command=self.click_copy_times)
         button_copy.grid(column=0, row=3)
+        # -----------
 
-        # frm
 
-        self.frm_logs_list = self.LogsListFrame(self, settings=settings, text_path=self.text_path)
-        self.frm_logs_list.grid(column=0, row=3, columnspan=4)
+        # HACK: Create an alias and add the button from this container into child
         self.list_logs = self.frm_logs_list.list_logs
+        self.frm_logs_list.single_select_buttons.append(self.filter_module)
 
         summary_frame = ttk.LabelFrame(self, text="Summary")
-        summary_frame.grid(column=5, row=10)
+        summary_frame.grid(column=4, row=10)
 
     class LogsListFrame(ttk.LabelFrame):
         """
@@ -333,8 +369,7 @@ class ProcessLogsFrame(ttk.Frame):
             sel = self.get_single_selected_log()
             if sel is not None:
                 # Tell the parent/container about the selection
-                parent: ProcessLogsFrame = self.master
-                parent.show_summary(sel)
+                self.summary_delegate.show_summary(sel)
 
         def get_single_selected_log(self):
             """
@@ -350,9 +385,6 @@ class ProcessLogsFrame(ttk.Frame):
             """
             Export log as HTML
             """
-            print("click_export_log_html")
-
-            # FIXME: Better resolution of working folder
             path = self.text_path.get_folder()
             log = self.get_single_selected_log()
 
@@ -364,16 +396,12 @@ class ProcessLogsFrame(ttk.Frame):
                     return
 
                 interval = timedelta(seconds=1)
-
                 log.export_as_html(save_path, interval)
 
         def click_export_log_txt(self):
             """
             Export log as plain text
             """
-            print("click_export_log_txt")
-
-            # FIXME: Better resolution of working folder
             path = self.text_path.get_folder()
             log = self.get_single_selected_log()
 
@@ -394,17 +422,17 @@ class ProcessLogsFrame(ttk.Frame):
                 tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform a merge.")
                 return
 
-            # HACK: file name??!
-            log: log_file.LogFile = log_file.LogFile("Merged - TODO: Review")
+            log: log_file.LogFile = log_file.LogFile("Merged")
 
             for l in selected_logs:
+                l.check_items_ordered()
                 log = log.merge(l)
 
             self.add_log(log)
-            #  FIXME: Restore
-            # self.show_summary(log)
+            # Call the show_summary in the delegate.
+            self.summary_delegate.show_summary(log)
 
-        def __init__(self, parent, settings, text_path):
+        def __init__(self, parent, settings, text_path, summary_delegate):
             super().__init__(parent, text="Logs", borderwidth=1, relief="solid", padding=10)
 
             self.list_logs = ObjectListBox(self, width=60, selectmode='multiple')
@@ -431,7 +459,9 @@ class ProcessLogsFrame(ttk.Frame):
             export_as_txt_logs.pack(side=tk.TOP)
 
             self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
+
             self.text_path = text_path  # Review: This is a delegate for a PathWidget that gives us a path
+            self.summary_delegate = summary_delegate
 
             self.single_select_buttons = [export_as_html_logs, export_as_txt_logs]
             self.multi_select_buttons = [bt_merge_logs]
