@@ -15,11 +15,6 @@ from ui.process_logs_frame import ProcessLogsFrame
 
 class GlassUI:
     """
-    FEATURE: Tab: Screen capture?
-    You can capture screen by jumping to the "Screen Gateway" (under Go menu item), but
-    it's a visual feature that would demo well (and prob not hard to implement). Could
-    add this to it's own "tab" in the main ui.
-
     FEATURE: Tab: WebSocket monitor
     Import the existing (David's) WS code to monitor a WS in a similar way to the
     main commands on the "device" tab. This would require a variation of the "process_command_async"
