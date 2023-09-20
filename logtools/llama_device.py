@@ -2,6 +2,9 @@ import os
 import subprocess
 import webbrowser
 
+import requests
+
+import file_utils
 from glass_commands import Command, get_default_commands
 
 
@@ -244,6 +247,24 @@ class LlamaDevice:
 
     def set_video_debug_tiles_off(self):
         return self.post_ssh_command("appsservicectl set-test-preference compositordebugmode false")
+
+    def capture_screenshot(self, folder_path=".", file_name=None, timeout_callback=None):
+        """
+        Pulls a screenshot from the Llama
+        """
+        # screenshot_$date.png http://$LLAMA_IP:5800/screenshot.png
+        url = "http://" + self.ip + ":5800/screenshot.png"
+        download_path = None
+        try:
+            download_path = file_utils.download_file(url, folder_path, file_name)
+        except requests.exceptions.Timeout as err:
+            print(err)
+            if not timeout_callback:
+                timeout_callback = self.callback_ssh_timeout
+            if timeout_callback:
+                timeout_callback()
+
+        return download_path
 
     def post_ssh_command(self, command):
         # Discussion here:

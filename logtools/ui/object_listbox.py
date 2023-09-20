@@ -150,3 +150,17 @@ class ObjectListBox(tk.Listbox):
         """
         super().delete(0, tk.END)
         self.object_store.clear()
+
+    # Return index of desired element to seek for
+    def index_of_text(self, text):
+        """
+        # Return index of desired text item to seek for
+        https://stackoverflow.com/questions/38459224/is-is-possible-to-search-a-listbox-and-return-an-index-location
+        """
+        index = -1
+        try:
+            index = self.get(0, "end").index(text)
+        except ValueError:
+            pass
+        return index
+

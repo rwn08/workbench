@@ -5,6 +5,8 @@ Functions for dealing with files
 """
 import fnmatch
 import os
+import requests
+import shutil
 
 
 def create_file_path_list(path, pattern="*", exclusion_list=None):
@@ -51,3 +53,22 @@ def delete_folder_contents(path):
             os.unlink(os.path.join(root, f))
         for d in dirs:
             shutil.rmtree(os.path.join(root, d))
+
+
+def download_file(url, folder_path=".", filename=None, timeout=5):
+    """
+    Download a file from URL.
+    if filename is NOT specified the filename of the source file is used.
+
+    Overwrites if file exists
+    throws : requests.exceptions.Timeout
+    REVIEW: consider moving to an HTTP utils module
+    """
+    if not filename:
+        filename = url.split('/')[-1]
+    file_path = os.path.join(folder_path, filename)
+    with requests.get(url, stream=True, timeout=timeout) as r:
+        with open(file_path, 'wb') as f:
+            shutil.copyfileobj(r.raw, f)
+
+    return file_path

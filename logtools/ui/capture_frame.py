@@ -1,0 +1,190 @@
+import datetime
+import os
+import tkinter as tk
+from tkinter import ttk
+from PIL import ImageTk, Image
+
+from .object_listbox import ObjectListBox
+from .path_widget import PathWidget
+
+
+class CaptureFrame(ttk.Frame):
+    """
+    The UI frame for screen grab
+    """
+
+    def on_capture_path_changed(self, path):
+        """
+        Handler for changes to capture screen path Entry field
+        """
+        self.on_path_changed(self.settings.SCREEN_CAPTURE_PATH, path, self.list_files)
+
+    def on_path_changed(self, setting_name, path, output_list):
+        """
+        Generic handler for UI Entry input changed for a path
+        """
+        print("Changed: " + path)
+        if len(path) == 0:
+            return
+
+        self.settings.set(setting_name, path)
+        self.refresh_capture_files_list(path, output_list)
+
+    def find_next_file_sequence_number(self, folder_path, name_prefix, ext):
+        num = format(self.sequence_number, "04")
+        full_name = name_prefix + num + ext
+        test_path = os.path.join(folder_path, full_name)
+        if os.path.exists(test_path):
+            self.sequence_number += 1
+            return self.find_next_file_sequence_number(folder_path, name_prefix, ext)
+        else:
+            return full_name
+
+
+    def generate_image_name(self, folder):
+        image_name = self.capture_prefix.get()
+
+        post = self.capture_postfix.get()
+
+        if post == 3:
+            return self.find_next_file_sequence_number(folder, image_name, ".png")
+        else:
+            if post == 2:
+                image_name += datetime.datetime.now().strftime("%Y%m%d_%H-%M-%S")
+            image_name += ".png"
+
+        return image_name
+
+    def click_capture_screen(self):
+        """
+        Capture the screenshot
+        """
+        path = self.image_capture_folder.get_folder().replace('\n', '')
+        image_name = self.generate_image_name(path)
+        print("Image name: " + path + " > " + image_name)
+
+        file_path = self.llama.capture_screenshot(path, image_name)
+        if file_path:
+            self.click_refresh_screen_captures(image_name)
+
+    def refresh_capture_files_list(self, path, output_list):
+        output_list.empty()
+        if os.path.exists(path):
+            files = os.listdir(path)
+            files.sort()
+            for file in files:
+                output_list.insert_object(tk.END, file)
+
+    def click_refresh_screen_captures(self, select_item=None):
+        path = self.image_capture_folder.get_folder()
+        output_list = self.list_files
+        self.refresh_capture_files_list(path, output_list)
+        if select_item:
+            i = output_list.index_of_text(select_item)
+            if i > -1:
+                output_list.select_clear(0, tk.END)
+                output_list.select_set(i, i)
+                self.selection_changed(None)
+
+    def image_size_to_fit(self, img: Image, w, h):
+        """
+        Shrink to fit maintaining aspect ratio
+        """
+        (iw, ih) = img.size
+
+        out_w = iw
+        out_h = ih
+
+        if iw > w or ih > h:
+            target_ratio = w/h
+            source_ratio = iw/ih
+            if target_ratio > source_ratio:
+                # fit width
+                delta = w/iw
+                out_w = w
+                out_h = int(ih * delta)
+            else:
+                delta = h/ih
+                out_w = int(w * delta)
+                out_h = h
+
+        return img.resize((out_w, out_h))
+
+    def selection_changed(self, event):
+        selection = self.list_files.get_selected()
+
+        if len(selection) == 1:
+            name = selection[0]
+            path = self.image_capture_folder.get_folder().replace('\n', '')
+
+            file_path = os.path.join(path, name)
+            try:
+                img = Image.open(file_path)
+                img = self.image_size_to_fit(img, 600, 300)
+                # img = img.resize((600, 300))
+                self.image = ImageTk.PhotoImage(img)
+                self.canvas.create_image(0, 0, anchor=tk.NW, image=self.image)
+            except BaseException as err:
+                print(err)
+
+    def __init__(self, parent, llama, settings):
+        super().__init__(parent, borderwidth=1, padding=10)
+        self.llama = llama
+        self.settings = settings
+        self.image = None
+
+        self.sequence_number = 0
+        capture_path = settings.get(settings.SCREEN_CAPTURE_PATH, default="")
+
+        pane = ttk.Panedwindow(self, orient=tk.VERTICAL)
+        pane.pack()
+
+        frm_left = ttk.Frame(pane)
+        frm_left.pack(side=tk.LEFT)
+
+        self.image_capture_folder = PathWidget(frm_left, text="Save capture path:", path=capture_path,
+                                               on_changed=self.on_capture_path_changed)
+        self.image_capture_folder.pack(side=tk.TOP, fill='x')
+
+        self.list_files = ObjectListBox(frm_left, width=70, height=20)
+        self.list_files.pack(side=tk.TOP)
+        self.list_files.bind('<<ListboxSelect>>', self.selection_changed)
+
+        button_captured_images = ttk.Button(frm_left, text="Refresh", command=self.click_refresh_screen_captures)
+        button_captured_images.pack(side=tk.TOP)
+
+
+        frm_autoname = ttk.LabelFrame(frm_left, text="Capture Filename", padding=10)
+        frm_autoname.pack(fill=tk.X)
+        lb_prefix = ttk.Label(frm_autoname, text="Prefix")
+        lb_prefix.pack(side=tk.LEFT, anchor=tk.NW)
+        self.capture_prefix = tk.StringVar(value="screenshot_")
+        self.name_prefix = ttk.Entry(frm_autoname, width=40, textvariable=self.capture_prefix)
+        self.name_prefix.pack(side=tk.LEFT, padx=10)
+        lb_postfix = ttk.LabelFrame(frm_autoname, text="Postfix", padding=10)
+        lb_postfix.pack(side=tk.TOP, fill=tk.X)
+        self.capture_postfix = tk.IntVar()
+        rd_none = ttk.Radiobutton(lb_postfix, text="None", variable=self.capture_postfix, value=1)
+        rd_date = ttk.Radiobutton(lb_postfix, text="Date Time YYYYMMDD_hh-mm-ss", variable=self.capture_postfix, value=2)
+        rd_seq = ttk.Radiobutton(lb_postfix, text="Sequence", variable=self.capture_postfix, value=3)
+        rd_none.pack(side=tk.TOP, fill=tk.X)
+        rd_date.pack(side=tk.TOP, fill=tk.X)
+        rd_seq.pack(side=tk.TOP, fill=tk.X)
+        self.capture_postfix.set(2)
+        button_capture_screen = ttk.Button(frm_left, text="Capture Screen", command=self.click_capture_screen, default="active")
+        button_capture_screen.pack(side=tk.RIGHT)
+
+        frm_right = ttk.Frame(pane)
+        frm_right.pack(side=tk.LEFT)
+        self.canvas = tk.Canvas(frm_right, width=600, height=300)
+        self.canvas.pack()
+
+        # Lazily update only when the tab is selected.
+        self.bind("<Visibility>", self.on_visibility)
+
+    def on_visibility(self, event):
+        print("Capture frame - Visible")
+        capture_path = self.settings.get(self.settings.SCREEN_CAPTURE_PATH, default="")
+
+        # Lazy population
+        self.on_capture_path_changed(capture_path)

@@ -6,6 +6,7 @@ from tkinter import ttk
 import glass_commands as glass
 import llama_device as ll
 from glassuisettings import GlassUiSettings
+from ui.capture_frame import CaptureFrame
 from ui.device_frame import DeviceFrame
 from ui.images_frame import ImagesFrame
 from ui.logs_frame import LogsFrame
@@ -199,16 +200,19 @@ class GlassUI:
         frm_logs = LogsFrame(tabControl, llama, settings)
         frm_process_logs = ProcessLogsFrame(tabControl, llama, settings)
         frm_images = ImagesFrame(tabControl, llama, settings)
+        frm_capture = CaptureFrame(tabControl, llama, settings)
 
         frm_device.pack(fill='both', expand=True)
         frm_logs.pack(fill='both', expand=True)
         frm_process_logs.pack(fill='both', expand=True)
         frm_images.pack(fill='both', expand=True)
+        frm_capture.pack(fill='both', expand=True)
 
         tabControl.add(frm_device, text='Device')
         tabControl.add(frm_logs, text='Manage Logs')
         tabControl.add(frm_process_logs, text='Process Logs (WIP)')
         tabControl.add(frm_images, text='Images')
+        tabControl.add(frm_capture, text="Capture")
 
         tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 

@@ -214,6 +214,14 @@ class ImagesFrame(ttk.Frame):
         )
         self.progress_bar.pack(side=tk.TOP)
 
-        # TODO: Consider moving until the tab is selected - lazy population
+        # Lazily update only when the tab is selected.
+        self.bind("<Visibility>", self.on_visibility)
+
+    def on_visibility(self, event):
+        print("Images frame - Visible")
+        llama_path = self.settings.get(self.settings.LLAMA_IMAGE_PATH, default="")
+        cherry_path = self.settings.get(self.settings.CHERRY_IMAGE_PATH, default="")
+
+        # Lazy population
         self.on_llama_path_changed(llama_path)
         self.on_cherry_path_changed(cherry_path)

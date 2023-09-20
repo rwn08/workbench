@@ -19,6 +19,7 @@ class GlassUiSettings(SimpleSettings):
     LLAMA_IMAGE_PATH = "llama_image_path"
     LOGS_PATH = "logs_path"
     PROCESS_LOGS_PATH = "process_logs_path"
+    SCREEN_CAPTURE_PATH = "screen_capture_path"
 
     STYLE_WARNING_BUTTON = "Warning.TButton"
     STYLE_TOGGLE_BUTTON = "Toggle.TButton"
