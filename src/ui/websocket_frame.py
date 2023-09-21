@@ -9,7 +9,7 @@ from src.file_utils import delete_folder_contents
 
 class WebsocketFrame(ttk.Frame):
     """
-    FIXME: TEST class to monitor ws
+    Select and monitor as ws
     """
 
     def update_output(self, text):
@@ -26,33 +26,74 @@ class WebsocketFrame(ttk.Frame):
         self.text_output.see(tk.END)
         self.text_output.update()
 
-    def click_ws_start(self):
-        print("click_ws_start  ")
+    def ws_start(self, api):
         import monitor_websocket
-        # python3 monitor-websocket.py 10.54.41.127 as/peripherals/cherry/status
-        ws = monitor_websocket.MonitorWebsocket(self.llama.ip, api="as/players/1/status",
-                                                callback=self.async_line_update)
-        ws.run()
+        if self.ws:
+            self.ws.kill()
+            self.update_output("")
+        self.ws = monitor_websocket.MonitorWebsocket(self.llama.ip, api=api, callback=self.async_line_update)
+        self.ws.start()
+
+    def click_ws_start_apps_status(self):
+        print("click_ws_start_apps_status")
+        self.ws_start("as/apps/status")
+
+    def click_ws_start_player_1_status(self):
+        print("click_ws_start_player_1_status")
+        self.ws_start("as/players/1/status")
+
+
+
+    def click_ws_start_cherry_status(self):
+        print("click_ws_start_cherry_status")
+        self.ws_start("as/peripherals/cherry/status")
+    def click_ws_start_system_updates(self):
+        print("click_ws_start_system_updates")
+        self.ws_start("as/system/updates")
 
     def click_ws_stop(self):
         print("click_ws_stop  ")
-        # self.llama.cherry_logs_delete()
+
+        self.ws.kill()
+
+    """
+    Some of the ws endpoints:
+    alias llama_monitor_as_apps_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/apps/status'
+    
+    alias llama_monitor_as_players_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/players/1/status'
+    alias llama_monitor_as_peripherals_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/peripherals/cherry/status'
+    
+    # Mentioned here (not quite sure what it monitors) https://www.stb.bskyb.com/confluence/display/2016/HDMI+Low+Latency
+    alias llama_monitor_as_system_updates='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/system/updates'
+    """
+
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
         self.settings = settings
+        self.ws = None
 
-        self.text_output = tkinter.Text(self, width=120, height=40)
-        self.text_output.pack(side=tk.TOP)
 
         warning_style = settings.STYLE_WARNING_BUTTON
 
-        glass_delete_logs = ttk.Button(self, text="Stop", command=self.click_ws_stop, style=warning_style)
-        glass_delete_logs.pack(side=tk.LEFT)
+        frm = ttk.LabelFrame(self, text="Websockets", padding=10)
+        ws_start_ = ttk.Button(frm, text="apps/status", command=self.click_ws_start_apps_status)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=10)
+        ws_start_ = ttk.Button(frm, text="players/1/status", command=self.click_ws_start_player_1_status)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=10)
+        ws_start_ = ttk.Button(frm, text="peripherals/cherry/status", command=self.click_ws_start_cherry_status)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=10)
+        ws_start_ = ttk.Button(frm, text="system/updates", command=self.click_ws_start_system_updates)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=10)
 
-        glass_download_logs = ttk.Button(self, text="Start", command=self.click_ws_start)
-        glass_download_logs.pack(side=tk.LEFT)
+        ws_stop = ttk.Button(frm, text="Stop", command=self.click_ws_stop, style=warning_style)
+        ws_stop.pack(side=tk.TOP, fill=tk.X, pady=10)
+
+        frm.pack(side=tk.LEFT, anchor=tk.NW)
+
+        self.text_output = tkinter.Text(self, width=120, height=40)
+        self.text_output.pack(side=tk.LEFT, fill=tk.BOTH, padx=10)
 
 
 

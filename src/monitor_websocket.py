@@ -13,15 +13,19 @@ import json
 import pprint
 import datetime
 import sys
-
+# import threading.Thread
+from threading import Thread
 
 async def monitor_ws(url, ws):
     if not ws.callback:
         ws.callback = print_response
     async with websockets.connect(url, ping_timeout=None) as websocket:
-        while True:
+        while ws.running:
             response = await websocket.recv()
-            ws.callback(response)
+            # We could have been waiting, if we were stopped (not running) don't send the callback.
+            if ws.running:
+                ws.callback(response)
+                # asyncio.sleep(0.1)
 
 
 def print_response(response):
@@ -33,28 +37,34 @@ def print_response(response):
     sys.stdout.flush()
 
 
-class MonitorWebsocket():
+class MonitorWebsocket(Thread):
     """
 
     A few solutions here:
     https://stackoverflow.com/questions/47895765/use-asyncio-and-tkinter-or-another-gui-lib-together-without-freezing-the-gui/47920128#47920128
     """
 
-    def __init__(self, ip, port: int = 9005, api: str = None, callback=None):
+    def __init__(self, ip, port: int = 9005, api: str = None, callback=None, **kwargs):
 
+        super().__init__(target=self.work, **kwargs)
         self.ip = ip
         self.api = api
         self.port = port
         self.callback = callback
+        self.running = False
 
         url = f'ws://{ip}:{port}/{api}'
         self.url = url
         print(url)
 
-    def run(self):
+    def work(self):
+        """
+        """
+        print("Thread working")
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         try:
+            self.running = True
             asyncio.run(monitor_ws(self.url, self))
         except KeyboardInterrupt:
             # Quash full stack trace when CTRL-C exiting in shell.
@@ -65,4 +75,5 @@ class MonitorWebsocket():
             print(" - ConnectionClosed, exiting.")
 
     def kill(self):
-        ...
+        print("Thread killing")
+        self.running = False
