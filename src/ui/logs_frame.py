@@ -4,10 +4,17 @@ import tkinter as tk
 from tkinter import ttk
 
 from .path_widget import PathWidget
-from file_utils import delete_folder_contents
+from src.file_utils import delete_folder_contents
 
 
 class LogsFrame(ttk.Frame):
+    """
+
+    TODO: Add "open folder" https://docs.python.org/3.6/library/os.html#os.startfile
+    os.startfile(path[, operation])
+    .... when called on a path this SHOULD open Finder/Explorer as appropriate
+    may need os.path.normpath(path)
+    """
 
     def update_output(self, text):
         self.text_output.delete(1.0, tk.END)
@@ -142,6 +149,3 @@ class LogsFrame(ttk.Frame):
         live_restart = ttk.Button(self, text="Restart", command=self.click_live_restart)
         live_restart.grid(column=1, row=5)
 
-
-        # vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
-        # vdb_frame.columnconfigure(0, weight=2)

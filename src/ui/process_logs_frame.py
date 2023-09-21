@@ -39,6 +39,8 @@ class ProcessLogsFrame(ttk.Frame):
     FIXME: Layout is really nasty
     TODO: Show line counts for modules (select from list box)
     TODO: Import a set of greps
+
+    TODO: When exporting we should store the file path and use that for the "View exported" button.
     """
 
     def update_output(self, text):

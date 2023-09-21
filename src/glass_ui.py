@@ -11,6 +11,7 @@ from ui.device_frame import DeviceFrame
 from ui.images_frame import ImagesFrame
 from ui.logs_frame import LogsFrame
 from ui.process_logs_frame import ProcessLogsFrame
+from ui.websocket_frame import WebsocketFrame
 
 
 class GlassUI:
@@ -97,6 +98,15 @@ class GlassUI:
     def restart_cherry(self):
         self.llama.cherry_restart()
 
+    def remove_ssh_key(self):
+        self.llama.process_glass_alias_async("FixSshKey")
+
+    def restart_adb(self):
+        llama_ip = self.settings.get(self.settings.IP)
+        response_array = self.llama.post_local_command("adb connect " + llama_ip)
+        response_array += self.llama.post_local_command("adb kill-server")
+        response_array += self.llama.post_local_command("adb start-server")
+
     # GO Menu
     def go_apps_gateway(self):
         self.llama.process_glass_alias_async("AppservicedGateway")
@@ -115,6 +125,12 @@ class GlassUI:
 
     def go_omnia(self):
         self.llama.process_glass_alias_async("LaunchOmnia")
+
+    def go_qms3(self):
+        self.llama.process_glass_alias_async("QMS3")
+
+    def ws_print(self, text):
+        print(text)
 
     def __init__(self, settings, root, llama):
         self.settings = settings
@@ -144,7 +160,13 @@ class GlassUI:
         device_menu = Menu(menubar, tearoff=0)
         device_menu.add_command(label="Restart Glass", command=self.restart_glass)
         device_menu.add_command(label="Restart Live", command=self.restart_cherry)
+        device_menu.add_separator()
         menubar.add_cascade(label="Device", menu=device_menu)
+
+        trouble_menu = Menu(menubar, tearoff=0)
+        trouble_menu.add_command(label="SSH remove device", command=self.remove_ssh_key)
+        trouble_menu.add_command(label="Cherry restart ADB", command=self.restart_adb)
+        menubar.add_cascade(label="Troubleshoot", menu=trouble_menu)
 
         device_menu = Menu(menubar, tearoff=0)
         device_menu.add_command(label="Appserviced Gateway", command=self.go_apps_gateway)
@@ -154,6 +176,8 @@ class GlassUI:
         device_menu.add_command(label="RDK Portal (images)", command=self.go_rdk_portal)
         device_menu.add_command(label="RDK Analytics Portal (logs)", command=self.go_rdk_logs_portal)
         device_menu.add_command(label="Omnia", command=self.go_omnia)
+        device_menu.add_separator()
+        device_menu.add_command(label="QMS3", command=self.go_qms3)
         menubar.add_cascade(label="Go", menu=device_menu)
 
         help_menu = Menu(menubar, tearoff=0)
@@ -198,18 +222,21 @@ class GlassUI:
         frm_process_logs = ProcessLogsFrame(tabControl, llama, settings)
         frm_images = ImagesFrame(tabControl, llama, settings)
         frm_capture = CaptureFrame(tabControl, llama, settings)
+        frm_websocket = WebsocketFrame(tabControl, llama, settings)
 
         frm_device.pack(fill='both', expand=True)
         frm_logs.pack(fill='both', expand=True)
         frm_process_logs.pack(fill='both', expand=True)
         frm_images.pack(fill='both', expand=True)
         frm_capture.pack(fill='both', expand=True)
+        frm_websocket.pack(fill='both', expand=True)
 
         tabControl.add(frm_device, text='Device')
+        tabControl.add(frm_images, text='Firmware Images')
         tabControl.add(frm_logs, text='Manage Logs')
-        tabControl.add(frm_process_logs, text='Process Logs (WIP)')
-        tabControl.add(frm_images, text='Images')
+        tabControl.add(frm_process_logs, text='Process Logs')
         tabControl.add(frm_capture, text="Capture")
+        tabControl.add(frm_websocket, text="Monitor Websocket")
 
         tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 

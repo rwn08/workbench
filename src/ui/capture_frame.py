@@ -11,6 +11,8 @@ from .path_widget import PathWidget
 class CaptureFrame(ttk.Frame):
     """
     The UI frame for screen grab
+
+    TODO: The list of "files" doesn't filter folders (it should)
     """
 
     def on_capture_path_changed(self, path):

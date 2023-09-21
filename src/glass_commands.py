@@ -1055,6 +1055,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "QMS3",
+        "alias": "QMS3",
+        "cmd": 'https://integration-qms.eu.entos.sky.com/',
+        "desc": "Launch QMS3 in a web browser.",
+        "target": "url",
+        "group": "[UTILITIES]",
+        "format": "raw",
+    },
+    {
         "title": "Fix SSH key",
         "alias": "FixSshKey",
         "cmd": 'ssh-keygen -R [$LLAMA_IP]:10022',
