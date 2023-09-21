@@ -11,6 +11,7 @@ logtools_output/*
 fn_panel-logs/PreviousLogs
 fn_panel-logs
 fn_cherry-logs
-logtools/logtools_output
+src/logtools_output
 *.log
-/logtools/log_llama.html
+src/log_llama.html
+venv/*
