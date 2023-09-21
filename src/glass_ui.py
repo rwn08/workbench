@@ -33,10 +33,12 @@ class GlassUI:
 
     """
     Future: 
-    Button colors - ttk styles don't play well with Mac, bk doesn't work although foreground does.
+    Make a note of anything speculative here.
     """
 
-    # TODO: Button to download both llama and cherry logs on "Manage" page
+    # FEATURE: (Christos - low hanging fruit) Button to download both llama and cherry logs on "Manage" page
+    # FEATURE: (Christos - low hanging fruit) Button to Delete selected capture on "Screen Capture" page
+
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations (VS Code TodoTree plugin)
 
     def focus_out_ip(self, val):

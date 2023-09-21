@@ -15,3 +15,4 @@ src/logtools_output
 *.log
 src/log_llama.html
 venv/*
+log_llama.html

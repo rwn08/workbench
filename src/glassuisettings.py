@@ -31,6 +31,8 @@ class GlassUiSettings(SimpleSettings):
         self.ip = self.get(self.IP, default="192.168.1.20")
 
         # Debatable if styles are part of settings
+
+        # Button colors - don't play well with Mac, button backgrounds doesn't work although foreground does.
         style = ttk.Style()
         style.configure("Warning.TButton", foreground="#900")
         style.configure("Toggle.TButton", foreground="#ddd")
