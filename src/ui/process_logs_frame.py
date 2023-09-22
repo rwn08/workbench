@@ -405,6 +405,22 @@ class ProcessLogsFrame(ttk.Frame):
 
                 log.export_as_mw(save_path)
 
+        def click_export_log_pattern(self):
+            """
+            Export log as a "pattern" text file (i.e. all numbers blanked
+            - useful for AB compare in external Diff tools like Meld)
+            """
+            path = self.text_path.get_folder()
+            log = self.get_single_selected_log()
+
+            if log:
+                save_path = filedialog.asksaveasfilename(initialdir=path, initialfile='log_pattern.txt',
+                                                         defaultextension='.txt')
+                if not save_path:
+                    return
+
+                log.export_as_pattern(save_path)
+
         def click_view_in_browser(self):
             """
             Open a browser linking to the last saved HTML file
@@ -456,6 +472,10 @@ class ProcessLogsFrame(ttk.Frame):
             export_as_txt_logs = ttk.Button(self, text="Export as TXT...", command=self.click_export_log_txt,
                                             style=button_style)
             export_as_txt_logs.pack(side=tk.TOP)
+
+            export_as_pattern_logs = ttk.Button(self, text="Export as #pattern#...",
+                                                command=self.click_export_log_pattern, style=button_style)
+            export_as_pattern_logs.pack(side=tk.TOP)
 
             export_as_html_logs = ttk.Button(self, text="Export as HTML...", command=self.click_export_log_html,
                                              style=button_style)

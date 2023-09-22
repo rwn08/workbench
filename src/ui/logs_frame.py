@@ -9,10 +9,6 @@ from file_utils import delete_folder_contents
 class LogsFrame(ttk.Frame):
     """
 
-    FIXME: Add "open folder" https://docs.python.org/3.6/library/os.html#os.startfile
-    os.startfile(path[, operation])
-    .... when called on a path this SHOULD open Finder/Explorer as appropriate
-    may need os.path.normpath(path)
     """
 
     def update_output(self, text):
@@ -109,6 +105,17 @@ class LogsFrame(ttk.Frame):
         print("click_live_restart  ")
         self.llama.cherry_restart()
 
+    def click_open_folder(self):
+        """
+        Open folder button to start Explorer/Finder in the logs folder.
+
+        Some documentation here, but startfile is Windows only.
+        https://docs.python.org/3.6/library/os.html#os.startfile
+        os.startfile(path, None)  # Ouch Windows ONLY!
+        """
+        print("click_open_folder  ")
+        path = self.text_path.get_folder()
+        os.system("open " + path)
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
@@ -148,3 +155,5 @@ class LogsFrame(ttk.Frame):
         live_restart = ttk.Button(self, text="Restart", command=self.click_live_restart)
         live_restart.grid(column=1, row=5)
 
+        open_folder = ttk.Button(self, text="Open log folder...", command=self.click_open_folder)
+        open_folder.grid(column=0, row=6)
