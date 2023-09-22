@@ -4,13 +4,12 @@ import tkinter as tk
 from tkinter import ttk
 
 from .path_widget import PathWidget
-from src.file_utils import delete_folder_contents
-
+from file_utils import delete_folder_contents
 
 class LogsFrame(ttk.Frame):
     """
 
-    TODO: Add "open folder" https://docs.python.org/3.6/library/os.html#os.startfile
+    FIXME: Add "open folder" https://docs.python.org/3.6/library/os.html#os.startfile
     os.startfile(path[, operation])
     .... when called on a path this SHOULD open Finder/Explorer as appropriate
     may need os.path.normpath(path)

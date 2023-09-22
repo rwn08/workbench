@@ -33,6 +33,7 @@ class WebsocketFrame(ttk.Frame):
             self.update_output("")
         self.ws = monitor_websocket.MonitorWebsocket(self.llama.ip, api=api, callback=self.async_line_update)
         self.ws.start()
+        self.status_text.set("Monitoring: " + api)
 
     def click_ws_start_apps_status(self):
         print("click_ws_start_apps_status")
@@ -53,6 +54,7 @@ class WebsocketFrame(ttk.Frame):
 
     def click_ws_stop(self):
         print("click_ws_stop  ")
+        self.status_text.set("Stopped")
 
         self.ws.kill()
 
@@ -91,6 +93,11 @@ class WebsocketFrame(ttk.Frame):
         ws_stop.pack(side=tk.TOP, fill=tk.X, pady=10)
 
         frm.pack(side=tk.LEFT, anchor=tk.NW)
+
+        self.status_text = tkinter.StringVar()
+        self.status_text.set("Stopped")
+        self.lb_status = ttk.Label(self, textvariable=self.status_text)
+        self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10)
 
         self.text_output = tkinter.Text(self, width=120, height=40)
         self.text_output.pack(side=tk.LEFT, fill=tk.BOTH, padx=10)

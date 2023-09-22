@@ -11,8 +11,6 @@ from .path_widget import PathWidget
 class CaptureFrame(ttk.Frame):
     """
     The UI frame for screen grab
-
-    TODO: The list of "files" doesn't filter folders (it should)
     """
 
     def on_capture_path_changed(self, path):
@@ -75,7 +73,8 @@ class CaptureFrame(ttk.Frame):
             files = os.listdir(path)
             files.sort()
             for file in files:
-                output_list.insert_object(tk.END, file)
+                if os.path.isfile(os.path.join(path, file)):
+                    output_list.insert_object(tk.END, file)
 
     def click_refresh_screen_captures(self, select_item=None):
         path = self.image_capture_folder.get_folder()
@@ -177,9 +176,11 @@ class CaptureFrame(ttk.Frame):
         button_capture_screen.pack(side=tk.RIGHT)
 
         frm_right = ttk.Frame(pane)
-        frm_right.pack(side=tk.LEFT)
+        frm_right.pack(side=tk.LEFT, padx=10)
         self.canvas = tk.Canvas(frm_right, width=600, height=300)
         self.canvas.pack()
+        self.lb_status = ttk.Label(frm_right, text="NOTE: Captures do NOT include Sky Live or video sources (only OSD)", foreground="orange")
+        self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10, pady=10)
 
         # Lazily update only when the tab is selected.
         self.bind("<Visibility>", self.on_visibility)

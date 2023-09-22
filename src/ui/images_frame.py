@@ -138,7 +138,8 @@ class ImagesFrame(ttk.Frame):
             files = os.listdir(path)
             files.sort()
             for file in files:
-                output_list.insert(tk.END, file)
+                if os.path.isfile(os.path.join(path, file)):
+                    output_list.insert(tk.END, file)
 
     def click_refresh_cherry_images(self):
         path = self.cherry_folder.get_folder()

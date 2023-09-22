@@ -36,11 +36,8 @@ class ProcessLogsFrame(ttk.Frame):
     TO DO:
         events
 
-    FIXME: Layout is really nasty
     TODO: Show line counts for modules (select from list box)
     TODO: Import a set of greps
-
-    TODO: When exporting we should store the file path and use that for the "View exported" button.
     """
 
     def update_output(self, text):
@@ -156,18 +153,6 @@ class ProcessLogsFrame(ttk.Frame):
 
         self.select_last()
 
-    def click_view_in_browser(self):
-        """
-        FIXME: Use last saved file.
-        """
-        print("click_glass_view_merged")
-
-        # FIXME: Better resolution of working folder
-        path = self.text_path.get_folder()
-
-        path_html = os.path.join(path, "log_llama.html")
-        webbrowser.open_new_tab("file://" + path_html)
-
     def click_filter_modules(self):
         """
         HACK: TEST CODE - dumps lines from the selected module
@@ -254,7 +239,8 @@ class ProcessLogsFrame(ttk.Frame):
         logs_path = settings.get(settings.PROCESS_LOGS_PATH, default="")
 
         # IMPORTS --------
-        self.frm_imports = ttk.LabelFrame(self, text="Import")
+        # self.frm_imports = ttk.LabelFrame(self, text="Import")
+        self.frm_imports = ttk.Frame(self)
 
         # Single
         self.frm_file_import = ttk.LabelFrame(self.frm_imports, text="Import Single File", padding=10, style="TLabelframe")
@@ -281,19 +267,17 @@ class ProcessLogsFrame(ttk.Frame):
         self.frm_file_import.pack(side=tk.TOP)
         self.frm_import_folder.pack(side=tk.TOP)
 
+        # ---------------
         self.frm_logs_list = self.LogsListFrame(self.frm_imports, settings=settings, text_path=self.text_path, summary_delegate=self)
-        self.frm_logs_list.pack(side=tk.TOP)
+        self.frm_logs_list.pack(side=tk.TOP, pady=10)
 
         self.frm_imports.grid(column=0, row=0)
         # ---------------
 
         self.frm_output = ttk.LabelFrame(self, text="Output")
-        self.frm_output.grid(column=2, row=0)
+        self.frm_output.grid(column=2, row=0, padx=10)
         self.text_output = tkinter.Text(self.frm_output, height=20)
         self.text_output.pack()
-
-        glass_view_merged_logs = ttk.Button(self.frm_output, text="View merged ℹ︎ℹ️", command=self.click_view_in_browser)
-        glass_view_merged_logs.pack()
 
         self.module_entry = ttk.Entry(self.frm_output)
         self.module_entry.pack()
@@ -383,6 +367,10 @@ class ProcessLogsFrame(ttk.Frame):
                 result = selections[0]
             return result
 
+        def update_exported_button(self):
+            state = self.export_html_path is not None
+            self.set_buttons_enable([self.view_exported_logs], state)
+
         def click_export_log_html(self):
             """
             Export log as HTML
@@ -399,6 +387,8 @@ class ProcessLogsFrame(ttk.Frame):
 
                 interval = timedelta(seconds=1)
                 log.export_as_html(save_path, interval)
+                self.export_html_path = save_path
+                self.update_exported_button()
 
         def click_export_log_txt(self):
             """
@@ -414,6 +404,14 @@ class ProcessLogsFrame(ttk.Frame):
                     return
 
                 log.export_as_mw(save_path)
+
+        def click_view_in_browser(self):
+            """
+            Open a browser linking to the last saved HTML file
+            """
+            print("click_view_in_browser")
+            path = self.export_html_path
+            webbrowser.open_new_tab("file://" + path)
 
         def click_merge_selected(self):
             """
@@ -437,6 +435,8 @@ class ProcessLogsFrame(ttk.Frame):
         def __init__(self, parent, settings, text_path, summary_delegate):
             super().__init__(parent, text="Logs", borderwidth=1, relief="solid", padding=10)
 
+            self.export_html_path = None
+
             self.list_logs = ObjectListBox(self, width=60, selectmode='multiple')
             # Pad tuple=(left, right)
             self.list_logs.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10))
@@ -453,12 +453,20 @@ class ProcessLogsFrame(ttk.Frame):
                                        style=button_style)
             bt_merge_logs.pack(side=tk.TOP)
 
-            export_as_html_logs = ttk.Button(self, text="Export as HTML...", command=self.click_export_log_html,
-                                             style=button_style)
-            export_as_html_logs.pack(side=tk.TOP)
             export_as_txt_logs = ttk.Button(self, text="Export as TXT...", command=self.click_export_log_txt,
                                             style=button_style)
             export_as_txt_logs.pack(side=tk.TOP)
+
+            export_as_html_logs = ttk.Button(self, text="Export as HTML...", command=self.click_export_log_html,
+                                             style=button_style)
+            export_as_html_logs.pack(side=tk.TOP)
+
+            div2 = ttk.Separator(self, orient=tk.HORIZONTAL)
+            div2.pack(side=tk.TOP, fill=tk.X, pady=5)
+
+            self.view_exported_logs = ttk.Button(self, text="View exported HTML",
+                                                command=self.click_view_in_browser, style=button_style)
+            self.view_exported_logs.pack()
 
             self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
 
@@ -469,6 +477,7 @@ class ProcessLogsFrame(ttk.Frame):
             self.multi_select_buttons = [bt_merge_logs]
 
             self.selection_changed(None)
+            self.update_exported_button()
 
     # noinspection PyListCreation
     def show_summary(self, log):
