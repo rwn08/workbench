@@ -16,3 +16,4 @@ src/logtools_output
 src/log_llama.html
 venv/*
 log_llama.html
+glass_ui_settings.json
