@@ -4,7 +4,6 @@ import tkinter as tk
 from tkinter import ttk
 
 from .path_widget import PathWidget
-from src.file_utils import delete_folder_contents
 
 
 class WebsocketFrame(ttk.Frame):
@@ -61,10 +60,10 @@ class WebsocketFrame(ttk.Frame):
     """
     Some of the ws endpoints:
     alias llama_monitor_as_apps_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/apps/status'
-    
+
     alias llama_monitor_as_players_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/players/1/status'
     alias llama_monitor_as_peripherals_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/peripherals/cherry/status'
-    
+
     # Mentioned here (not quite sure what it monitors) https://www.stb.bskyb.com/confluence/display/2016/HDMI+Low+Latency
     alias llama_monitor_as_system_updates='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/system/updates'
     """
