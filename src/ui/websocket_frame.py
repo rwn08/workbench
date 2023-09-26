@@ -43,14 +43,18 @@ class WebsocketFrame(ttk.Frame):
         print("click_ws_start_player_1_status")
         self.ws_start("as/players/1/status")
 
-
-
     def click_ws_start_cherry_status(self):
         print("click_ws_start_cherry_status")
         self.ws_start("as/peripherals/cherry/status")
+
     def click_ws_start_system_updates(self):
         print("click_ws_start_system_updates")
         self.ws_start("as/system/updates")
+
+    def click_ws_start_cmd(self):
+        print("click_ws_start_cmd")
+        cmd = "as" + self.ws_combo.get()
+        self.ws_start(cmd)
 
     def click_ws_stop(self):
         print("click_ws_stop  ")
@@ -60,15 +64,59 @@ class WebsocketFrame(ttk.Frame):
 
     """
     Some of the ws endpoints:
-    alias llama_monitor_as_apps_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/apps/status'
+    as/apps/status
     
-    alias llama_monitor_as_players_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/players/1/status'
-    alias llama_monitor_as_peripherals_status='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/peripherals/cherry/status'
+    as/players/1/status
+    as/peripherals/cherry/status
     
     # Mentioned here (not quite sure what it monitors) https://www.stb.bskyb.com/confluence/display/2016/HDMI+Low+Latency
-    alias llama_monitor_as_system_updates='$PYTHON_CMD $WS_MONITOR_PATH $LLAMA_IP as/system/updates'
+    as/system/updates
+    
+
+    5900
+    href = sprintf( "vncstb.php?ip=%s&port=%s&key1=%s&key2=%s&key3=%s&key4=%s",
+                                  ipaddr, 
+                                  port,
+                                  typeof(keys[0]) !== 'undefined' ? keys[0] : "",
+                                  typeof(keys[1]) !== 'undefined' ? keys[1] : "",
+                                  typeof(keys[2]) !== 'undefined' ? keys[2] : "",
+                                  typeof(keys[3]) !== 'undefined' ? keys[3] : "");
+          
+    http://192.168.0.112:8008/pm/packages
+    http://192.168.0.112:9005/as/apps/action/refresh
+    
+    <a class="url hist-url" href="http://192.168.0.112:9005/as/methods">http://192.168.0.112:9005/as/methods</a>
+    curl -s http://127.0.0.1:9001/as/methods
+    
+    http://build01.mw.ethan.bskyb.com/asda/?#
+    
+    
     """
 
+    as_ws_commands = [{"name": "System", "cmd": "/system/status"},
+                      {"name": "Services", "cmd": "/services/status"},
+                      {"name": "Player 1", "cmd": "/players/1/status"},
+                      {"name": "Apps", "cmd": "/apps/status"},
+                      {"name": "PVR", "cmd": "/pvr/status"},
+                      {"name": "DownloadQueue", "cmd": "/downloadqueue/status"},
+                      {"name": "DRM", "cmd": "/drm/status"},
+                      {"name": "PVR", "cmd": "/pvr/activity/status"},
+                      {"name": "Diag", "cmd": "/diag/log"},
+                      {"name": "Player 2", "cmd": "/players/2/status"},
+                      {"name": "Network", "cmd": "/network/status"},
+                      {"name": "AudioStreamer", "cmd": "/audiostreamer/status"},
+                      {"name": "AudioStreamer bluetooth", "cmd": "/audiostreamer/bluetooth/status"},
+                      {"name": "Network/wireless", "cmd": "/network/wireless/scan/status"},
+                      {"name": "Test", "cmd": "/test/stats"},
+                      {"name": "Player 1 hls", "cmd": "/players/1/hls/streamstats"},
+                      {"name": "Voice", "cmd": "/voice/status"},
+                      {"name": "Services scan", "cmd": "/services/scan/status"},
+                      {"name": "Healthcheck", "cmd": "/healthcheck/status"},
+                      {"name": "System updates", "cmd": "/system/updates"},
+                      {"name": "BT Remotes", "cmd": "/peripherals/btremotes/status"},
+                      {"name": "Soundbox", "cmd": "/peripherals/soundbox/status"},
+                      {"name": "Metrics", "cmd": "/metrics/status"},
+                      {"name": "Cherry", "cmd": "/peripherals/cherry/status"}]
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
@@ -76,18 +124,26 @@ class WebsocketFrame(ttk.Frame):
         self.settings = settings
         self.ws = None
 
-
         warning_style = settings.STYLE_WARNING_BUTTON
 
         frm = ttk.LabelFrame(self, text="Websockets", padding=10)
         ws_start_ = ttk.Button(frm, text="apps/status", command=self.click_ws_start_apps_status)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=10)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=(0, 5))
         ws_start_ = ttk.Button(frm, text="players/1/status", command=self.click_ws_start_player_1_status)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=10)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
         ws_start_ = ttk.Button(frm, text="peripherals/cherry/status", command=self.click_ws_start_cherry_status)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=10)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
         ws_start_ = ttk.Button(frm, text="system/updates", command=self.click_ws_start_system_updates)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=10)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
+
+        combo_ws_list = []
+        for cmd in self.as_ws_commands:
+            combo_ws_list.append(cmd["cmd"])
+        self.ws_combo = ttk.Combobox(frm, values=combo_ws_list, state="readonly", width=20)
+        self.ws_combo.pack(side=tk.TOP, fill=tk.X, pady=(15, 5))
+        # self.ws_combo.bind("<<ComboboxSelected>>", self.pick_ws_command)
+        bt_ws_start_cmd = ttk.Button(frm, text="Start", command=self.click_ws_start_cmd)
+        bt_ws_start_cmd.pack(side=tk.TOP, anchor=tk.NE, pady=(5, 15))
 
         ws_stop = ttk.Button(frm, text="Stop", command=self.click_ws_stop, style=warning_style)
         ws_stop.pack(side=tk.TOP, fill=tk.X, pady=10)
@@ -101,6 +157,3 @@ class WebsocketFrame(ttk.Frame):
 
         self.text_output = tkinter.Text(self, width=120, height=40)
         self.text_output.pack(side=tk.LEFT, fill=tk.BOTH, padx=10)
-
-
-

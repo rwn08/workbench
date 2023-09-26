@@ -33,7 +33,7 @@ class ProcessLogsFrame(ttk.Frame):
         end,
         entries,
         masked,
-    TO DO:
+    ADD:
         events
 
     TODO: Show line counts for modules (select from list box)

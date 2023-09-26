@@ -44,7 +44,7 @@ class VideoFrame(ttk.LabelFrame):
         vdb_overlay_off = ttk.Button(self, text="Off", command=self.click_vdb_overlay_off)
         vdb_overlay_off.grid(column=2, row=3)
 
-        # vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.W + tk.E)  # Pad is outer
+        # vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.EW)  # Pad is outer
         # vdb_frame.columnconfigure(0, weight=2)
 
         ttk.Label(self, text="Transparent video").grid(column=4, row=2, sticky=tk.W)

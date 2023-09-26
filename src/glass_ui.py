@@ -36,6 +36,8 @@ class GlassUI:
     # FEATURE: (Christos - low hanging fruit) Button to Delete selected capture on "Screen Capture" page
 
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations (VS Code TodoTree plugin)
+    # FIXME: Flashing Llama when on VPN causes timeout x 2 - should cancel after first timeout.
+    # FIXME: Flashing Live - needs some immediate feedback.
 
     def focus_out_ip(self, val):
         """
@@ -124,6 +126,9 @@ class GlassUI:
     def go_qms3(self):
         self.llama.process_glass_alias_async("QMS3")
 
+    def go_asdaq(self):
+        self.llama.process_glass_alias_async("ASDAQ")
+
     def ws_print(self, text):
         print(text)
 
@@ -173,6 +178,7 @@ class GlassUI:
         device_menu.add_command(label="Omnia", command=self.go_omnia)
         device_menu.add_separator()
         device_menu.add_command(label="QMS3", command=self.go_qms3)
+        device_menu.add_command(label="ASDAQ", command=self.go_asdaq)
         menubar.add_cascade(label="Go", menu=device_menu)
 
         help_menu = Menu(menubar, tearoff=0)

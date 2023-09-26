@@ -59,10 +59,10 @@ class DeviceFrame(ttk.Frame):
         result.append("Glass MAC: " + j_info.get('MACAddress'))
         result.append("Glass version: " + j_info.get('modelNumber'))
 
-        result.append("Live MAC:  " + get_json_node(device_info, ["result", "deviceMAC"]))
-        result.append("Live version:  " + get_json_node(device_version, ["result", "firmwareVersion"]))
+        result.append("Live MAC:  " + get_json_node(device_info, ["result", "deviceMAC"], default=""))
+        result.append("Live version:  " + get_json_node(device_version, ["result", "firmwareVersion"], default=""))
 
-        result.append("AppCat URI:  " + get_json_node(appcat, ["appCatalogueURI"]))
+        result.append("AppCat URI:  " + get_json_node(appcat, ["appCatalogueURI"], default=""))
 
         self.output_frame.update_output_panel("\n".join(result), is_json=False)
 
@@ -123,7 +123,7 @@ class DeviceFrame(ttk.Frame):
         left_frame = ttk.Frame(self)
         # Video =====
         vdb_frame = VideoFrame(left_frame, llama=llama)
-        vdb_frame.grid(column=0, row=1, columnspan=3, sticky=tk.W + tk.E)  # Pad is outer
+        vdb_frame.grid(column=0, row=1, columnspan=3, sticky=tk.EW)  # Pad is outer
         vdb_frame.columnconfigure(0, weight=2)
 
         # Info =====
@@ -143,7 +143,7 @@ class DeviceFrame(ttk.Frame):
 
         # Cmds =====
         commands_frame = CommandsFrame(left_frame, llama=llama)
-        commands_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.W + tk.E)
+        commands_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.EW)
         self.columnconfigure(0, weight=2)
         # Command delegate
         commands_frame.run_glass_command = self.run_glass_cmd
