@@ -38,6 +38,7 @@ class GlassUI:
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations (VS Code TodoTree plugin)
     # FIXME: Flashing Llama when on VPN causes timeout x 2 - should cancel after first timeout.
     # FIXME: Flashing Live - needs some immediate feedback.
+    # FIXME: Add warning on Flash pages - if you're on a 'P' build this doesn't work - see tools in Omnia/RDK Portal
 
     def focus_out_ip(self, val):
         """
@@ -92,8 +93,23 @@ class GlassUI:
     def restart_glass(self):
         self.llama.process_glass_alias_async("LlamaRestart")
 
+    def glass_standby(self):
+        self.llama.process_glass_alias_async("STANDBY")
+
+    def glass_deep_sleep(self):
+        self.llama.process_glass_alias_async("DEEP_SLEEP")
+
+    def glass_light_sleep(self):
+        self.llama.process_glass_alias_async("LIGHT_SLEEP")
+
+    def glass_on(self):
+        self.llama.process_glass_alias_async("ON")
+
     def restart_cherry(self):
         self.llama.cherry_restart()
+
+    def wipe_cherry(self):
+        self.llama.process_glass_alias_async("Wipedeviceforpairing")
 
     def remove_ssh_key(self):
         self.llama.process_glass_alias_async("FixSshKey")
@@ -161,6 +177,17 @@ class GlassUI:
         device_menu.add_command(label="Restart Glass", command=self.restart_glass)
         device_menu.add_command(label="Restart Live", command=self.restart_cherry)
         device_menu.add_separator()
+
+        llama_menu = Menu(menubar)
+        llama_menu.add_command(label="Standby", command=self.glass_standby)
+        llama_menu.add_command(label="Deep sleep", command=self.glass_deep_sleep)
+        llama_menu.add_command(label="Light sleep", command=self.glass_light_sleep)
+        llama_menu.add_command(label="On", command=self.glass_on)
+        device_menu.add_cascade(label="Llama", menu=llama_menu)
+
+        cherry_menu = Menu(menubar)
+        cherry_menu.add_command(label="Wipe for pairing", command=self.wipe_cherry)
+        device_menu.add_cascade(label="Cherry", menu=cherry_menu)
         menubar.add_cascade(label="Device", menu=device_menu)
 
         trouble_menu = Menu(menubar, tearoff=0)

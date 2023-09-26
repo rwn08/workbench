@@ -35,6 +35,9 @@ class VideoFrame(ttk.LabelFrame):
         ttk.Label(self, text="Tiles").grid(column=0, row=2, sticky=tk.W)
         ttk.Label(self, text="Overlay").grid(column=0, row=3, sticky=tk.W)
 
+        self.columnconfigure(0, weight=1)
+        self.columnconfigure(4, weight=2)
+
         vdb_tiles_on = ttk.Button(self, text="On", command=self.click_vdb_tiles_on)
         vdb_tiles_on.grid(column=1, row=2)
         vdb_tiles_off = ttk.Button(self, text="Off", command=self.click_vdb_tiles_off)
@@ -47,7 +50,7 @@ class VideoFrame(ttk.LabelFrame):
         # vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.EW)  # Pad is outer
         # vdb_frame.columnconfigure(0, weight=2)
 
-        ttk.Label(self, text="Transparent video").grid(column=4, row=2, sticky=tk.W)
+        ttk.Label(self, text="Transparent video").grid(column=4, row=2, sticky=tk.E, padx=(20, 0))
 
         combo_video_color_list = list(["black", "red", "magenta"])
         self.combo_video_color = ttk.Combobox(self, values=combo_video_color_list, state="readonly", width=12)

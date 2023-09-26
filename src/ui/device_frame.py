@@ -66,6 +66,11 @@ class DeviceFrame(ttk.Frame):
 
         self.output_frame.update_output_panel("\n".join(result), is_json=False)
 
+    def click_entitlements(self):
+        print("Entitlements")
+        result, is_json = self.llama.process_glass_alias_async("ASEntitlements")
+        self.output_frame.update_output_panel(result, is_json=False)
+
     def click_glass_top(self):
         print("Glass top")
         result, is_json = self.llama.process_glass_alias_async("LlamaTop")
@@ -127,18 +132,22 @@ class DeviceFrame(ttk.Frame):
         vdb_frame.columnconfigure(0, weight=2)
 
         # Info =====
-        info = ttk.Button(left_frame, text="System info", padding=10, command=self.click_info)
+        links_frame = ttk.Frame(left_frame)
+        links_frame.grid(column=0, row=3, columnspan=3)
+        info = ttk.Button(links_frame, text="System info", padding=10, command=self.click_info)
         info.grid(column=0, row=3)
 
-        adb_fix = ttk.Button(left_frame, text="ADB Fix", padding=10, command=self.click_adb_fix)
+        adb_fix = ttk.Button(links_frame, text="ADB Fix", padding=10, command=self.click_adb_fix)
         adb_fix.grid(column=1, row=3)
 
-        bt0 = ttk.Button(left_frame, text="Summary", padding=10, command=self.click_summary)
+        bt0 = ttk.Button(links_frame, text="Summary", padding=10, command=self.click_summary)
         bt0.grid(column=0, row=4)
+        bt0 = ttk.Button(links_frame, text="Entitlements", padding=10, command=self.click_entitlements)
+        bt0.grid(column=1, row=4)
 
-        bt1 = ttk.Button(left_frame, text="Glass Top", padding=10, command=self.click_glass_top)
-        bt1.grid(column=1, row=4)
-        bt2 = ttk.Button(left_frame, text="Live Top", padding=10, command=self.click_live_top)
+        bt1 = ttk.Button(links_frame, text="Glass Top", padding=10, command=self.click_glass_top)
+        bt1.grid(column=2, row=3)
+        bt2 = ttk.Button(links_frame, text="Live Top", padding=10, command=self.click_live_top)
         bt2.grid(column=2, row=4)
 
         # Cmds =====

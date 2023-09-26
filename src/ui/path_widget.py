@@ -71,7 +71,7 @@ class PathWidget(ttk.Frame):
         self.idle_refresh_ms_timer = 2000   # Auto refresh after manual typing after 'idle' ms. None == disable.
 
         label_path = ttk.Label(self, text=text)
-        label_path.pack(side=tk.LEFT)
+        label_path.pack(side=tk.LEFT, padx=(0,10))
 
         self.path.trace("w", lambda name, index, mode,  sv=self.path: self.on_text_changed(sv))
 
@@ -80,5 +80,5 @@ class PathWidget(ttk.Frame):
         self.text_path.pack(side=tk.LEFT, fill="x", expand=100)
         self.text_path.bind('<Return>', self.check_for_update)
 
-        button_dir = ttk.Button(self, text="...", command=self.click_select_dir, width=0)
-        button_dir.pack(side=tk.RIGHT)
+        button_dir = ttk.Button(self, text="...", command=self.click_select_dir, width=0, padding=0)
+        button_dir.pack(side=tk.RIGHT, padx=(10,0))

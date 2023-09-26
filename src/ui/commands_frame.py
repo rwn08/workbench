@@ -83,27 +83,31 @@ class CommandsFrame(ttk.LabelFrame):
         # Fires on selection rather than after loss of focus
         self.combo_cmd.bind("<<ComboboxSelected>>", self.pick_chosen)
         # self.combo_cmd.grid(column=0, row=0, columnspan=3, sticky=tk.EW)
-        self.combo_cmd.pack(fill="x")
+        self.combo_cmd.pack(fill="x", pady=(5, 10))
 
         # self.combo_cmd.current()
 
         desc_label = ttk.Label(self, text="Description")
         desc_label.pack(side="top", anchor=tk.W)
         self.text_desc = tkinter.Text(self, wrap="word", height=4, state="normal")
-        self.text_desc.pack(fill="x", expand=True)
+        self.text_desc.pack(fill="x", expand=True, pady=(0, 10))
 
         label_command = ttk.Label(self, text="Command")
         label_command.pack(side="top", anchor=tk.W)
         self.text_command = scrolledtext.ScrolledText(self, wrap="word", height=4)
-        self.text_command.pack(fill="x", expand=True)
+        self.text_command.pack(fill="x", expand=True, pady=(0, 10))
 
+        target_label = ttk.Label(self, text="Target")
+        target_label.pack(side=tk.LEFT)
         combo_command_types_list = list(self.glass_commands.get_cmd_attribute_set("target"))
         self.combo_cmd_types = ttk.Combobox(self, values=combo_command_types_list, state="readonly")
         self.combo_cmd_types.pack(side=tk.LEFT)
 
+        out_label = ttk.Label(self, text="Output format")
+        out_label.pack(side=tk.LEFT, padx=(10,5))
         combo_command_formats_list = list(self.glass_commands.get_cmd_attribute_set("format"))
         self.combo_cmd_formats = ttk.Combobox(self, values=combo_command_formats_list, state="readonly")
-        self.combo_cmd_formats.pack(side=tk.LEFT)
+        self.combo_cmd_formats.pack(side=tk.LEFT, padx=(0, 10))
 
         # ttk.Button on Mac apparently doesn't respond to style backgrounds.
         # Using default="active" to prompt highlight - not sure about portability.
