@@ -39,6 +39,7 @@ class GlassUI:
     # FIXME: Flashing Llama when on VPN causes timeout x 2 - should cancel after first timeout.
     # FIXME: Flashing Live - needs some immediate feedback.
     # FIXME: Add warning on Flash pages - if you're on a 'P' build this doesn't work - see tools in Omnia/RDK Portal
+    # FEATURE: Consider other tools that could be exposed...'strace'...?
 
     def focus_out_ip(self, val):
         """

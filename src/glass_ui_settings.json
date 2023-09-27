@@ -1,9 +1,9 @@
 {
-    "ip": "192.168.1.16",
+    "ip": "192.168.1.7",
     "output_format": "pretty",
     "cherry_image_path": "/Users/rwn08/Downloads/cherry_images",
     "llama_image_path": "/Users/rwn08/Downloads/llama_images",
     "logs_path": "/Users/rwn08/Downloads/war_room_logs/gui_test_short",
-    "process_logs_path": "/Users/rwn08/Downloads/war_room_logs/minimal_reboot/cherry/logs",
+    "process_logs_path": "/Users/rwn08/Downloads/war_room_logs/minimal_reboot",
     "screen_capture_path": "/Users/rwn08/Downloads/war_room_logs/minimal_reboot/captures"
 }
