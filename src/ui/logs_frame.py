@@ -127,32 +127,29 @@ class LogsFrame(ttk.Frame):
 
         self.text_path = PathWidget(self, "Logs path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
-        self.text_path.grid(column=0, row=0, columnspan=5, pady=(0, 10), sticky=tk.EW)
+        self.text_path.pack(side=tk.TOP, pady=(0, 10), fill=tk.X)
 
-        open_folder = ttk.Button(self, text="Open log folder...", command=self.click_open_folder)
-        open_folder.grid(column=0, row=1, columnspan=2)
+        left = ttk.Frame(self)
+        left.pack(side=tk.LEFT, anchor=tk.NW)
 
-        self.text_output = tkinter.Text(self, width=120, height=20)
-        self.text_output.grid(column=4, row=1, rowspan=4)
+        open_folder = ttk.Button(left, text="Open log folder...", command=self.click_open_folder)
+        open_folder.pack(side=tk.TOP)
 
-        warning_style = settings.STYLE_WARNING_BUTTON
-
-        glass_frame = LogOpsFrame(self, settings=settings, text="Glass",
+        glass_frame = LogOpsFrame(left, settings=settings, text="Glass",
                                   fn_list=self.click_glass_list,
                                   fn_delete=self.click_glass_delete,
                                   fn_download=self.click_glass_download,
                                   fn_restart=self.click_glass_restart)
-        glass_frame.grid(column=0, row=2)
-        live_frame = LogOpsFrame(self, settings=settings, text="Live",
+        glass_frame.pack(side=tk.TOP, pady=10)
+        live_frame = LogOpsFrame(left, settings=settings, text="Live",
                                  fn_list=self.click_live_list,
                                  fn_delete=self.click_live_delete,
                                  fn_download=self.click_live_download,
                                  fn_restart=self.click_live_restart)
-        live_frame.grid(column=0, row=3)
+        live_frame.pack(side=tk.TOP)
 
-
-        self.columnconfigure(1, weight=2)
-
+        self.text_output = tkinter.Text(self, width=120, height=20)
+        self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=(10, 0))
 
 class LogOpsFrame(ttk.LabelFrame):
 
