@@ -173,7 +173,7 @@ class ImagesFrame(ttk.Frame):
         self.llama_folder.pack(side=tk.TOP, fill='x')
 
         self.list_llama_images = tk.Listbox(frm_llama, width=60)
-        self.list_llama_images.pack(side=tk.TOP)
+        self.list_llama_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
 
         button_flash_llama = ttk.Button(frm_llama, text="Flash", command=self.click_flash_llama)
         button_flash_llama.pack(side=tk.TOP)
@@ -191,7 +191,7 @@ class ImagesFrame(ttk.Frame):
         self.cherry_folder.pack(side=tk.TOP, fill='x')
 
         self.list_cherry_images = tk.Listbox(frm_cherry, width=60)
-        self.list_cherry_images.pack(side=tk.TOP)
+        self.list_cherry_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
 
         button_flash_cherry = ttk.Button(frm_cherry, text="Flash", command=self.click_flash_cherry)
         button_flash_cherry.pack(side=tk.TOP)
@@ -205,7 +205,7 @@ class ImagesFrame(ttk.Frame):
         tab_devices.pack(side=tk.TOP)
 
         self.text_output = tk.Text(self, height=5)
-        self.text_output.pack(side=tk.TOP)
+        self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         self.progress_bar = ttk.Progressbar(
             self,

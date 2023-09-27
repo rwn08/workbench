@@ -156,4 +156,4 @@ class WebsocketFrame(ttk.Frame):
         self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10)
 
         self.text_output = tkinter.Text(self, width=120, height=40)
-        self.text_output.pack(side=tk.LEFT, fill=tk.BOTH, padx=10)
+        self.text_output.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=10)

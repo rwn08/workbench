@@ -6,6 +6,7 @@ from tkinter import ttk
 from .path_widget import PathWidget
 from file_utils import delete_folder_contents
 
+
 class LogsFrame(ttk.Frame):
     """
 
@@ -126,34 +127,53 @@ class LogsFrame(ttk.Frame):
 
         self.text_path = PathWidget(self, "Logs path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
-        self.text_path.grid(column=0, row=0, columnspan=5)
+        self.text_path.grid(column=0, row=0, columnspan=5, pady=(0, 10), sticky=tk.EW)
+
+        open_folder = ttk.Button(self, text="Open log folder...", command=self.click_open_folder)
+        open_folder.grid(column=0, row=1, columnspan=2)
 
         self.text_output = tkinter.Text(self, width=120, height=20)
         self.text_output.grid(column=4, row=1, rowspan=4)
 
-        ttk.Label(self, text="Glass").grid(column=0, row=2, sticky=tk.W)
-        ttk.Label(self, text="Live").grid(column=0, row=4, sticky=tk.W)
+        warning_style = settings.STYLE_WARNING_BUTTON
+
+        glass_frame = LogOpsFrame(self, settings=settings, text="Glass",
+                                  fn_list=self.click_glass_list,
+                                  fn_delete=self.click_glass_delete,
+                                  fn_download=self.click_glass_download,
+                                  fn_restart=self.click_glass_restart)
+        glass_frame.grid(column=0, row=2)
+        live_frame = LogOpsFrame(self, settings=settings, text="Live",
+                                 fn_list=self.click_live_list,
+                                 fn_delete=self.click_live_delete,
+                                 fn_download=self.click_live_download,
+                                 fn_restart=self.click_live_restart)
+        live_frame.grid(column=0, row=3)
+
+
+        self.columnconfigure(1, weight=2)
+
+
+class LogOpsFrame(ttk.LabelFrame):
+
+    def __init__(self, master, settings, fn_list, fn_delete, fn_download, fn_restart, padding=10, **kwargs):
+        super().__init__(master, padding=padding, **kwargs)
+        self.settings = settings
 
         warning_style = settings.STYLE_WARNING_BUTTON
 
-        glass_delete_logs = ttk.Button(self, text="Delete", command=self.click_glass_delete, style=warning_style)
-        glass_delete_logs.grid(column=1, row=2)
-        glass_list_logs = ttk.Button(self, text="List", command=self.click_glass_list)
-        glass_list_logs.grid(column=2, row=2)
-        live_delete_logs = ttk.Button(self, text="Delete", command=self.click_live_delete, style=warning_style)
-        live_delete_logs.grid(column=1, row=4)
-        live_list_logs = ttk.Button(self, text="List", command=self.click_live_list)
-        live_list_logs.grid(column=2, row=4)
+        self.fn_list = fn_list
+        self.fn_delete = fn_delete
+        self.fn_restart = fn_restart
+        self.fn_download = fn_download
 
-        glass_download_logs = ttk.Button(self, text="Download", command=self.click_glass_download)
-        glass_download_logs.grid(column=3, row=2)
-        live_download_logs = ttk.Button(self, text="Download", command=self.click_live_download)
-        live_download_logs.grid(column=3, row=4)
+        delete_logs = ttk.Button(self, text="Delete", command=self.fn_delete, style=warning_style)
+        delete_logs.grid(column=0, row=0, padx=(0, 20))
+        list_logs = ttk.Button(self, text="List", command=self.fn_list)
+        list_logs.grid(column=2, row=0)
 
-        glass_restart = ttk.Button(self, text="Restart", command=self.click_glass_restart)
-        glass_restart.grid(column=1, row=3)
-        live_restart = ttk.Button(self, text="Restart", command=self.click_live_restart)
-        live_restart.grid(column=1, row=5)
+        download_logs = ttk.Button(self, text="Download", command=self.fn_download)
+        download_logs.grid(column=3, row=0, padx=(10, 0))
 
-        open_folder = ttk.Button(self, text="Open log folder...", command=self.click_open_folder)
-        open_folder.grid(column=0, row=6)
+        bt_restart = ttk.Button(self, text="Restart", command=self.fn_restart)
+        bt_restart.grid(column=0, row=1, columnspan=3, sticky=tk.EW)
