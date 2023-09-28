@@ -204,6 +204,9 @@ class ImagesFrame(ttk.Frame):
 
         tab_devices.pack(side=tk.TOP)
 
+        self.lb_p_warning = ttk.Label(self, text="Flashing images ONLY supports updating from a 'U' build. If your device is on a 'P' build you need the RDK Portal or Omnia.", foreground="orange")
+        self.lb_p_warning.pack(side=tk.TOP, pady=10)
+
         self.text_output = tk.Text(self, height=5)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 

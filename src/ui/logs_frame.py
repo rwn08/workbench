@@ -10,7 +10,7 @@ from file_utils import delete_folder_contents
 
 class LogsFrame(ttk.Frame):
     """
-
+    The Manage Logs tab
     """
 
     def update_output(self, text):
@@ -63,8 +63,10 @@ class LogsFrame(ttk.Frame):
         Download Llama logs
         """
         print("click_glass_download  ")
-        path = self.text_path.get_folder()
-        path = os.path.join(path, "llama")
+        dir_path = self.text_path.get_folder()
+        # FIXME: Get from entry
+        folder = self.glass_frame.get_folder_name()
+        path = os.path.join(dir_path, folder)
 
         if self.folder_empty_or_overwrite_check(path):
             logs = self.llama.logs_copy(local_target=path, line_handler=self.async_line_update)
@@ -86,13 +88,24 @@ class LogsFrame(ttk.Frame):
         Download Cherry logs
         """
         print("click_live_download  ")
-        path = self.text_path.get_folder()
-        path = os.path.join(path, "cherry")
+        dir_path = self.text_path.get_folder()
+        # FIXME: Get from entry
+        folder = self.glass_frame.get_folder_name()
+        path = os.path.join(dir_path, folder)
 
         if self.folder_empty_or_overwrite_check(path):
             logs = self.llama.cherry_logs_copy(local_target=path, line_handler=self.async_line_update)
             logs = "".join(logs)
             self.update_output(logs)
+
+    def click_download_all_logs(self):
+        """
+        Download both Cherry and Llama logs
+        """
+        print("chick_download_all_logs  ")
+
+        self.click_glass_download()
+        self.click_live_download()
 
     def on_logs_path_changed(self, path):
         if not path:
@@ -125,6 +138,8 @@ class LogsFrame(ttk.Frame):
         self.settings = settings
 
         logs_path = settings.get(settings.LOGS_PATH, default="")
+        logs_folder_glass = settings.get(settings.LOGS_FOLDER_NAME_LLAMA, default="llama")
+        logs_folder_live = settings.get(settings.LOGS_FOLDER_NAME_CHERRY, default="cherry")
 
         self.text_path = PathWidget(self, "Logs path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
@@ -136,27 +151,35 @@ class LogsFrame(ttk.Frame):
         open_folder = ttk.Button(left, text="Open log folder...", command=self.click_open_folder)
         open_folder.pack(side=tk.TOP)
 
-        glass_frame = LogOpsFrame(left, settings=settings, text="Glass",
-                                  fn_list=self.click_glass_list,
-                                  fn_delete=self.click_glass_delete,
-                                  fn_download=self.click_glass_download,
-                                  fn_restart=self.click_glass_restart)
-        glass_frame.pack(side=tk.TOP, pady=10)
-        live_frame = LogOpsFrame(left, settings=settings, text="Live",
-                                 fn_list=self.click_live_list,
-                                 fn_delete=self.click_live_delete,
-                                 fn_download=self.click_live_download,
-                                 fn_restart=self.click_live_restart)
-        live_frame.pack(side=tk.TOP)
+        self.glass_frame = LogOpsFrame(left, settings=settings, text="Glass",
+                                       fn_list=self.click_glass_list,
+                                       fn_delete=self.click_glass_delete,
+                                       fn_download=self.click_glass_download,
+                                       fn_restart=self.click_glass_restart, setting_key_folder_name=settings.LOGS_FOLDER_NAME_LLAMA)
+        self.glass_frame.pack(side=tk.TOP, pady=10)
+        self.live_frame = LogOpsFrame(left, settings=settings, text="Live",
+                                      fn_list=self.click_live_list,
+                                      fn_delete=self.click_live_delete,
+                                      fn_download=self.click_live_download,
+                                      fn_restart=self.click_live_restart, setting_key_folder_name=settings.LOGS_FOLDER_NAME_CHERRY)
+        self.live_frame.pack(side=tk.TOP)
+
+        bt_download_all = ttk.Button(left, text="Download both Glass and Live logs",
+                                     command=self.click_download_all_logs)
+        bt_download_all.pack(side=tk.TOP, fill=tk.X, pady=(10, 0), ipady=10)
 
         self.text_output = tkinter.Text(self, width=120, height=20)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=(10, 0))
 
+
 class LogOpsFrame(ttk.LabelFrame):
 
-    def __init__(self, master, settings, fn_list, fn_delete, fn_download, fn_restart, padding=10, **kwargs):
+    def __init__(self, master, settings, fn_list, fn_delete, fn_download, fn_restart, setting_key_folder_name, padding=10, **kwargs):
         super().__init__(master, padding=padding, **kwargs)
         self.settings = settings
+
+        self.settings_key_folder_name = setting_key_folder_name
+        logs_folder_name = settings.get(setting_key_folder_name)
 
         warning_style = settings.STYLE_WARNING_BUTTON
 
@@ -165,13 +188,31 @@ class LogOpsFrame(ttk.LabelFrame):
         self.fn_restart = fn_restart
         self.fn_download = fn_download
 
+        self.folder_name = tk.StringVar(value=logs_folder_name)
+        lb_folder_name = ttk.Label(self, text="Download folder name")
+        lb_folder_name.grid(column=0, row=2)
+        text_folder_name = ttk.Entry(self, textvariable=self.folder_name)
+        text_folder_name.grid(column=1, row=2, columnspan=2)
+        self.folder_name.trace("w", lambda name, index, mode,  sv=self.folder_name: self.on_text_changed(sv))
+
         delete_logs = ttk.Button(self, text="Delete", command=self.fn_delete, style=warning_style)
-        delete_logs.grid(column=0, row=0, padx=(0, 20))
+        delete_logs.grid(column=0, row=0, padx=(0, 20), sticky=tk.EW)
         list_logs = ttk.Button(self, text="List", command=self.fn_list)
-        list_logs.grid(column=2, row=0)
+        list_logs.grid(column=2, row=0, sticky=tk.EW)
 
         download_logs = ttk.Button(self, text="Download", command=self.fn_download)
-        download_logs.grid(column=3, row=0, padx=(10, 0))
+        download_logs.grid(column=3, row=2, padx=(10, 0), ipady=5)
 
         bt_restart = ttk.Button(self, text="Restart", command=self.fn_restart)
-        bt_restart.grid(column=0, row=1, columnspan=3, sticky=tk.EW)
+        bt_restart.grid(column=0, row=1, columnspan=3, sticky=tk.EW, pady=10)
+
+    def on_text_changed(self, str_var):
+        """
+        Fired every time the text is edited
+        """
+        val = str_var.get()
+        print("on_text_changed: " + val)
+        self.settings.set(self.settings_key_folder_name, val)
+
+    def get_folder_name(self):
+        return self.folder_name.get()

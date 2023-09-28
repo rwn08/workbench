@@ -32,13 +32,14 @@ class GlassUI:
     Make a note of anything speculative here.
     """
 
-    # FEATURE: (Christos - low hanging fruit) Button to download both llama and cherry logs on "Manage" page
-    # FEATURE: (Christos - low hanging fruit) Button to Delete selected capture on "Screen Capture" page
-
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations (VS Code TodoTree plugin)
+
     # FIXME: Flashing Llama when on VPN causes timeout x 2 - should cancel after first timeout.
     # FIXME: Flashing Live - needs some immediate feedback.
-    # FIXME: Add warning on Flash pages - if you're on a 'P' build this doesn't work - see tools in Omnia/RDK Portal
+    # FIXME: Smart import is naming the logs after one of the log files (not the folder)
+    # FIXME: The "filter" function is almost useless - consider a check list of modules.
+
+    # TODO: Add some kind of flagging on the log's name for detected fatals, active masks, filters etc - so you know what's been done to it
     # FEATURE: Consider other tools that could be exposed...'strace'...?
 
     def focus_out_ip(self, val):

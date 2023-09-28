@@ -31,6 +31,10 @@ class CaptureFrame(ttk.Frame):
         self.refresh_capture_files_list(path, output_list)
 
     def find_next_file_sequence_number(self, folder_path, name_prefix, ext):
+        """
+        4 digit sequence number that isn't already a filename
+        screen_shot_0004.png
+        """
         num = format(self.sequence_number, "04")
         full_name = name_prefix + num + ext
         test_path = os.path.join(folder_path, full_name)
@@ -40,8 +44,10 @@ class CaptureFrame(ttk.Frame):
         else:
             return full_name
 
-
     def generate_image_name(self, folder):
+        """
+        Create a file name appropriate to the selected naming convention
+        """
         image_name = self.capture_prefix.get()
 
         post = self.capture_postfix.get()
@@ -67,7 +73,24 @@ class CaptureFrame(ttk.Frame):
         if file_path:
             self.click_refresh_screen_captures(image_name)
 
+    def click_delete_selected(self):
+        selection = self.list_files.get_selected()
+        dir_path = self.image_capture_folder.get_folder().replace('\n', '')
+        output_list = self.list_files
+
+        if selection:
+            for name in selection:
+                file_path = os.path.join(dir_path, name)
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+            self.click_refresh_screen_captures()
+            output_list.select_clear(0, tk.END)
+            self.selection_changed(None)
+
     def refresh_capture_files_list(self, path, output_list):
+        """
+        Clear and rebuild the list of files
+        """
         output_list.empty()
         if os.path.exists(path):
             files = os.listdir(path)
@@ -77,6 +100,9 @@ class CaptureFrame(ttk.Frame):
                     output_list.insert_object(tk.END, file)
 
     def click_refresh_screen_captures(self, select_item=None):
+        """
+        Refreshes the list of captures, ensuring the selected item remains selected
+        """
         path = self.image_capture_folder.get_folder()
         output_list = self.list_files
         self.refresh_capture_files_list(path, output_list)
@@ -127,6 +153,8 @@ class CaptureFrame(ttk.Frame):
                 self.canvas.create_image(0, 0, anchor=tk.NW, image=self.image)
             except BaseException as err:
                 print(err)
+        else:
+             self.canvas.delete("all")
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
@@ -148,11 +176,18 @@ class CaptureFrame(ttk.Frame):
         self.image_capture_folder.pack(side=tk.TOP, fill='x')
 
         self.list_files = ObjectListBox(frm_left, width=70, height=20)
-        self.list_files.pack(side=tk.TOP)
+        self.list_files.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
         self.list_files.bind('<<ListboxSelect>>', self.selection_changed)
 
-        button_captured_images = ttk.Button(frm_left, text="Refresh", command=self.click_refresh_screen_captures)
-        button_captured_images.pack(side=tk.TOP)
+        warning_style = settings.STYLE_WARNING_BUTTON
+
+        frm_file_actions = ttk.Frame(frm_left)
+        frm_file_actions.pack(side=tk.TOP, pady=(0, 10))
+        bt_delete = ttk.Button(frm_file_actions, text="Delete", command=self.click_delete_selected, style=warning_style)
+        bt_delete.pack(side=tk.LEFT, padx=50)
+
+        button_captured_images = ttk.Button(frm_file_actions, text="Refresh", command=self.click_refresh_screen_captures)
+        button_captured_images.pack(side=tk.RIGHT)
 
 
         frm_autoname = ttk.LabelFrame(frm_left, text="Capture Filename", padding=10)
@@ -173,7 +208,7 @@ class CaptureFrame(ttk.Frame):
         rd_seq.pack(side=tk.TOP, fill=tk.X)
         self.capture_postfix.set(2)
         button_capture_screen = ttk.Button(frm_left, text="Capture Screen", command=self.click_capture_screen, default="active")
-        button_capture_screen.pack(side=tk.RIGHT)
+        button_capture_screen.pack(side=tk.RIGHT, pady=10)
 
         frm_right = ttk.Frame(pane)
         frm_right.pack(side=tk.LEFT, padx=10)

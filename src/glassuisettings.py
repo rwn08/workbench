@@ -18,6 +18,8 @@ class GlassUiSettings(SimpleSettings):
     CHERRY_IMAGE_PATH = "cherry_image_path"
     LLAMA_IMAGE_PATH = "llama_image_path"
     LOGS_PATH = "logs_path"
+    LOGS_FOLDER_NAME_LLAMA = "logs_folder_name_llama"
+    LOGS_FOLDER_NAME_CHERRY = "logs_folder_name_cherry"
     PROCESS_LOGS_PATH = "process_logs_path"
     SCREEN_CAPTURE_PATH = "screen_capture_path"
 

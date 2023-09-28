@@ -8,6 +8,26 @@ from json_utils import *
 # Some extra commands/documentation here:
 # https://wiki.at.sky/display/CHY/AV+Cast+Thunder+API
 
+
+"""
+Command format:
+    {
+        "title": "Name as it appears in combos/lists",
+        "alias": "Short name that is NOT user facing, used so code can invoke a command",
+        "cmd": 'The command line txt e.g. ls -l',
+        "desc": "A user facing friendly description of the function.",
+        "target": "adb | ssh | url | tip | raw | rdk",
+            adb - command is sent to adb, ensuring adb connect issued prior to execution
+            ssh - command is sent to the llama via ssh
+            rdk - command is sent to RDK (ssh + extra wrapper to format the RDK command)
+            url - command is sent to web-browser
+            raw - command executed on local machine - consider Win/Mac portability
+        "group": "The filter group of the command [UTILITIES]",
+        "format": "raw | json - a hint to the output window to allow 'pretty' formatting.",
+    },
+
+"""
+
 glass_cmds = [
     {
         "title": "Cherry processes (top)",
