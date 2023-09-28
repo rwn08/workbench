@@ -36,7 +36,6 @@ class GlassUI:
 
     # FIXME: Flashing Llama when on VPN causes timeout x 2 - should cancel after first timeout.
     # FIXME: Flashing Live - needs some immediate feedback.
-    # FIXME: Smart import is naming the logs after one of the log files (not the folder)
     # FIXME: The "filter" function is almost useless - consider a check list of modules.
 
     # TODO: Add some kind of flagging on the log's name for detected fatals, active masks, filters etc - so you know what's been done to it
@@ -85,8 +84,7 @@ class GlassUI:
 
     @staticmethod
     def dialog_about():
-        # TODO: Add detail for About box
-        tk.messagebox.showinfo("showinfo", "Glass Workbench\n2023")
+        tk.messagebox.showinfo("showinfo", "Glass Workbench\n2023\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
 
     def copy_to_clipboard(self, text):
         self.root.clipboard_clear()
@@ -146,6 +144,9 @@ class GlassUI:
 
     def go_asdaq(self):
         self.llama.process_glass_alias_async("ASDAQ")
+
+    def go_workbench_home(self):
+        self.llama.process_glass_alias_async("WorkbenchHome")
 
     def ws_print(self, text):
         print(text)
@@ -213,6 +214,8 @@ class GlassUI:
         help_menu = Menu(menubar, tearoff=0)
         # help_menu.add_command(label="Help Index", command=self.donothing)
         help_menu.add_command(label="About...", command=self.dialog_about)
+        help_menu.add_separator()
+        help_menu.add_command(label="Glass Workbench Home Wiki", command=self.go_workbench_home)
         menubar.add_cascade(label="Help", menu=help_menu)
 
         # Don't think you can get rid of the Python menu item

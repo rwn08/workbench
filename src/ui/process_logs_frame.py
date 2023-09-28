@@ -245,27 +245,27 @@ class ProcessLogsFrame(ttk.Frame):
         # Single
         self.frm_file_import = ttk.LabelFrame(self.frm_imports, text="Import Single File", padding=10, style="TLabelframe")
         glass_file_import_logs = ttk.Button(self.frm_file_import, text="Import Glass File...", command=self.click_glass_file_import)
-        glass_file_import_logs.pack(side=tk.LEFT)
+        glass_file_import_logs.pack(side=tk.LEFT, padx=(0, 5))
         cherry_file_import_logs = ttk.Button(self.frm_file_import, text="Import Live File...", command=self.click_cherry_file_import)
-        cherry_file_import_logs.pack(side=tk.LEFT)
+        cherry_file_import_logs.pack(side=tk.LEFT, padx=(5, 0))
         self.frm_file_import.grid(column=1, row=0, padx=10)
 
         # Path
         self.frm_import_folder = ttk.LabelFrame(self.frm_imports, text="Import Folder", padding=10)
         self.text_path = PathWidget(self.frm_import_folder, "Logs path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
-        self.text_path.pack(side=tk.TOP)
+        self.text_path.pack(side=tk.TOP, pady=(0, 10))
 
         glass_import_logs = ttk.Button(self.frm_import_folder, text="Import as Glass", command=self.click_glass_import)
         glass_import_logs.pack(side=tk.LEFT)
         cherry_import_logs = ttk.Button(self.frm_import_folder, text="Import as Live", command=self.click_cherry_import)
-        cherry_import_logs.pack(side=tk.LEFT)
+        cherry_import_logs.pack(side=tk.LEFT, padx=10)
 
         smart_import_logs = ttk.Button(self.frm_import_folder, text="Smart Import", command=self.click_smart_import)
         smart_import_logs.pack(side=tk.RIGHT)
 
         self.frm_file_import.pack(side=tk.TOP)
-        self.frm_import_folder.pack(side=tk.TOP)
+        self.frm_import_folder.pack(side=tk.TOP, fill=tk.X, pady=10)
 
         # ---------------
         self.frm_logs_list = self.LogsListFrame(self.frm_imports, settings=settings, text_path=self.text_path, summary_delegate=self)
@@ -288,7 +288,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         # frm TIMES -------------
         self.frame_time = ttk.LabelFrame(self.frm_imports, text="Times", borderwidth=1, relief="solid", padding=10)
-        self.frame_time.pack(side=tk.TOP)
+        self.frame_time.pack(side=tk.TOP, pady=(10, 0))
         frm_time = self.frame_time
 
         ttk.Label(frm_time, text="Earliest").grid(column=0, row=0, sticky=tk.W)
@@ -467,33 +467,33 @@ class ProcessLogsFrame(ttk.Frame):
 
             bt_merge_logs = ttk.Button(self, text="Merge Selected", command=self.click_merge_selected,
                                        style=button_style)
-            bt_merge_logs.pack(side=tk.TOP)
+            bt_merge_logs.pack(side=tk.TOP, fill=tk.X)
 
             export_as_txt_logs = ttk.Button(self, text="Export as TXT...", command=self.click_export_log_txt,
                                             style=button_style)
-            export_as_txt_logs.pack(side=tk.TOP)
+            export_as_txt_logs.pack(side=tk.TOP, fill=tk.X)
 
             export_as_pattern_logs = ttk.Button(self, text="Export as #pattern#...",
                                                 command=self.click_export_log_pattern, style=button_style)
-            export_as_pattern_logs.pack(side=tk.TOP)
+            export_as_pattern_logs.pack(side=tk.TOP, fill=tk.X)
 
             export_as_html_logs = ttk.Button(self, text="Export as HTML...", command=self.click_export_log_html,
                                              style=button_style)
-            export_as_html_logs.pack(side=tk.TOP)
+            export_as_html_logs.pack(side=tk.TOP, fill=tk.X)
 
             div2 = ttk.Separator(self, orient=tk.HORIZONTAL)
             div2.pack(side=tk.TOP, fill=tk.X, pady=5)
 
             self.view_exported_logs = ttk.Button(self, text="View exported HTML",
                                                 command=self.click_view_in_browser, style=button_style)
-            self.view_exported_logs.pack()
+            self.view_exported_logs.pack(fill=tk.X)
 
             self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
 
             self.text_path = text_path  # Review: This is a delegate for a PathWidget that gives us a path
             self.summary_delegate = summary_delegate
 
-            self.single_select_buttons = [export_as_html_logs, export_as_txt_logs]
+            self.single_select_buttons = [export_as_html_logs, export_as_txt_logs, export_as_pattern_logs]
             self.multi_select_buttons = [bt_merge_logs]
 
             self.selection_changed(None)

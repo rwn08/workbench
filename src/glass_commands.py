@@ -1102,6 +1102,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Glass Workbench Home on Wiki",
+        "alias": "WorkbenchHome",
+        "cmd": 'https://wiki.at.sky/display/~RWN08/Glass+Workbench',
+        "desc": "Launch Glass Workbench wiki home page in a web browser.",
+        "target": "url",
+        "group": "[UTILITIES]",
+        "format": "raw",
+    },
+    {
         "title": "Fix SSH key",
         "alias": "FixSshKey",
         "cmd": 'ssh-keygen -R [$LLAMA_IP]:10022',

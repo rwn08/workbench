@@ -799,6 +799,11 @@ class LogFile:
             if not master:
                 master = log
             else:
+                rename = master.common_folder_name(log)
+                if rename != master.file_path:
+                    print("Rename master: ", rename)
+                    master.file_path = rename
+
                 master = master.merge(log)
 
         if master:

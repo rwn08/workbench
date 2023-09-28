@@ -64,7 +64,6 @@ class LogsFrame(ttk.Frame):
         """
         print("click_glass_download  ")
         dir_path = self.text_path.get_folder()
-        # FIXME: Get from entry
         folder = self.glass_frame.get_folder_name()
         path = os.path.join(dir_path, folder)
 
@@ -89,7 +88,6 @@ class LogsFrame(ttk.Frame):
         """
         print("click_live_download  ")
         dir_path = self.text_path.get_folder()
-        # FIXME: Get from entry
         folder = self.glass_frame.get_folder_name()
         path = os.path.join(dir_path, folder)
 
