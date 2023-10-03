@@ -175,7 +175,7 @@ class LogFileExportHtml:
 
             item_id = ''        # The id declaration (default to empty) 'id="xyz"'
             item_id_val = None  # The id value "xyz"
-            if item.entry_type == EntryType.error:
+            if item.entry_type == EntryType.error or item.highlight > 0:
                 item_id_val = 'e' + str(link)
                 link += 1
                 # TODO: The link is the first part of the log line, then the 'id' for the href

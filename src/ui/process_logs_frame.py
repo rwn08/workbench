@@ -5,6 +5,7 @@ import webbrowser
 from datetime import timedelta
 from tkinter import ttk, messagebox, filedialog
 
+from src import LogEntry
 from .object_listbox import ObjectListBox
 from .path_widget import PathWidget
 import log_file as log_file
@@ -229,6 +230,21 @@ class ProcessLogsFrame(ttk.Frame):
         """Interface to the frm list of logs"""
         return self.frm_logs_list.get_single_selected_log()
 
+    def click_annotate(self):
+        log = self.get_single_selected_log()
+
+        if log:
+            # Amazingly the comment at the end of the 'for' is a real type hint - Pycharm understands it.
+            # https://stackoverflow.com/questions/41641449/how-do-i-annotate-types-in-a-for-loop
+            for item in log.items:  # type: LogEntry
+                if item.raw.find("exception") != -1:
+                    item.set_highlight()
+                if item.raw.find("signal 9") != -1:
+                    item.set_highlight()
+                if item.raw.find("KERNEL_PANIC") != -1:
+                    item.set_highlight()
+
+
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.list_logs = None
@@ -306,6 +322,8 @@ class ProcessLogsFrame(ttk.Frame):
         button_copy.grid(column=0, row=3)
         # -----------
 
+        button_annotate = ttk.Button(self.frm_imports, text="Annotate WIP", command=self.click_annotate)
+        button_annotate.pack(side=tk.TOP)
 
         # HACK: Create an alias and add the button from this container into child
         self.list_logs = self.frm_logs_list.list_logs

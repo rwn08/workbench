@@ -51,8 +51,10 @@ class ObjectListBox(tk.Listbox):
 
         NOTE2:
         Apparently - there are other string values you can use in 'get' - we don't support these.
-        Index tk.ACTIVE refers to the selected line. If the listbox allows multiple selections, it refers to the line that was last selected.
-        An index string of the form '@x,y' refers to the line closest to coordinate (x,y) relative to the widget's upper left corner.
+        Index tk.ACTIVE refers to the selected line. If the listbox allows multiple selections, it refers to the
+        line that was last selected.
+        An index string of the form '@x,y' refers to the line closest to coordinate (x,y) relative to the widget's
+        upper left corner.
         https://anzeljg.github.io/rin2/book2/2405/docs/tkinter/listbox.html
         must be active, anchor, end, @x,y, or a number
         """
@@ -78,7 +80,7 @@ class ObjectListBox(tk.Listbox):
 
     def insert_object(self, index: str | int | None, *elements: object) -> None:
         """
-        This is intended as a straight replacement for the arent's "insert", but taking
+        This is intended as a straight replacement for the parent's "insert", but taking
         an object for each entry.
         """
         if index == 'end':

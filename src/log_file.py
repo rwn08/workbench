@@ -58,6 +58,7 @@ class LogFile:
         self.read_parse()
 
     def __repr__(self):
+        # HACK Test emoji
         return str(self.__class__.__name__) + ": " + self.file_path
 
     def read_parse(self):
