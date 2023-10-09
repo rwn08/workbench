@@ -11,10 +11,11 @@ class WebsocketFrame(ttk.Frame):
     """
     Select and monitor as ws
     """
+    def reset_output(self):
+        self.output_frame.set_text("")
 
     def update_output(self, text):
-        self.text_output.delete(1.0, tk.END)
-        self.text_output.insert(1.0, text)
+        self.output_frame.append_text(text)
 
     def async_line_update(self, line):
         """
@@ -22,15 +23,14 @@ class WebsocketFrame(ttk.Frame):
         """
         non_cr_line = line.replace('\n', '')
         print(non_cr_line)
-        self.text_output.insert(tk.END, line)
-        self.text_output.see(tk.END)
-        self.text_output.update()
+        self.output_frame.append_text(line)
+        self.output_frame.update()
 
     def ws_start(self, api):
         import monitor_websocket
         if self.ws:
             self.ws.kill()
-            self.update_output("")
+            self.reset_output()
         self.ws = monitor_websocket.MonitorWebsocket(self.llama.ip, api=api, callback=self.async_line_update)
         self.ws.start()
         self.status_text.set("Monitoring: " + api)
@@ -118,7 +118,7 @@ class WebsocketFrame(ttk.Frame):
                       {"name": "Metrics", "cmd": "/metrics/status"},
                       {"name": "Cherry", "cmd": "/peripherals/cherry/status"}]
 
-    def __init__(self, parent, llama, settings):
+    def __init__(self, parent, llama, settings, copy_to_clipboard):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
         self.settings = settings
@@ -155,5 +155,7 @@ class WebsocketFrame(ttk.Frame):
         self.lb_status = ttk.Label(self, textvariable=self.status_text)
         self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10)
 
-        self.text_output = tkinter.Text(self, width=120, height=40)
-        self.text_output.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=10)
+        from ui.output_frame import OutputFrame
+        self.output_frame = OutputFrame(self, settings=settings)
+        self.output_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=10)
+        self.output_frame.copy_to_clipboard = copy_to_clipboard

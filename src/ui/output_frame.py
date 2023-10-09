@@ -1,13 +1,29 @@
 import json
 import pprint
-import tkinter
+import tkinter.messagebox
 import tkinter as tk
 from tkinter import ttk, scrolledtext
 
 
 class OutputFrame(ttk.LabelFrame):
 
+    def set_text(self, text, is_json=True):
+        self.add_text(text, is_json=is_json, overwrite=True)
+
+    def append_text(self, text, is_json=True):
+        self.add_text(text, is_json=is_json, overwrite=False)
+
+    def add_text(self, text, is_json=True, overwrite=True):
+        if overwrite:
+            self.raw_text_output = text
+        else:
+            self.raw_text_output += text
+        self.update_output_panel(self.raw_text_output, is_json)
+
     def update_output_panel(self, json_str, is_json=True):
+        """
+        Update the output panel with the JSON (internal)
+        """
         # result = json.dumps(json_blob[0], indent=4)
         result = json_str
         if is_json and self.output_format_var.get() == 'pretty':
@@ -26,10 +42,13 @@ class OutputFrame(ttk.LabelFrame):
         return
 
     def click_copy(self):
-        self.copy_to_clipboard(self.text_output.get(1.0, tk.END))
+        if self.copy_to_clipboard:
+            self.copy_to_clipboard(self.text_output.get(1.0, tk.END))
+        else:
+            tk.messagebox.showwarning("Warning", "copy_to_clipboard delegate not populated.")
 
-    def __init__(self, parent, settings):
-        super().__init__(parent, text="Response", borderwidth=1, relief="solid", padding=10)
+    def __init__(self, parent, settings, **kwargs):
+        super().__init__(parent, borderwidth=1, relief="solid", padding=10, **kwargs)
         self.settings = settings
 
         self.raw_text_output = ""

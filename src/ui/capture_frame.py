@@ -99,6 +99,18 @@ class CaptureFrame(ttk.Frame):
                 if os.path.isfile(os.path.join(path, file)):
                     output_list.insert_object(tk.END, file)
 
+    def click_open_folder(self):
+        """
+        Open folder button to start Explorer/Finder in the logs folder.
+
+        Some documentation here, but startfile is Windows only.
+        https://docs.python.org/3.6/library/os.html#os.startfile
+        os.startfile(path, None)  # Ouch Windows ONLY!
+        """
+        print("click_open_folder  ")
+        path = self.image_capture_folder.get_folder()
+        os.system("open " + path)
+
     def click_refresh_screen_captures(self, select_item=None):
         """
         Refreshes the list of captures, ensuring the selected item remains selected
@@ -187,8 +199,10 @@ class CaptureFrame(ttk.Frame):
         bt_delete.pack(side=tk.LEFT, padx=50)
 
         button_captured_images = ttk.Button(frm_file_actions, text="Refresh", command=self.click_refresh_screen_captures)
-        button_captured_images.pack(side=tk.RIGHT)
+        button_captured_images.pack(side=tk.LEFT)
 
+        open_folder = ttk.Button(frm_file_actions, text="Open folder...", command=self.click_open_folder)
+        open_folder.pack(side=tk.RIGHT, padx=50)
 
         frm_autoname = ttk.LabelFrame(frm_left, text="Capture Filename", padding=10)
         frm_autoname.pack(fill=tk.X)

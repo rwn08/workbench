@@ -55,11 +55,16 @@ class LogFile:
 
         self.masked_count = -1      # Unknown
 
+        self.flag_warning = False   # HACK: Provide a richer kind of flagging
+
         self.read_parse()
 
     def __repr__(self):
-        # HACK Test emoji
-        return str(self.__class__.__name__) + ": " + self.file_path
+        # HACK: Test emoji
+        warning = ''
+        if self.flag_warning:
+            warning = " ⚠️"
+        return str(self.__class__.__name__) + ": " + self.file_path + warning
 
     def read_parse(self):
         """

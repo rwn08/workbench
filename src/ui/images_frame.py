@@ -82,18 +82,34 @@ class ImagesFrame(ttk.Frame):
 
         file_path = os.path.join(path, image_name)
 
+        success = True  # Assume operation is working
+        message = "OK"
         result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
 
-        # FlashApp /tmp $LLAMA_IMAGE
-        result = self.llama.post_ssh_command_line_callback('FlashApp /tmp ' + image_name,
-                                                           line_handler=self.async_line_update)
-        if result.find("Image flashing completed successfully") != -1:
+        # Failing output:
+        # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
+        # ssh: connect to host 192.168.0.211 port 10022: Operation timed out
+        # scp: Connection closed
+        if result.find("Operation timed out") != -1:
+            success = False
+            message = "Upload failed, operation timed out"
+
+        if success:
+            # FlashApp /tmp $LLAMA_IMAGE
+            self.async_line_update("Glass flashing...")
+            result = self.llama.post_ssh_command_line_callback('FlashApp /tmp ' + image_name,
+                                                               line_handler=self.async_line_update)
+            if result.find("Image flashing completed successfully") == -1:
+                success = False
+                message = "Flash failed."
+
+        if success:
             self.progress_bar['value'] = 100
+            self.async_line_update("Glass rebooting...")
             result = self.llama.restart()
-            self.async_line_update("OK\nGlass rebooting...")
-        else:
-            self.progress_bar['value'] = 0
-            self.async_line_update("Flash failed.")
+
+        self.progress_bar['value'] = 0
+        self.async_line_update(message)
 
     def click_flash_cherry(self):
         """

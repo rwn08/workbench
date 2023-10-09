@@ -1056,10 +1056,19 @@ glass_cmds = [
         "format": "raw",
     },
     {
-        "title": "TIP: Switch to CUG softcat",
+        "title": "TIP: Switch Glass to CUG softcat",
         "alias": "TIP:CugSoftcat",
         "cmd": 'none',
         "desc": "Launch the Cherry Trails (Minions) app and enter:\n284555 CUG\n284444 Pre-CUG",
+        "target": "tip",
+        "group": "[TIPS]",
+        "format": "raw",
+    },
+    {
+        "title": "TIP: Access Glass engineering settings",
+        "alias": "TIP:EngSettings",
+        "cmd": 'none',
+        "desc": "Move the focus to the 'Settings' button and enter:\n78253 ENTER",
         "target": "tip",
         "group": "[TIPS]",
         "format": "raw",
@@ -1199,7 +1208,7 @@ class GlassCommands:
     def get_cmd_by_alias(self, alias):
         return self.get_cmd_by_attribute('alias', alias)
 
-    def get_cmd_name_list(self, attribute=None, value=None):
+    def get_cmd_name_list(self, attribute=None, value=None, exact_match=True):
         cmd_list = []
         count = 0
 
@@ -1208,8 +1217,13 @@ class GlassCommands:
 
         for cmd in self.commands:
             if attribute:
-                if cmd.__getattribute__(attribute) != value:
+                attribute_value = cmd.__getattribute__(attribute)
+                if exact_match:
+                    if attribute_value != value:
+                        continue
+                elif attribute_value.lower().find(value.lower()) == -1:
                     continue
+
             count += 1
             title = cmd.get_title()
             if len(title) > 0:

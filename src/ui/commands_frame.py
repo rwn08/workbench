@@ -17,6 +17,16 @@ class CommandsFrame(ttk.LabelFrame):
 
         self.combo_cmd['values'] = cmds
 
+    def chosen_group_changed(self, idx, val, op):
+        # FIXME: Experimental - text that doesn't match a group is a search
+        filter = self.filter_var.get()
+        print("Changed combo gro-v: " + filter)
+        if filter in self.group_list:
+            self.pick_chosen_group(None)
+        else:
+            cmds = self.glass_commands.get_cmd_name_list('title', filter, exact_match=False)
+            self.combo_cmd['values'] = cmds
+
     def pick_chosen(self, dummy):
         print("Pick combo: " + self.combo_cmd.get())
 
@@ -68,10 +78,13 @@ class CommandsFrame(ttk.LabelFrame):
         group_label = ttk.Label(group_frame, text="Filter")
         group_label.pack(side=tk.LEFT, anchor=tk.E)
 
-        group_list = list(self.glass_commands.get_cmd_attribute_set('group'))
-        group_list.sort()
-        group_list.insert(0, 'All')
-        self.group_combo = ttk.Combobox(group_frame, values=group_list, state="readonly")
+        self.group_list = list(self.glass_commands.get_cmd_attribute_set('group'))
+        self.group_list.sort()
+        self.group_list.insert(0, 'All')
+        # self.group_combo = ttk.Combobox(group_frame, values=group_list, state="readonly")
+        self.filter_var = tk.StringVar()
+        self.filter_var.trace('w', self.chosen_group_changed)
+        self.group_combo = ttk.Combobox(group_frame, values=self.group_list, textvariable=self.filter_var)
         self.group_combo.bind("<<ComboboxSelected>>", self.pick_chosen_group)
         self.group_combo.pack(side=tk.RIGHT, anchor=tk.E)
 

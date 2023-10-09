@@ -116,8 +116,7 @@ class DeviceFrame(ttk.Frame):
                 else:
                     response_array = self.llama.post_ssh_command(cmd)
         if len(response_array) > 0:
-            self.output_frame.raw_text_output = "".join(response_array)
-            self.output_frame.update_output_panel(self.output_frame.raw_text_output, output_is_json)
+            self.output_frame.set_text("".join(response_array), output_is_json)
 
     def __init__(self, parent, llama, settings, copy_to_clipboard):
         super().__init__(parent, borderwidth=1, padding=10)
@@ -162,6 +161,6 @@ class DeviceFrame(ttk.Frame):
         # RIGHT HAND PANEL ============================
 
         # Output =====
-        self.output_frame = OutputFrame(self, settings=settings)
+        self.output_frame = OutputFrame(self, settings=settings, text="Response")
         self.output_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         self.output_frame.copy_to_clipboard = copy_to_clipboard

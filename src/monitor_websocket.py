@@ -13,7 +13,6 @@ import json
 import pprint
 import datetime
 import sys
-# import threading.Thread
 from threading import Thread
 
 async def monitor_ws(url, ws):

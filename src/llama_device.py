@@ -252,7 +252,6 @@ class LlamaDevice:
         """
         Pulls a screenshot from the Llama
         """
-        # screenshot_$date.png http://$LLAMA_IP:5800/screenshot.png
         url = "http://" + self.ip + ":5800/screenshot.png"
         download_path = None
         try:
@@ -313,7 +312,7 @@ class LlamaDevice:
         scp -oHostKeyAlgorithms=+ssh-rsa -P 10022 $LLAMA_IMAGE root@$LLAMA_IP:/tmp
         Add -v for verbose
         """
-        command_array = ['scp', '-o HostKeyAlgorithms=+ssh-rsa',
+        command_array = ['scp', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-P', '10022', '-v',
                          local_source, self.ssh_address() + ":" + remote_target]

@@ -41,6 +41,9 @@ class GlassUI:
     # TODO: Add some kind of flagging on the log's name for detected fatals, active masks, filters etc - so you know what's been done to it
     # FEATURE: Consider other tools that could be exposed...'strace'...?
 
+    # More specific RDK release image link
+    # https://rdkportal.ccp.xcal.tv/builds?job_name%5B%5D=SKY-LLAMA-Panel-Yocto-Release&image_name=SKTL11AEI_
+
     def focus_out_ip(self, val):
         """
         Focus out only fires when something else gets keyboard focus.
@@ -255,7 +258,7 @@ class GlassUI:
         frm_process_logs = ProcessLogsFrame(tabControl, llama, settings)
         frm_images = ImagesFrame(tabControl, llama, settings)
         frm_capture = CaptureFrame(tabControl, llama, settings)
-        frm_websocket = WebsocketFrame(tabControl, llama, settings)
+        frm_websocket = WebsocketFrame(tabControl, llama, settings, self.copy_to_clipboard)
 
         frm_device.pack(fill='both', expand=True)
         frm_logs.pack(fill='both', expand=True)

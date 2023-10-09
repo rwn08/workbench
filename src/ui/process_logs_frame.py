@@ -238,6 +238,7 @@ class ProcessLogsFrame(ttk.Frame):
             # https://stackoverflow.com/questions/41641449/how-do-i-annotate-types-in-a-for-loop
             for item in log.items:  # type: LogEntry
                 if item.raw.find("exception") != -1:
+                    item.parent.flag_warning = True  # HACK: test
                     item.set_highlight()
                 if item.raw.find("signal 9") != -1:
                     item.set_highlight()
