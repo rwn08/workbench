@@ -88,7 +88,7 @@ class LogsFrame(ttk.Frame):
         """
         print("click_live_download  ")
         dir_path = self.text_path.get_folder()
-        folder = self.glass_frame.get_folder_name()
+        folder = self.live_frame.get_folder_name()
         path = os.path.join(dir_path, folder)
 
         if self.folder_empty_or_overwrite_check(path):
