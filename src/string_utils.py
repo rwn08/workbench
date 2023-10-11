@@ -335,3 +335,20 @@ def blank_numbers_RENAME_ME(s, force_single=False):
         result += add_char
 
     return result
+
+
+def is_match(text, value, exact_match: bool = False):
+    """
+    Flexible string matching
+    exact_match = True, returns text == value
+    exact_match = False, returns case insensitive match of sub-string of text == value
+    @text: string required
+    @value: string required
+    """
+    result = False
+    if exact_match:
+        if text == value:
+            result = True
+    elif text.lower().find(value.lower()) != -1:
+        result = True
+    return result

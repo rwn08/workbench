@@ -1092,6 +1092,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "RDK Portal Releases",
+        "alias": "LaunchRdkPortalReleases",
+        "cmd": 'https://rdkportal.ccp.xcal.tv/builds?job_name%5B%5D=SKY-LLAMA-Panel-Yocto-Release&image_name=SKTL11AEI_',
+        "desc": "Home of Llama/Glass firmware images. (URL defaults to Llama UK release images)",
+        "target": "url",
+        "group": "[UTILITIES]",
+        "format": "raw",
+    },
+    {
         "title": "RDK Analytics Portal",
         "alias": "RDKAnalyticsPortal",
         "cmd": 'https://rdkanalyticsportal.r53.xcal.sky/home/#/logs/file',
@@ -1209,25 +1218,37 @@ class GlassCommands:
         return self.get_cmd_by_attribute('alias', alias)
 
     def get_cmd_name_list(self, attribute=None, value=None, exact_match=True):
+        """
+        attribute string or array of strings
+        """
         cmd_list = []
         count = 0
 
         if value == 'All':
             attribute = None
 
-        for cmd in self.commands:
-            if attribute:
-                attribute_value = cmd.__getattribute__(attribute)
-                if exact_match:
-                    if attribute_value != value:
-                        continue
-                elif attribute_value.lower().find(value.lower()) == -1:
-                    continue
+        is_list = False
+        if attribute:
+            is_list = type(attribute) is list
 
-            count += 1
-            title = cmd.get_title()
-            if len(title) > 0:
-                cmd_list.append(title)
+        for cmd in self.commands:
+            match = True
+            if attribute:
+                if is_list:
+                    match = False
+                    for attribute_n in attribute:
+                        attribute_value = getattr(cmd, attribute_n, "")
+                        match = is_match(attribute_value, value, exact_match)
+                        if match:
+                            break
+                else:
+                    attribute_value = getattr(cmd, attribute, "")
+                    match = is_match(attribute_value, value, exact_match)
+            if match:
+                count += 1
+                title = cmd.get_title()
+                if len(title) > 0:
+                    cmd_list.append(title)
         print("Total commands: " + str(count))
         return cmd_list
 

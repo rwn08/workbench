@@ -148,6 +148,9 @@ class ImagesFrame(ttk.Frame):
     def click_launch_rdk_portal(self):
         self.llama.process_glass_alias_async("LaunchRdkPortal")
 
+    def click_launch_rdk_portal_releases(self):
+        self.llama.process_glass_alias_async("LaunchRdkPortalReleases")
+
     def refresh_images(self, path, output_list):
         output_list.delete(0, tk.END)
         if os.path.exists(path):
@@ -198,8 +201,10 @@ class ImagesFrame(ttk.Frame):
         button_refresh_llama__images = ttk.Button(frm_llama, text="Refresh", command=self.click_refresh_llama_images)
         button_refresh_llama__images.pack(side=tk.LEFT)
 
-        button_omnia = ttk.Button(frm_llama, text="Launch RDK Portal", command=self.click_launch_rdk_portal)
-        button_omnia.pack(side=tk.LEFT)
+        button_portal = ttk.Button(frm_llama, text="Launch RDK Portal", command=self.click_launch_rdk_portal)
+        button_portal.pack(side=tk.LEFT, padx=10)
+        button_portal = ttk.Button(frm_llama, text="Launch RDK Portal (Releases)", command=self.click_launch_rdk_portal_releases)
+        button_portal.pack(side=tk.LEFT)
 
         # Cherry
         self.cherry_folder = PathWidget(frm_cherry, text="Cherry images path:", path=cherry_path,
@@ -216,7 +221,7 @@ class ImagesFrame(ttk.Frame):
         button_refresh_cherry_images.pack(side=tk.LEFT)
 
         button_omnia = ttk.Button(frm_cherry, text="Launch Omnia", command=self.click_launch_omnia)
-        button_omnia.pack(side=tk.LEFT)
+        button_omnia.pack(side=tk.LEFT, padx=10)
 
         tab_devices.pack(side=tk.TOP)
 

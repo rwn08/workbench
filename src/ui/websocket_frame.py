@@ -142,7 +142,7 @@ class WebsocketFrame(ttk.Frame):
         self.ws_combo = ttk.Combobox(frm, values=combo_ws_list, state="readonly", width=20)
         self.ws_combo.pack(side=tk.TOP, fill=tk.X, pady=(15, 5))
         # self.ws_combo.bind("<<ComboboxSelected>>", self.pick_ws_command)
-        bt_ws_start_cmd = ttk.Button(frm, text="Start", command=self.click_ws_start_cmd)
+        bt_ws_start_cmd = ttk.Button(frm, text="Start", command=self.click_ws_start_cmd, default="active")
         bt_ws_start_cmd.pack(side=tk.TOP, anchor=tk.NE, pady=(5, 15))
 
         ws_stop = ttk.Button(frm, text="Stop", command=self.click_ws_stop, style=warning_style)

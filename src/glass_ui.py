@@ -34,15 +34,11 @@ class GlassUI:
 
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations (VS Code TodoTree plugin)
 
-    # FIXME: Flashing Llama when on VPN causes timeout x 2 - should cancel after first timeout.
     # FIXME: Flashing Live - needs some immediate feedback.
     # FIXME: The "filter" function is almost useless - consider a check list of modules.
 
     # TODO: Add some kind of flagging on the log's name for detected fatals, active masks, filters etc - so you know what's been done to it
     # FEATURE: Consider other tools that could be exposed...'strace'...?
-
-    # More specific RDK release image link
-    # https://rdkportal.ccp.xcal.tv/builds?job_name%5B%5D=SKY-LLAMA-Panel-Yocto-Release&image_name=SKTL11AEI_
 
     def focus_out_ip(self, val):
         """
@@ -173,11 +169,6 @@ class GlassUI:
         # destroy DOESN'T trigger the on_closing fn
         file_menu.add_command(label="Exit", command=self.on_closing)
         menubar.add_cascade(label="File", menu=file_menu)
-
-        # edit_menu = Menu(menubar, tearoff=0)
-        # edit_menu.add_command(label="Delete (TODO)", command=self.donothing)
-        # edit_menu.add_command(label="Select All (TODO)", command=self.donothing)
-        # menubar.add_cascade(label="Edit", menu=edit_menu)
 
         device_menu = Menu(menubar, tearoff=0)
         device_menu.add_command(label="Restart Glass", command=self.restart_glass)

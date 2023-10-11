@@ -18,13 +18,16 @@ class CommandsFrame(ttk.LabelFrame):
         self.combo_cmd['values'] = cmds
 
     def chosen_group_changed(self, idx, val, op):
-        # FIXME: Experimental - text that doesn't match a group is a search
-        filter = self.filter_var.get()
-        print("Changed combo gro-v: " + filter)
+        """
+        Text that doesn't match group name is a search across several command fields.
+        """
+        filter_text = self.filter_var.get()
+        print("Changed combo gro-v: " + filter_text)
         if filter in self.group_list:
             self.pick_chosen_group(None)
         else:
-            cmds = self.glass_commands.get_cmd_name_list('title', filter, exact_match=False)
+            cmds = self.glass_commands.get_cmd_name_list(['title', 'command', 'description'], filter_text,
+                                                         exact_match=False)
             self.combo_cmd['values'] = cmds
 
     def pick_chosen(self, dummy):
