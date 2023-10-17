@@ -49,6 +49,11 @@ class ImagesFrame(ttk.Frame):
         if line.find("debug1") != -1:
             if self.progress_bar['value'] < 20:
                 self.progress_bar['value'] += 1
+            # This is a pause in the Glass ftp
+            if line.find("debug1: Sending subsystem: sftp") != -1:
+                self.text_output.insert(tk.END, "Please wait a couple of mins for upload to complete...")
+                self.text_output.see(tk.END)
+                self.text_output.update()
         try:
             # LLAMA image
             # progress=2, error=0, percentage=53

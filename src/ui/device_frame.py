@@ -1,8 +1,10 @@
 import tkinter as tk
 import webbrowser
+from functools import partial
 from tkinter import ttk
 
 import glass_commands as glass
+from glassuisettings import GlassUiSettings
 
 from .commands_frame import CommandsFrame
 # from glass_ui import llama
@@ -118,6 +120,55 @@ class DeviceFrame(ttk.Frame):
         if len(response_array) > 0:
             self.output_frame.set_text("".join(response_array), output_is_json)
 
+    def click_user(self, button_id="Undefined"):
+        """
+        Undefined user button
+        """
+        print("User: " + button_id)
+        # TODO Popup - if no command assigned
+        button = self.user_map.get(button_id)
+        cmd = self.get_command_from_settings(button_id)
+        if cmd:
+            # HACK: Review the command and switch to process_glass_command_async
+            self.run_glass_cmd(cmd.generate_ssh_command(), cmd.get_target(), cmd.get_response_is_json())
+
+    def click_assign(self):
+        """
+        Assign user button
+        """
+        cmd_title = self.commands_frame.combo_cmd.get()
+        cmd = glass.get_default_commands().get_cmd_by_title(title=cmd_title)
+        print("assign")
+        val = self.combo_assign_user.get()
+        self.user_button_set_from_command(val, cmd)
+        self.user_button_write_settings(val, cmd)
+
+    def user_button_set_from_command(self, val, cmd):
+        button = self.user_map.get(val)
+        if button:
+            button.configure(text=cmd.get_title())
+            cmd_alias = cmd.get_alias()
+            setting_entry = GlassUiSettings.USER_CMD_PREFIX + val
+            self.settings.set(setting_entry, cmd_alias)
+
+    def get_command_from_settings(self, val):
+        cmd = None
+        setting_entry = GlassUiSettings.USER_CMD_PREFIX + val
+        cmd_alias = self.settings.get(setting_entry)
+        if cmd_alias:
+            cmd = glass.get_default_commands().get_cmd_by_alias(alias=cmd_alias)
+        return cmd
+
+    def user_button_set_from_settings(self, val):
+        cmd = self.get_command_from_settings(val)
+        if cmd:
+            self.user_button_set_from_command(val, cmd)
+
+    def user_button_write_settings(self, val, cmd):
+        cmd_alias = cmd.get_alias()
+        setting_entry = GlassUiSettings.USER_CMD_PREFIX + val
+        self.settings.set(setting_entry, cmd_alias)
+
     def __init__(self, parent, llama, settings, copy_to_clipboard):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
@@ -132,31 +183,72 @@ class DeviceFrame(ttk.Frame):
 
         # Info =====
         links_frame = ttk.Frame(left_frame)
-        links_frame.grid(column=0, row=3, columnspan=3)
-        info = ttk.Button(links_frame, text="System info", padding=10, command=self.click_info)
-        info.grid(column=0, row=3)
+        links_frame.grid(column=0, row=3, columnspan=3, pady=10)
 
-        adb_fix = ttk.Button(links_frame, text="ADB Fix", padding=10, command=self.click_adb_fix)
-        adb_fix.grid(column=1, row=3)
+        info = ttk.Button(links_frame, text="System info", padding=5, command=self.click_info)
+        info.grid(column=0, row=0)
+        adb_fix = ttk.Button(links_frame, text="ADB Fix", padding=5, command=self.click_adb_fix)
+        adb_fix.grid(column=1, row=0)
+        bt1 = ttk.Button(links_frame, text="Glass Top", padding=5, command=self.click_glass_top)
+        bt1.grid(column=3, row=0)
 
-        bt0 = ttk.Button(links_frame, text="Summary", padding=10, command=self.click_summary)
-        bt0.grid(column=0, row=4)
-        bt0 = ttk.Button(links_frame, text="Entitlements", padding=10, command=self.click_entitlements)
-        bt0.grid(column=1, row=4)
-
-        bt1 = ttk.Button(links_frame, text="Glass Top", padding=10, command=self.click_glass_top)
-        bt1.grid(column=2, row=3)
-        bt2 = ttk.Button(links_frame, text="Live Top", padding=10, command=self.click_live_top)
-        bt2.grid(column=2, row=4)
+        bt0 = ttk.Button(links_frame, text="Summary", padding=5, command=self.click_summary)
+        bt0.grid(column=0, row=1)
+        bt0 = ttk.Button(links_frame, text="Entitlements", padding=5, command=self.click_entitlements)
+        bt0.grid(column=1, row=1)
+        bt2 = ttk.Button(links_frame, text="Live Top", padding=5, command=self.click_live_top)
+        bt2.grid(column=3, row=1)
 
         # Cmds =====
-        commands_frame = CommandsFrame(left_frame, llama=llama)
-        commands_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.EW)
+        self.commands_frame = CommandsFrame(left_frame, llama=llama)
+        self.commands_frame.grid(column=0, row=5, columnspan=3, pady=10, sticky=tk.EW)
         self.columnconfigure(0, weight=2)
         # Command delegate
-        commands_frame.run_glass_command = self.run_glass_cmd
+        self.commands_frame.run_glass_command = self.run_glass_cmd
+
+        # User buttons =====
+        user_frame = ttk.LabelFrame(left_frame, text="User commands")
+        user_frame.grid(column=0, row=6, columnspan=3, pady=10)
+
+        buttons_frame = ttk.Frame(user_frame)
+        self.bt_user1 = ttk.Button(buttons_frame, text="User 1", padding=5, command=partial(self.click_user, "1"))
+        self.bt_user1.grid(column=0, row=0)
+        self.bt_user2 = ttk.Button(buttons_frame, text="User 2", padding=5, command=partial(self.click_user, "2"))
+        self.bt_user2.grid(column=1, row=0)
+        self.bt_user3 = ttk.Button(buttons_frame, text="User 3", padding=5, command=partial(self.click_user, "3"))
+        self.bt_user3.grid(column=2, row=0)
+        self.bt_user4 = ttk.Button(buttons_frame, text="User 4", padding=5, command=partial(self.click_user, "4"))
+        self.bt_user4.grid(column=0, row=1)
+        self.bt_user5 = ttk.Button(buttons_frame, text="User 5", padding=5, command=partial(self.click_user, "5"))
+        self.bt_user5.grid(column=1, row=1)
+        self.bt_user6 = ttk.Button(buttons_frame, text="User 6", padding=5, command=partial(self.click_user, "6"))
+        self.bt_user6.grid(column=2, row=1)
+        buttons_frame.pack(side=tk.TOP, pady=10, padx=10)
+
+        assign_frm = ttk.Frame(user_frame)
+        lb = ttk.Label(assign_frm, text="Save current command to button...")
+        lb.pack(side=tk.LEFT)
+        combo_user_button_list = list(["1", "2", "3", "4", "5", "6"])
+        self.combo_assign_user = ttk.Combobox(assign_frm, values=combo_user_button_list, state="readonly", width=5)
+        self.combo_assign_user.pack(side=tk.LEFT)
+        self.bt_assign = ttk.Button(assign_frm, text="Assign", command=self.click_assign)
+        self.bt_assign.pack(side=tk.LEFT, padx=10)
+        assign_frm.pack(side=tk.TOP, pady=(0, 10))
 
         left_frame.pack(side=tk.LEFT, anchor=tk.NW, padx=10)
+
+        self.user_map = {
+            "1": self.bt_user1,
+            "2": self.bt_user2,
+            "3": self.bt_user3,
+            "4": self.bt_user4,
+            "5": self.bt_user5,
+            "6": self.bt_user6
+        }
+
+        button_ids = range(1, 6)
+        for id in button_ids:
+            self.user_button_set_from_settings(str(id))
 
         # RIGHT HAND PANEL ============================
 

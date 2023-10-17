@@ -23,6 +23,8 @@ class GlassUiSettings(SimpleSettings):
     PROCESS_LOGS_PATH = "process_logs_path"
     SCREEN_CAPTURE_PATH = "screen_capture_path"
 
+    USER_CMD_PREFIX = "user_cmd_"
+
     STYLE_WARNING_BUTTON = "Warning.TButton"
     STYLE_TOGGLE_BUTTON = "Toggle.TButton"
 

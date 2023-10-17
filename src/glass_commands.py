@@ -1047,6 +1047,33 @@ glass_cmds = [
         "format": "json",
     },
     {
+        "title": "Vdec status",
+        "alias": "VdecStatus",
+        "cmd": 'cat /sys/class/vdec/vdec_status',
+        "desc": "Video codec status",
+        "target": "ssh",
+        "group": "Video codec",
+        "format": "raw",
+    },
+    {
+        "title": "Vdec core",
+        "alias": "VdecCore",
+        "cmd": 'cat /sys/class/vdec/core',
+        "desc": "Video codec core",
+        "target": "ssh",
+        "group": "Video codec",
+        "format": "raw",
+    },
+    {
+        "title": "Codec mm dump",
+        "alias": "CodecMMDump",
+        "cmd": 'cat /sys/class/codec_mm/codec_mm_dump',
+        "desc": "Codec mem dump",
+        "target": "ssh",
+        "group": "Video codec",
+        "format": "raw",
+    },
+    {
         "title": "TIP: Secret CAL/APP scene",
         "alias": "TIP:SecretCAL/APPscene",
         "cmd": 'none',
@@ -1295,6 +1322,9 @@ class Command:
 
     def get_format(self):
         return self.format
+
+    def get_alias(self):
+        return self.alias
 
     def get_response_is_json(self):
         return self.format == "json"

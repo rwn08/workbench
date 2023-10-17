@@ -1,11 +1,12 @@
 import os.path
+from pathlib import Path
 import tkinter
 import tkinter as tk
 import webbrowser
 from datetime import timedelta
 from tkinter import ttk, messagebox, filedialog
 
-from src import LogEntry
+from log_entry import LogEntry
 from .object_listbox import ObjectListBox
 from .path_widget import PathWidget
 import log_file as log_file
@@ -245,6 +246,96 @@ class ProcessLogsFrame(ttk.Frame):
                 if item.raw.find("KERNEL_PANIC") != -1:
                     item.set_highlight()
 
+    def click_a_b_uniques(self):
+        logs = self.list_logs.get_selected()
+
+        if len(logs) != 2:
+            print("2 logs needed")
+            tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform an A-B compare.")
+            return
+
+        log_a = logs[0]  # type: log_file.LogFile
+        log_b = logs[1]  # type: log_file.LogFile
+
+        log_a_patterns = log_a.to_pattern_set()
+        log_b_patterns = log_b.to_pattern_set()
+
+        a_minus_b = log_a_patterns - log_b_patterns
+        b_minus_a = log_b_patterns - log_a_patterns
+
+        dir_path = self.text_path.get_folder()
+
+        log_a_name = Path(log_a.file_path).stem     # /abc/def/my_file.txt -> my_file
+        log_b_name = Path(log_b.file_path).stem
+
+        self.save_set(dir_path, 'unique_to_A_' + log_a_name + '.txt', a_minus_b)
+        self.save_set(dir_path, 'unique_to_B_' + log_b_name + '.txt', b_minus_a)
+
+    def click_a_intersection_b(self):
+        logs = self.list_logs.get_selected()
+
+        if len(logs) != 2:
+            print("2 logs needed")
+            tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform an A intersection B.")
+            return
+
+        log_a = logs[0]  # type: log_file.LogFile
+        log_b = logs[1]  # type: log_file.LogFile
+
+        log_a_patterns = log_a.to_pattern_set()
+        log_b_patterns = log_b.to_pattern_set()
+
+        a_intersection_b = log_a_patterns.intersection(log_b_patterns)
+
+        dir_path = self.text_path.get_folder()
+
+        log_a_name = Path(log_a.file_path).stem     # /abc/def/my_file.txt -> my_file
+        log_b_name = Path(log_b.file_path).stem
+
+        self.save_set(dir_path, 'intersection_of_' + log_a_name + '_' + log_b_name + '.txt', a_intersection_b)
+
+    def click_a_intersection_b_single(self):
+        logs = self.list_logs.get_selected()
+
+        if len(logs) != 2:
+            print("2 logs needed")
+            tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform an A intersection B (single).")
+            return
+
+        log_a = logs[0]  # type: log_file.LogFile
+        log_b = logs[1]  # type: log_file.LogFile
+
+        log_a_patterns = log_a.to_unique_pattern_set()
+        log_b_patterns = log_b.to_unique_pattern_set()
+
+        a_intersection_b = log_a_patterns.intersection(log_b_patterns)
+
+        dir_path = self.text_path.get_folder()
+
+        log_a_name = Path(log_a.file_path).stem     # /abc/def/my_file.txt -> my_file
+        log_b_name = Path(log_b.file_path).stem
+
+        self.save_set(dir_path, 'intersection_of_singles_' + log_a_name + '_' + log_b_name + '.txt', a_intersection_b)
+
+    def save_set(self, dir_path, log_name, the_set):
+        """
+        Save a set (of log lines)
+        @param dir_path: Root dir
+        @param log_name: the suggested name
+        @param the_set:
+        @return: the save path (can be None on cancel)
+        """
+        save_path = filedialog.asksaveasfilename(initialdir=dir_path, initialfile=log_name, defaultextension='.txt')
+        # Cancel produced '' path - which is False, but not None
+        if not save_path:
+            return None
+
+        text = '\n'.join(the_set)
+
+        with open(save_path, mode="w") as file:
+            file.write(text)
+        return save_path
+
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
@@ -325,6 +416,15 @@ class ProcessLogsFrame(ttk.Frame):
 
         button_annotate = ttk.Button(self.frm_imports, text="Annotate WIP", command=self.click_annotate)
         button_annotate.pack(side=tk.TOP)
+
+        button_a_b = ttk.Button(self.frm_imports, text="A-B Find unique line patterns", command=self.click_a_b_uniques)
+        button_a_b.pack(side=tk.TOP)
+
+        button_a_union_b = ttk.Button(self.frm_imports, text="A∩B Find shared line patterns", command=self.click_a_intersection_b)
+        button_a_union_b.pack(side=tk.TOP)
+
+        button_a_union_b_single = ttk.Button(self.frm_imports, text="A∩B Find shared line patterns with only one instance", command=self.click_a_intersection_b_single)
+        button_a_union_b_single.pack(side=tk.TOP)
 
         # HACK: Create an alias and add the button from this container into child
         self.list_logs = self.frm_logs_list.list_logs

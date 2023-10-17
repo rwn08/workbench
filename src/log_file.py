@@ -646,6 +646,25 @@ class LogFile:
             result.add(item.as_pattern())
         return result
 
+    def to_unique_pattern_set(self):
+        """
+        Generate the set of patterns that appear ONLY ONCE in this log
+        @return:
+        """
+        result = set()
+        repeats = set()
+        for item in self.items:
+            pattern = item.as_pattern()
+            if pattern in repeats:
+                continue
+            if pattern in result:
+                # This makes it a repeat - remove from result and add to repeats
+                repeats.add(pattern)
+                result.remove(pattern)
+            else:
+                result.add(pattern)
+        return result
+
     def evaluate_keys(self):
         """
         Creates a dictionary of the aggregate of all the keys found across all items (no values)
@@ -745,6 +764,13 @@ class LogFile:
                 '.tgz', '.gz']
 
     @staticmethod
+    def is_substring_in_list(text, the_list):
+        for item in the_list:
+            if item.find(text) != -1:
+                return True
+        return False
+
+    @staticmethod
     def is_root_folder(cls, root_folder, file_list):
         """
         Determine from a list of file names if this is a log folder for this class of logs
@@ -755,7 +781,9 @@ class LogFile:
 
         key_files = cls.signature_files()
         for key in key_files:
-            if key in file_list:
+            # Changed - allow substring matching
+            # if key in file_list:
+            if cls.is_substring_in_list(key, file_list):
                 result = True
                 break
 
