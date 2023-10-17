@@ -246,7 +246,7 @@ class DeviceFrame(ttk.Frame):
             "6": self.bt_user6
         }
 
-        button_ids = range(1, 6)
+        button_ids = range(1, 7)
         for id in button_ids:
             self.user_button_set_from_settings(str(id))
 
