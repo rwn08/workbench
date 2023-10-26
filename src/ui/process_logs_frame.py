@@ -562,6 +562,7 @@ class ProcessLogsFrame(ttk.Frame):
             for l in selected_logs:
                 l.check_items_ordered()
                 log = log.merge(l)
+            log.remove_duplicate_entries()
 
             self.add_log(log)
             # Call the show_summary in the delegate.

@@ -1,6 +1,8 @@
+import math
 import os as os
 from tkinter import ttk
 
+from color_utils import is_dark_theme
 from simple_settings import SimpleSettings
 
 
@@ -28,18 +30,28 @@ class GlassUiSettings(SimpleSettings):
     STYLE_WARNING_BUTTON = "Warning.TButton"
     STYLE_TOGGLE_BUTTON = "Toggle.TButton"
 
-    def __init__(self):
+    def __init__(self, root):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")
         super().__init__(path)
-
+        self.root = root    # A bit 'service locator' pattern, having (tk) root attached here
         self.ip = self.get(self.IP, default="192.168.1.20")
 
         # Debatable if styles are part of settings
 
         # Button colors - don't play well with Mac, button backgrounds doesn't work although foreground does.
         style = ttk.Style()
+        # We could define the style here, but the default 'aqua' looks native on Mac.
+        # https://stackoverflow.com/questions/23750141/tkinter-ttk-widgets-ignoring-background-color
+        # style.theme_use('aqua')  # 'aqua' is Mac, 'default' or 'classic'
+
+        control_text = "#222"
+        disabled_control_text = "#bbb"
+        if is_dark_theme(root, style):
+            control_text = "#eee"
+            disabled_control_text = "#888"
+
         style.configure("Warning.TButton", foreground="#900")
-        style.configure("Toggle.TButton", foreground="#ddd")
+        style.configure("Toggle.TButton", foreground=control_text)  # This is the 'normal' state (which isn't in the map), "#ddd" dark mode
 
         # Debug ONLY - highlight UI layout regions (doesn't work on Mac - but very colourful on PC).
         # style.configure("TLabelframe", background="red", foreground="blue", bordercolor="green")
@@ -49,5 +61,5 @@ class GlassUiSettings(SimpleSettings):
         # https://ultrapythonic.com/ttk-and-ttk-style/
         # Note: active is hover state - NOT just 'normal' which isn't a state.
         style.map(
-            "Toggle.TButton", foreground=[("active", "#eee"), ("disabled", "#888")]
+            "Toggle.TButton", foreground=[("active", control_text), ("disabled", disabled_control_text)]
         )

@@ -25,6 +25,9 @@ class GlassUI:
     for upload to Jira.
 
     FEATURE: List of search items (greps) to highlight in imported logs.
+
+    FEATURE: Periodic updates on commands (Marta's request) + tracking a history/graphing?
+    TODO: Check /sys/files documentation
     """
 
     """
@@ -34,7 +37,6 @@ class GlassUI:
 
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations (VS Code TodoTree plugin)
 
-    # FIXME: Flashing Live - needs some immediate feedback.
     # FIXME: The "filter" function is almost useless - consider a check list of modules.
 
     # TODO: Add some kind of flagging on the log's name for detected fatals, active masks, filters etc - so you know what's been done to it
@@ -83,35 +85,41 @@ class GlassUI:
 
     @staticmethod
     def dialog_about():
-        tk.messagebox.showinfo("showinfo", "Glass Workbench\n2023\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
+        tk.messagebox.showinfo("showinfo",
+                               "Glass Workbench\n2023\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
 
     def copy_to_clipboard(self, text):
         self.root.clipboard_clear()
         self.root.clipboard_append(text)
 
     def restart_glass(self):
-        self.llama.process_glass_alias_async("LlamaRestart")
+        self.llama.run_glass_command_by_alias("LlamaRestart")
 
     def glass_standby(self):
-        self.llama.process_glass_alias_async("STANDBY")
+        self.llama.run_glass_command_by_alias("STANDBY")
 
     def glass_deep_sleep(self):
-        self.llama.process_glass_alias_async("DEEP_SLEEP")
+        self.llama.run_glass_command_by_alias("DEEP_SLEEP")
 
     def glass_light_sleep(self):
-        self.llama.process_glass_alias_async("LIGHT_SLEEP")
+        self.llama.run_glass_command_by_alias("LIGHT_SLEEP")
 
     def glass_on(self):
-        self.llama.process_glass_alias_async("ON")
+        self.llama.run_glass_command_by_alias("ON")
 
     def restart_cherry(self):
         self.llama.cherry_restart()
 
     def wipe_cherry(self):
-        self.llama.process_glass_alias_async("Wipedeviceforpairing")
+        self.llama.run_glass_command_by_alias("Wipedeviceforpairing")
+
+    def set_output_text(self, text, is_json=False):
+        if self.output_frame_delegate:
+            self.output_frame_delegate.set_text(text, is_json)
 
     def remove_ssh_key(self):
-        self.llama.process_glass_alias_async("FixSshKey")
+        response_array, is_json = self.llama.run_glass_command_by_alias("FixSshKey")
+        self.set_output_text('\n'.join(response_array), is_json)
 
     def restart_adb(self):
         llama_ip = self.settings.get(self.settings.IP)
@@ -121,31 +129,31 @@ class GlassUI:
 
     # GO Menu
     def go_apps_gateway(self):
-        self.llama.process_glass_alias_async("AppservicedGateway")
+        self.llama.run_glass_command_by_alias("AppservicedGateway")
 
     def go_screen_gateway(self):
-        self.llama.process_glass_alias_async("ScreenGateway")
+        self.llama.run_glass_command_by_alias("ScreenGateway")
 
     def go_web_inspector(self):
-        self.llama.process_glass_alias_async("WebInspector")
+        self.llama.run_glass_command_by_alias("WebInspector")
 
     def go_rdk_portal(self):
-        self.llama.process_glass_alias_async("LaunchRdkPortal")
+        self.llama.run_glass_command_by_alias("LaunchRdkPortal")
 
     def go_rdk_logs_portal(self):
-        self.llama.process_glass_alias_async("RDKAnalyticsPortal")
+        self.llama.run_glass_command_by_alias("RDKAnalyticsPortal")
 
     def go_omnia(self):
-        self.llama.process_glass_alias_async("LaunchOmnia")
+        self.llama.run_glass_command_by_alias("LaunchOmnia")
 
     def go_qms3(self):
-        self.llama.process_glass_alias_async("QMS3")
+        self.llama.run_glass_command_by_alias("QMS3")
 
     def go_asdaq(self):
-        self.llama.process_glass_alias_async("ASDAQ")
+        self.llama.run_glass_command_by_alias("ASDAQ")
 
     def go_workbench_home(self):
-        self.llama.process_glass_alias_async("WorkbenchHome")
+        self.llama.run_glass_command_by_alias("WorkbenchHome")
 
     def ws_print(self, text):
         print(text)
@@ -223,7 +231,7 @@ class GlassUI:
         bg = ""  # Needs to be string
 
         # IP ========================================================================
-        ip_frame = Frame(frm_main, bg=bg, padx=10, pady=10)
+        ip_frame = ttk.Frame(frm_main)
         ttk.Label(ip_frame, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
 
         entry = ttk.Entry(ip_frame)
@@ -233,7 +241,7 @@ class GlassUI:
         # All event bindings here: https://python-course.eu/tkinter/events-and-binds-in-tkinter.php
         entry.bind("<KeyRelease>", self.key_ip)
 
-        ip_frame.pack(side=tk.TOP)
+        ip_frame.pack(side=tk.TOP, padx=10, pady=10)
 
         # PAGES =======
 
@@ -269,10 +277,13 @@ class GlassUI:
 
         w, h = frm_device.grid_size()
 
-        print(f"{w} + {h}")
+        print(f"Device frame w={w} + h={h}")
 
         glass_commands = glass.get_default_commands()
         print("Command types " + str(", ".join(glass_commands.get_cmd_attribute_set("target"))))
+
+        # Bind out alias to the device output frame
+        self.output_frame_delegate = frm_device.output_frame
 
 
 class Program:
@@ -282,7 +293,7 @@ class Program:
 
     def __init__(self):
         self.root = Tk()
-        self.settings = GlassUiSettings()
+        self.settings = GlassUiSettings(self.root)
         self.llama = ll.LlamaDevice(self.settings.ip, vpn_check=False)
 
         self.glass_ui = GlassUI(self.settings, self.root, self.llama)

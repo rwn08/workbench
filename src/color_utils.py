@@ -1,0 +1,71 @@
+from tkinter import TclError
+
+from PIL import ImageColor
+
+
+def luminance_from_rgb8(r, g, b):
+    """
+    The loadings for the r, g, b values is hotly contested:
+    https://stackoverflow.com/questions/596216/formula-to-determine-perceived-brightness-of-rgb-color
+
+    @param r: 0-255
+    @param g: 0-255
+    @param b: 0-255
+    @return: 0 - 255
+    """
+    import math
+    lum = math.sqrt((0.299 * r * r) + (0.587 * g * g) + (0.114 * b * b))
+    return lum
+
+
+def is_color_dark(r, g, b):
+    lum = luminance_from_rgb8(r, g, b)
+    return lum < 127
+
+
+def color_string_to_rgb8(root, text):
+    """
+    #ff0000     -> 255, 0, 0, True
+    #0f0        -> 0, 255, 0, True
+    yellow      -> 255, 255, 0, True
+    non-color   -> 0, 0, 0, False
+
+    see: Pre-defined color names https://www.tcl.tk/man/tcl/TkCmd/colors.html
+        systemWindowBackgroundColor -> ?, ?, ?, True OSX Mojave
+    @param root: tk root
+    @param text:
+    @return: rgb tuple + Success
+    """
+    if not text:
+        return 0, 0, 0, False
+
+    success = True
+    r, g, b = 0, 0, 0
+    try:
+        if text[0] == '#':
+            length = len(text)
+            if length == 4 or length == 7:
+                r, g, b = ImageColor.getcolor(text, "RGB")
+            else:
+                return 0, 0, 0, False
+        else:
+            r16, g16, b16 = root.winfo_rgb(text)
+            r = r16 // 256
+            g = g16 // 256
+            b = b16 // 256
+    except:
+        success = False
+    return r, g, b, success
+
+
+def is_dark_theme(root, style):
+    bk = style.lookup('TButton', 'background')  # '#d9d9d9', with aqua theme 'systemWindowBackgroundColor'
+    print(bk)
+
+    result = False
+    r, g, b, success = color_string_to_rgb8(root, bk)
+
+    if success:
+        result = is_color_dark(r, g, b)
+
+    return result

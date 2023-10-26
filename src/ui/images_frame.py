@@ -34,6 +34,10 @@ class ImagesFrame(ttk.Frame):
         self.settings.set(setting_name, path)
         self.refresh_images(path, output_list)
 
+    def clear_output_window(self):
+        self.text_output.delete(1.0, tk.END)
+        self.text_output.update()
+
     def async_line_update(self, line):
         """
         This is the callback fn for the image flash (async) functions as debug lines appear from STDOUT we echo them
@@ -87,6 +91,9 @@ class ImagesFrame(ttk.Frame):
 
         file_path = os.path.join(path, image_name)
 
+        self.clear_output_window()
+        self.async_line_update("Glass image upload: " + image_name)
+
         success = True  # Assume operation is working
         message = "OK"
         result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
@@ -131,6 +138,10 @@ class ImagesFrame(ttk.Frame):
 
         file_path = os.path.join(path, image_name)
 
+        self.clear_output_window()
+        self.async_line_update("Live image upload: " + image_name)
+        self.async_line_update("This can take a few minutes, please wait...")
+
         response_array_err = self.llama.post_local_command("adb connect " + self.settings.get(self.settings.IP))
 
         # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
@@ -148,13 +159,13 @@ class ImagesFrame(ttk.Frame):
             self.async_line_update("Flash failed.")
 
     def click_launch_omnia(self):
-        self.llama.process_glass_alias_async("LaunchOmnia")
+        self.llama.run_glass_command_by_alias("LaunchOmnia")
 
     def click_launch_rdk_portal(self):
-        self.llama.process_glass_alias_async("LaunchRdkPortal")
+        self.llama.run_glass_command_by_alias("LaunchRdkPortal")
 
     def click_launch_rdk_portal_releases(self):
-        self.llama.process_glass_alias_async("LaunchRdkPortalReleases")
+        self.llama.run_glass_command_by_alias("LaunchRdkPortalReleases")
 
     def refresh_images(self, path, output_list):
         output_list.delete(0, tk.END)

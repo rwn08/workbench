@@ -52,11 +52,11 @@ class CommandsFrame(ttk.LabelFrame):
             cmd_format = cmd.get_format()
             self.combo_cmd_formats.set(cmd_format)
 
-            command_string = cmd.generate_ssh_command()
+            command_string = cmd.generate_full_command()
             self.text_command.delete(1.0, tk.END)
             self.text_command.insert(1.0, command_string)
 
-    def run_command(self):
+    def run_visible_command(self):
         """
         Runs the command in the 'command' text box (even if it's been edited)
         """
@@ -84,7 +84,6 @@ class CommandsFrame(ttk.LabelFrame):
         self.group_list = list(self.glass_commands.get_cmd_attribute_set('group'))
         self.group_list.sort()
         self.group_list.insert(0, 'All')
-        # self.group_combo = ttk.Combobox(group_frame, values=group_list, state="readonly")
         self.filter_var = tk.StringVar()
         self.filter_var.trace('w', self.chosen_group_changed)
         self.group_combo = ttk.Combobox(group_frame, values=self.group_list, textvariable=self.filter_var)
@@ -98,10 +97,7 @@ class CommandsFrame(ttk.LabelFrame):
 
         # Fires on selection rather than after loss of focus
         self.combo_cmd.bind("<<ComboboxSelected>>", self.pick_chosen)
-        # self.combo_cmd.grid(column=0, row=0, columnspan=3, sticky=tk.EW)
         self.combo_cmd.pack(fill="x", pady=(5, 10))
-
-        # self.combo_cmd.current()
 
         desc_label = ttk.Label(self, text="Description")
         desc_label.pack(side="top", anchor=tk.W)
@@ -127,5 +123,5 @@ class CommandsFrame(ttk.LabelFrame):
 
         # ttk.Button on Mac apparently doesn't respond to style backgrounds.
         # Using default="active" to prompt highlight - not sure about portability.
-        button_run = ttk.Button(self, text="Run", command=self.run_command, default="active")
+        button_run = ttk.Button(self, text="Run", command=self.run_visible_command, default="active")
         button_run.pack(side="right")

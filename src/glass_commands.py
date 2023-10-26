@@ -1074,6 +1074,24 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Stem version",
+        "alias": "StemVersion",
+        "cmd": "adb shell grep ': StemApp' /opt/logs/StemApp.log | tail -1",
+        "desc": "Version of Stem cable firmware",
+        "target": "adb",
+        "group": "Stem",
+        "format": "raw",
+    },
+    {
+        "title": "Test ssh ",
+        "alias": "TestSsh",
+        "cmd": "-vv ls /",
+        "desc": "FIXME: The -vv can't work as it's wrapped in the ssh command. Test ssh using very verbose setting to perform ls in Llama root.",
+        "target": "ssh",
+        "group": "Test",
+        "format": "raw",
+    },
+    {
         "title": "TIP: Secret CAL/APP scene",
         "alias": "TIP:SecretCAL/APPscene",
         "cmd": 'none',
@@ -1292,6 +1310,9 @@ class GlassCommands:
 
 
 class Command:
+    """
+    A command that can be used addressing Glass/Cherry features.
+    """
     def __init__(self, title, command, description, target, group):
         self.title = title
         self.command = command
@@ -1301,7 +1322,11 @@ class Command:
         self.alias = None
         self.format = None
 
-    def generate_ssh_command(self) -> str:
+    def generate_full_command(self) -> str:
+        """
+        Generates the 'full' command - in the case of 'rdk' commands their curl/json wrapper is added.
+        @return: str
+        """
         target = self.get_target()
         result = self.get_command()  # default to raw
         if target == "rdk":
@@ -1309,24 +1334,56 @@ class Command:
         return result
 
     def get_title(self):
+        """
+        Plain text, short description of the command (as it appears in menus/buttons).
+        @return: str
+        """
         return self.title
 
     def get_description(self):
+        """
+        Plain text - user facing description.
+        @return: str
+        """
         return self.description
 
     def get_command(self):
+        """
+        The command (line) - what needs to be 'typed' into a shell.
+        @return: str: the command (although this can be in shortened form in the case of 'rdk' targets).
+        """
         return self.command
 
     def get_target(self):
+        """
+        Where is this command going (how to execute it)
+        'raw' local machine shell
+        'ssh' executed on Glass via ssh
+        'rdk' as ssh, but the command is only the JSON payload to an rdk call - it wrapper is added
+        'adb' on Cherry via adb
+        @return: str 'ssh', 'rdk', 'raw'
+        """
         return self.target
 
     def get_format(self):
+        """
+        The output format; raw or json
+        @return: "raw", "json"
+        """
         return self.format
 
     def get_alias(self):
+        """
+        The shortened name of the command which needn't change even in the event of the command name changing.
+        @return: str
+        """
         return self.alias
 
     def get_response_is_json(self):
+        """
+        Is the output of the command JSON
+        @return: bool
+        """
         return self.format == "json"
 
     # def __str__(self):
@@ -1335,7 +1392,8 @@ class Command:
 
 def generate_curl_rpc(json_str):
     """
-    If target is RDK
+    If target is RDK the command may be defined as just the JSON payload.
+    This function takes the JSON and generates the "curl" wrapper.
     """
     cmd = "curl -X POST -s -d \'" + json_str + "\' http://127.0.0.1:9998/jsonrpc"
     return cmd

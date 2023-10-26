@@ -57,6 +57,9 @@ class LogFile:
 
         self.flag_warning = False   # HACK: Provide a richer kind of flagging
 
+        self.biggest_gap_start_idx = -1
+        self.biggest_gap_interval = None
+
         self.read_parse()
 
     def __repr__(self):
@@ -161,6 +164,14 @@ class LogFile:
         result.append("Time range")
         result.append(f"  {self.earliest_time}")
         result.append(f"  {self.latest_time}")
+        if self.biggest_gap_start_idx >= 0:
+            result.append("Biggest Time gap")
+            result.append("  Start:     " + str(self.items[self.biggest_gap_start_idx].datetime))
+            result.append("  End:       " + str(self.items[self.biggest_gap_start_idx + 1].datetime))
+            result.append("  Duration:  " + str(self.biggest_gap_interval))
+            result.append("  Start line:" + str(self.items[self.biggest_gap_start_idx].raw))
+            result.append("  End line:  " + str(self.items[self.biggest_gap_start_idx + 1].raw))
+
         result.append(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
         if deep:
             for line in self.poor_formatted_items:
@@ -169,6 +180,9 @@ class LogFile:
         return "\n".join(result)
 
     def update_time_span(self):
+        """
+        Find the start and end times for this log.
+        """
         self.earliest_time = None
         self.latest_time = None
 
@@ -183,6 +197,40 @@ class LogFile:
                 if item.datetime.year > 2000:
                     self.latest_time = item.datetime
                     break
+
+    def update_biggest_gap(self):
+        """
+        Find the biggest time gap in this log (requires log entries are sorted).
+        """
+        self.biggest_gap_start_idx = -1
+        self.biggest_gap_interval = None
+
+        # FIXME: Test!
+        idx = -1  # Ensure count is 0 at first loop entry
+        previous_time = None
+        previous_idx = 0
+
+        for item in self.items:
+            idx += 1
+            if item.datetime is not None:
+                if item.datetime.year > 2000:
+                    if previous_time:
+                        if not self.biggest_gap_interval:
+                            # No prior interval
+                            self.biggest_gap_interval = item.datetime - previous_time
+                            self.biggest_gap_start_idx = previous_idx
+                        elif item.datetime - previous_time > self.biggest_gap_interval:
+                            # New longest gap
+                            self.biggest_gap_interval = item.datetime - previous_time
+                            self.biggest_gap_start_idx = previous_idx
+                        else:
+                            # Smaller - capture for next comparison
+                            previous_time = item.datetime
+                            previous_idx = idx
+                    else:
+                        # No previous time - capture this one
+                        previous_time = item.datetime
+                        previous_idx = idx
 
     def find_insert_index(self, utc, start_min_index=0):
         """
@@ -360,6 +408,7 @@ class LogFile:
             result.poor_formatted_items.append(poor)
 
         result.update_time_span()
+        result.update_biggest_gap()
 
         # print("Merge source: " + str(len(source.items)))
         # print("Merge merge: " + str(len(merge.items)))
@@ -417,6 +466,7 @@ class LogFile:
             self.poor_formatted_items.append(poor)
 
         self.update_time_span()
+        self.update_biggest_gap()
 
         return self
 
@@ -624,6 +674,30 @@ class LogFile:
 
         with open(file_path, mode="w") as file:
             file.write(text)
+
+    def remove_duplicate_entries(self):
+        """
+        Remove entries which are exactly the same. Log rotation can create duplicates.
+        Requires an time ordered log.
+        @return:
+        """
+        last_unique_raw = None
+        count = 0
+        i = 0
+        while i < len(self.items):
+            item = self.items[i]
+            if last_unique_raw:
+                if item.raw == last_unique_raw:
+                    del self.items[i]
+                    count += 1
+                else:
+                    last_unique_raw = item.raw
+                    i += 1
+            else:
+                last_unique_raw = item.raw
+                i += 1
+        print("remove_duplicate_entries: " + str(count) + " of " + str(len(self.items)))
+        return
 
     def serialize_as_pattern(self):
         """

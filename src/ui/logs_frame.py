@@ -118,6 +118,16 @@ class LogsFrame(ttk.Frame):
         print("click_live_restart  ")
         self.llama.cherry_restart()
 
+    def click_glass_zip(self):
+        print("click_glass_zip  ")
+        import gzip
+        # FIXME: Implement
+        # gzip.
+
+    def click_live_zip(self):
+        print("click_live_zip  ")
+        # FIXME: Implement
+
     def click_open_folder(self):
         """
         Open folder button to start Explorer/Finder in the logs folder.
@@ -153,13 +163,17 @@ class LogsFrame(ttk.Frame):
                                        fn_list=self.click_glass_list,
                                        fn_delete=self.click_glass_delete,
                                        fn_download=self.click_glass_download,
-                                       fn_restart=self.click_glass_restart, setting_key_folder_name=settings.LOGS_FOLDER_NAME_LLAMA)
+                                       fn_restart=self.click_glass_restart,
+                                       fn_zip=self.click_glass_zip,
+                                       setting_key_folder_name=settings.LOGS_FOLDER_NAME_LLAMA)
         self.glass_frame.pack(side=tk.TOP, pady=10)
         self.live_frame = LogOpsFrame(left, settings=settings, text="Live",
                                       fn_list=self.click_live_list,
                                       fn_delete=self.click_live_delete,
                                       fn_download=self.click_live_download,
-                                      fn_restart=self.click_live_restart, setting_key_folder_name=settings.LOGS_FOLDER_NAME_CHERRY)
+                                      fn_restart=self.click_live_restart,
+                                      fn_zip=self.click_live_zip,
+                                      setting_key_folder_name=settings.LOGS_FOLDER_NAME_CHERRY)
         self.live_frame.pack(side=tk.TOP)
 
         bt_download_all = ttk.Button(left, text="Download both Glass and Live logs",
@@ -172,7 +186,7 @@ class LogsFrame(ttk.Frame):
 
 class LogOpsFrame(ttk.LabelFrame):
 
-    def __init__(self, master, settings, fn_list, fn_delete, fn_download, fn_restart, setting_key_folder_name, padding=10, **kwargs):
+    def __init__(self, master, settings, fn_list, fn_delete, fn_download, fn_restart, fn_zip, setting_key_folder_name, padding=10, **kwargs):
         super().__init__(master, padding=padding, **kwargs)
         self.settings = settings
 
@@ -185,6 +199,7 @@ class LogOpsFrame(ttk.LabelFrame):
         self.fn_delete = fn_delete
         self.fn_restart = fn_restart
         self.fn_download = fn_download
+        self.fn_zip = fn_zip
 
         self.folder_name = tk.StringVar(value=logs_folder_name)
         lb_folder_name = ttk.Label(self, text="Download folder name")

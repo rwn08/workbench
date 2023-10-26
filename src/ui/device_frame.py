@@ -45,16 +45,16 @@ class DeviceFrame(ttk.Frame):
 
     def click_summary(self):
         print("Summary")
-        info, is_json = self.llama.process_glass_alias_async("ASInformation")
+        info, is_json = self.llama.run_glass_command_by_alias("ASInformation")
         j_info = self.string_to_json(info)
 
-        device_mac, is_json = self.llama.process_glass_alias_async("deviceMAC")
+        device_mac, is_json = self.llama.run_glass_command_by_alias("deviceMAC")
         device_info = self.string_to_json(device_mac)
 
-        device_version, is_json = self.llama.process_glass_alias_async("firmwareVersion")
+        device_version, is_json = self.llama.run_glass_command_by_alias("firmwareVersion")
         device_version = self.string_to_json(device_version)
 
-        appcat, is_json = self.llama.process_glass_alias_async("ASAppCatalogue")
+        appcat, is_json = self.llama.run_glass_command_by_alias("ASAppCatalogue")
         appcat = self.string_to_json(appcat)
 
         result = []
@@ -70,12 +70,12 @@ class DeviceFrame(ttk.Frame):
 
     def click_entitlements(self):
         print("Entitlements")
-        result, is_json = self.llama.process_glass_alias_async("ASEntitlements")
+        result, is_json = self.llama.run_glass_command_by_alias("ASEntitlements")
         self.output_frame.update_output_panel(result, is_json=False)
 
     def click_glass_top(self):
         print("Glass top")
-        result, is_json = self.llama.process_glass_alias_async("LlamaTop")
+        result, is_json = self.llama.run_glass_command_by_alias("LlamaTop")
         self.output_frame.update_output_panel(result, is_json=False)
 
     def click_live_top(self):
@@ -83,10 +83,10 @@ class DeviceFrame(ttk.Frame):
         Cherry Top processes
         """
         print("Live top")
-        result, is_jspn = self.llama.process_glass_alias_async("CherryTop")
+        result, is_jspn = self.llama.run_glass_command_by_alias("CherryTop")
         self.output_frame.update_output_panel(result, is_json=False)
 
-    def run_glass_cmd(self, cmd, cmd_type="ssh", output_is_json=True):
+    def run_glass_cmd_ORIGINAL_DEPRECATE(self, cmd_line, cmd_type="ssh", output_is_json=True):
         # Review commands vs strings and who handles output?
 
         # Interesting idea - handle multiple types, but not yet needed
@@ -101,36 +101,53 @@ class DeviceFrame(ttk.Frame):
         if cmd_type == "adb":
             llama_ip = self.settings.get(self.settings.IP)
             response_array_err = self.llama.post_local_command("adb connect " + llama_ip)
-            response_array = self.llama.post_local_command(cmd)
+            response_array = self.llama.post_local_command(cmd_line)
         else:
             if cmd_type == "raw":
-                cmd = cmd.replace('\n', '')
-                cmd = cmd.replace('$LLAMA_IP', self.llama.ip)
-                response_array = self.llama.post_local_command(cmd)
+                cmd_line = cmd_line.replace('\n', '')
+                cmd_line = cmd_line.replace('$LLAMA_IP', self.llama.ip)
+                response_array = self.llama.post_local_command(cmd_line)
             else:
                 if cmd_type == "url":
                     response_array = ['See browser']
                     # We're getting \n at the end of our url - remove it
-                    cmd = cmd.replace('\n', '')
-                    cmd = cmd.replace('$LLAMA_IP', self.llama.ip)
-                    webbrowser.open_new_tab(cmd)
+                    cmd_line = cmd_line.replace('\n', '')
+                    cmd_line = cmd_line.replace('$LLAMA_IP', self.llama.ip)
+                    webbrowser.open_new_tab(cmd_line)
                     output_is_json = False
                 else:
-                    response_array = self.llama.post_ssh_command(cmd)
+                    response_array = self.llama.post_ssh_command(cmd_line)
+        if len(response_array) > 0:
+            self.output_frame.set_text("".join(response_array), output_is_json)
+
+    def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True):
+        """
+        Runs the command (via LlamaDevice) and captures output to text window.
+        @param cmd_line:
+        @param cmd_type:
+        @param output_is_json:
+        @return:
+        """
+        self.output_frame.update_output_panel("", False)
+
+        response_array, output_is_json = self.llama.run_command(cmd_line, cmd_type, output_is_json, None)
+
         if len(response_array) > 0:
             self.output_frame.set_text("".join(response_array), output_is_json)
 
     def click_user(self, button_id="Undefined"):
         """
-        Undefined user button
+        Click user button
         """
         print("User: " + button_id)
-        # TODO Popup - if no command assigned
         button = self.user_map.get(button_id)
         cmd = self.get_command_from_settings(button_id)
         if cmd:
-            # HACK: Review the command and switch to process_glass_command_async
-            self.run_glass_cmd(cmd.generate_ssh_command(), cmd.get_target(), cmd.get_response_is_json())
+            self.run_glass_cmd(cmd.generate_full_command(), cmd.get_target(), cmd.get_response_is_json())
+        else:
+            tk.messagebox.showwarning("Warning",
+                                      "No command assigned.\n\n"
+                                      "To enable User Commands, select a command and 'Assign' it to a button.")
 
     def click_assign(self):
         """
@@ -186,18 +203,18 @@ class DeviceFrame(ttk.Frame):
         links_frame.grid(column=0, row=3, columnspan=3, pady=10)
 
         info = ttk.Button(links_frame, text="System info", padding=5, command=self.click_info)
-        info.grid(column=0, row=0)
+        info.grid(column=0, row=0, sticky=tk.EW)
         adb_fix = ttk.Button(links_frame, text="ADB Fix", padding=5, command=self.click_adb_fix)
-        adb_fix.grid(column=1, row=0)
+        adb_fix.grid(column=1, row=0, sticky=tk.EW)
         bt1 = ttk.Button(links_frame, text="Glass Top", padding=5, command=self.click_glass_top)
-        bt1.grid(column=3, row=0)
+        bt1.grid(column=3, row=0, sticky=tk.EW)
 
         bt0 = ttk.Button(links_frame, text="Summary", padding=5, command=self.click_summary)
-        bt0.grid(column=0, row=1)
+        bt0.grid(column=0, row=1, sticky=tk.EW)
         bt0 = ttk.Button(links_frame, text="Entitlements", padding=5, command=self.click_entitlements)
-        bt0.grid(column=1, row=1)
+        bt0.grid(column=1, row=1, sticky=tk.EW)
         bt2 = ttk.Button(links_frame, text="Live Top", padding=5, command=self.click_live_top)
-        bt2.grid(column=3, row=1)
+        bt2.grid(column=3, row=1, sticky=tk.EW)
 
         # Cmds =====
         self.commands_frame = CommandsFrame(left_frame, llama=llama)
@@ -212,17 +229,17 @@ class DeviceFrame(ttk.Frame):
 
         buttons_frame = ttk.Frame(user_frame)
         self.bt_user1 = ttk.Button(buttons_frame, text="User 1", padding=5, command=partial(self.click_user, "1"))
-        self.bt_user1.grid(column=0, row=0)
+        self.bt_user1.grid(column=0, row=0, sticky=tk.EW)
         self.bt_user2 = ttk.Button(buttons_frame, text="User 2", padding=5, command=partial(self.click_user, "2"))
-        self.bt_user2.grid(column=1, row=0)
+        self.bt_user2.grid(column=1, row=0, sticky=tk.EW)
         self.bt_user3 = ttk.Button(buttons_frame, text="User 3", padding=5, command=partial(self.click_user, "3"))
-        self.bt_user3.grid(column=2, row=0)
+        self.bt_user3.grid(column=2, row=0, sticky=tk.EW)
         self.bt_user4 = ttk.Button(buttons_frame, text="User 4", padding=5, command=partial(self.click_user, "4"))
-        self.bt_user4.grid(column=0, row=1)
+        self.bt_user4.grid(column=0, row=1, sticky=tk.EW)
         self.bt_user5 = ttk.Button(buttons_frame, text="User 5", padding=5, command=partial(self.click_user, "5"))
-        self.bt_user5.grid(column=1, row=1)
+        self.bt_user5.grid(column=1, row=1, sticky=tk.EW)
         self.bt_user6 = ttk.Button(buttons_frame, text="User 6", padding=5, command=partial(self.click_user, "6"))
-        self.bt_user6.grid(column=2, row=1)
+        self.bt_user6.grid(column=2, row=1, sticky=tk.EW)
         buttons_frame.pack(side=tk.TOP, pady=10, padx=10)
 
         assign_frm = ttk.Frame(user_frame)
