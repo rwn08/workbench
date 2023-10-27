@@ -2,6 +2,7 @@ import os
 import tkinter as tk
 from tkinter import ttk
 
+import string_utils
 from llama_device import process_command_async
 from .path_widget import PathWidget
 
@@ -22,6 +23,12 @@ class ImagesFrame(ttk.Frame):
         Handler for changes to cherry image path Entry field
         """
         self.on_path_changed(self.settings.CHERRY_IMAGE_PATH, path, self.list_cherry_images)
+
+    def on_rcu_path_changed(self, path):
+        """
+        Handler for changes to rcu image path Entry field
+        """
+        self.on_path_changed(self.settings.RCU_IMAGE_PATH, path, self.list_rcu_images)
 
     def on_path_changed(self, setting_name, path, output_list):
         """
@@ -119,9 +126,9 @@ class ImagesFrame(ttk.Frame):
             self.progress_bar['value'] = 100
             self.async_line_update("Glass rebooting...")
             result = self.llama.restart()
-
-        self.progress_bar['value'] = 0
-        self.async_line_update(message)
+        else:
+            self.progress_bar['value'] = 0
+            self.async_line_update(message)
 
     def click_flash_cherry(self):
         """
@@ -158,6 +165,57 @@ class ImagesFrame(ttk.Frame):
             self.progress_bar['value'] = 0
             self.async_line_update("Flash failed.")
 
+    def click_flash_rcu(self):
+        """
+        Flash the RCU
+        TODO: Don't block UI thread
+        """
+        path = self.rcu_folder.get_folder().replace('\n', '')
+        selected = self.list_rcu_images.curselection()
+        if not selected:
+            return
+
+        image_name = self.list_rcu_images.get(selected)
+        print("Image name: " + path + " " + image_name)
+
+        file_path = os.path.join(path, image_name)
+
+        self.clear_output_window()
+        self.async_line_update("Remote (RCU) image upload: " + image_name)
+
+        success = True  # Assume operation is working
+        message = "OK"
+        result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
+
+        # Failing output:
+        # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
+        # ssh: connect to host 192.168.0.211 port 10022: Operation timed out
+        # scp: Connection closed
+        if result.find("Operation timed out") != -1:
+            success = False
+            message = "Upload failed, operation timed out"
+
+        if success:
+            # ctrlmTestApp -c /tmp/LC103-10_firmware_5103.3.4.tgz
+            self.async_line_update("RCU flashing...\n")
+            result = self.llama.post_ssh_command_line_callback('ctrlmTestApp -c /tmp/' + image_name,
+                                                               line_handler=self.async_line_update)
+            if result.find("PeripheralUpgradeEvent") == -1:
+                success = False
+                message = "Flash failed."
+            else:
+                self.async_line_update("Confirming version...\n")
+                result, is_json = self.llama.run_glass_command_by_alias('BTSettings',
+                                                                        line_handler=self.async_line_update)
+                ver = string_utils.extract_between(result, "rcuswver:", '\n')
+                self.async_line_update("RCU s/w version:" + ver + "\n")
+        if success:
+            self.progress_bar['value'] = 100
+            self.async_line_update("OK")
+        else:
+            self.progress_bar['value'] = 0
+            self.async_line_update(message)
+
     def click_launch_omnia(self):
         self.llama.run_glass_command_by_alias("LaunchOmnia")
 
@@ -166,6 +224,9 @@ class ImagesFrame(ttk.Frame):
 
     def click_launch_rdk_portal_releases(self):
         self.llama.run_glass_command_by_alias("LaunchRdkPortalReleases")
+
+    def click_launch_comcast_rcu(self):
+        self.llama.run_glass_command_by_alias("LaunchComcastRcuReleases")
 
     def refresh_images(self, path, output_list):
         output_list.delete(0, tk.END)
@@ -186,6 +247,11 @@ class ImagesFrame(ttk.Frame):
         output_list = self.list_llama_images
         self.refresh_images(path, output_list)
 
+    def click_refresh_rcu_images(self):
+        path = self.rcu_folder.get_folder()
+        output_list = self.list_rcu_images
+        self.refresh_images(path, output_list)
+
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
@@ -193,14 +259,17 @@ class ImagesFrame(ttk.Frame):
 
         llama_path = settings.get(settings.LLAMA_IMAGE_PATH, default="")
         cherry_path = settings.get(settings.CHERRY_IMAGE_PATH, default="")
+        rcu_path = settings.get(settings.RCU_IMAGE_PATH, default="")
 
         tab_devices = ttk.Notebook(self, padding=10)
 
         frm_llama = ttk.Frame(tab_devices)
         frm_cherry = ttk.Frame(tab_devices)
+        frm_rcu = ttk.Frame(tab_devices)
 
         tab_devices.add(frm_llama, text="Glass")
         tab_devices.add(frm_cherry, text="Live")
+        tab_devices.add(frm_rcu, text="Remote")
 
         # Llama
         self.llama_folder = PathWidget(frm_llama, text="Glass images path:", path=llama_path,
@@ -213,13 +282,13 @@ class ImagesFrame(ttk.Frame):
         button_flash_llama = ttk.Button(frm_llama, text="Flash", command=self.click_flash_llama)
         button_flash_llama.pack(side=tk.TOP)
 
-
         button_refresh_llama__images = ttk.Button(frm_llama, text="Refresh", command=self.click_refresh_llama_images)
         button_refresh_llama__images.pack(side=tk.LEFT)
 
         button_portal = ttk.Button(frm_llama, text="Launch RDK Portal", command=self.click_launch_rdk_portal)
         button_portal.pack(side=tk.LEFT, padx=10)
-        button_portal = ttk.Button(frm_llama, text="Launch RDK Portal (Releases)", command=self.click_launch_rdk_portal_releases)
+        button_portal = ttk.Button(frm_llama, text="Launch RDK Portal (Releases)",
+                                   command=self.click_launch_rdk_portal_releases)
         button_portal.pack(side=tk.LEFT)
 
         # Cherry
@@ -239,9 +308,29 @@ class ImagesFrame(ttk.Frame):
         button_omnia = ttk.Button(frm_cherry, text="Launch Omnia", command=self.click_launch_omnia)
         button_omnia.pack(side=tk.LEFT, padx=10)
 
+        # RCU
+        self.rcu_folder = PathWidget(frm_rcu, text="RCU images path:", path=rcu_path,
+                                     on_changed=self.on_rcu_path_changed)
+        self.rcu_folder.pack(side=tk.TOP, fill='x')
+
+        self.list_rcu_images = tk.Listbox(frm_rcu, width=60)
+        self.list_rcu_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
+
+        button_flash_rcu = ttk.Button(frm_rcu, text="Flash", command=self.click_flash_rcu)
+        button_flash_rcu.pack(side=tk.TOP)
+
+        button_refresh_rcu_images = ttk.Button(frm_rcu, text="Refresh", command=self.click_refresh_rcu_images)
+        button_refresh_rcu_images.pack(side=tk.LEFT)
+
+        button_comcast_rcu = ttk.Button(frm_rcu, text="Launch Comcast RCU image search",
+                                        command=self.click_launch_comcast_rcu)
+        button_comcast_rcu.pack(side=tk.LEFT, padx=10)
+
         tab_devices.pack(side=tk.TOP)
 
-        self.lb_p_warning = ttk.Label(self, text="Flashing images ONLY supports updating from a 'U' build. If your device is on a 'P' build you need the RDK Portal or Omnia.", foreground="orange")
+        self.lb_p_warning = ttk.Label(self,
+                                      text="Flashing images ONLY supports updating from a 'U' build. If your device is on a 'P' build you need the RDK Portal or Omnia.",
+                                      foreground="orange")
         self.lb_p_warning.pack(side=tk.TOP, pady=10)
 
         self.text_output = tk.Text(self, height=5)

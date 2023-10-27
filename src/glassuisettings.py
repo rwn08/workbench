@@ -19,6 +19,7 @@ class GlassUiSettings(SimpleSettings):
     IP = "ip"
     CHERRY_IMAGE_PATH = "cherry_image_path"
     LLAMA_IMAGE_PATH = "llama_image_path"
+    RCU_IMAGE_PATH = "rcu_image_path"
     LOGS_PATH = "logs_path"
     LOGS_FOLDER_NAME_LLAMA = "logs_folder_name_llama"
     LOGS_FOLDER_NAME_CHERRY = "logs_folder_name_cherry"

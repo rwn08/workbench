@@ -5,9 +5,8 @@ from PIL import ImageColor
 
 def luminance_from_rgb8(r, g, b):
     """
-    The loadings for the r, g, b values is hotly contested:
+    The loadings for the r, g, b weightings is hotly contested:
     https://stackoverflow.com/questions/596216/formula-to-determine-perceived-brightness-of-rgb-color
-
     @param r: 0-255
     @param g: 0-255
     @param b: 0-255
@@ -28,13 +27,13 @@ def color_string_to_rgb8(root, text):
     #ff0000     -> 255, 0, 0, True
     #0f0        -> 0, 255, 0, True
     yellow      -> 255, 255, 0, True
-    non-color   -> 0, 0, 0, False
+    non-color   -> 0, 0, 0, False (False = failure)
 
     see: Pre-defined color names https://www.tcl.tk/man/tcl/TkCmd/colors.html
         systemWindowBackgroundColor -> ?, ?, ?, True OSX Mojave
     @param root: tk root
     @param text:
-    @return: rgb tuple + Success
+    @return: rgb tuple: int + Success: Bool
     """
     if not text:
         return 0, 0, 0, False
@@ -59,7 +58,15 @@ def color_string_to_rgb8(root, text):
 
 
 def is_dark_theme(root, style):
-    bk = style.lookup('TButton', 'background')  # '#d9d9d9', with aqua theme 'systemWindowBackgroundColor'
+    """
+    Uses the background color of a button as an indicator of light/dark mode.
+    This is vulnerable to any custom updates to the button background or 'unusual' theme color schemes.
+    @param root: tk root
+    @param style:
+    @return: Bool - True is Dark
+    """
+    # Can return literal e.g. '#d9d9d9', or 'name' e.g. Mac with aqua theme 'systemWindowBackgroundColor'
+    bk = style.lookup('TButton', 'background')
     print(bk)
 
     result = False

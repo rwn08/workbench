@@ -27,7 +27,6 @@ class GlassUI:
     FEATURE: List of search items (greps) to highlight in imported logs.
 
     FEATURE: Periodic updates on commands (Marta's request) + tracking a history/graphing?
-    TODO: Check /sys/files documentation
     """
 
     """

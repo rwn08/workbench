@@ -278,6 +278,22 @@ class LlamaDevice:
                          '-p', '10022', self.ssh_address(), command]
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
+    def post_ssh_command_line_callback(self, command, line_handler=None, callback_ssh_timeout=None):
+        """
+        Slight variation allowing use of a callback for real-time line processing
+
+        NOTE: -T option doesn't allocate pseudo terminal - option WAS '-t' which created an error
+        "Pseudo-terminal will not be allocated because stdin is not a terminal"
+        https://stackoverflow.com/questions/48648572/how-to-deal-with-pseudo-terminal-will-not-be-allocated-because-stdin-is-not-a-t
+        """
+        if not callback_ssh_timeout:
+            callback_ssh_timeout = self.callback_ssh_timeout
+        command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
+                         '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
+                         '-T', '-p', '10022', self.ssh_address(), command]
+        return process_command_async(command_array, callback_ssh_timeout=callback_ssh_timeout,
+                                     line_handler=line_handler)
+
     def post_local_command(self, command):
         command_array = command.split(' ')
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
@@ -316,20 +332,6 @@ class LlamaDevice:
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-P', '10022', '-v',
                          local_source, self.ssh_address() + ":" + remote_target]
-        return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
-                                     line_handler=line_handler)
-
-    def post_ssh_command_line_callback(self, command, line_handler=None, callback_ssh_timeout=None):
-        """
-        Slight variation allowing use of a callback for real-time line processing
-
-        NOTE: -T option doesn't allocate pseudo terminal - option WAS '-t' which created an error
-        "Pseudo-terminal will not be allocated because stdin is not a terminal"
-        https://stackoverflow.com/questions/48648572/how-to-deal-with-pseudo-terminal-will-not-be-allocated-because-stdin-is-not-a-t
-        """
-        command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
-                         '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
-                         '-T', '-p', '10022', self.ssh_address(), command]
         return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                      line_handler=line_handler)
 
