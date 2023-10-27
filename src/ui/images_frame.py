@@ -168,6 +168,8 @@ class ImagesFrame(ttk.Frame):
     def click_flash_rcu(self):
         """
         Flash the RCU
+        Source for instructions:
+        https://www.stb.bskyb.com/confluence/pages/viewpage.action?spaceKey=SI&title=Bluetooth+Remote+firmware+upgrade
         TODO: Don't block UI thread
         """
         path = self.rcu_folder.get_folder().replace('\n', '')
