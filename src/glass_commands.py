@@ -149,7 +149,7 @@ glass_cmds = [
     {
         "title": "AS Player 1 watch HDMI1",
         "alias": "ASPlayer1WatchHdmi1",
-        "cmd": 'curl -d "" curl -d "" http://127.0.0.1:9001/as/players/1/action/watchinput?portid=HDMI1',
+        "cmd": 'curl -d "" http://127.0.0.1:9001/as/players/1/action/watchinput?portid=HDMI1',
         "desc": "Player 1 watch HDMI1",
         "target": "ssh",
         "group": "AS",
@@ -158,7 +158,7 @@ glass_cmds = [
     {
         "title": "AS Player 1 watch HDMI2",
         "alias": "ASPlayer1WatchHdmi2",
-        "cmd": 'curl -d "" curl -d "" http://127.0.0.1:9001/as/players/1/action/watchinput?portid=HDMI2',
+        "cmd": 'curl -d "" http://127.0.0.1:9001/as/players/1/action/watchinput?portid=HDMI2',
         "desc": "Player 1 watch HDMI2",
         "target": "ssh",
         "group": "AS",
@@ -167,7 +167,7 @@ glass_cmds = [
     {
         "title": "AS Player 1 watch HDMI3",
         "alias": "ASPlayer1WatchHdmi3",
-        "cmd": 'curl -d "" curl -d "" http://127.0.0.1:9001/as/players/1/action/watchinput?portid=HDMI3',
+        "cmd": 'curl -d "" http://127.0.0.1:9001/as/players/1/action/watchinput?portid=HDMI3',
         "desc": "Player 1 watch HDMI3",
         "target": "ssh",
         "group": "AS",
@@ -176,7 +176,7 @@ glass_cmds = [
     {
         "title": "AS Player 2 watch HDMI1",
         "alias": "ASPlayer2WatchHdmi1",
-        "cmd": 'curl -d "" curl -d "" http://127.0.0.1:9001/as/players/2/action/watchinput?portid=HDMI1',
+        "cmd": 'curl -d "" http://127.0.0.1:9001/as/players/2/action/watchinput?portid=HDMI1',
         "desc": "Player 2 watch HDMI1",
         "target": "ssh",
         "group": "AS",
@@ -185,7 +185,7 @@ glass_cmds = [
     {
         "title": "AS Player 2 watch HDMI2",
         "alias": "ASPlayer2WatchHdmi2",
-        "cmd": 'curl -d "" curl -d "" http://127.0.0.1:9001/as/players/2/action/watchinput?portid=HDMI2',
+        "cmd": 'curl -d "" http://127.0.0.1:9001/as/players/2/action/watchinput?portid=HDMI2',
         "desc": "Player 2 watch HDMI2",
         "target": "ssh",
         "group": "AS",
@@ -194,7 +194,7 @@ glass_cmds = [
     {
         "title": "AS Player 2 watch HDMI3",
         "alias": "ASPlayer2WatchHdmi3",
-        "cmd": 'curl -d "" curl -d "" http://127.0.0.1:9001/as/players/2/action/watchinput?portid=HDMI3',
+        "cmd": 'ccurl -d "" http://127.0.0.1:9001/as/players/2/action/watchinput?portid=HDMI3',
         "desc": "Player 2 watch HDMI3",
         "target": "ssh",
         "group": "AS",

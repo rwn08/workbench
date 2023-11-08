@@ -1,10 +1,13 @@
+import tkinter
 import tkinter as tk
 import tkinter.messagebox
+from functools import partial
 from tkinter import *
 from tkinter import ttk
 
 import glass_commands as glass
 import llama_device as ll
+from glass_vnc import GlassVnc
 from glassuisettings import GlassUiSettings
 from ui.capture_frame import CaptureFrame
 from ui.device_frame import DeviceFrame
@@ -76,11 +79,27 @@ class GlassUI:
             self.settings.save()
             self.root.destroy()
 
+    def send_key(self, key_name):
+        glass_vnc = GlassVnc(self.llama.ip)
+        glass_vnc.send_key(key_name)
+
     def donothing(self, alias=""):
         # TODO: Remove me
         win = Toplevel(self.root)
-        button = Button(win, text="Do nothing button: " + alias)
+        button = Button(win, text="HOME " + alias, command=partial(self.send_key, "HOME"))
         button.pack()
+        button = Button(win, text="BACK", command=partial(self.send_key, "BACK"))
+        button.pack()
+        button = Button(win, text="Up", command=partial(self.send_key, "UP"))
+        button.pack()
+        button = Button(win, text="Left", command=partial(self.send_key, "LEFT"))
+        button.pack(side=tk.LEFT)
+        button = Button(win, text="OK", command=partial(self.send_key, "SELECT"))
+        button.pack(side=tk.LEFT)
+        button = Button(win, text="Right", command=partial(self.send_key, "RIGHT"))
+        button.pack(side=tk.LEFT)
+        button = Button(win, text="Down", command=partial(self.send_key, "DOWN"))
+        button.pack(side=tk.BOTTOM)
 
     @staticmethod
     def dialog_about():
@@ -180,6 +199,7 @@ class GlassUI:
         device_menu = Menu(menubar, tearoff=0)
         device_menu.add_command(label="Restart Glass", command=self.restart_glass)
         device_menu.add_command(label="Restart Live", command=self.restart_cherry)
+        device_menu.add_command(label="Show Remote", command=self.donothing)
         device_menu.add_separator()
 
         llama_menu = Menu(menubar)

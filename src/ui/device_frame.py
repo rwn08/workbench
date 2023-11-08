@@ -45,26 +45,28 @@ class DeviceFrame(ttk.Frame):
 
     def click_summary(self):
         print("Summary")
-        info, is_json = self.llama.run_glass_command_by_alias("ASInformation")
-        j_info = self.string_to_json(info)
-
-        device_mac, is_json = self.llama.run_glass_command_by_alias("deviceMAC")
-        device_info = self.string_to_json(device_mac)
-
-        device_version, is_json = self.llama.run_glass_command_by_alias("firmwareVersion")
-        device_version = self.string_to_json(device_version)
-
-        appcat, is_json = self.llama.run_glass_command_by_alias("ASAppCatalogue")
-        appcat = self.string_to_json(appcat)
-
         result = []
-        result.append("Glass MAC: " + j_info.get('MACAddress'))
-        result.append("Glass version: " + j_info.get('modelNumber'))
 
-        result.append("Live MAC:  " + get_json_node(device_info, ["result", "deviceMAC"], default=""))
-        result.append("Live version:  " + get_json_node(device_version, ["result", "firmwareVersion"], default=""))
+        info, is_json = self.llama.run_glass_command_by_alias("ASInformation")
+        if info:
+            j_info = self.string_to_json(info)
 
-        result.append("AppCat URI:  " + get_json_node(appcat, ["appCatalogueURI"], default=""))
+            device_mac, is_json = self.llama.run_glass_command_by_alias("deviceMAC")
+            device_info = self.string_to_json(device_mac)
+
+            device_version, is_json = self.llama.run_glass_command_by_alias("firmwareVersion")
+            device_version = self.string_to_json(device_version)
+
+            app_cat, is_json = self.llama.run_glass_command_by_alias("ASAppCatalogue")
+            j_app_cat = self.string_to_json(app_cat)
+
+            result.append("Glass MAC: " + j_info.get('MACAddress'))
+            result.append("Glass version: " + j_info.get('modelNumber'))
+
+            result.append("Live MAC:  " + get_json_node(device_info, ["result", "deviceMAC"], default=""))
+            result.append("Live version:  " + get_json_node(device_version, ["result", "firmwareVersion"], default=""))
+
+            result.append("AppCat URI:  " + get_json_node(j_app_cat, ["appCatalogueURI"], default=""))
 
         self.output_frame.update_output_panel("\n".join(result), is_json=False)
 
