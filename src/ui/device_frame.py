@@ -22,15 +22,13 @@ class DeviceFrame(ttk.Frame):
         cmd = glass.generate_curl_rpc(json_str)
         self.run_glass_cmd(cmd)
 
-    def click_adb_fix(self):
+    def click_glass_version(self):
         """
-        Restart the ADB server
-            adb kill-server
-            adb start-server
+        Dump the /opt/logs/version.txt file
         """
-        print("ADB Kick")
-        self.run_glass_cmd("adb kill-server", "adb", output_is_json=False)
-        self.run_glass_cmd("adb start-server", "adb", output_is_json=False)
+        print("Glass version")
+        result, is_json = self.llama.run_glass_command_by_alias("GlassVersion")
+        self.output_frame.update_output_panel(result, is_json=False)
 
     @staticmethod
     def string_to_json(text):
@@ -206,7 +204,7 @@ class DeviceFrame(ttk.Frame):
 
         info = ttk.Button(links_frame, text="System info", padding=5, command=self.click_info)
         info.grid(column=0, row=0, sticky=tk.EW)
-        adb_fix = ttk.Button(links_frame, text="ADB Fix", padding=5, command=self.click_adb_fix)
+        adb_fix = ttk.Button(links_frame, text="Glass Version", padding=5, command=self.click_glass_version)
         adb_fix.grid(column=1, row=0, sticky=tk.EW)
         bt1 = ttk.Button(links_frame, text="Glass Top", padding=5, command=self.click_glass_top)
         bt1.grid(column=3, row=0, sticky=tk.EW)

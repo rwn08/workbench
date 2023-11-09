@@ -180,7 +180,7 @@ class LlamaDevice:
         return "root@" + self.ip
 
     def logs_list(self):
-        return self.post_ssh_command("ls -l /opt/logs")
+        return self.post_ssh_command("ls -Rl /opt/logs")
 
     def logs_delete(self):
         return self.post_ssh_command("rm -rf /opt/logs/*")
@@ -191,7 +191,7 @@ class LlamaDevice:
 
     def cherry_logs_list(self):
         self.ensure_adb_connected()
-        return self.post_local_command("adb shell ls -l /opt/logs/")
+        return self.post_local_command("adb shell ls -Rl /opt/logs/")
 
     def cherry_logs_delete(self):
         self.ensure_adb_connected()

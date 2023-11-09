@@ -1137,6 +1137,15 @@ glass_cmds = [
         "format": "json",
     },
     {
+        "title": "Glass version.txt",
+        "alias": "GlassVersion",
+        "cmd": 'cat /opt/logs/version.txt',
+        "desc": "Show the log version.txt file",
+        "target": "ssh",
+        "group": "Llama",
+        "format": "raw",
+    },
+    {
         "title": "Vdec status",
         "alias": "VdecStatus",
         "cmd": 'cat /sys/class/vdec/vdec_status',
