@@ -123,7 +123,6 @@ class LogFile:
         Create an appropriate entry from the line.
         """
         raise Exception("Sub-classes MUST implement")
-        return None
 
     def reset_to_epoch(self):
         """
