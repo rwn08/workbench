@@ -10,6 +10,7 @@ import glob
 import os
 import shutil
 import sys
+import pathlib
 
 from string_utils import count_space_units
 
@@ -128,28 +129,6 @@ def format_file(filename, header_text=None):
             print("File not modified " + filename)
 
 
-def file_line_count(fname):
-    """
-    Simple line count of a file
-    """
-    i = 0
-    with open(fname) as f:
-        for i, l in enumerate(f, 1):
-            pass
-    return i
-
-
-def line_count_project():
-    """
-    Line count all Python files
-    """
-    line_count = 0
-    for file in glob.glob("*.py"):
-        line_count += file_line_count(file)
-
-    print("Total lines " + str(line_count))
-
-
 if __name__ == "__main__":
     # print("Pwd: " + os.getcwd())
 
@@ -177,8 +156,6 @@ if __name__ == "__main__":
                 for filename in glob.glob(arg):
                     format_file(filename, header_file_text)
 
-    # Test
-    line_count_project()
 
     # wait = input("Press ENTER to continue")
 
