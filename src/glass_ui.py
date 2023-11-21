@@ -14,6 +14,7 @@ from ui.device_frame import DeviceFrame
 from ui.images_frame import ImagesFrame
 from ui.logs_frame import LogsFrame
 from ui.process_logs_frame import ProcessLogsFrame
+from ui.remote_control import RemoteControl
 from ui.websocket_frame import WebsocketFrame
 
 
@@ -22,10 +23,6 @@ class GlassUI:
     FEATURE: Realtime monitor of logs (tail -f feeding a non-terminating process)
     Like WS above - maybe in its own tab allowing you real-time monitoring os certain/selected?
     log files. Has the same requirement for a long running process method.
-
-    FEATURE: ZIP logs (with mac address so format is similar to downloaded logs (for uploading pulled logs to Jira)
-    Maybe in the Manage Logs tab (when you've just downloaded them) - ZIP-up your logs (naming the files with time and MAC)
-    for upload to Jira.
 
     FEATURE: List of search items (greps) to highlight in imported logs.
 
@@ -79,27 +76,9 @@ class GlassUI:
             self.settings.save()
             self.root.destroy()
 
-    def send_key(self, key_name):
-        glass_vnc = GlassVnc(self.llama.ip)
-        glass_vnc.send_key(key_name)
-
-    def donothing(self, alias=""):
-        # TODO: Remove me
-        win = Toplevel(self.root)
-        button = Button(win, text="HOME " + alias, command=partial(self.send_key, "HOME"))
-        button.pack()
-        button = Button(win, text="BACK", command=partial(self.send_key, "BACK"))
-        button.pack()
-        button = Button(win, text="Up", command=partial(self.send_key, "UP"))
-        button.pack()
-        button = Button(win, text="Left", command=partial(self.send_key, "LEFT"))
-        button.pack(side=tk.LEFT)
-        button = Button(win, text="OK", command=partial(self.send_key, "SELECT"))
-        button.pack(side=tk.LEFT)
-        button = Button(win, text="Right", command=partial(self.send_key, "RIGHT"))
-        button.pack(side=tk.LEFT)
-        button = Button(win, text="Down", command=partial(self.send_key, "DOWN"))
-        button.pack(side=tk.BOTTOM)
+    def show_remote(self):
+        # TODO: Ensure single instance
+        self.remote = RemoteControl(self.root, self.llama)
 
     @staticmethod
     def dialog_about():
@@ -180,6 +159,7 @@ class GlassUI:
         self.settings = settings
         self.root = root
         self.llama = llama
+        self.remote = None
 
         llama.callback_ssh_timeout = self.ssh_timeout
 
@@ -199,7 +179,7 @@ class GlassUI:
         device_menu = Menu(menubar, tearoff=0)
         device_menu.add_command(label="Restart Glass", command=self.restart_glass)
         device_menu.add_command(label="Restart Live", command=self.restart_cherry)
-        device_menu.add_command(label="Show Remote", command=self.donothing)
+        device_menu.add_command(label="Show Remote", command=self.show_remote)
         device_menu.add_separator()
 
         llama_menu = Menu(menubar)

@@ -75,6 +75,7 @@ def send_key_on_socket(user_socket: socket, key_name=None):
     @param user_socket:
     """
     key_code = GlassVnc.key_map.get(key_name)
+    # print(key_name + ':' + key_code)
     write_socket(user_socket, generate_key_bytes(True, key_code))
     write_socket(user_socket, generate_key_bytes(False, key_code))
 
@@ -85,6 +86,66 @@ class GlassVnc:
     """
     port = 49160  # This the Q-DTH legacy port, but it still works on Glass
     # port = 5900  # This is the official IANA port for RFB server (aka VNC)
+
+    '''
+    These have been removed as when they were in the map (3 quote commented) this caused
+    Python to fail to pick the later "BACK" definition up. 
+    "MIC": "",
+    "REMOTERAISED": "",
+    '''
+
+    # PC/Mac keyboard inputs to remote 'map' entries
+    keyboard_to_remote = {
+        "O": "STANDBY",
+        "P": "POWER",
+        "SPACE": "PLAY",
+
+        "GRAVE": "RGYB",
+        "BLACKSLASH": "RGYB",
+
+        "RETURN": "SELECT",
+
+        "BRACKETRIGHT": "FF",
+        "BRACKETLEFT": "REW",
+        "EQUAL": "CHANNEL_UP",
+        "MINUS": "CHANNEL_DOWN",
+
+        "PERIOD": "VOLPLUS",
+        "COMMA": "VOLMINUS",
+        "M": "MUTE",
+
+        "Q": "QAM",
+        "L": "MYLIST",
+        "BACKSPACE": "BACK",
+        "SLASH": "HELP",
+        "G": "GUIDE",
+        "ESCAPE": "HOME",
+
+        # Keys from the special remote sent to customers who unsubscribe
+        "Y": "YOUTUBE",
+        "N": "NETFLIX",
+
+        # Keys which are no longer on the remote, but may still have their old effects
+        "I": "INTERACTIVE",  # Key_apps 0x01000034
+        "INFO": "INFO",  # Key_info 0x01000038
+        "S": "SEARCH",
+        "R": "RECORD",
+        "Z": "RED",
+        "X": "GREEN",
+        "C": "YELLOW",
+        "V": "BLUE",
+
+        # Pseudo keys
+        "B": "RCUBATTERYLOW",
+    }
+
+    @staticmethod
+    def keyboard_to_remote_key(key_sym):
+        result = key_sym
+        remote_key = GlassVnc.keyboard_to_remote.get(key_sym.upper())
+        if remote_key:
+            result = remote_key
+        return result
 
     # These are the keycode for the Q-DTH legacy port.
     key_map = {
@@ -113,11 +174,6 @@ class GlassVnc:
 
         "QAM": "0000EF0E",
         "MYLIST": "0000EF10",
-
-        '''
-        "MIC": "",
-        "REMOTERAISED": "",
-        '''
         "BACK": "0000E002",
         "HELP": "0000E009",
         "GUIDE": "0000E00B",
@@ -152,12 +208,13 @@ class GlassVnc:
         "RCUBATTERYLOW": "0000E012",
     }
 
-    def __init__(self, ip, port=None):
+    def __init__(self, ip, port=None, debug=False):
         if not port:
             port = GlassVnc.port
         # Connect to the VNC server in Glass (we MAY want to refactor this into a 'connect' method - in case we have
         # to reconnect)
-        print("Connecting to ip=%s port=%d" % (ip, port))
+        if debug:
+            print("Connecting to ip=%s port=%d" % (ip, port))
         self.ip = ip
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock = self.socket
@@ -166,7 +223,7 @@ class GlassVnc:
 
         try:
             sock.connect(server_address)
-            print('Timeout: ' + str(sock.gettimeout()))
+            # print('Timeout: ' + str(sock.gettimeout()))
         except Exception as a:
             print(a)
             raise
@@ -197,15 +254,19 @@ class GlassVnc:
                     server_init_part1 = read_socket(sock, 24)
                     name_length = int.from_bytes(server_init_part1[20:], 'big')
                     server_init_part2 = read_socket(sock, name_length)
-                    self.display_server_init(server_init_part1, server_init_part2)
-                    print("Handshake Success\n")
+                    if debug:
+                        self.display_server_init(server_init_part1, server_init_part2, debug)
+                        print("Handshake Success\n")
                     self.connected = True
                 else:
-                    print("4 : handshake error")
+                    if debug:
+                        print("4 : handshake error")
             else:
-                print("3: Handshake error")
+                if debug:
+                    print("3: Handshake error")
         else:
-            print("Error data received")
+            if debug:
+                print("Error data received")
 
     def __del__(self):
         self.socket.close()
