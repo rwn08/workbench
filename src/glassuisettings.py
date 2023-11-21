@@ -31,6 +31,9 @@ class GlassUiSettings(SimpleSettings):
     STYLE_WARNING_BUTTON = "Warning.TButton"
     STYLE_TOGGLE_BUTTON = "Toggle.TButton"
 
+    def is_dark_mode(self):
+        return is_dark_theme(self.root, self.style)
+
     def __init__(self, root):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")
         super().__init__(path)
@@ -41,6 +44,7 @@ class GlassUiSettings(SimpleSettings):
 
         # Button colors - don't play well with Mac, button backgrounds doesn't work although foreground does.
         style = ttk.Style()
+        self.style = style
         # We could define the style here, but the default 'aqua' looks native on Mac.
         # https://stackoverflow.com/questions/23750141/tkinter-ttk-widgets-ignoring-background-color
         # style.theme_use('aqua')  # 'aqua' is Mac, 'default' or 'classic'

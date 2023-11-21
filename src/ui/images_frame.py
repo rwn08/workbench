@@ -45,14 +45,14 @@ class ImagesFrame(ttk.Frame):
         self.text_output.delete(1.0, tk.END)
         self.text_output.update()
 
-    def async_line_update(self, line):
+    def async_line_update(self, line, *args):
         """
         This is the callback fn for the image flash (async) functions as debug lines appear from STDOUT we echo them
         and try (crudely) to estimate progres.
         """
         non_cr_line = line.replace('\n', '')
         print(non_cr_line)
-        self.text_output.insert(tk.END, line)
+        self.text_output.insert(tk.END, line, *args)
         self.text_output.see(tk.END)
         self.text_output.update()
 
@@ -62,7 +62,7 @@ class ImagesFrame(ttk.Frame):
                 self.progress_bar['value'] += 1
             # This is a pause in the Glass ftp
             if line.find("debug1: Sending subsystem: sftp") != -1:
-                self.text_output.insert(tk.END, "Please wait a couple of mins for upload to complete...")
+                self.text_output.insert(tk.END, "Please wait a couple of mins for upload to complete...\n", "highlight")
                 self.text_output.see(tk.END)
                 self.text_output.update()
         try:
@@ -99,7 +99,8 @@ class ImagesFrame(ttk.Frame):
         file_path = os.path.join(path, image_name)
 
         self.clear_output_window()
-        self.async_line_update("Glass image upload: " + image_name)
+        self.async_line_update("Glass image upload: " + image_name + '\n')
+        self.async_line_update("This can take a few minutes, please wait...\n", 'highlight')
 
         success = True  # Assume operation is working
         message = "OK"
@@ -115,7 +116,7 @@ class ImagesFrame(ttk.Frame):
 
         if success:
             # FlashApp /tmp $LLAMA_IMAGE
-            self.async_line_update("Glass flashing...")
+            self.async_line_update("Glass flashing...\n", 'highlight')
             result = self.llama.post_ssh_command_line_callback('FlashApp /tmp ' + image_name,
                                                                line_handler=self.async_line_update)
             if result.find("Image flashing completed successfully") == -1:
@@ -124,7 +125,7 @@ class ImagesFrame(ttk.Frame):
 
         if success:
             self.progress_bar['value'] = 100
-            self.async_line_update("Glass rebooting...")
+            self.async_line_update("Glass rebooting...", "highlight")
             result = self.llama.restart()
         else:
             self.progress_bar['value'] = 0
@@ -146,8 +147,8 @@ class ImagesFrame(ttk.Frame):
         file_path = os.path.join(path, image_name)
 
         self.clear_output_window()
-        self.async_line_update("Live image upload: " + image_name)
-        self.async_line_update("This can take a few minutes, please wait...")
+        self.async_line_update("Live image upload: " + image_name + '\n')
+        self.async_line_update("This can take a few minutes, please wait...\n", 'highlight')
 
         response_array_err = self.llama.post_local_command("adb connect " + self.settings.get(self.settings.IP))
 
@@ -337,6 +338,19 @@ class ImagesFrame(ttk.Frame):
 
         self.text_output = tk.Text(self, height=5)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
+        # background, bgstipple, borderwidth, elide, fgstipple, font, foreground, justify,
+        # lmargin1, lmargin2, offset, overstrike, relief, rmargin, spacing1, spacing2, spacing3,
+        # tabs, tabstyle, underline, and wrap
+        # self.text_output.tag_configure('highlight', background='yellow', font='TkFixedFont', relief='raised')
+
+        highlight_text_color = "red"
+        if self.settings.is_dark_mode():
+            highlight_text_color = "yellow"
+        self.text_output.tag_configure('highlight', foreground=highlight_text_color)
+
+        # self.async_line_update("Plain\n")
+        # self.async_line_update("Highlighted\n", 'highlight')
 
         self.progress_bar = ttk.Progressbar(
             self,
