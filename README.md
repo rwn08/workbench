@@ -85,4 +85,22 @@ _This process describes a native Windows installation, rather than an installati
 ```
 
 ## Getting Started (MAC)
-TBC
+
+### Prerequisites
+- clone repo
+git clone https://github.com/sky-uk/glass_workbench.git
+- Install brew
+curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh
+
+- Install python
+brew install python
+brew install python-tk@3.11
+
+### Python Package Dependencies 
+pip3 install -r requirements.txt
+
+### Run the tool
+```
+cd your-work-directory\src
+python3 glass_ui.py
+```
