@@ -2,15 +2,17 @@ import sys
 import os.path
 import tkinter
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 
 from .path_widget import PathWidget
-from file_utils import delete_folder_contents
+from file_utils import delete_folder_contents, make_tarfile
 
 
 class LogsFrame(ttk.Frame):
     """
     The Manage Logs tab
+
+    TODO: Fetch logs - if 1 fails (wrong IP) don't try other
     """
 
     def update_output(self, text):
@@ -42,13 +44,19 @@ class LogsFrame(ttk.Frame):
         Ensure that the folder:
         1. Exists
         2. Is empty or that the user has opted to overwrite it.
+
+        @return True if the download should continue. False = stop
         """
+        if not path:
+            messagebox.showerror("Logs path empty", "Logs path is empty. Enter a path to enable log downloads.")
+            return False
+
         if os.path.exists(path):
             dirs = os.listdir(path)
 
             # Warn if not empty
             if dirs:
-                if tk.messagebox.askyesno("Folder not empty", "Folder not empty. Do you want to replace the contents?"):
+                if messagebox.askyesno("Folder not empty", "Folder not empty. Do you want to replace the contents?"):
                     delete_folder_contents(path)
                 else:
                     return False
@@ -118,15 +126,34 @@ class LogsFrame(ttk.Frame):
         print("click_live_restart  ")
         self.llama.cherry_restart()
 
+
     def click_glass_zip(self):
         print("click_glass_zip  ")
         import gzip
-        # FIXME: Implement
-        # gzip.
+        # FIXME: Implement MAC address and log start time
+        dir_root_path = self.text_path.get_folder()
+        folder_name = self.glass_frame.get_folder_name()
+        folder_full_path = os.path.join(dir_root_path, folder_name)
+        # D452EEFFDC55_Logs_08-08-23-10-19AM.tgz
+        tgz_file = "llama_" + ".tgz"
+        tgz_full_path = os.path.join(dir_root_path, tgz_file)
+        self.update_output("Writing: " + tgz_file + "\n")
+        result = make_tarfile(tgz_full_path, folder_full_path)
+        self.async_line_update(result)
 
     def click_live_zip(self):
         print("click_live_zip  ")
-        # FIXME: Implement
+        import gzip
+        # FIXME: Implement MAC address and log start time
+        dir_root_path = self.text_path.get_folder()
+        folder_name = self.live_frame.get_folder_name()
+        folder_full_path = os.path.join(dir_root_path, folder_name)
+        # D452EEFFDC55_Logs_08-08-23-10-19AM.tgz
+        tgz_file = "cherry_" + ".tgz"
+        tgz_full_path = os.path.join(dir_root_path, tgz_file)
+        self.update_output("Writing: " + tgz_file + "\n")
+        result = make_tarfile(tgz_full_path, folder_full_path)
+        self.async_line_update(result)
 
     def click_open_folder(self):
         """
@@ -213,11 +240,14 @@ class LogOpsFrame(ttk.LabelFrame):
         list_logs = ttk.Button(self, text="List", command=self.fn_list)
         list_logs.grid(column=2, row=0, sticky=tk.EW)
 
+        bt_restart = ttk.Button(self, text="Restart", command=self.fn_restart)
+        bt_restart.grid(column=0, row=1, columnspan=3, sticky=tk.EW, pady=10)
+
         download_logs = ttk.Button(self, text="Download", command=self.fn_download)
         download_logs.grid(column=3, row=2, padx=(10, 0), ipady=5)
 
-        bt_restart = ttk.Button(self, text="Restart", command=self.fn_restart)
-        bt_restart.grid(column=0, row=1, columnspan=3, sticky=tk.EW, pady=10)
+        zip_logs = ttk.Button(self, text="Archive folder to .tgz", command=self.fn_zip)
+        zip_logs.grid(column=1, row=3, columnspan=3, sticky=tk.EW, ipady=5)
 
     def on_text_changed(self, str_var):
         """
