@@ -209,12 +209,19 @@ class LogEntryLlama(LogEntry):
             try:
                 result = datetime.datetime.strptime(time_str, format_str)
 
-                # HACK: Type 5 doesn't include YEAR, so we'll patch it with the current year.
-                # Naturally this will be a problem at some time as the log time MAY NOT be in
-                # the parser run-time year. For now it's better than nothing.
+                # ISSUE: Type 5 doesn't include YEAR, so we'll patch it with the current year
+                #  if the log "date" patched with this year > today, assume last year!
+                #  Naturally this will be a problem at some time (> year old).
+                # Option: Stash the year from one of the other sub-types and use that
+                # - this will add to overhead for every line and *could* still have corner cases.
                 if sub_type == 5 and result.year == 1900:
-                    year = datetime.datetime.today().year
+                    today = datetime.datetime.today()
+                    year = today.year
                     result = result.replace(year=year)
+                    print('Type 5: ' + line)
+                    # If the result of applying this year to the date > today, assume it was last year.
+                    if result > today:
+                        result = result.replace(year=year-1)
             except BaseException as err:
                 print("get_date_microsecond_time " + str(err))
                 # traceback.print_tb(err.__traceback__)
