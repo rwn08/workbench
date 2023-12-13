@@ -9,6 +9,7 @@ from json_utils import *
 # https://wiki.at.sky/display/CHY/AV+Cast+Thunder+API
 # https://wiki.at.sky/display/CHY/Implemented+-+Device+Bridge+API
 
+# TODO: See AS documentation /system/setting /<setting> - there's a LOT to fill in.
 """
 Command format:
     {
@@ -1413,7 +1414,7 @@ class GlassCommands:
             value = cmd.__getattribute__(name)
             if value:
                 result.add(value)
-        print("Total values: " + str(count))
+        # print("Total values: " + str(count))
         return result
 
 
