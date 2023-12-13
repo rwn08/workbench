@@ -77,8 +77,13 @@ class GlassUI:
             self.root.destroy()
 
     def show_remote(self):
-        # TODO: Ensure single instance
-        self.remote = RemoteControl(self.root, self.llama)
+        # Ensure single instance
+        win = RemoteControl.find_window(self.root, RemoteControl.TAG_NAME)
+        if win:
+            # Bring to front
+            win.lift()
+        else:
+            self.remote = RemoteControl(self.root, self.llama)
 
     @staticmethod
     def dialog_about():

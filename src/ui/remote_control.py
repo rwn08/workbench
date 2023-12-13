@@ -3,11 +3,31 @@ from glass_vnc import GlassVnc
 
 
 class RemoteControl:
+    """
+    A window showing the Glass remote control.
+    """
+    TAG_NAME = "Remote"
+
+    @staticmethod
+    def find_window(root, tag_name):
+        """
+        Find any displayed remote window
+        @param root:
+        @param tag_name:
+        @return: the window Toplevel
+        """
+        for top_name, top_obj in root.children.items():
+            tag = getattr(top_obj, "tag", None)
+            if tag and tag == tag_name:
+                return top_obj
+        return None
 
     def __init__(self, root, llama):
         self.llama = llama
 
         win = tk.Toplevel(root)
+        win.title("Remote")
+        win.tag = self.TAG_NAME  # Add a tag to the remote, so it can be identified later (ensure single instance)
 
         image_relative_path = '../res/glass_remote_640.png'
         image_width, image_height = 177, 640
