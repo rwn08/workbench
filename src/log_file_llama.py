@@ -24,7 +24,7 @@ class LogFileLlama(LogFile):
     klass = globals()["class_name"]
     instance = klass()
     """
-    # The class of child log entry) items - needed as a factory.
+    # The class of child (log entry) items - needed as a factory.
     item_class = LogEntryLlama
 
     @staticmethod

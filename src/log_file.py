@@ -42,6 +42,7 @@ class LogFile:
         """
         init
         """
+        self.child_logs: [LogFile] = []  # Populated only when a log is merged
         self.items: [LogEntry] = []
         self.file_path = file_path
         self.constItems = {}
@@ -464,6 +465,7 @@ class LogFile:
         for poor in log.poor_formatted_items:
             self.poor_formatted_items.append(poor)
 
+        self.child_logs.append(log)
         self.update_time_span()
         self.update_biggest_gap()
 
@@ -832,7 +834,7 @@ class LogFile:
         """
         An array of file names (or fragments) to exclude from merge (combine) operations.
         """
-        print("LogFile signature_files - SUB-CLASS to implement - TODO - throw exception")
+        print("LogFile exclude_files - SUB-CLASS to override as needed")
         return ['log_combined', 'combined.log', '.html', '.wav', 'skyversion.txt', 'version.txt', 'rdk_shell.log',
                 '.tgz', '.gz']
 
@@ -899,7 +901,12 @@ class LogFile:
 
         pprint(f"Files: {files_list}")
 
-        master = None
+        # TODO: Rethink - this implementation means our first file becomes "master" with other files merged.
+        #  Each entry retains a link to its (original) parent even after merge. This is good,
+        #  because we can make post-merge filtering based on source file.
+        #  We could use a concept of a log being a composite of logs, as such the first file
+        #  needs to equally be a separate log file.
+        master: LogFile | None = None
 
         for file in files_list:
             log = log_class(file)
@@ -916,8 +923,20 @@ class LogFile:
         if master:
             master.update_time_span()
             master.summary(deep=False)
+            # HACK: Debug
+            master.print_log_tree()
 
         return master
+
+    def print_log_tree(self, indent=""):
+        """
+        Print out the tree of combined log files
+        @return:
+        """
+        print(indent + self.file_path)
+        for log in self.child_logs:
+            log.print_log_tree(indent + "  ")
+
 
     def export_as_html(self, path, interval=None):
         """

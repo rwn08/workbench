@@ -47,6 +47,8 @@ class LogFileExportHtml:
     
     p.hi1      {background-color: gold;}
     p.gap      {background-color: DarkGrey;}
+    p.gap2      {background-color: Grey;}
+    p.gap3      {background-color: DimGrey;}
     
     p.black     {color: black;}
     p.dark     {color: DarkGrey;}
@@ -115,6 +117,13 @@ class LogFileExportHtml:
         link = 1
         links = []
 
+        gap_interval2 = None
+        gap_interval3 = None
+
+        if gap_interval:
+            gap_interval2 = gap_interval * 10
+            gap_interval3 = gap_interval * 20
+
         for item in log_file.items:
 
             if item.masked:
@@ -123,7 +132,11 @@ class LogFileExportHtml:
             if gap_interval is not None:
                 if last_time is not None:
                     interval = item.datetime - last_time
-                    if interval > gap_interval:
+                    if interval > gap_interval3:
+                        result.append("<p class='gap3'><br/></p>")
+                    elif interval > gap_interval2:
+                        result.append("<p class='gap2'><br/></p>")
+                    elif interval > gap_interval:
                         result.append("<p class='gap'><br/></p>")
 
             last_time = item.datetime
@@ -179,7 +192,9 @@ class LogFileExportHtml:
                 item_id_val = 'e' + str(link)
                 link += 1
                 # TODO: The link is the first part of the log line, then the 'id' for the href
-                links.append([item.raw[:50], item_id_val])
+                # link_text = item.raw[:50]
+                link_text = item.get_summary()
+                links.append([link_text, item_id_val])
 
             # Expand the text string
             if len(item_class) > 0:

@@ -88,15 +88,20 @@ class LogEntry(object):
     Has built-in support for a timestamp, entrytype, sourcetype
     """
 
-    def __init__(self, raw, parent_log, full_parse=True, entry_source=EntrySource.unknown):
+    def __init__(self, raw: str, parent_log: 'LogFile', full_parse=True, entry_source=EntrySource.unknown):
         """
         Constructor
+        Note: the horrible 'LiteralString' Python syntax for a forward reference.
+
+        @type parent_log: LogFile
         """
+        self.annotate = None  # Any text used to describe the line, e.g. App started: WatchTogether
         self.raw = raw  # The full text of the line
         self.pattern = None  # The body of the line with numbers '#' blanked (allowing comparisons)
         self.datetime = None
         self.parent = parent_log
         self.log_type = parent_log.log_type
+        # A dictionary of parsed attributes of the line, 'module', 'free'
         self.items = {}
 
         self.parse_level = ParseLevel.none
@@ -255,3 +260,22 @@ class LogEntry(object):
             self.parse_pattern()
 
         return self.pattern
+
+    def short_time(self):
+        """
+        Short time format (12 chars)
+        @return: 13:23:45.123
+        """
+        result = ""
+        if self.datetime:
+            result = self.datetime.strftime('%H:%M:%S.%f')[:-3]
+        return result
+
+    def set_annotation(self, text):
+        self.annotate = text
+
+    def get_summary(self):
+        if self.annotate:
+            return self.short_time() + " " + self.annotate
+        else:
+            return self.raw[:50]
