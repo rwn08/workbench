@@ -5,6 +5,25 @@ from tkinter import ttk
 from color_utils import is_dark_theme
 from simple_settings import SimpleSettings
 
+class Palette:
+    # This is a text style name
+    COLOR_TEXT_HIGHLIGHT = "highlight"
+
+    def __init__(self, settings):
+        # Default for light mode
+        self.control_text = "#222"
+        self.disabled_control_text = "#bbb"
+        self.warning_text = "#C22"
+        self.text_highlight = "red"             # Highlight in text box
+        self.label_highlight = "darkorange"     # Highlight for forms text (labels)
+
+        if settings.is_dark_mode():
+            self.control_text = "#eee"
+            self.disabled_control_text = "#888"
+            self.warning_text = "#E62"
+            self.text_highlight = "yellow"
+            self.label_highlight = "orange"
+
 
 class GlassUiSettings(SimpleSettings):
     """
@@ -34,6 +53,10 @@ class GlassUiSettings(SimpleSettings):
     def is_dark_mode(self):
         return is_dark_theme(self.root, self.style)
 
+    def configure_text_styles(self, tk_text):
+        highlight_text_color = self.palette.text_highlight
+        tk_text.tag_configure(Palette.COLOR_TEXT_HIGHLIGHT, foreground=highlight_text_color)
+
     def __init__(self, root):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")
         super().__init__(path)
@@ -49,14 +72,13 @@ class GlassUiSettings(SimpleSettings):
         # https://stackoverflow.com/questions/23750141/tkinter-ttk-widgets-ignoring-background-color
         # style.theme_use('aqua')  # 'aqua' is Mac, 'default' or 'classic'
 
-        control_text = "#222"
-        disabled_control_text = "#bbb"
-        if is_dark_theme(root, style):
-            control_text = "#eee"
-            disabled_control_text = "#888"
+        # Requires style defined above
+        self.palette = Palette(self)
+        pal = self.palette
 
-        style.configure("Warning.TButton", foreground="#900")
-        style.configure("Toggle.TButton", foreground=control_text)  # This is the 'normal' state (which isn't in the map), "#ddd" dark mode
+        style.configure("Warning.TButton", foreground=pal.warning_text)
+        style.configure("Toggle.TButton", foreground=pal.control_text)  # This is the 'normal' state (which isn't in the map), "#ddd" dark mode
+
 
         # Debug ONLY - highlight UI layout regions (doesn't work on Mac - but very colourful on PC).
         # style.configure("TLabelframe", background="red", foreground="blue", bordercolor="green")
@@ -66,5 +88,5 @@ class GlassUiSettings(SimpleSettings):
         # https://ultrapythonic.com/ttk-and-ttk-style/
         # Note: active is hover state - NOT just 'normal' which isn't a state.
         style.map(
-            "Toggle.TButton", foreground=[("active", control_text), ("disabled", disabled_control_text)]
+            "Toggle.TButton", foreground=[("active", pal.control_text), ("disabled", pal.disabled_control_text)]
         )

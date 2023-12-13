@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk
 from PIL import ImageTk, Image
 
+from glassuisettings import Palette
 from .object_listbox import ObjectListBox
 from .path_widget import PathWidget
 
@@ -150,6 +151,7 @@ class CaptureFrame(ttk.Frame):
         return img.resize((out_w, out_h))
 
     def selection_changed(self, event):
+        print("capture selection changed: " + str(event))
         selection = self.list_files.get_selected()
 
         if len(selection) == 1:
@@ -187,11 +189,13 @@ class CaptureFrame(ttk.Frame):
                                                on_changed=self.on_capture_path_changed)
         self.image_capture_folder.pack(side=tk.TOP, fill='x')
 
-        self.list_files = ObjectListBox(frm_left, width=70, height=20)
+        # https://stackoverflow.com/questions/10048609/how-to-keep-selections-highlighted-in-a-tkinter-listbox
+        self.list_files = ObjectListBox(frm_left, width=70, height=20, exportselection=False)
         self.list_files.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
         self.list_files.bind('<<ListboxSelect>>', self.selection_changed)
 
         warning_style = settings.STYLE_WARNING_BUTTON
+        pal: Palette = settings.palette
 
         frm_file_actions = ttk.Frame(frm_left)
         frm_file_actions.pack(side=tk.TOP, pady=(0, 10))
@@ -228,7 +232,7 @@ class CaptureFrame(ttk.Frame):
         frm_right.pack(side=tk.LEFT, padx=10)
         self.canvas = tk.Canvas(frm_right, width=600, height=300)
         self.canvas.pack()
-        self.lb_status = ttk.Label(frm_right, text="NOTE: Captures do NOT include Sky Live or video sources (only OSD)", foreground="orange")
+        self.lb_status = ttk.Label(frm_right, text="NOTE: Captures do NOT include Sky Live or video sources (only OSD)", foreground=pal.label_highlight)
         self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10, pady=10)
 
         # Lazily update only when the tab is selected.

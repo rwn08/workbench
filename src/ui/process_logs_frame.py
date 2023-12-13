@@ -241,10 +241,14 @@ class ProcessLogsFrame(ttk.Frame):
                 if item.raw.find("exception") != -1:
                     item.parent.flag_warning = True  # HACK: test
                     item.set_highlight()
+                    item.set_annotation("Exception")
                 if item.raw.find("signal 9") != -1:
                     item.set_highlight()
+                    item.set_annotation("Signal 9")
                 if item.raw.find("KERNEL_PANIC") != -1:
                     item.set_highlight()
+                    item.set_annotation("Kernel Panic")
+
 
     def click_a_b_uniques(self):
         logs = self.list_logs.get_selected()
@@ -426,9 +430,11 @@ class ProcessLogsFrame(ttk.Frame):
         button_a_union_b_single = ttk.Button(self.frm_imports, text="A∩B Find shared line patterns with only one instance", command=self.click_a_intersection_b_single)
         button_a_union_b_single.pack(side=tk.TOP)
 
-        # HACK: Create an alias and add the button from this container into child
+        # Create an alias and add the button from this container into child.
+        # A bit hacky making a reference of another object's member data.
         self.list_logs = self.frm_logs_list.list_logs
-        self.frm_logs_list.single_select_buttons.append(self.filter_module)
+        # self.frm_logs_list.single_select_buttons.append(self.filter_module)
+        self.frm_logs_list.list_selection_toggles.add(self.filter_module, "=1")
 
         summary_frame = ttk.LabelFrame(self, text="Summary")
         summary_frame.grid(column=4, row=10)
@@ -451,6 +457,14 @@ class ProcessLogsFrame(ttk.Frame):
             self.list_logs.delete_selected()
 
         def set_buttons_enable(self, buttons, enable: bool = True):
+            """
+            Set the enabled state of a list of buttons.
+
+            TODO: Move to utility module
+
+            @param buttons: List of buttons
+            @param enable: False==Disable(grey-out)
+            """
             state = "disabled"
             if enable:
                 state = "normal"
@@ -458,18 +472,11 @@ class ProcessLogsFrame(ttk.Frame):
                 b['state'] = state
 
         def selection_changed(self, event):
-
-            selections: [log_file.LogFile] = self.list_logs.get_selected()
-            count = len(selections)
-            single_state = False
-            multi_state = False
-            if count == 1:
-                single_state = True
-            elif count > 1:
-                multi_state = True
-
-            self.set_buttons_enable(self.single_select_buttons, single_state)
-            self.set_buttons_enable(self.multi_select_buttons, multi_state)
+            """
+            UI changes when the list items are (de)selected.
+            @param event:
+            """
+            self.list_selection_toggles.auto_update_states()
 
             sel = self.get_single_selected_log()
             if sel is not None:
@@ -615,6 +622,14 @@ class ProcessLogsFrame(ttk.Frame):
 
             self.single_select_buttons = [export_as_html_logs, export_as_txt_logs, export_as_pattern_logs]
             self.multi_select_buttons = [bt_merge_logs]
+
+            # Buttons that grey-out unless list selections are made.
+            from ui.selection_state_enable_list import SelectionStateEnableList
+            self.list_selection_toggles = SelectionStateEnableList(self.list_logs)
+            self.list_selection_toggles.add(export_as_html_logs, '=1')
+            self.list_selection_toggles.add(export_as_txt_logs, '=1')
+            self.list_selection_toggles.add(export_as_pattern_logs, '=1')
+            self.list_selection_toggles.add(bt_merge_logs, '>1')
 
             self.selection_changed(None)
             self.update_exported_button()

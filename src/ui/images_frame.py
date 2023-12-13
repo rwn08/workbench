@@ -3,13 +3,17 @@ import tkinter as tk
 from tkinter import ttk
 
 import string_utils
+from glassuisettings import GlassUiSettings, Palette
 from llama_device import process_command_async
 from .path_widget import PathWidget
+from .selection_state_enable_list import SelectionStateEnableList
 
 
 class ImagesFrame(ttk.Frame):
     """
     The UI frame for Llama/Cherry images
+
+    FIXME: UI lock after Llama reboot???
     """
 
     def on_llama_path_changed(self, path):
@@ -255,6 +259,15 @@ class ImagesFrame(ttk.Frame):
         output_list = self.list_rcu_images
         self.refresh_images(path, output_list)
 
+    def selection_changed_llama(self, event):
+        self.list_llama_state_list.auto_update_states()
+
+    def selection_changed_cherry(self, event):
+        self.list_cherry_state_list.auto_update_states()
+
+    def selection_changed_rcu(self, event):
+        self.list_rcu_state_list.auto_update_states()
+
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
@@ -274,16 +287,25 @@ class ImagesFrame(ttk.Frame):
         tab_devices.add(frm_cherry, text="Live")
         tab_devices.add(frm_rcu, text="Remote")
 
+        button_style = settings.STYLE_TOGGLE_BUTTON
+        pal: Palette = settings.palette
+
         # Llama
         self.llama_folder = PathWidget(frm_llama, text="Glass images path:", path=llama_path,
                                        on_changed=self.on_llama_path_changed)
         self.llama_folder.pack(side=tk.TOP, fill='x')
 
-        self.list_llama_images = tk.Listbox(frm_llama, width=60)
+        self.list_llama_images = tk.Listbox(frm_llama, width=60, selectmode=tk.SINGLE)
         self.list_llama_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
-
-        button_flash_llama = ttk.Button(frm_llama, text="Flash", command=self.click_flash_llama)
+        button_flash_llama = ttk.Button(frm_llama, text="Flash", command=self.click_flash_llama, default="active",
+                                        style=button_style)
         button_flash_llama.pack(side=tk.TOP)
+
+        # Buttons that need to gray-out if there aren't items selected
+        self.list_llama_state_list = SelectionStateEnableList(self.list_llama_images)
+        self.list_llama_state_list.add(button_flash_llama, ">0")
+        self.list_llama_images.bind('<<ListboxSelect>>', self.selection_changed_llama)
+        self.selection_changed_llama(event=None)
 
         button_refresh_llama__images = ttk.Button(frm_llama, text="Refresh", command=self.click_refresh_llama_images)
         button_refresh_llama__images.pack(side=tk.LEFT)
@@ -302,8 +324,15 @@ class ImagesFrame(ttk.Frame):
         self.list_cherry_images = tk.Listbox(frm_cherry, width=60)
         self.list_cherry_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
 
-        button_flash_cherry = ttk.Button(frm_cherry, text="Flash", command=self.click_flash_cherry)
+        button_flash_cherry = ttk.Button(frm_cherry, text="Flash", command=self.click_flash_cherry, default="active",
+                                         style=button_style)
         button_flash_cherry.pack(side=tk.TOP)
+
+        # Buttons that need to gray-out if there aren't items selected
+        self.list_cherry_state_list = SelectionStateEnableList(self.list_cherry_images)
+        self.list_cherry_state_list.add(button_flash_cherry, ">0")
+        self.list_cherry_images.bind('<<ListboxSelect>>', self.selection_changed_cherry)
+        self.selection_changed_cherry(event=None)
 
         button_refresh_cherry_images = ttk.Button(frm_cherry, text="Refresh", command=self.click_refresh_cherry_images)
         button_refresh_cherry_images.pack(side=tk.LEFT)
@@ -319,8 +348,15 @@ class ImagesFrame(ttk.Frame):
         self.list_rcu_images = tk.Listbox(frm_rcu, width=60)
         self.list_rcu_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
 
-        button_flash_rcu = ttk.Button(frm_rcu, text="Flash", command=self.click_flash_rcu)
+        button_flash_rcu = ttk.Button(frm_rcu, text="Flash", command=self.click_flash_rcu, default="active",
+                                      style=button_style)
         button_flash_rcu.pack(side=tk.TOP)
+
+        # Buttons that need to gray-out if there aren't items selected
+        self.list_rcu_state_list = SelectionStateEnableList(self.list_rcu_images)
+        self.list_rcu_state_list.add(button_flash_rcu, ">0")
+        self.list_rcu_images.bind('<<ListboxSelect>>', self.selection_changed_rcu)
+        self.selection_changed_rcu(event=None)
 
         button_refresh_rcu_images = ttk.Button(frm_rcu, text="Refresh", command=self.click_refresh_rcu_images)
         button_refresh_rcu_images.pack(side=tk.LEFT)
@@ -333,7 +369,7 @@ class ImagesFrame(ttk.Frame):
 
         self.lb_p_warning = ttk.Label(self,
                                       text="Flashing images ONLY supports updating from a 'U' build. If your device is on a 'P' build you need the RDK Portal or Omnia.",
-                                      foreground="orange")
+                                      foreground=pal.label_highlight)
         self.lb_p_warning.pack(side=tk.TOP, pady=10)
 
         self.text_output = tk.Text(self, height=5)
@@ -344,11 +380,10 @@ class ImagesFrame(ttk.Frame):
         # tabs, tabstyle, underline, and wrap
         # self.text_output.tag_configure('highlight', background='yellow', font='TkFixedFont', relief='raised')
 
-        highlight_text_color = "red"
-        if self.settings.is_dark_mode():
-            highlight_text_color = "yellow"
-        self.text_output.tag_configure('highlight', foreground=highlight_text_color)
+        # Apply standard styles to text box
+        self.settings.configure_text_styles(self.text_output)
 
+        # TEST highlight state
         # self.async_line_update("Plain\n")
         # self.async_line_update("Highlighted\n", 'highlight')
 
