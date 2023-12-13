@@ -93,7 +93,8 @@ class WebsocketFrame(ttk.Frame):
     
     """
 
-    as_ws_commands = [{"name": "System", "cmd": "/system/status"},
+    as_ws_commands = [{"name": "System setting", "cmd": "/system/setting/status"},
+                      {"name": "System", "cmd": "/system/status"},
                       {"name": "Services", "cmd": "/services/status"},
                       {"name": "Player 1", "cmd": "/players/1/status"},
                       {"name": "Apps", "cmd": "/apps/status"},
