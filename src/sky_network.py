@@ -3,6 +3,8 @@ Sky network specific tests.
 
 VPN blocks
 """
+from process_utils import process_command_array
+
 
 def check_on_vpn():
     """
@@ -14,8 +16,6 @@ def check_on_vpn():
         64 bytes from 10.72.49.71: icmp_seq=0 ttl=60 time=33.482 ms
     All failures default to concluding NOT on VPN - could be a source of false negatives.
     """
-    from llama_device import process_command_array
-
     # REVIEW: Changed to our.intranet.sky (but has expired cert)
     # today.at.sky AND wiki.at.sky are now accessible outside of VPN
     command_array = ['ping', '-c', '1', 'our.intranet.sky']

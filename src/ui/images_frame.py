@@ -4,7 +4,7 @@ from tkinter import ttk
 
 import string_utils
 from glassuisettings import GlassUiSettings, Palette
-from llama_device import process_command_async
+from process_utils import process_command_async
 from .path_widget import PathWidget
 from .selection_state_enable_list import SelectionStateEnableList
 
