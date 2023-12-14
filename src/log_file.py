@@ -923,8 +923,8 @@ class LogFile:
         if master:
             master.update_time_span()
             master.summary(deep=False)
-            # HACK: Debug
-            master.print_log_tree()
+            # Debug
+            # master.print_log_tree()
 
         return master
 

@@ -60,7 +60,8 @@ class ImagesFrame(ttk.Frame):
         self.text_output.see(tk.END)
         self.text_output.update()
 
-        # HACK: fudge progress bar
+        # Fudge progress bar using known console output.
+        # There's no way of quantifying progress other than 'reading' the output.
         if line.find("debug1") != -1:
             if self.progress_bar['value'] < 20:
                 self.progress_bar['value'] += 1

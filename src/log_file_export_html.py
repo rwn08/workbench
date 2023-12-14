@@ -192,7 +192,6 @@ class LogFileExportHtml:
                 item_id_val = 'e' + str(link)
                 link += 1
                 # TODO: The link is the first part of the log line, then the 'id' for the href
-                # link_text = item.raw[:50]
                 link_text = item.get_summary()
                 links.append([link_text, item_id_val])
 
