@@ -1,7 +1,7 @@
 """
 Sky network specific tests.
 
-VPN blocks
+VPN blocks the Llama SSH port, so we should be able to test for that.
 """
 from process_utils import process_command_array
 

@@ -1,3 +1,6 @@
+"""
+Utility functions for interacting with the OS shell/processes.
+"""
 import subprocess
 
 
