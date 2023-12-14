@@ -6,11 +6,13 @@ import requests
 
 import file_utils
 from glass_commands import Command, get_default_commands
+from sky_network import check_on_vpn
 
 
 def process_command_array(command_array, quiet=False, callback_ssh_timeout=None):
     """
-    Creates a new process
+    Creates a new process, runs commands (synchronously)
+    returns stdout + stderr
     TODO: We MAY want a version of this which does NOT create a new process
     """
     output = subprocess.Popen(command_array, shell=False, stdout=subprocess.PIPE,
@@ -33,6 +35,7 @@ def process_command_array(command_array, quiet=False, callback_ssh_timeout=None)
         # print(result)
         if not quiet:
             print("".join(result))
+        # ADB error, result = "failed to connect to '192.168.1.191:5555': Operation timed out"
 
     return result
 
@@ -100,29 +103,6 @@ def process_command_async(cmd, line_handler=default_line_handler, quiet=False, c
     return ''.join(stdout)
 
 
-def check_on_vpn():
-    """
-    Simple (crude) check to see if we're inside the Sky VPN.
-
-    Assumes a successful ping response contains "bytes from"...
-    Don't know if this is portable - ONLY tested on Mac.
-    Mac example:
-        64 bytes from 10.72.49.71: icmp_seq=0 ttl=60 time=33.482 ms
-    All failures default to concluding NOT on VPN - could be a source of false negatives.
-    """
-    # REVIEW: Changed to our.intranet.sky (but has expired cert)
-    # today.at.sky AND wiki.at.sky are now accessible outside of VPN
-    command_array = ['ping', '-c', '1', 'our.intranet.sky']
-    response = process_command_array(command_array, quiet=True)
-    result = False
-    for line in response:
-        if line.find("bytes from") > -1:
-            result = True
-            break
-
-    return result
-
-
 class LlamaDevice:
     """
     Interfaces to the physical Llama.
@@ -187,7 +167,9 @@ class LlamaDevice:
 
     # REVIEW: Create a Cherry class?
     def ensure_adb_connected(self):
-        self.post_local_command("adb connect " + self.ip)
+        result = self.post_local_command("adb connect " + self.ip)
+        # ['connected to 192.168.1.19:5555\n']
+        return result
 
     def cherry_logs_list(self):
         self.ensure_adb_connected()
@@ -251,6 +233,8 @@ class LlamaDevice:
     def capture_screenshot(self, folder_path=".", file_name=None, timeout_callback=None):
         """
         Pulls a screenshot from the Llama
+
+        FIXME: Return errors
         """
         url = "http://" + self.ip + ":5800/screenshot.png"
         download_path = None
@@ -421,7 +405,7 @@ class LlamaDevice:
 
         # Option for non-ssh commands (i.e. Cherry/ADB etc)
         if cmd_type == "adb":
-            # TODO: Detect ADB errors
+            # TODO: Detect ADB errors and short-circuit
             response_array_err = self.post_local_command("adb connect " + self.ip)
             response_array = self.post_local_command(cmd_line)
         else:
