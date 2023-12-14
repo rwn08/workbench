@@ -38,7 +38,7 @@ class ProcessLogsFrame(ttk.Frame):
     ADD:
         events
 
-    TODO: Show line counts for modules (select from list box)
+    TODO: Move modules to list box
     TODO: Import a set of greps
     """
 
@@ -647,6 +647,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         # FIXME: Test code - dump the list of modules into the log summary window
         modules = log.evaluate_values("module")
-        summary += "\n".join(modules)
+        for key, value in modules.items():
+            summary += "\n" + key + " : " + str(value)
 
         self.update_output(summary)
