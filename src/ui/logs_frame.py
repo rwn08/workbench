@@ -12,7 +12,6 @@ class LogsFrame(ttk.Frame):
     """
     The Manage Logs tab
 
-    TODO: Fetch logs - if 1 fails (wrong IP) don't try other
     """
 
     def update_output(self, text):
@@ -107,6 +106,8 @@ class LogsFrame(ttk.Frame):
     def click_download_all_logs(self):
         """
         Download both Cherry and Llama logs
+
+        TODO: Can we fail fast on these calls? They are independent, so shouldn't ignore live on glass failure
         """
         print("chick_download_all_logs  ")
 
@@ -204,7 +205,7 @@ class LogsFrame(ttk.Frame):
         self.live_frame.pack(side=tk.TOP)
 
         bt_download_all = ttk.Button(left, text="Download both Glass and Live logs",
-                                     command=self.click_download_all_logs)
+                                     command=self.click_download_all_logs, default="active")
         bt_download_all.pack(side=tk.TOP, fill=tk.X, pady=(10, 0), ipady=10)
 
         self.text_output = tkinter.Text(self, width=120, height=20)

@@ -6,7 +6,7 @@ import requests
 import file_utils
 from glass_commands import Command, get_default_commands
 from sky_network import check_on_vpn
-from process_utils import process_command_array, process_command_async
+from process_utils import process_command_array, process_command_async, Result, find_in_array
 
 
 def default_line_handler(line):
@@ -76,27 +76,46 @@ class LlamaDevice:
         return self.post_ssh_command("rm -rf /opt/logs/*")
 
     # REVIEW: Create a Cherry class?
-    def ensure_adb_connected(self):
-        result = self.post_local_command("adb connect " + self.ip)
+    # def ensure_adb_connected_DEPRECATE(self):
+    #     result = self.post_local_command("adb connect " + self.ip)
+    #     # ['connected to 192.168.1.19:5555\n']
+    #     # ["failed to connect to '192.168.0.11:5555': Operation timed out\n"]
+    #     return result
+
+    def ensure_adb_connected(self) -> Result:
+        text = self.post_local_command("adb connect " + self.ip)
+
+        result = Result(text="\n".join(text))
+
         # ['connected to 192.168.1.19:5555\n']
+        # ["failed to connect to '192.168.0.11:5555': Operation timed out\n"]
+        if find_in_array(text, "failed to connect", -1) != -1:
+            result.set_error()
+
         return result
 
     def cherry_logs_list(self):
-        self.ensure_adb_connected()
-        return self.post_local_command("adb shell ls -Rl /opt/logs/")
+        result = self.ensure_adb_connected()
+        if result.is_success():
+            return self.post_local_command("adb shell ls -Rl /opt/logs/")
+        return ["Error\n", result.get_text()]
 
     def cherry_logs_delete(self):
-        self.ensure_adb_connected()
-        return self.post_local_command("adb shell rm -rf /opt/logs/*")
+        result = self.ensure_adb_connected()
+        if result.is_success():
+            return self.post_local_command("adb shell rm -rf /opt/logs/*")
+        return ["Error\n", result.get_text()]
 
     def cherry_logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None):
         """
         adb pull /opt/logs/ <target>
         """
-        self.ensure_adb_connected()
-        command_array = ['adb', 'pull', remote_source, local_target]
-        return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
-                                     line_handler=line_handler)
+        result = self.ensure_adb_connected()
+        if result.is_success():
+            command_array = ['adb', 'pull', remote_source, local_target]
+            return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+                                         line_handler=line_handler)
+        return ["Error\n", result.get_text()]
 
     def cherry_restart(self):
         """
@@ -105,7 +124,8 @@ class LlamaDevice:
         return self.run_glass_command_by_alias("RebootCherry")
 
     def restart(self):
-        return self.post_ssh_command("/sbin/shutdown -r now")
+        # We need the -f switch to 'force' background (fix to ssh not returning)
+        return self.run_glass_command_by_alias("LlamaRestart")
 
     def get_partner_id(self):
         return self.post_ssh_command("curl http://127.0.0.1:50050/authService/getDeviceId")
@@ -172,7 +192,7 @@ class LlamaDevice:
                          '-p', '10022', self.ssh_address(), command]
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
-    def post_ssh_command_line_callback(self, command, line_handler=None, callback_ssh_timeout=None):
+    def post_ssh_command_line_callback(self, command, line_handler=None, callback_ssh_timeout=None, switches=None):
         """
         Slight variation allowing use of a callback for real-time line processing
 
@@ -184,11 +204,15 @@ class LlamaDevice:
             callback_ssh_timeout = self.callback_ssh_timeout
         command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
-                         '-T', '-p', '10022', self.ssh_address(), command]
+                         '-T', '-p', '10022']
+        if switches:
+            command_array.append(switches)
+        command_array.append(self.ssh_address())
+        command_array.append(command)
         return process_command_async(command_array, callback_ssh_timeout=callback_ssh_timeout,
                                      line_handler=line_handler)
 
-    def post_local_command(self, command):
+    def post_local_command(self, command) -> [str]:
         command_array = command.split(' ')
         return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
@@ -254,12 +278,13 @@ class LlamaDevice:
         cmd_type = glass_cmd.get_target()
         cmd_line = glass_cmd.generate_full_command()
         output_is_json = glass_cmd.get_response_is_json()
+        switches = glass_cmd.get_switches()
 
         return self.run_command(cmd_line, cmd_type, output_is_json, line_handler,
-                                quiet, callback_ssh_timeout)
+                                quiet, callback_ssh_timeout, switches)
 
     def run_command(self, cmd_line: str, cmd_type: str, output_is_json=True, line_handler=default_line_handler,
-                    quiet=False, callback_ssh_timeout=None) -> {list, bool}:
+                    quiet=False, callback_ssh_timeout=None, switches=None) -> {list, bool}:
         """
         Run a command (command line text) with options for having a line handler.
 
@@ -271,9 +296,11 @@ class LlamaDevice:
 
         # Option for non-ssh commands (i.e. Cherry/ADB etc)
         if cmd_type == "adb":
-            # TODO: Detect ADB errors and short-circuit
-            response_array_err = self.post_local_command("adb connect " + self.ip)
-            response_array = self.post_local_command(cmd_line)
+            result = self.ensure_adb_connected()
+            if result.is_success():
+                response_array = self.post_local_command(cmd_line)
+            else:
+                response_array = ["Error\n", result.get_text()]
         else:
             if cmd_type == "raw":
                 cmd_line = cmd_line.replace('\n', '')
@@ -290,6 +317,7 @@ class LlamaDevice:
                 else:
                     # RDK
                     response_array = self.post_ssh_command_line_callback(cmd_line, line_handler,
-                                                                         callback_ssh_timeout=callback_ssh_timeout)
+                                                                         callback_ssh_timeout=callback_ssh_timeout,
+                                                                         switches=switches)
 
         return response_array, output_is_json

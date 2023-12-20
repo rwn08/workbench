@@ -95,7 +95,7 @@ class GlassUI:
         self.root.clipboard_append(text)
 
     def restart_glass(self):
-        self.llama.run_glass_command_by_alias("LlamaRestart")
+        self.llama.restart()
 
     def glass_standby(self):
         self.llama.run_glass_command_by_alias("STANDBY")
@@ -124,10 +124,14 @@ class GlassUI:
         self.set_output_text('\n'.join(response_array), is_json)
 
     def restart_adb(self):
-        llama_ip = self.settings.get(self.settings.IP)
-        response_array = self.llama.post_local_command("adb connect " + llama_ip)
-        response_array += self.llama.post_local_command("adb kill-server")
-        response_array += self.llama.post_local_command("adb start-server")
+        result = self.llama.ensure_adb_connected()
+        if result.is_success():
+            # FIXME: Detect errors and short circuit
+            response_array = self.llama.post_local_command("adb kill-server")
+            response_array += self.llama.post_local_command("adb start-server")
+        else:
+            response_array = ["Error\n", result.get_text()]
+        return response_array
 
     # GO Menu
     def go_apps_gateway(self):

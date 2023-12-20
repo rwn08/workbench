@@ -13,7 +13,6 @@ class ImagesFrame(ttk.Frame):
     """
     The UI frame for Llama/Cherry images
 
-    FIXME: UI lock after Llama reboot???
     """
 
     def on_llama_path_changed(self, path):
@@ -155,7 +154,13 @@ class ImagesFrame(ttk.Frame):
         self.async_line_update("Live image upload: " + image_name + '\n')
         self.async_line_update("This can take a few minutes, please wait...\n", 'highlight')
 
-        response_array_err = self.llama.post_local_command("adb connect " + self.settings.get(self.settings.IP))
+        response = self.llama.ensure_adb_connected()
+        if response.is_error():
+            self.progress_bar['value'] = 0
+            self.async_line_update("Error\n" + response.get_text())
+            return
+
+        # FIXME: Detect errors and short circuit
 
         # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
         result = process_command_async(['adb', 'push', '-p', file_path, "/mnt/CDL/SKVC11LER_ota.bin"],
