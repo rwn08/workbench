@@ -3,7 +3,7 @@ Sky network specific tests.
 
 VPN blocks the Llama SSH port, so we should be able to test for that.
 """
-from process_utils import process_command_array
+from process_utils import process_command_neo
 
 
 def check_on_vpn():
@@ -19,9 +19,9 @@ def check_on_vpn():
     # REVIEW: Changed to our.intranet.sky (but has expired cert)
     # today.at.sky AND wiki.at.sky are now accessible outside of VPN
     command_array = ['ping', '-c', '1', 'our.intranet.sky']
-    response = process_command_array(command_array, quiet=True)
+    response = process_command_neo(command_array, quiet=True)
     result = False
-    for line in response:
+    for line in response.get_lines():
         if line.find("bytes from") > -1:
             result = True
             break

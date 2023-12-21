@@ -34,9 +34,8 @@ class LogsFrame(ttk.Frame):
 
     def click_glass_list(self):
         print("click_glass_list  ")
-        logs = self.llama.logs_list()
-        logs = "".join(logs)
-        self.update_output(logs)
+        result = self.llama.logs_list()
+        self.update_output(result.get_text())
 
     def folder_empty_or_overwrite_check(self, path):
         """
@@ -75,9 +74,8 @@ class LogsFrame(ttk.Frame):
         path = os.path.join(dir_path, folder)
 
         if self.folder_empty_or_overwrite_check(path):
-            logs = self.llama.logs_copy(local_target=path, line_handler=self.async_line_update)
-            logs = "".join(logs)
-            self.update_output(logs)
+            result = self.llama.logs_copy(local_target=path, line_handler=self.async_line_update)
+            self.update_output(result.get_text())
 
     def click_live_delete(self):
         print("click_live_delete  ")

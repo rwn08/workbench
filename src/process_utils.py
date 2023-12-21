@@ -7,9 +7,11 @@ import subprocess
 class Result:
     """
     A generic 'fallible' result, containing success/error and the value of the (text or bool) result.
-    Contains a error, parameter ANY != 0
+    Contains an error parameter, OK == 0, error != 0
 
     We could extend the payloads for this class, but it may be better to sub-class.
+
+
     """
 
     # If the 'text' field is of a known format, we can describe it. This could expand into an enum
@@ -63,7 +65,7 @@ class Result:
     def set_text(self, text: str):
         self.text = text
 
-    def get_text(self) -> str | None:
+    def get_text(self) -> str:
         if self.text is None:
             if self.lines:
                 self.text = "".join(self.lines)
@@ -102,10 +104,13 @@ class Result:
         return self.lines
 
 
-def process_command_array(command_array, quiet=False, callback_ssh_timeout=None) -> [str]:
+def process_command_array_DEPRECATE(command_array, quiet=False, callback_ssh_timeout=None) -> [str]:
     """
     Creates a new process, runs commands (synchronously)
     returns array stdout + stderr
+
+    *** DEPRECATED see: process_command_neo ***
+
     TODO: We MAY want a version of this which does NOT create a new process
     """
     output = subprocess.Popen(command_array, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -133,50 +138,14 @@ def process_command_array(command_array, quiet=False, callback_ssh_timeout=None)
     return result
 
 
-def process_command_async(cmd, line_handler=None, quiet=False, callback_ssh_timeout=None) -> str:
+def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh_timeout=None):
     """
-    Reads lines (feeding them to an optional line handler) until the process completes, then returns all lines.
-    from
+    Reads lines from both stdout and stderr (feeding them to an optional line handler) until the
+    process completes, then returns a Result (containing all lines) and process error code.
+    Derived from:
     http://blog.kagesenshi.org/2008/02/teeing-python-subprocesspopen-output.html
-    """
-    if not quiet:
-        print(" ".join(cmd))
 
-    p = subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8')
-    stdout = []
-    poll = None  # Popen return code
-
-    while True:
-        line = p.stdout.readline()
-        stdout.append(line)
-
-        if line_handler is not None:
-            line_handler(line)
-        if line == '':
-            poll = p.poll()
-            if poll is not None:
-                if not quiet:
-                    print("Process returned code: " + str(p.poll()))
-                if poll != 0:
-                    # Error - check for timeout
-                    if callback_ssh_timeout is not None:
-                        if find_in_array(stdout, "timed out", -3) != -1:
-                            callback_ssh_timeout()
-                break
-    if not quiet:
-        print("".join(stdout))
-
-    return ''.join(stdout)
-
-
-def process_command_neo(cmd, line_handler=None, quiet=False, callback_ssh_timeout=None):
-    """
-    WIP - Re-write of process_command_async with Result return type.
-    Intended to replace ALL 'process' calls
-
-    Reads lines (feeding them to an optional line handler) until the process completes, then returns all lines.
-    from
-    http://blog.kagesenshi.org/2008/02/teeing-python-subprocesspopen-output.html
+    *** Intended to replace ALL 'process' calls ***
     """
     if not quiet:
         print(" ".join(cmd))
@@ -205,8 +174,6 @@ def process_command_neo(cmd, line_handler=None, quiet=False, callback_ssh_timeou
                                 callback_ssh_timeout()
                     break
 
-    # result_text = ''.join(stdout)
-    # result.set_text(result_text)
     result.set_lines(stdout)
     if not quiet:
         print(result.get_text())

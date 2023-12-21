@@ -6,7 +6,7 @@ import requests
 import file_utils
 from glass_commands import Command, get_default_commands
 from sky_network import check_on_vpn
-from process_utils import process_command_array, process_command_async, Result, find_in_array, process_command_neo
+from process_utils import process_command_array_DEPRECATE, Result, find_in_array, process_command_neo
 
 
 def default_line_handler(line):
@@ -66,21 +66,14 @@ class LlamaDevice:
     def __str__(self):
         return "LlamaDevice: " + self.ip
 
-    def ssh_address(self):
+    def ssh_address(self) -> str:
         return "root@" + self.ip
 
-    def logs_list(self):
-        return self.post_ssh_command("ls -Rl /opt/logs")
+    def logs_list(self) -> Result:
+        return self.post_ssh_command_line_callback("ls -Rl /opt/logs")
 
-    def logs_delete(self):
-        return self.post_ssh_command("rm -rf /opt/logs/*")
-
-    # REVIEW: Create a Cherry class?
-    # def ensure_adb_connected_DEPRECATE(self):
-    #     result = self.post_local_command("adb connect " + self.ip)
-    #     # ['connected to 192.168.1.19:5555\n']
-    #     # ["failed to connect to '192.168.0.11:5555': Operation timed out\n"]
-    #     return result
+    def logs_delete(self) -> Result:
+        return self.post_ssh_command_line_callback("rm -rf /opt/logs/*")
 
     def ensure_adb_connected(self) -> Result:
         result = self.post_local_command("adb connect " + self.ip)
@@ -129,19 +122,19 @@ class LlamaDevice:
         return self.run_glass_command_by_alias("LlamaRestart")
 
     def get_partner_id(self) -> Result:
-        return self.post_ssh_command("curl http://127.0.0.1:50050/authService/getDeviceId")
+        return self.post_ssh_command_line_callback("curl http://127.0.0.1:50050/authService/getDeviceId")
 
     def get_ctl_help(self) -> Result:
-        return self.post_ssh_command("appsservicectl --help")
+        return self.post_ssh_command_line_callback("appsservicectl --help")
 
     def set_logging_debug(self) -> Result:
-        return self.post_ssh_command("appsservicectl set-log-level DEBUG")
+        return self.post_ssh_command_line_callback("appsservicectl set-log-level DEBUG")
 
     def set_logging_info(self) -> Result:
-        return self.post_ssh_command("appsservicectl set-log-level INFO")
+        return self.post_ssh_command_line_callback("appsservicectl set-log-level INFO")
 
     def set_video_bk(self, color="#000000") -> Result:
-        return self.post_ssh_command('appsservicectl set-test-preference compositorbkgndcolor "' + color + '"')
+        return self.post_ssh_command_line_callback('appsservicectl set-test-preference compositorbkgndcolor "' + color + '"')
 
     def set_video_bk_magenta(self) -> Result:
         return self.set_video_bk("#800080")
@@ -150,16 +143,16 @@ class LlamaDevice:
         return self.set_video_bk("#800000")
 
     def set_video_debug_overlay(self) -> Result:
-        return self.post_ssh_command("appsservicectl set-test-preference compositordebugoverlay true")
+        return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebugoverlay true")
 
     def set_video_debug_overlay_off(self) -> Result:
-        return self.post_ssh_command("appsservicectl set-test-preference compositordebugoverlay false")
+        return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebugoverlay false")
 
     def set_video_debug_tiles(self) -> Result:
-        return self.post_ssh_command("appsservicectl set-test-preference compositordebugmode true")
+        return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebugmode true")
 
     def set_video_debug_tiles_off(self) -> Result:
-        return self.post_ssh_command("appsservicectl set-test-preference compositordebugmode false")
+        return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebugmode false")
 
     def capture_screenshot(self, folder_path=".", file_name=None, timeout_callback=None):
         """
@@ -180,7 +173,7 @@ class LlamaDevice:
 
         return download_path
 
-    def post_ssh_command(self, command) -> Result:
+    def post_ssh_command_DEPRECATE(self, command) -> [str]:
         # Discussion here:
         # https://stackoverflow.com/questions/4936807/how-to-set-ssh-timeout
         # regarding accepting SSH keys
@@ -191,30 +184,7 @@ class LlamaDevice:
         command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-p', '10022', self.ssh_address(), command]
-        return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
-
-    def post_ssh_command_line_callback_DEPRECATE(self, command, line_handler=None, callback_ssh_timeout=None,
-                                                 switches=None) -> str:
-        """
-        FIXME: DEPRECATE ME (in favour of below)
-
-        Slight variation allowing use of a callback for real-time line processing
-
-        NOTE: -T option doesn't allocate pseudo terminal - option WAS '-t' which created an error
-        "Pseudo-terminal will not be allocated because stdin is not a terminal"
-        https://stackoverflow.com/questions/48648572/how-to-deal-with-pseudo-terminal-will-not-be-allocated-because-stdin-is-not-a-t
-        """
-        if not callback_ssh_timeout:
-            callback_ssh_timeout = self.callback_ssh_timeout
-        command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
-                         '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
-                         '-T', '-p', '10022']
-        if switches:
-            command_array.append(switches)
-        command_array.append(self.ssh_address())
-        command_array.append(command)
-        return process_command_async(command_array, callback_ssh_timeout=callback_ssh_timeout,
-                                     line_handler=line_handler)
+        return process_command_array_DEPRECATE(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
     def post_ssh_command_line_callback(self, command, line_handler=None, callback_ssh_timeout=None,
                                        switches=None) -> Result:
@@ -237,26 +207,20 @@ class LlamaDevice:
         return process_command_neo(command_array, callback_ssh_timeout=callback_ssh_timeout,
                                    line_handler=line_handler)
 
-    def post_local_command_DEPRECATE(self, command) -> [str]:
-        """
-        FIXME: DEPRECATE ME (in favour of below)
-        """
-        command_array = command.split(' ')
-        return process_command_array(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
-
     def post_local_command(self, command) -> Result:
         command_array = command.split(' ')
         result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
         return result
 
-    def logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None):
+    def logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None) -> Result:
         """
-        Copy the device logs.
+        Copy the device logs to local folder.
         """
-        return self.scp_download_DEPRECATE(remote_source, local_target, line_handler)
+        return self.scp_download(remote_source, local_target, line_handler)
 
-    def scp_download_DEPRECATE(self, remote_source="/opt/logs/", local_target=".", line_handler=None):
+    def scp_download(self, remote_source="/opt/logs/", local_target=".", line_handler=None) -> Result:
         """
+        Download Llama files to the local filesystem.
         scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
 
         After Mac OS update created
@@ -270,12 +234,12 @@ class LlamaDevice:
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-P', '10022', '-r', '-v',
                          self.ssh_address() + ":" + remote_source, local_target]
-        return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+        return process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                      line_handler=line_handler)
 
-    def scp_upload_DEPRECATE(self, local_source=".", remote_target="/opt/logs/", line_handler=None):
+    def scp_upload(self, local_source=".", remote_target="/opt/logs/", line_handler=None) -> Result:
         """
-
+        Upload local files to the Llama
         scp -oHostKeyAlgorithms=+ssh-rsa -P 10022 $LLAMA_IMAGE root@$LLAMA_IP:/tmp
         Add -v for verbose
         """
@@ -283,80 +247,13 @@ class LlamaDevice:
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-P', '10022', '-v',
                          local_source, self.ssh_address() + ":" + remote_target]
-        return process_command_async(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+        return process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                      line_handler=line_handler)
 
-    def run_glass_command_by_alias_DEPRECATE(self, glass_cmd_alias: str, line_handler=default_line_handler, quiet=False,
-                                             callback_ssh_timeout=None) -> {list, bool}:
-        """
-        Wrapper to run a glass command from an alias.
-        @param glass_cmd_alias:
-        @param line_handler:
-        @param quiet:
-        @param callback_ssh_timeout:
-        @return: list (output lines), bool (is json format)
-        """
-        commands = get_default_commands()
-        cmd = commands.get_cmd_by_alias(glass_cmd_alias)
-        if cmd:
-            return self.run_glass_command_DEPRECATE(cmd, line_handler, quiet, callback_ssh_timeout)
 
-        return None, False
 
-    def run_glass_command_DEPRECATE(self, glass_cmd: Command, line_handler=default_line_handler, quiet=False,
-                                    callback_ssh_timeout=None) -> {list, bool}:
-        """
-        Run a GlassCommand with options for having a line handler.
-        """
-        cmd_type = glass_cmd.get_target()
-        cmd_line = glass_cmd.generate_full_command()
-        output_is_json = glass_cmd.get_response_is_json()
-        switches = glass_cmd.get_switches()
 
-        return self.run_command_DEPRECATE(cmd_line, cmd_type, output_is_json, line_handler,
-                                          quiet, callback_ssh_timeout, switches)
 
-    def run_command_DEPRECATE(self, cmd_line: str, cmd_type: str, output_is_json=True,
-                              line_handler=default_line_handler,
-                              quiet=False, callback_ssh_timeout=None, switches=None) -> {list, bool}:
-        """
-        Run a command (command line text) with options for having a line handler.
-
-        NOTE:
-        cmd_type = "rdk" - caller is expected to have called generate_full_command to get the expanded command.
-        """
-        if callback_ssh_timeout is None:
-            callback_ssh_timeout = self.callback_ssh_timeout
-
-        # Option for non-ssh commands (i.e. Cherry/ADB etc)
-        if cmd_type == "adb":
-            result = self.ensure_adb_connected()
-            if result.is_success():
-                response_array = self.post_local_command_DEPRECATE(cmd_line)
-            else:
-                response_array = ["Error\n", result.get_text()]
-        else:
-            if cmd_type == "raw":
-                cmd_line = cmd_line.replace('\n', '')
-                cmd_line = cmd_line.replace('$LLAMA_IP', self.ip)
-                response_array = self.post_local_command_DEPRECATE(cmd_line)
-            else:
-                if cmd_type == "url":
-                    response_array = ['See browser']
-                    # We're getting \n at the end of our url - remove it
-                    cmd_line = cmd_line.replace('\n', '')
-                    cmd_line = cmd_line.replace('$LLAMA_IP', self.ip)
-                    webbrowser.open_new_tab(cmd_line)
-                    output_is_json = False
-                else:
-                    # RDK
-                    response_array = self.post_ssh_command_line_callback_DEPRECATE(cmd_line, line_handler,
-                                                                                   callback_ssh_timeout=callback_ssh_timeout,
-                                                                                   switches=switches)
-
-        return response_array, output_is_json
-
-    # NEW !!!!!! =======================================================
 
     def run_glass_command_by_alias(self, glass_cmd_alias: str, line_handler=default_line_handler, quiet=False,
                                    callback_ssh_timeout=None) -> Result:
@@ -364,7 +261,7 @@ class LlamaDevice:
         Wrapper to run a glass command from an alias.
         @param glass_cmd_alias:
         @param line_handler:
-        @param quiet:
+        @param quiet:Ï
         @param callback_ssh_timeout:
         @return: list (output lines), bool (is json format)
         """

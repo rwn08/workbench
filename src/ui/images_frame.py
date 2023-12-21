@@ -4,7 +4,7 @@ from tkinter import ttk
 
 import string_utils
 from glassuisettings import GlassUiSettings, Palette
-from process_utils import process_command_async
+from process_utils import process_command_neo
 from .path_widget import PathWidget
 from .selection_state_enable_list import SelectionStateEnableList
 
@@ -108,13 +108,13 @@ class ImagesFrame(ttk.Frame):
 
         success = True  # Assume operation is working
         message = "OK"
-        result = self.llama.scp_upload_DEPRECATE(file_path, "/tmp", line_handler=self.async_line_update)
+        result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
 
         # Failing output:
         # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
         # ssh: connect to host 192.168.0.211 port 10022: Operation timed out
         # scp: Connection closed
-        if result.find("Operation timed out") != -1:
+        if result.get_text().find("Operation timed out") != -1:
             success = False
             message = "Upload failed, operation timed out"
 
@@ -160,17 +160,20 @@ class ImagesFrame(ttk.Frame):
             self.async_line_update("Error\n" + response.get_text())
             return
 
-        # FIXME: Detect errors and short circuit
-
         # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
-        result = process_command_async(['adb', 'push', '-p', file_path, "/mnt/CDL/SKVC11LER_ota.bin"],
-                                       line_handler=self.async_line_update)
+        result = process_command_neo(['adb', 'push', '-p', file_path, "/mnt/CDL/SKVC11LER_ota.bin"],
+                                     line_handler=self.async_line_update)
+
+        if result.is_error():
+            self.progress_bar['value'] = 0
+            self.async_line_update("Image upload failed.")
+            return
 
         # 'adb shell "FlashApp"'
-        result = process_command_async(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)
-        if result.find("Successfully updated the OTA Image") != -1:
+        result = process_command_neo(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)
+        if result.get_text().find("Successfully updated the OTA Image") != -1:
             self.progress_bar['value'] = 100
-            result = process_command_async(['adb', 'reboot'], line_handler=self.async_line_update)
+            result = process_command_neo(['adb', 'reboot'], line_handler=self.async_line_update)
             self.async_line_update("OK\nCherry rebooting...")
         else:
             self.progress_bar['value'] = 0
@@ -198,13 +201,13 @@ class ImagesFrame(ttk.Frame):
 
         success = True  # Assume operation is working
         message = "OK"
-        result = self.llama.scp_upload_DEPRECATE(file_path, "/tmp", line_handler=self.async_line_update)
+        result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
 
         # Failing output:
         # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
         # ssh: connect to host 192.168.0.211 port 10022: Operation timed out
         # scp: Connection closed
-        if result.find("Operation timed out") != -1:
+        if result.get_text().find("Operation timed out") != -1:
             success = False
             message = "Upload failed, operation timed out"
 
@@ -212,14 +215,14 @@ class ImagesFrame(ttk.Frame):
             # ctrlmTestApp -c /tmp/LC103-10_firmware_5103.3.4.tgz
             self.async_line_update("RCU flashing...\n")
             result = self.llama.post_ssh_command_line_callback('ctrlmTestApp -c /tmp/' + image_name,
-                                                                         line_handler=self.async_line_update)
+                                                               line_handler=self.async_line_update)
             if result.get_text().find("PeripheralUpgradeEvent") == -1:
                 success = False
                 message = "Flash failed."
             else:
                 self.async_line_update("Confirming version...\n")
                 result = self.llama.run_glass_command_by_alias('BTSettings',
-                                                                                  line_handler=self.async_line_update)
+                                                               line_handler=self.async_line_update)
                 ver = string_utils.extract_between(result.get_text(), "rcuswver:", '\n')
                 self.async_line_update("RCU s/w version:" + ver + "\n")
         if success:
