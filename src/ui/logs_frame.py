@@ -85,9 +85,8 @@ class LogsFrame(ttk.Frame):
 
     def click_live_list(self):
         print("click_live_list  ")
-        logs = self.llama.cherry_logs_list()
-        logs = "".join(logs)
-        self.update_output(logs)
+        result = self.llama.cherry_logs_list()
+        self.update_output(result.get_text())
 
     def click_live_download(self):
         """
@@ -99,9 +98,8 @@ class LogsFrame(ttk.Frame):
         path = os.path.join(dir_path, folder)
 
         if self.folder_empty_or_overwrite_check(path):
-            logs = self.llama.cherry_logs_copy(local_target=path, line_handler=self.async_line_update)
-            logs = "".join(logs)
-            self.update_output(logs)
+            result = self.llama.cherry_logs_copy(local_target=path, line_handler=self.async_line_update)
+            self.update_output(result.get_text())
 
     def click_download_all_logs(self):
         """

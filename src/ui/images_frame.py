@@ -108,7 +108,7 @@ class ImagesFrame(ttk.Frame):
 
         success = True  # Assume operation is working
         message = "OK"
-        result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
+        result = self.llama.scp_upload_DEPRECATE(file_path, "/tmp", line_handler=self.async_line_update)
 
         # Failing output:
         # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
@@ -123,7 +123,7 @@ class ImagesFrame(ttk.Frame):
             self.async_line_update("Glass flashing...\n", 'highlight')
             result = self.llama.post_ssh_command_line_callback('FlashApp /tmp ' + image_name,
                                                                line_handler=self.async_line_update)
-            if result.find("Image flashing completed successfully") == -1:
+            if result.get_text().find("Image flashing completed successfully") == -1:
                 success = False
                 message = "Flash failed."
 
@@ -198,7 +198,7 @@ class ImagesFrame(ttk.Frame):
 
         success = True  # Assume operation is working
         message = "OK"
-        result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
+        result = self.llama.scp_upload_DEPRECATE(file_path, "/tmp", line_handler=self.async_line_update)
 
         # Failing output:
         # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
@@ -212,15 +212,15 @@ class ImagesFrame(ttk.Frame):
             # ctrlmTestApp -c /tmp/LC103-10_firmware_5103.3.4.tgz
             self.async_line_update("RCU flashing...\n")
             result = self.llama.post_ssh_command_line_callback('ctrlmTestApp -c /tmp/' + image_name,
-                                                               line_handler=self.async_line_update)
-            if result.find("PeripheralUpgradeEvent") == -1:
+                                                                         line_handler=self.async_line_update)
+            if result.get_text().find("PeripheralUpgradeEvent") == -1:
                 success = False
                 message = "Flash failed."
             else:
                 self.async_line_update("Confirming version...\n")
-                result, is_json = self.llama.run_glass_command_by_alias('BTSettings',
-                                                                        line_handler=self.async_line_update)
-                ver = string_utils.extract_between(result, "rcuswver:", '\n')
+                result = self.llama.run_glass_command_by_alias('BTSettings',
+                                                                                  line_handler=self.async_line_update)
+                ver = string_utils.extract_between(result.get_text(), "rcuswver:", '\n')
                 self.async_line_update("RCU s/w version:" + ver + "\n")
         if success:
             self.progress_bar['value'] = 100

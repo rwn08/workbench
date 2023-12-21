@@ -120,18 +120,16 @@ class GlassUI:
             self.output_frame_delegate.set_text(text, is_json)
 
     def remove_ssh_key(self):
-        response_array, is_json = self.llama.run_glass_command_by_alias("FixSshKey")
-        self.set_output_text('\n'.join(response_array), is_json)
+        response = self.llama.run_glass_command_by_alias("FixSshKey")
+        self.set_output_text(response.get_text(), response.is_json())
 
     def restart_adb(self):
         result = self.llama.ensure_adb_connected()
         if result.is_success():
-            # FIXME: Detect errors and short circuit
-            response_array = self.llama.post_local_command("adb kill-server")
-            response_array += self.llama.post_local_command("adb start-server")
-        else:
-            response_array = ["Error\n", result.get_text()]
-        return response_array
+            result = self.llama.post_local_command("adb kill-server")
+            if result.is_success():
+                result = self.llama.post_local_command("adb start-server")
+        return result
 
     # GO Menu
     def go_apps_gateway(self):

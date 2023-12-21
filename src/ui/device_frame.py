@@ -27,8 +27,8 @@ class DeviceFrame(ttk.Frame):
         Dump the /opt/logs/version.txt file
         """
         print("Glass version")
-        result, is_json = self.llama.run_glass_command_by_alias("GlassVersion")
-        self.output_frame.update_output_panel(result, is_json=False)
+        result = self.llama.run_glass_command_by_alias("GlassVersion")
+        self.output_frame.update_output_panel(result.get_text(), is_json=False)
 
     @staticmethod
     def string_to_json(text):
@@ -45,18 +45,19 @@ class DeviceFrame(ttk.Frame):
         print("Summary")
         result = []
 
-        info, is_json = self.llama.run_glass_command_by_alias("ASInformation")
-        if info:
-            j_info = self.string_to_json(info)
+        info = self.llama.run_glass_command_by_alias("ASInformation")
+        info_text = info.get_text()
+        if info_text:
+            j_info = self.string_to_json(info_text)
 
-            device_mac, is_json = self.llama.run_glass_command_by_alias("deviceMAC")
-            device_info = self.string_to_json(device_mac)
+            device_mac = self.llama.run_glass_command_by_alias("deviceMAC")
+            device_info = self.string_to_json(device_mac.get_text())
 
-            device_version, is_json = self.llama.run_glass_command_by_alias("firmwareVersion")
-            device_version = self.string_to_json(device_version)
+            device_version = self.llama.run_glass_command_by_alias("firmwareVersion")
+            device_version = self.string_to_json(device_version.get_text())
 
-            app_cat, is_json = self.llama.run_glass_command_by_alias("ASAppCatalogue")
-            j_app_cat = self.string_to_json(app_cat)
+            app_cat = self.llama.run_glass_command_by_alias("ASAppCatalogue")
+            j_app_cat = self.string_to_json(app_cat.get_text())
 
             result.append("Glass MAC: " + j_info.get('MACAddress'))
             result.append("Glass version: " + j_info.get('modelNumber'))
@@ -70,55 +71,21 @@ class DeviceFrame(ttk.Frame):
 
     def click_entitlements(self):
         print("Entitlements")
-        result, is_json = self.llama.run_glass_command_by_alias("ASEntitlements")
-        self.output_frame.update_output_panel(result, is_json=False)
+        result = self.llama.run_glass_command_by_alias("ASEntitlements")
+        self.output_frame.update_output_panel(result.get_text(), is_json=False)
 
     def click_glass_top(self):
         print("Glass top")
-        result, is_json = self.llama.run_glass_command_by_alias("LlamaTop")
-        self.output_frame.update_output_panel(result, is_json=False)
+        result = self.llama.run_glass_command_by_alias("LlamaTop")
+        self.output_frame.update_output_panel(result.get_text(), is_json=False)
 
     def click_live_top(self):
         """
         Cherry Top processes
         """
         print("Live top")
-        result, is_jspn = self.llama.run_glass_command_by_alias("CherryTop")
-        self.output_frame.update_output_panel(result, is_json=False)
-
-    def run_glass_cmd_ORIGINAL_DEPRECATE(self, cmd_line, cmd_type="ssh", output_is_json=True):
-        # Review commands vs strings and who handles output?
-
-        # Interesting idea - handle multiple types, but not yet needed
-        # if type(cmd) == glass.Command:
-        #     print("Command")
-        # else:
-        #     print("String")
-
-        self.output_frame.update_output_panel("", False)
-
-        # Option for non-ssh commands (i.e. Cherry/ADB etc)
-        if cmd_type == "adb":
-            llama_ip = self.settings.get(self.settings.IP)
-            response_array_err = self.llama.post_local_command("adb connect " + llama_ip)
-            response_array = self.llama.post_local_command(cmd_line)
-        else:
-            if cmd_type == "raw":
-                cmd_line = cmd_line.replace('\n', '')
-                cmd_line = cmd_line.replace('$LLAMA_IP', self.llama.ip)
-                response_array = self.llama.post_local_command(cmd_line)
-            else:
-                if cmd_type == "url":
-                    response_array = ['See browser']
-                    # We're getting \n at the end of our url - remove it
-                    cmd_line = cmd_line.replace('\n', '')
-                    cmd_line = cmd_line.replace('$LLAMA_IP', self.llama.ip)
-                    webbrowser.open_new_tab(cmd_line)
-                    output_is_json = False
-                else:
-                    response_array = self.llama.post_ssh_command(cmd_line)
-        if len(response_array) > 0:
-            self.output_frame.set_text("".join(response_array), output_is_json)
+        result = self.llama.run_glass_command_by_alias("CherryTop")
+        self.output_frame.update_output_panel(result.get_text(), is_json=False)
 
     def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True):
         """
@@ -130,10 +97,10 @@ class DeviceFrame(ttk.Frame):
         """
         self.output_frame.update_output_panel("", False)
 
-        response_array, output_is_json = self.llama.run_command(cmd_line, cmd_type, output_is_json, None)
+        response = self.llama.run_command(cmd_line, cmd_type, output_is_json, None)
 
-        if len(response_array) > 0:
-            self.output_frame.set_text("".join(response_array), output_is_json)
+        if len(response.get_lines()) > 0:
+            self.output_frame.set_text(response.get_text(), response.is_json())
 
     def click_user(self, button_id="Undefined"):
         """

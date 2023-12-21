@@ -106,6 +106,7 @@ glass_cmds = [
         "title": "Llama restart",
         "alias": "LlamaRestart",
         "cmd": '/sbin/shutdown -r now',
+        "switches": "-f",
         "desc": "",
         "target": "ssh",
         "group": "Llama",
@@ -1291,6 +1292,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Mediarite web",
+        "alias": "MediariteWeb",
+        "cmd": 'http://$LLAMA_IP:40660',
+        "desc": "Launch the Mediarite Web interface in web browser. When the browser loads About->double click 'Build Number' title for more options. See https://www.stb.bskyb.com/confluence/display/SI/Mediarite",
+        "target": "url",
+        "group": "[UTILITIES]",
+        "format": "raw",
+    },
+    {
         "title": "QMS3",
         "alias": "QMS3",
         "cmd": 'https://integration-qms.eu.entos.sky.com/',
@@ -1352,6 +1362,7 @@ class GlassCommands:
                               target=cmd.get("target"), group=cmd.get("group"))
             command.alias = cmd.get('alias')
             command.format = cmd.get('format')
+            command.switches = cmd.get('switches')
             self.commands.append(command)
 
     def get_cmd_by_attribute(self, attribute, value):
@@ -1430,6 +1441,7 @@ class Command:
         self.group = group
         self.alias = None
         self.format = None
+        self.switches = None
 
     def generate_full_command(self) -> str:
         """
@@ -1488,6 +1500,13 @@ class Command:
         """
         return self.alias
 
+    def get_switches(self):
+        """
+        Any additional switches to add to the command line "-f"
+        @return:
+        """
+        return self.switches
+
     def get_response_is_json(self):
         """
         Is the output of the command JSON
@@ -1522,6 +1541,7 @@ def cmds_reserialise():
         title = cmd.get('title')
         desc = cmd.get('desc').replace('\n', '\\n')
         command = cmd.get('cmd')
+        switches = cmd.get('switches')
         target = get_with_default(cmd, 'target', "rdk")  # rdk, raw (determines the 'wrapper' curl endpoint)
         group = get_with_default(cmd, 'group', target)  # rdk, raw (determines the 'wrapper' curl endpoint)
         alias = get_with_default(cmd, 'alias', title.replace(' ', ''))
@@ -1542,6 +1562,8 @@ def cmds_reserialise():
         result.append('        "title": "' + title + '",')
         result.append('        "alias": "' + alias + '",')
         result.append('        "cmd": ' + "'" + command + "'" + ',')
+        if switches:
+            result.append('        "switches": "' + switches + '",')
         result.append('        "desc": "' + desc + '",')
         result.append('        "target": "' + target + '",')
         if notes:

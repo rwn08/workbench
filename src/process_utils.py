@@ -27,7 +27,8 @@ class Result:
         self.error_num = error_num
         self.error_text = error_text
 
-        self.text = text
+        self.lines = []         # Lines of text
+        self.text = text        # Single line of text OR derived from lines
         self.format = Result.FORMAT_RAW     # The format of the text
         self.bool_result = bool_result
 
@@ -63,6 +64,11 @@ class Result:
         self.text = text
 
     def get_text(self) -> str | None:
+        if self.text is None:
+            if self.lines:
+                self.text = "".join(self.lines)
+            else:
+                self.text = ""
         return self.text
 
     def set_error_text(self, text: str):
@@ -77,7 +83,7 @@ class Result:
     def get_bool_result(self) -> bool:
         return self.bool_result
 
-    def get_is_json(self) -> bool:
+    def is_json(self) -> bool:
         return self.format == Result.FORMAT_JSON
 
     def set_json(self):
@@ -85,6 +91,15 @@ class Result:
 
     def get_format(self) -> str:
         return self.format
+
+    def set_lines(self, text_array):
+        self.lines = text_array
+
+    def add_line(self, line):
+        self.lines.append(line)
+
+    def get_lines(self):
+        return self.lines
 
 
 def process_command_array(command_array, quiet=False, callback_ssh_timeout=None) -> [str]:
@@ -190,11 +205,11 @@ def process_command_neo(cmd, line_handler=None, quiet=False, callback_ssh_timeou
                                 callback_ssh_timeout()
                     break
 
-    result_text = ''.join(stdout)
-    result.set_text(result_text)
-
+    # result_text = ''.join(stdout)
+    # result.set_text(result_text)
+    result.set_lines(stdout)
     if not quiet:
-        print(result_text)
+        print(result.get_text())
 
     return result
 
