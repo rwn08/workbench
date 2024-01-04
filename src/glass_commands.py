@@ -8,8 +8,10 @@ from json_utils import *
 # Some extra commands/documentation here:
 # https://wiki.at.sky/display/CHY/AV+Cast+Thunder+API
 # https://wiki.at.sky/display/CHY/Implemented+-+Device+Bridge+API
+# See also, detailing WS/AS/Thunder: https://wiki.at.sky/pages/viewpage.action?pageId=520457414
 
-# TODO: See AS documentation /system/setting /<setting> - there's a LOT to fill in.
+# See AS documentation /system/setting /<setting> - there's a LOT to fill in.
+# AS documents it's own calls, see AS/methods call (in Workbench).
 """
 Command format:
     {
@@ -117,6 +119,33 @@ glass_cmds = [
         "alias": "LlamaTop",
         "cmd": 'top -b -n1 | head -n35',
         "desc": "Snapshot of top processes CPU use",
+        "target": "ssh",
+        "group": "Llama",
+        "format": "raw",
+    },
+    {
+        "title": "Llama check XConf exclusion",
+        "alias": "LlamaCheckXConfExclusion",
+        "cmd": 'ls /opt/swupdate.conf',
+        "desc": "Checks if the Llama XConf exclusion file is present.",
+        "target": "ssh",
+        "group": "Llama",
+        "format": "raw",
+    },
+    {
+        "title": "Llama set XConf exclusion (DISABLE XConf)",
+        "alias": "LlamaSetXConfExclusion(DISABLEXConf)",
+        "cmd": 'touch /opt/swupdate.conf',
+        "desc": "Creates the Llama XConf exclusion file.",
+        "target": "ssh",
+        "group": "Llama",
+        "format": "raw",
+    },
+    {
+        "title": "Llama remove XConf exclusion",
+        "alias": "LlamaRemoveXConfExclusion",
+        "cmd": 'rm /opt/swupdate.conf',
+        "desc": "Removes the Llama XConf exclusion file.",
         "target": "ssh",
         "group": "Llama",
         "format": "raw",
