@@ -48,12 +48,15 @@ class Result:
         """
         return self.is_success() is False
 
-    def set_error(self, error_num: int = -1):
+    def set_error(self, error_num: int = -1, text=None):
         """
         Assign an error number. 0=Non-error, -1=default (generic) error.
         @param error_num:
+        @param text: Optional error text - ONLY updates if NOT None
         """
         self.error_num = error_num
+        if text:
+            self.set_error_text(text)
 
     def get_error(self) -> int:
         """
@@ -88,7 +91,7 @@ class Result:
     def is_json(self) -> bool:
         return self.format == Result.FORMAT_JSON
 
-    def set_json(self):
+    def set_is_json(self):
         self.format = Result.FORMAT_JSON
 
     def get_format(self) -> str:

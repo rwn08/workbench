@@ -13,6 +13,7 @@ import log_file as log_file
 import log_file_llama as log_llama
 import log_file_cherry as log_cherry
 from time_range import TimeRange
+from .style_utils import set_buttons_enable
 
 
 class ProcessLogsFrame(ttk.Frame):
@@ -456,21 +457,6 @@ class ProcessLogsFrame(ttk.Frame):
             """
             self.list_logs.delete_selected()
 
-        def set_buttons_enable(self, buttons, enable: bool = True):
-            """
-            Set the enabled state of a list of buttons.
-
-            TODO: Move to utility module
-
-            @param buttons: List of buttons
-            @param enable: False==Disable(grey-out)
-            """
-            state = "disabled"
-            if enable:
-                state = "normal"
-            for b in buttons:
-                b['state'] = state
-
         def selection_changed(self, event):
             """
             UI changes when the list items are (de)selected.
@@ -495,7 +481,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         def update_exported_button(self):
             state = self.export_html_path is not None
-            self.set_buttons_enable([self.view_exported_logs], state)
+            set_buttons_enable([self.view_exported_logs], state)
 
         def click_export_log_html(self):
             """

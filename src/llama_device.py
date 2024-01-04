@@ -154,24 +154,28 @@ class LlamaDevice:
     def set_video_debug_tiles_off(self) -> Result:
         return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebugmode false")
 
-    def capture_screenshot(self, folder_path=".", file_name=None, timeout_callback=None):
+    def capture_screenshot(self, folder_path=".", file_name=None, timeout_callback=None) -> Result:
         """
         Pulls a screenshot from the Llama
-
-        FIXME: Return errors
         """
+        result = Result()
         url = "http://" + self.ip + ":5800/screenshot.png"
         download_path = None
         try:
             download_path = file_utils.download_file(url, folder_path, file_name)
         except requests.exceptions.Timeout as err:
             print(err)
+            result.set_error(text="Timeout")
             if not timeout_callback:
                 timeout_callback = self.callback_ssh_timeout
             if timeout_callback:
                 timeout_callback()
+        except BaseException as err:
+            print(err)
+            result.set_error(text=str(err))
 
-        return download_path
+        result.set_text(download_path)
+        return result
 
     def post_ssh_command_DEPRECATE(self, command) -> [str]:
         # Discussion here:
@@ -288,7 +292,6 @@ class LlamaDevice:
     def run_command(self, cmd_line: str, cmd_type: str, output_is_json=True, line_handler=default_line_handler,
                     quiet=False, callback_ssh_timeout=None, switches=None) -> Result:
         """
-        FIXME: neo
         Run a command (command line text) with options for having a line handler.
 
         NOTE:
@@ -320,6 +323,6 @@ class LlamaDevice:
                                                                  callback_ssh_timeout=callback_ssh_timeout,
                                                                  switches=switches)
         if output_is_json:
-            result.set_json()
+            result.set_is_json()
 
         return result

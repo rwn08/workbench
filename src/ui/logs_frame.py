@@ -103,7 +103,7 @@ class LogsFrame(ttk.Frame):
         """
         Download both Cherry and Llama logs
 
-        TODO: Can we fail fast on these calls? They are independent, so shouldn't ignore live on glass failure
+        We can't fail fast on these calls - they are independent, so shouldn't ignore live upon glass failure
         """
         print("chick_download_all_logs  ")
 

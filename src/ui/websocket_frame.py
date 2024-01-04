@@ -31,7 +31,12 @@ class WebsocketFrame(ttk.Frame):
         if self.ws:
             self.ws.kill()
             self.reset_output()
-        self.ws = monitor_websocket.MonitorWebsocket(self.llama.ip, api=api, callback=self.async_line_update)
+        port = 9005  # Default for AS
+        # Fudge ascom interface
+        if api.find("ascom") != -1:
+            port = 9015
+
+        self.ws = monitor_websocket.MonitorWebsocket(self.llama.ip, port=port, api=api, callback=self.async_line_update)
         self.ws.start()
         self.status_text.set("Monitoring: " + api)
 
@@ -53,7 +58,7 @@ class WebsocketFrame(ttk.Frame):
 
     def click_ws_start_cmd(self):
         print("click_ws_start_cmd")
-        cmd = "as" + self.ws_combo.get()
+        cmd = self.ws_combo.get()
         self.ws_start(cmd)
 
     def click_ws_stop(self):
@@ -85,39 +90,38 @@ class WebsocketFrame(ttk.Frame):
     http://192.168.0.112:8008/pm/packages
     http://192.168.0.112:9005/as/apps/action/refresh
     
-    <a class="url hist-url" href="http://192.168.0.112:9005/as/methods">http://192.168.0.112:9005/as/methods</a>
-    curl -s http://127.0.0.1:9001/as/methods
-    
+ 
     http://build01.mw.ethan.bskyb.com/asda/?#
     
     
     """
 
-    as_ws_commands = [{"name": "System setting", "cmd": "/system/setting/status"},
-                      {"name": "System", "cmd": "/system/status"},
-                      {"name": "Services", "cmd": "/services/status"},
-                      {"name": "Player 1", "cmd": "/players/1/status"},
-                      {"name": "Apps", "cmd": "/apps/status"},
-                      {"name": "PVR", "cmd": "/pvr/status"},
-                      {"name": "DownloadQueue", "cmd": "/downloadqueue/status"},
-                      {"name": "DRM", "cmd": "/drm/status"},
-                      {"name": "PVR", "cmd": "/pvr/activity/status"},
-                      {"name": "Diag", "cmd": "/diag/log"},
-                      {"name": "Player 2", "cmd": "/players/2/status"},
-                      {"name": "Network", "cmd": "/network/status"},
-                      {"name": "AudioStreamer", "cmd": "/audiostreamer/status"},
-                      {"name": "AudioStreamer bluetooth", "cmd": "/audiostreamer/bluetooth/status"},
-                      {"name": "Network/wireless", "cmd": "/network/wireless/scan/status"},
-                      {"name": "Test", "cmd": "/test/stats"},
-                      {"name": "Player 1 hls", "cmd": "/players/1/hls/streamstats"},
-                      {"name": "Voice", "cmd": "/voice/status"},
-                      {"name": "Services scan", "cmd": "/services/scan/status"},
-                      {"name": "Healthcheck", "cmd": "/healthcheck/status"},
-                      {"name": "System updates", "cmd": "/system/updates"},
-                      {"name": "BT Remotes", "cmd": "/peripherals/btremotes/status"},
-                      {"name": "Soundbox", "cmd": "/peripherals/soundbox/status"},
-                      {"name": "Metrics", "cmd": "/metrics/status"},
-                      {"name": "Cherry", "cmd": "/peripherals/cherry/status"}]
+    as_ws_commands = [{"name": "System setting", "cmd": "as/system/setting/status"},
+                      {"name": "System", "cmd": "as/system/status"},
+                      {"name": "Services", "cmd": "as/services/status"},
+                      {"name": "Player 1", "cmd": "as/players/1/status"},
+                      {"name": "Apps", "cmd": "as/apps/status"},
+                      {"name": "PVR", "cmd": "as/pvr/status"},
+                      {"name": "DownloadQueue", "cmd": "as/downloadqueue/status"},
+                      {"name": "DRM", "cmd": "as/drm/status"},
+                      {"name": "PVR", "cmd": "as/pvr/activity/status"},
+                      {"name": "Diag", "cmd": "as/diag/log"},
+                      {"name": "Player 2", "cmd": "as/players/2/status"},
+                      {"name": "Network", "cmd": "as/network/status"},
+                      {"name": "AudioStreamer", "cmd": "as/audiostreamer/status"},
+                      {"name": "AudioStreamer bluetooth", "cmd": "as/audiostreamer/bluetooth/status"},
+                      {"name": "Network/wireless", "cmd": "as/network/wireless/scan/status"},
+                      {"name": "Test", "cmd": "as/test/stats"},
+                      {"name": "Player 1 hls", "cmd": "as/players/1/hls/streamstats"},
+                      {"name": "Voice", "cmd": "as/voice/status"},
+                      {"name": "Services scan", "cmd": "as/services/scan/status"},
+                      {"name": "Healthcheck", "cmd": "as/healthcheck/status"},
+                      {"name": "System updates", "cmd": "as/system/updates"},
+                      {"name": "BT Remotes", "cmd": "as/peripherals/btremotes/status"},
+                      {"name": "Soundbox", "cmd": "as/peripherals/soundbox/status"},
+                      {"name": "Metrics", "cmd": "as/metrics/status"},
+                      {"name": "ASCOM***", "cmd": "ascom/system/settings"},
+                      {"name": "Cherry", "cmd": "as/peripherals/cherry/status"}]
 
     def __init__(self, parent, llama, settings, copy_to_clipboard):
         super().__init__(parent, borderwidth=1, padding=10)

@@ -70,9 +70,14 @@ class CaptureFrame(ttk.Frame):
         image_name = self.generate_image_name(path)
         print("Image name: " + path + " > " + image_name)
 
-        file_path = self.llama.capture_screenshot(path, image_name)
-        if file_path:
-            self.click_refresh_screen_captures(image_name)
+        result = self.llama.capture_screenshot(path, image_name)
+        if result.is_success():
+            file_path = result.get_text()
+            if file_path:
+                self.click_refresh_screen_captures(image_name)
+        else:
+            ...
+            # TODO: What to do with errors?
 
     def click_delete_selected(self):
         selection = self.list_files.get_selected()
