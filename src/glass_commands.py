@@ -160,6 +160,15 @@ glass_cmds = [
         "format": "json",
     },
     {
+        "title": "AS Methods",
+        "alias": "ASMethods",
+        "cmd": 'curl -s http://127.0.0.1:9001/as/methods',
+        "desc": "Get AS to list available methods",
+        "target": "ssh",
+        "group": "AS",
+        "format": "json",
+    },
+    {
         "title": "AS Player 1 stop",
         "alias": "ASPlayer1Stop",
         "cmd": 'curl -d "" http://127.0.0.1:9001/as/players/1/action/stop',
