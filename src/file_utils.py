@@ -57,21 +57,27 @@ def delete_folder_contents(path):
             shutil.rmtree(os.path.join(root, d))
 
 
-def download_file(url, folder_path=".", filename=None, timeout=5):
+def download_file(url, folder_path=".", filename=None, timeout=5) -> str:
     """
     Download a file from URL.
     if filename is NOT specified the filename of the source file is used.
 
     Overwrites if file exists
-    throws : requests.exceptions.Timeout
+    throws : requests.exceptions.Timeout, RuntimeError (any non-200 HTTP status), presumably file IO errors
     REVIEW: consider moving to an HTTP utils module
     """
     if not filename:
         filename = url.split('/')[-1]
     file_path = os.path.join(folder_path, filename)
     with requests.get(url, stream=True, timeout=timeout) as r:
-        with open(file_path, 'wb') as f:
-            shutil.copyfileobj(r.raw, f)
+        code = r.status_code
+        print("File download return code: " + str(code))
+        if code == 200:
+            # File IO errors may raise exceptions
+            with open(file_path, 'wb') as f:
+                shutil.copyfileobj(r.raw, f)
+        else:
+            raise RuntimeError("Request failed, status code: " + str(code) + " url: " + url)
 
     return file_path
 

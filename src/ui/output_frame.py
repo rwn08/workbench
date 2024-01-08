@@ -24,11 +24,12 @@ class OutputFrame(ttk.LabelFrame):
         """
         Update the output panel with the JSON (internal)
         """
-        # result = json.dumps(json_blob[0], indent=4)
         result = json_str
         if is_json and self.output_format_var.get() == 'pretty':
             try:
-                result = pprint.pformat(json.loads(json_str))
+                result = pprint.pformat(json.loads(json_str), indent=2, width=1)
+                # Another attempt at forcing line-per-NV-pair formatting, try DeviceAppManager for problem case.
+                # result = json.dumps(json.loads(json_str), indent=4, ensure_ascii=False)
             except:
                 result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + json_str
         self.text_output.delete(1.0, tk.END)

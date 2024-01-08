@@ -18,10 +18,13 @@ Handles an Index file - mapping integer IDs to short (and optionally) full descr
 
 
 """
+
+
 class IndexItem:
     """
     NV pair plus description text
     """
+
     def __init__(self, name, value):
         """
         Default init
@@ -35,12 +38,12 @@ class Index:
     """
     A list of IndexItems
     """
+
     def __init__(self):
         """
         Default init
         """
         self.items = {}
-
 
     def load(self, file_path):
         """

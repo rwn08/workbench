@@ -152,11 +152,16 @@ class LlamaDevice:
         return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebugmode true")
 
     def set_video_debug_tiles_off(self) -> Result:
+        """ Turn off video debug tiles """
         return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebugmode false")
 
     def capture_screenshot(self, folder_path=".", file_name=None, timeout_callback=None) -> Result:
         """
         Pulls a screenshot from the Llama
+        @param folder_path: local path
+        @param file_name: the saved filename
+        @param timeout_callback: seconds
+        @return: Result
         """
         result = Result()
         url = "http://" + self.ip + ":5800/screenshot.png"
@@ -184,7 +189,8 @@ class LlamaDevice:
         # -o BatchMode=yes -o StrictHostKeyChecking=no
 
         # Was
-        # command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa', '-p', '10022', self.ssh_address(), command]
+        # command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa', '-p',
+        # '10022', self.ssh_address(), command]
         command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-p', '10022', self.ssh_address(), command]

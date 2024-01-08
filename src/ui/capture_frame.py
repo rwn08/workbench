@@ -1,7 +1,7 @@
 import datetime
 import os
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 from PIL import ImageTk, Image
 
 from glassuisettings import Palette
@@ -76,8 +76,7 @@ class CaptureFrame(ttk.Frame):
             if file_path:
                 self.click_refresh_screen_captures(image_name)
         else:
-            ...
-            # TODO: What to do with errors?
+            messagebox.showwarning("Error", "Failed to capture screen.\n\n" + result.get_error_text())
 
     def click_delete_selected(self):
         selection = self.list_files.get_selected()

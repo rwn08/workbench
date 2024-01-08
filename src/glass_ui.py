@@ -88,7 +88,7 @@ class GlassUI:
     @staticmethod
     def dialog_about():
         tk.messagebox.showinfo("showinfo",
-                               "Glass Workbench\n2023\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
+                               "Glass Workbench\n2024\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
 
     def copy_to_clipboard(self, text):
         self.root.clipboard_clear()

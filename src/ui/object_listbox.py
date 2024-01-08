@@ -5,6 +5,7 @@ objects to parallel the visible list of strings - patching insert/delete methods
 to ensure that they stay in-step.
 """
 import tkinter as tk
+from tkinter import ttk
 
 
 class ObjectListBox(tk.Listbox):
@@ -17,10 +18,16 @@ class ObjectListBox(tk.Listbox):
     entries.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, vertical_scrollbar=True, **kwargs):
         super().__init__(*args, **kwargs)
         # print("Object listbox")
         self.object_store = []
+
+        if vertical_scrollbar:
+            ...
+            # DRAT! We need to put this and the ListBox into a container - scrollbar collapses the ListBox
+            # scrollbar = ttk.Scrollbar(self, orient='vertical')
+            # scrollbar.pack(side=tk.RIGHT, fill=tk.BOTH)
 
     def add_object(self, obj, name=None):
         """
@@ -153,10 +160,9 @@ class ObjectListBox(tk.Listbox):
         super().delete(0, tk.END)
         self.object_store.clear()
 
-    # Return index of desired element to seek for
     def index_of_text(self, text):
         """
-        # Return index of desired text item to seek for
+        Return index of text item:
         https://stackoverflow.com/questions/38459224/is-is-possible-to-search-a-listbox-and-return-an-index-location
         """
         index = -1
@@ -165,4 +171,3 @@ class ObjectListBox(tk.Listbox):
         except ValueError:
             pass
         return index
-
