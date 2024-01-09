@@ -4,8 +4,10 @@ Actually the base Listbox HAS to use strings - we're maintaining a list of
 objects to parallel the visible list of strings - patching insert/delete methods
 to ensure that they stay in-step.
 """
+import inspect
 import tkinter as tk
 from tkinter import ttk
+
 
 
 class ObjectListBox(tk.Listbox):
@@ -171,3 +173,86 @@ class ObjectListBox(tk.Listbox):
         except ValueError:
             pass
         return index
+
+
+class AutoScrollbar(tk.Scrollbar):
+    # a scrollbar that hides itself if it's not needed.  only
+    # works if you use the pack geometry manager.
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    def set(self, lo, hi):
+        if float(lo) <= 0.0 and float(hi) >= 1.0:
+            self.pack_forget()
+        else:
+            if self.cget("orient") == tk.HORIZONTAL:
+                self.pack(fill=tk.X, side=tk.BOTTOM)  # added side option
+            else:
+                self.pack(fill=tk.Y, side=tk.RIGHT)  # added side option
+        super().set(lo, hi)
+
+    def grid(self, **kw):
+        raise (tk.TclError, "cannot use grid with this widget")
+
+    def place(self, **kw):
+        raise (tk.TclError, "cannot use place with this widget")
+
+
+class ScrollingObjectListBox(tk.Frame):
+    """
+    An ObjectListBox with a scrollbar.
+    Alas, we can't just add a scrollbar to ObjectListbox - both ObjectListBox and Scrollbar
+    are objects which must be in a frame together. We therefore inherit from Frame and
+    jump through a couple of hoops to pass-through appropriate kwargs and method calls to
+    the composite objects.
+    https://stackoverflow.com/questions/74870453/how-to-make-a-scrollable-listbox-tkinter-python
+    """
+
+    def __init__(self, *args, **kwargs):
+
+        # Pass through args applicable to the Frame
+        frame_valid = ["width", "height"]
+        frame_kw = {k: v for (k, v) in kwargs.items() if k in frame_valid}
+
+        super().__init__(*args, **frame_kw)
+
+        self.scrollbar = AutoScrollbar(self, orient=tk.VERTICAL, troughcolor="red")
+
+        """
+        ListBox options/args 
+        background, bd, bg, borderwidth, cursor, exportselection, fg, font, foreground, 
+        height, highlightbackground, highlightcolor, highlightthickness, relief, selectbackground, selectborderwidth, 
+        selectforeground, selectmode, setgrid, takefocus, width, xscrollcommand, yscrollcommand, listvariable.
+        """
+        lb_valid = ["background", "bd", "bg", "borderwidth", "cursor", "exportselection", "fg", "font", "foreground",
+                    "highlightbackground", "highlightcolor", "highlightthickness", "relief", "selectbackground",
+                    "selectborderwidth", "selectforeground", "selectmode", "setgrid", "takefocus", "xscrollcommand",
+                    "listvariable"]
+
+        lb_kw = {n: v for (n, v) in kwargs.items() if n in lb_valid}
+
+        self.listbox = ObjectListBox(self, yscrollcommand=self.scrollbar.set, **lb_kw)
+
+        self.scrollbar.config(command=self.listbox.yview)
+        self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y)  # removed pady=20
+
+        self.listbox.pack(fill=tk.BOTH, expand=1, side=tk.LEFT)  # added side=LEFT and removed pady=20
+
+        # Interesting it would be possible to traverse all ListBox members and promote them to our __dict__
+        # but you would pick up a lot of junk...
+        # stuff = inspect.getmembers(self.listbox, predicate=inspect.ismethod)
+
+        # Wire-in (inherit) methods from the ObjectListBox, so you can call these and let ObjectListBox do the work
+        self.__dict__["add_object"] = self.listbox.add_object
+        self.__dict__["delete"] = self.listbox.delete
+        self.__dict__["delete_selected"] = self.listbox.delete_selected
+        self.__dict__["empty"] = self.listbox.empty
+        self.__dict__["get_objects"] = self.listbox.get_objects
+        self.__dict__["get_selected"] = self.listbox.get_selected
+        self.__dict__["index_of_text"] = self.listbox.index_of_text
+        self.__dict__["insert"] = self.listbox.insert
+        self.__dict__["insert_object"] = self.listbox.insert_object
+        self.__dict__["select_set"] = self.listbox.select_set
+        self.__dict__["select_clear"] = self.listbox.select_clear
+        self.__dict__["bind"] = self.listbox.bind  # This could be tricky depending on what you want to bind (assumed selections), but could be resize

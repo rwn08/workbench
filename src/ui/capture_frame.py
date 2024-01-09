@@ -5,7 +5,7 @@ from tkinter import ttk, messagebox
 from PIL import ImageTk, Image
 
 from glassuisettings import Palette
-from .object_listbox import ObjectListBox
+from .object_listbox import ObjectListBox, ScrollingObjectListBox
 from .path_widget import PathWidget
 
 
@@ -194,7 +194,7 @@ class CaptureFrame(ttk.Frame):
         self.image_capture_folder.pack(side=tk.TOP, fill='x')
 
         # https://stackoverflow.com/questions/10048609/how-to-keep-selections-highlighted-in-a-tkinter-listbox
-        self.list_files = ObjectListBox(frm_left, width=70, height=20, exportselection=False)
+        self.list_files = ScrollingObjectListBox(frm_left, width=70, height=20, exportselection=False, selectmode=tk.EXTENDED)
         self.list_files.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
         self.list_files.bind('<<ListboxSelect>>', self.selection_changed)
 
