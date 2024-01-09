@@ -271,7 +271,7 @@ class LlamaDevice:
         Wrapper to run a glass command from an alias.
         @param glass_cmd_alias:
         @param line_handler:
-        @param quiet:Ï
+        @param quiet:
         @param callback_ssh_timeout:
         @return: list (output lines), bool (is json format)
         """

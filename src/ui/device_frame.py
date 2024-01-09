@@ -16,12 +16,6 @@ from json_utils import get_json_node
 
 class DeviceFrame(ttk.Frame):
 
-    def click_info(self):
-        print("Info")
-        json_str = '{"jsonrpc":"2.0","id":"3","method": "DeviceInfo.1.systeminfo"}'
-        cmd = glass.generate_curl_rpc(json_str)
-        self.run_glass_cmd(cmd)
-
     def click_glass_version(self):
         """
         Dump the /opt/logs/version.txt file
@@ -97,10 +91,24 @@ class DeviceFrame(ttk.Frame):
         """
         self.output_frame.update_output_panel("", False)
 
-        response = self.llama.run_command(cmd_line, cmd_type, output_is_json, None)
+        response = self.llama.run_command(cmd_line, cmd_type, output_is_json, line_handler=None)
 
         if len(response.get_lines()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
+
+    def run_glass_cmd_alias(self, alias):
+        """
+        Runs the command (via LlamaDevice) and captures output to text window.
+        @param alias:
+        @return:
+        """
+        self.output_frame.update_output_panel("", False)
+
+        response = self.llama.run_glass_command_by_alias(alias, line_handler=None)
+
+        if len(response.get_lines()) > 0:
+            self.output_frame.set_text(response.get_text(), response.is_json())
+
 
     def click_user(self, button_id="Undefined"):
         """
@@ -167,9 +175,9 @@ class DeviceFrame(ttk.Frame):
 
         # Info =====
         links_frame = ttk.Frame(left_frame)
-        links_frame.grid(column=0, row=3, columnspan=3, pady=10)
+        links_frame.grid(column=0, row=3, columnspan=4, pady=10)
 
-        info = ttk.Button(links_frame, text="System info", padding=5, command=self.click_info)
+        info = ttk.Button(links_frame, text="System info", padding=5, command=partial(self.run_glass_cmd_alias, "SystemInfo"))
         info.grid(column=0, row=0, sticky=tk.EW)
         adb_fix = ttk.Button(links_frame, text="Glass Version", padding=5, command=self.click_glass_version)
         adb_fix.grid(column=1, row=0, sticky=tk.EW)

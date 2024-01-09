@@ -484,6 +484,15 @@ glass_cmds = [
         "format": "json",
     },
     {
+        "title": "AS ***TEST*** write to log",
+        "alias": "ASLogTest",
+        "cmd": 'curl -X POST -s -d \'{"id": "1", "message": "Workbench..."\' http://127.0.0.1:9001/as/test/action/log',
+        "desc": "FIXME - looks like this doesn't work",
+        "target": "ssh",
+        "group": "AS",
+        "format": "json",
+    },
+    {
         "title": "Service controller",
         "alias": "ThunderService",
         "cmd": 'curl -X GET http://127.0.0.1:9998/Service/Controller',
@@ -953,7 +962,7 @@ glass_cmds = [
     },
     {
         "title": "systeminfo",
-        "alias": "systeminfo",
+        "alias": "SystemInfo",
         "cmd": '{"jsonrpc":"2.0","id":"3","method": "DeviceInfo.1.systeminfo"}',
         "desc": "System info, including: name, RAM, uptime, CPU load and RDK version",
         "target": "rdk",
