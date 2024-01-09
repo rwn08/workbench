@@ -41,6 +41,10 @@ class GlassUI:
     # TODO: Add some kind of flagging on the log's name for detected fatals, active masks, filters etc - so you know what's been done to it
     # FEATURE: Consider other tools that could be exposed...'strace'...?
 
+    # TODO: Tab groups of popular commands
+    # TODO: Search in response pane
+    # TODO: Summary panel along-side Glass IP (refresh button)
+
     def focus_out_ip(self, val):
         """
         Focus out only fires when something else gets keyboard focus.
@@ -131,36 +135,11 @@ class GlassUI:
                 result = self.llama.post_local_command("adb start-server")
         return result
 
-    # GO Menu
-    def go_apps_gateway(self):
-        self.llama.run_glass_command_by_alias("AppservicedGateway")
-
-    def go_screen_gateway(self):
-        self.llama.run_glass_command_by_alias("ScreenGateway")
-
-    def go_web_inspector(self):
-        self.llama.run_glass_command_by_alias("WebInspector")
-
-    def go_rdk_portal(self):
-        self.llama.run_glass_command_by_alias("LaunchRdkPortal")
-
-    def go_rdk_logs_portal(self):
-        self.llama.run_glass_command_by_alias("RDKAnalyticsPortal")
-
-    def go_omnia(self):
-        self.llama.run_glass_command_by_alias("LaunchOmnia")
-
-    def go_qms3(self):
-        self.llama.run_glass_command_by_alias("QMS3")
-
-    def go_asdaq(self):
-        self.llama.run_glass_command_by_alias("ASDAQ")
-
-    def go_workbench_home(self):
-        self.llama.run_glass_command_by_alias("WorkbenchHome")
-
     def ws_print(self, text):
         print(text)
+
+    def run_alias(self, alias: str):
+        self.llama.run_glass_command_by_alias(alias)
 
     def __init__(self, settings, root, llama):
         self.settings = settings
@@ -207,23 +186,23 @@ class GlassUI:
         menubar.add_cascade(label="Troubleshoot", menu=trouble_menu)
 
         device_menu = Menu(menubar, tearoff=0)
-        device_menu.add_command(label="Appserviced Gateway", command=self.go_apps_gateway)
-        device_menu.add_command(label="Screen Gateway", command=self.go_screen_gateway)
-        device_menu.add_command(label="Web Inspector", command=self.go_web_inspector)
+        device_menu.add_command(label="Appserviced Gateway", command=partial(self.run_alias, "AppservicedGateway"))
+        device_menu.add_command(label="Screen Gateway", command=partial(self.run_alias, "ScreenGateway"))
+        device_menu.add_command(label="Web Inspector", command=partial(self.run_alias, "WebInspector"))
         device_menu.add_separator()
-        device_menu.add_command(label="RDK Portal (images)", command=self.go_rdk_portal)
-        device_menu.add_command(label="RDK Analytics Portal (logs)", command=self.go_rdk_logs_portal)
-        device_menu.add_command(label="Omnia", command=self.go_omnia)
+        device_menu.add_command(label="RDK Portal (images)", command=partial(self.run_alias, "LaunchRdkPortal"))
+        device_menu.add_command(label="RDK Analytics Portal (logs)", command=partial(self.run_alias, "RDKAnalyticsPortal"))
+        device_menu.add_command(label="Omnia", command=partial(self.run_alias, "LaunchOmnia"))
         device_menu.add_separator()
-        device_menu.add_command(label="QMS3", command=self.go_qms3)
-        device_menu.add_command(label="ASDAQ", command=self.go_asdaq)
+        device_menu.add_command(label="QMS3", command=partial(self.run_alias, "QMS3"))
+        device_menu.add_command(label="ASDAQ", command=partial(self.run_alias, "ASDAQ"))
         menubar.add_cascade(label="Go", menu=device_menu)
 
         help_menu = Menu(menubar, tearoff=0)
         # help_menu.add_command(label="Help Index", command=self.donothing)
         help_menu.add_command(label="About...", command=self.dialog_about)
         help_menu.add_separator()
-        help_menu.add_command(label="Glass Workbench Home Wiki", command=self.go_workbench_home)
+        help_menu.add_command(label="Glass Workbench Home Wiki", command=partial(self.run_alias, "WorkbenchHome"))
         menubar.add_cascade(label="Help", menu=help_menu)
 
         # Don't think you can get rid of the Python menu item
@@ -238,9 +217,12 @@ class GlassUI:
 
         # IP ========================================================================
         ip_frame = ttk.Frame(frm_main)
-        ttk.Label(ip_frame, text="Glass IP").grid(column=0, row=0, sticky=tk.W)
-
-        entry = ttk.Entry(ip_frame)
+        ttk.Label(ip_frame, text="Glass IP", font=("Arial", 16)).grid(column=0, row=0, sticky=tk.W)
+        from tkinter import font
+        # Can't use the builtin font aliases in tuples (e.g. inc size): TkDefaultFont, TkFixedFont
+        mono_font = tk.font.nametofont("TkFixedFont").copy()
+        mono_font.configure(size=14)
+        entry = ttk.Entry(ip_frame, font=mono_font)
         entry.grid(column=1, row=0, columnspan=2)
         entry.insert(0, settings.get(settings.IP))
         # This fires AFTER the entry is updated! - just what we need.
