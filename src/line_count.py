@@ -2,6 +2,7 @@
 Quick and dirty line count of py files.
 """
 import glob
+import os
 
 
 def file_line_count(fname):
@@ -15,10 +16,12 @@ def file_line_count(fname):
     return i
 
 
-def line_count_project():
+def line_count_project(verbose=False):
     """
     Line count all Python files
     """
+    if verbose:
+        print("Working dir: " + os.getcwd())
     line_count = 0
     for file in glob.glob("*.py", recursive=True):
         line_count += file_line_count(file)
@@ -27,7 +30,7 @@ def line_count_project():
 
 
 if __name__ == "__main__":
-    # print("Pwd: " + os.getcwd())
+    print("Pwd: " + os.getcwd())
 
     print("Line count project")
 
