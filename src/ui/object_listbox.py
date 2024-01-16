@@ -20,16 +20,11 @@ class ObjectListBox(tk.Listbox):
     entries.
     """
 
-    def __init__(self, *args, vertical_scrollbar=True, **kwargs):
+    def __init__(self, *args, debug=False, **kwargs):
         super().__init__(*args, **kwargs)
         # print("Object listbox")
         self.object_store = []
-
-        if vertical_scrollbar:
-            ...
-            # DRAT! We need to put this and the ListBox into a container - scrollbar collapses the ListBox
-            # scrollbar = ttk.Scrollbar(self, orient='vertical')
-            # scrollbar.pack(side=tk.RIGHT, fill=tk.BOTH)
+        self.debug = debug
 
     def add_object(self, obj, name=None):
         """
@@ -43,9 +38,26 @@ class ObjectListBox(tk.Listbox):
             name = str(obj)
 
         self.object_store.append(obj)
-        super().insert('end', name)
+        super().insert(tk.END, name)
 
-    def get_objects(self, first: str | int, last: str | int | None = None):
+    def get(self, first: str | int | tuple, last: str | int | None = None, warning=True):
+        """
+        Maps to super().get() -> str or [str] or None.
+        NOTE: Implementation change - this used to map onto get_objects, but that's a bit dangerous because of the
+        change in contract - the return is [obj]. Could cause problems if ListBox internally invokes get.
+        NOTE2: Porting client code from ListBox - ListBox can return None or a single string,
+        whereas get_objects ALWAYS returns an array (even if empty).
+        @param warning:
+        @param first:
+        @param last:
+        @return:
+        """
+        if warning:
+            print("Warning: Code ported from ListBox to ObjectListBox, using 'get' (-> str) you MAY wish to switch to "
+                  "get_objects.")
+        return super().get(first, last)
+
+    def get_objects(self, first: str | int | tuple, last: str | int | None = None) -> []:
         """
         Gets object(s) by indices. First and last are inclusive.
         If ONLY first is specified the object is returned.
@@ -67,13 +79,16 @@ class ObjectListBox(tk.Listbox):
         https://anzeljg.github.io/rin2/book2/2405/docs/tkinter/listbox.html
         must be active, anchor, end, @x,y, or a number
         """
-        if first == tk.END:  # 'end'
-            first = self.size() - 1
-        if not last:
-            return self.object_store[first]
-        if last == tk.END:
-            last = self.size() - 1
-        sel = range(first, last + 1)
+        if type(first) is tuple:
+            sel = first
+        else:
+            if first == tk.END:  # 'end'
+                first = self.size() - 1
+            if not last:
+                return self.object_store[first]
+            if last == tk.END:
+                last = self.size() - 1
+            sel = range(first, last + 1)
         result = []
         for i in sel:
             result.append(self.object_store[i])
@@ -85,21 +100,24 @@ class ObjectListBox(tk.Listbox):
         Override the default insert behaviour which we can no longer allow as the
         API is for strings and that would throw-out our object_store.
         """
-        raise RuntimeError("Use insert_object when using ObjectListBox")
+        if self.debug:
+            raise RuntimeError("Use insert_object when using ObjectListBox")
+        else:
+            self.insert_object(index, *elements)
 
     def insert_object(self, index: str | int | None, *elements: object) -> None:
         """
         This is intended as a straight replacement for the parent's "insert", but taking
         an object for each entry.
         """
-        if index == 'end':
+        if index == tk.END:
             index = self.size()
         for element in elements:
             super().insert(index, str(element))
             self.object_store.insert(index, element)
             index += 1
 
-    def get_selected(self):
+    def get_selected(self) -> [] or None:
         """
         Return the array of selected objects.
         OR None if no selection.
@@ -125,8 +143,11 @@ class ObjectListBox(tk.Listbox):
         size = self.size()
         if size == 0:
             return
-        if first == 'end':
+        if first == tk.END:
             first = size - 1
+        if last == tk.END:
+            last = size - 1
+
         if not last:
             last = first
         super().delete(first, last)
@@ -169,7 +190,7 @@ class ObjectListBox(tk.Listbox):
         """
         index = -1
         try:
-            index = self.get(0, "end").index(text)
+            index = super().get(0, "end").index(text)
         except ValueError:
             pass
         return index
@@ -217,7 +238,7 @@ class ScrollingObjectListBox(tk.Frame):
 
         super().__init__(*args, **frame_kw)
 
-        self.scrollbar = AutoScrollbar(self, orient=tk.VERTICAL, troughcolor="red")
+        self.scrollbar = AutoScrollbar(self, orient=tk.VERTICAL)
 
         """
         ListBox options/args 
@@ -244,6 +265,8 @@ class ScrollingObjectListBox(tk.Frame):
         # stuff = inspect.getmembers(self.listbox, predicate=inspect.ismethod)
 
         # Wire-in (inherit) methods from the ObjectListBox, so you can call these and let ObjectListBox do the work
+        # This is quite neat and efficient (you don't have to produce glue-code and is robust to signature changes),
+        # BUT it is run-time and hides these methods from code-completion.
         self.__dict__["add_object"] = self.listbox.add_object
         self.__dict__["delete"] = self.listbox.delete
         self.__dict__["delete_selected"] = self.listbox.delete_selected
@@ -255,4 +278,6 @@ class ScrollingObjectListBox(tk.Frame):
         self.__dict__["insert_object"] = self.listbox.insert_object
         self.__dict__["select_set"] = self.listbox.select_set
         self.__dict__["select_clear"] = self.listbox.select_clear
+        self.__dict__["curselection"] = self.listbox.curselection
+        # self.__dict__["get"] = self.listbox.get  # Would bypass the debug warning (could be an init option)
         self.__dict__["bind"] = self.listbox.bind  # This could be tricky depending on what you want to bind (assumed selections), but could be resize

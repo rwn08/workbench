@@ -1,10 +1,11 @@
 import os
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, Listbox
 
 import string_utils
 from glassuisettings import GlassUiSettings, Palette
 from process_utils import process_command_neo
+from .object_listbox import ScrollingObjectListBox
 from .path_widget import PathWidget
 from .selection_state_enable_list import SelectionStateEnableList
 
@@ -93,11 +94,11 @@ class ImagesFrame(ttk.Frame):
         TODO: Robust handling of output - detect errors, don't block UI thread
         """
         path = self.llama_folder.get_folder().replace('\n', '')
-        selected = self.list_llama_images.curselection()
-        if not selected:
+        selected = self.list_llama_images.get_selected()
+        if not selected:  # Python empty list is false
             return
 
-        image_name = self.list_llama_images.get(selected)
+        image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
         file_path = os.path.join(path, image_name)
@@ -141,11 +142,11 @@ class ImagesFrame(ttk.Frame):
         TODO: Robust handling of output - detect errors, don't block UI thread
         """
         path = self.cherry_folder.get_folder().replace('\n', '')
-        selected = self.list_cherry_images.curselection()
-        if not selected:
+        selected = self.list_cherry_images.get_selected()
+        if not selected:  # Python empty list is false
             return
 
-        image_name = self.list_cherry_images.get(selected)
+        image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
         file_path = os.path.join(path, image_name)
@@ -157,7 +158,7 @@ class ImagesFrame(ttk.Frame):
         response = self.llama.ensure_adb_connected()
         if response.is_error():
             self.progress_bar['value'] = 0
-            self.async_line_update("Error\n" + response.get_text())
+            self.async_line_update("Error\n" + response.get_text(), "highlight")
             return
 
         # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
@@ -166,7 +167,7 @@ class ImagesFrame(ttk.Frame):
 
         if result.is_error():
             self.progress_bar['value'] = 0
-            self.async_line_update("Image upload failed.")
+            self.async_line_update("Image upload failed.", "highlight")
             return
 
         # 'adb shell "FlashApp"'
@@ -174,10 +175,10 @@ class ImagesFrame(ttk.Frame):
         if result.get_text().find("Successfully updated the OTA Image") != -1:
             self.progress_bar['value'] = 100
             result = process_command_neo(['adb', 'reboot'], line_handler=self.async_line_update)
-            self.async_line_update("OK\nCherry rebooting...")
+            self.async_line_update("OK\nCherry rebooting...", "highlight")
         else:
             self.progress_bar['value'] = 0
-            self.async_line_update("Flash failed.")
+            self.async_line_update("Flash failed.", "highlight")
 
     def click_flash_rcu(self):
         """
@@ -187,11 +188,11 @@ class ImagesFrame(ttk.Frame):
         TODO: Don't block UI thread
         """
         path = self.rcu_folder.get_folder().replace('\n', '')
-        selected = self.list_rcu_images.curselection()
-        if not selected:
+        selected = self.list_rcu_images.get_selected()
+        if not selected:  # Python empty list is false
             return
 
-        image_name = self.list_rcu_images.get(selected)
+        image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
         file_path = os.path.join(path, image_name)
@@ -282,9 +283,9 @@ class ImagesFrame(ttk.Frame):
         self.llama = llama
         self.settings = settings
 
-        llama_path = settings.get(settings.LLAMA_IMAGE_PATH, default="")
-        cherry_path = settings.get(settings.CHERRY_IMAGE_PATH, default="")
-        rcu_path = settings.get(settings.RCU_IMAGE_PATH, default="")
+        llama_path = settings.get(settings.LLAMA_IMAGE_PATH)
+        cherry_path = settings.get(settings.CHERRY_IMAGE_PATH)
+        rcu_path = settings.get(settings.RCU_IMAGE_PATH)
 
         tab_devices = ttk.Notebook(self, padding=10)
 
@@ -304,7 +305,7 @@ class ImagesFrame(ttk.Frame):
                                        on_changed=self.on_llama_path_changed)
         self.llama_folder.pack(side=tk.TOP, fill='x')
 
-        self.list_llama_images = tk.Listbox(frm_llama, width=60, selectmode=tk.SINGLE)
+        self.list_llama_images = ScrollingObjectListBox(frm_llama, width=60, selectmode=tk.SINGLE)
         self.list_llama_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
         button_flash_llama = ttk.Button(frm_llama, text="Flash", command=self.click_flash_llama, default="active",
                                         style=button_style)
@@ -330,7 +331,7 @@ class ImagesFrame(ttk.Frame):
                                         on_changed=self.on_cherry_path_changed)
         self.cherry_folder.pack(side=tk.TOP, fill='x')
 
-        self.list_cherry_images = tk.Listbox(frm_cherry, width=60)
+        self.list_cherry_images = ScrollingObjectListBox(frm_cherry, width=60)
         self.list_cherry_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
 
         button_flash_cherry = ttk.Button(frm_cherry, text="Flash", command=self.click_flash_cherry, default="active",
@@ -354,7 +355,7 @@ class ImagesFrame(ttk.Frame):
                                      on_changed=self.on_rcu_path_changed)
         self.rcu_folder.pack(side=tk.TOP, fill='x')
 
-        self.list_rcu_images = tk.Listbox(frm_rcu, width=60)
+        self.list_rcu_images = ScrollingObjectListBox(frm_rcu, width=60)
         self.list_rcu_images.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
 
         button_flash_rcu = ttk.Button(frm_rcu, text="Flash", command=self.click_flash_rcu, default="active",
@@ -409,8 +410,8 @@ class ImagesFrame(ttk.Frame):
 
     def on_visibility(self, event):
         print("Images frame - Visible")
-        llama_path = self.settings.get(self.settings.LLAMA_IMAGE_PATH, default="")
-        cherry_path = self.settings.get(self.settings.CHERRY_IMAGE_PATH, default="")
+        llama_path = self.settings.get(self.settings.LLAMA_IMAGE_PATH)
+        cherry_path = self.settings.get(self.settings.CHERRY_IMAGE_PATH)
 
         # Lazy population
         self.on_llama_path_changed(llama_path)
