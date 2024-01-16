@@ -152,34 +152,53 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
     """
     if not quiet:
         print(" ".join(cmd))
+    try:
+        with subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8') as p:
+            stdout = []
 
-    with subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8') as p:
-        stdout = []
+            result = Result()
 
-        result = Result()
+            while True:
+                p.stdout.flush()
+                line = p.stdout.readline()
+                stdout.append(line)
 
-        while True:
-            line = p.stdout.readline()
-            stdout.append(line)
+                if line_handler is not None:
+                    line_handler(line)
+                if line == '':
+                    poll = p.poll()         # Popen return code (if it has returned)
+                    if poll is not None:    # Process terminated
+                        if not quiet:
+                            print("Process returned code: " + str(poll))
+                        if poll != 0:       # Error return status
+                            result.set_error()
+                            # Error - check for timeout
+                            if callback_ssh_timeout is not None:
+                                if find_in_array(stdout, "timed out", -3) != -1:
+                                    callback_ssh_timeout()
+                        break
+                else:
+                    poll = p.poll()         # Popen return code (if it has returned)
+                    if poll is not None:    # Process terminated
+                        if not quiet:
+                            print("Process returned code in last line: " + str(poll))
+                        break
 
-            if line_handler is not None:
-                line_handler(line)
-            if line == '':
-                poll = p.poll()         # Popen return code (if it has returned)
-                if poll is not None:    # Process terminated
-                    if not quiet:
-                        print("Process returned code: " + str(p.poll()))
-                    if poll != 0:       # Error return status
-                        result.set_error()
-                        # Error - check for timeout
-                        if callback_ssh_timeout is not None:
-                            if find_in_array(stdout, "timed out", -3) != -1:
-                                callback_ssh_timeout()
-                    break
-
-    result.set_lines(stdout)
-    if not quiet:
-        print(result.get_text())
+        result.set_lines(stdout)
+        if not quiet:
+            print(result.get_text())
+    except KeyboardInterrupt as e:  # Ctrl-C
+        # FIXME: Modify Result error
+        #  raise e
+        print(str(e))
+    except SystemExit as e:  # sys.exit()
+        # raise e
+        print(str(e))
+    except Exception as e:
+        print('Exception while executing shell command : ' + str(cmd))
+        print(str(e))
+        import traceback
+        traceback.print_exc()
 
     return result
 
