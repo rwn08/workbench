@@ -177,12 +177,6 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
                                 if find_in_array(stdout, "timed out", -3) != -1:
                                     callback_ssh_timeout()
                         break
-                else:
-                    poll = p.poll()         # Popen return code (if it has returned)
-                    if poll is not None:    # Process terminated
-                        if not quiet:
-                            print("Process returned code in last line: " + str(poll))
-                        break
 
         result.set_lines(stdout)
         if not quiet:
