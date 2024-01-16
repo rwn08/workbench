@@ -107,9 +107,9 @@ glass_cmds = [
     {
         "title": "Llama restart",
         "alias": "LlamaRestart",
-        "cmd": '/sbin/shutdown -r now',
+        "cmd": '/sbin/shutdown -r now >/dev/null &',
         "switches": "-f",
-        "desc": "",
+        "desc": "Llama restart/shutdown.\nNote: The 'shutdown -r now' is sufficient on device, the rest is to ensure the ssh session is closed and the process can exit.",
         "target": "ssh",
         "group": "Llama",
         "format": "raw",
