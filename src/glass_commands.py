@@ -31,6 +31,13 @@ Command format:
 
 """
 
+"""
+Check:
+curl -X POST -s -d '{"jsonrpc":"2.0","id":23,"method":"org.rdk.System.2.getPlatformConfiguration","params":{}}' http://127.0.0.1:9998/jsonrpc
+
+
+"""
+
 glass_cmds = [
     {
         "title": "Cherry processes (top)",
@@ -253,7 +260,7 @@ glass_cmds = [
         "title": "AS Device Information",
         "alias": "ASDeviceInformation",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/deviceinformation',
-        "desc": "Brief information",
+        "desc": "Brief information, including ASVersion, Serial, IP",
         "target": "ssh",
         "group": "AS",
         "format": "json",
@@ -596,7 +603,7 @@ glass_cmds = [
         "title": "AppService video overlay ON",
         "alias": "AppServicevideooverlayON",
         "cmd": 'appsservicectl set-test-preference compositordebugoverlay true',
-        "desc": "Adds the overlay ",
+        "desc": "Adds the compositor video overlay describing each window.",
         "target": "ssh",
         "group": "AppService",
         "format": "raw",
@@ -605,7 +612,7 @@ glass_cmds = [
         "title": "AppService video overlay OFF",
         "alias": "AppServicevideooverlayOFF",
         "cmd": 'appsservicectl set-test-preference compositordebugoverlay false',
-        "desc": "FIXME",
+        "desc": "Removes the compositor video overlay descriptions.",
         "target": "ssh",
         "group": "AppService",
         "format": "raw",
@@ -614,7 +621,7 @@ glass_cmds = [
         "title": "AppService compositor tiles ON",
         "alias": "AppServicecompositortilesON",
         "cmd": 'appsservicectl set-test-preference compositordebugmode true',
-        "desc": "FIXME",
+        "desc": "Turns on the video compositor tiles mode.",
         "target": "ssh",
         "group": "AppService",
         "format": "raw",
@@ -623,7 +630,7 @@ glass_cmds = [
         "title": "AppService compositor tiles OFF",
         "alias": "AppServicecompositortilesOFF",
         "cmd": 'appsservicectl set-test-preference compositordebugmode false',
-        "desc": "FIXME",
+        "desc": "Turns off the video compositor tiles mode.",
         "target": "ssh",
         "group": "AppService",
         "format": "raw",
@@ -704,7 +711,7 @@ glass_cmds = [
         "title": "pairedHostMAC",
         "alias": "pairedHostMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostMAC"}}',
-        "desc": "FIXME",
+        "desc": "FIXME - returns false",
         "target": "rdk",
         "group": "Bridge",
         "format": "json",
@@ -713,7 +720,7 @@ glass_cmds = [
         "title": "pairedHostSerialNumber",
         "alias": "pairedHostSerialNumber",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostSerialNumber"}}',
-        "desc": "FIXME",
+        "desc": "FIXME - returns false",
         "target": "rdk",
         "group": "Bridge",
         "format": "json",
@@ -722,7 +729,7 @@ glass_cmds = [
         "title": "pairedHostFirmwareVersion",
         "alias": "pairedHostFirmwareVersion",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedHostFirmwareVersion"}}',
-        "desc": "FIXME",
+        "desc": "FIXME - returns false,",
         "target": "rdk",
         "group": "Bridge",
         "format": "json",
@@ -1231,10 +1238,11 @@ glass_cmds = [
         "format": "raw",
     },
     {
-        "title": "Test ssh ",
+        "title": "Test ssh connection",
         "alias": "TestSsh",
-        "cmd": "-vv ls /",
-        "desc": "FIXME: The -vv can't work as it's wrapped in the ssh command. Test ssh using very verbose setting to perform ls in Llama root.",
+        "cmd": "ls /",
+        "switches": "-vv",
+        "desc": "Test ssh using -vv (very verbose) setting to debug connection issues.\nIf ssh connection is established ls is performed in Llama root.",
         "target": "ssh",
         "group": "Test",
         "format": "raw",

@@ -61,6 +61,7 @@ class DeviceFrame(ttk.Frame):
                 result.append("Live version:  " + get_json_node(device_version, ["result", "firmwareVersion"], default=""))
 
                 result.append("AppCat URI:  " + get_json_node(j_app_cat, ["appCatalogueURI"], default=""))
+                result.append("AS Version:  " + get_json_node(j_info, ["ASVersion"], default=""))
             except BaseException as e:
                 result.append(info_text)
                 result.append(str(e))
@@ -84,7 +85,7 @@ class DeviceFrame(ttk.Frame):
         result = self.llama.run_glass_command_by_alias("CherryTop")
         self.output_frame.update_output_panel(result.get_text(), is_json=False)
 
-    def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True):
+    def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True, switches=None):
         """
         Runs the command (via LlamaDevice) and captures output to text window.
         @param cmd_line:
@@ -94,7 +95,7 @@ class DeviceFrame(ttk.Frame):
         """
         self.output_frame.update_output_panel("", False)
 
-        response = self.llama.run_command(cmd_line, cmd_type, output_is_json, line_handler=None)
+        response = self.llama.run_command(cmd_line, cmd_type, output_is_json, line_handler=None, switches=switches)
 
         if len(response.get_lines()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
@@ -121,7 +122,7 @@ class DeviceFrame(ttk.Frame):
         button = self.user_map.get(button_id)
         cmd = self.get_command_from_settings(button_id)
         if cmd:
-            self.run_glass_cmd(cmd.generate_full_command(), cmd.get_target(), cmd.get_response_is_json())
+            self.run_glass_cmd(cmd.generate_full_command(), cmd.get_target(), cmd.get_response_is_json(), switches=cmd.get_switches())
         else:
             tk.messagebox.showwarning("Warning",
                                       "No command assigned.\n\n"

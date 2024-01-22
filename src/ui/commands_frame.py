@@ -51,6 +51,10 @@ class CommandsFrame(ttk.LabelFrame):
             self.combo_cmd_types.set(cmd_type)
             cmd_format = cmd.get_format()
             self.combo_cmd_formats.set(cmd_format)
+            cmd_switches = cmd.get_switches()
+            self.text_switches.delete(1.0, tk.END)
+            if cmd_switches:
+                self.text_switches.insert(1.0, cmd_switches)
 
             command_string = cmd.generate_full_command()
             self.text_command.delete(1.0, tk.END)
@@ -64,9 +68,12 @@ class CommandsFrame(ttk.LabelFrame):
         if len(cmd) > 0:
             cmd_type = self.combo_cmd_types.get()
             cmd_format = self.combo_cmd_formats.get()
+            cmd_switches = self.text_switches.get(1.0, tk.END).strip('\n')
+            if not cmd_switches:
+                cmd_switches = None
 
             output_is_json = (cmd_format == "json")
-            self.run_glass_command(cmd, cmd_type, output_is_json)
+            self.run_glass_command(cmd, cmd_type, output_is_json, cmd_switches)
 
     def __init__(self, parent, llama):
         super().__init__(parent, text="Commands", borderwidth=1, relief="solid", padding=10)
@@ -112,14 +119,19 @@ class CommandsFrame(ttk.LabelFrame):
         target_label = ttk.Label(self, text="Target")
         target_label.pack(side=tk.LEFT)
         combo_command_types_list = list(self.glass_commands.get_cmd_attribute_set("target"))
-        self.combo_cmd_types = ttk.Combobox(self, values=combo_command_types_list, state="readonly")
+        self.combo_cmd_types = ttk.Combobox(self, width=10, values=combo_command_types_list, state="readonly")
         self.combo_cmd_types.pack(side=tk.LEFT)
 
         out_label = ttk.Label(self, text="Output format")
-        out_label.pack(side=tk.LEFT, padx=(10,5))
+        out_label.pack(side=tk.LEFT, padx=(10, 5))
         combo_command_formats_list = list(self.glass_commands.get_cmd_attribute_set("format"))
-        self.combo_cmd_formats = ttk.Combobox(self, values=combo_command_formats_list, state="readonly")
+        self.combo_cmd_formats = ttk.Combobox(self, width=10, values=combo_command_formats_list, state="readonly")
         self.combo_cmd_formats.pack(side=tk.LEFT, padx=(0, 10))
+
+        switches_label = ttk.Label(self, text="SSH switches")
+        switches_label.pack(side=tk.LEFT, padx=(10, 5))
+        self.text_switches = tkinter.Text(self, width=10, height=1, state="normal")
+        self.text_switches.pack(side=tk.LEFT, padx=(0, 10))
 
         # ttk.Button on Mac apparently doesn't respond to style backgrounds.
         # Using default="active" to prompt highlight - not sure about portability.
