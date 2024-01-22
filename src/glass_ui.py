@@ -204,6 +204,8 @@ class GlassUI:
         device_menu.add_separator()
         device_menu.add_command(label="QMS3", command=partial(self.run_alias, "QMS3"))
         device_menu.add_command(label="ASDAQ", command=partial(self.run_alias, "ASDAQ"))
+        device_menu.add_command(label="Monitoring and Support Dashboard", command=partial(self.run_alias, "MonitoringDashboard"))
+        device_menu.add_command(label="Q Services Browser", command=partial(self.run_alias, "QServicesBrowser"))
         menubar.add_cascade(label="Go", menu=device_menu)
 
         help_menu = Menu(menubar, tearoff=0)
