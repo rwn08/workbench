@@ -1,4 +1,3 @@
-import tkinter
 import tkinter as tk
 import tkinter.messagebox
 from functools import partial
@@ -7,8 +6,8 @@ from tkinter import ttk
 
 import glass_commands as glass
 import llama_device as ll
-from glass_vnc import GlassVnc
 from glassuisettings import GlassUiSettings
+from search_rules import load_search_rules
 from ui.capture_frame import CaptureFrame
 from ui.device_frame import DeviceFrame
 from ui.images_frame import ImagesFrame
@@ -135,6 +134,14 @@ class GlassUI:
                 result = self.llama.post_local_command("adb start-server")
         return result
 
+    def check_debug_ssh(self):
+        """
+        FIXME: Switch to Device tab and run command - outputting to window
+        @return:
+        """
+        self.tab_control.select(self.frm_device)
+        self.frm_device.run_glass_cmd_alias("TestSsh")
+
     def ws_print(self, text):
         print(text)
 
@@ -182,6 +189,7 @@ class GlassUI:
 
         trouble_menu = Menu(menubar, tearoff=0)
         trouble_menu.add_command(label="SSH remove device", command=self.remove_ssh_key)
+        trouble_menu.add_command(label="Test/debug SSH connection to Llama", command=self.check_debug_ssh)
         trouble_menu.add_command(label="Cherry restart ADB", command=self.restart_adb)
         menubar.add_cascade(label="Troubleshoot", menu=trouble_menu)
 
@@ -236,16 +244,18 @@ class GlassUI:
         # style = ttk.Style()
         # # style.configure("BW.TNotebook", foreground="black", background="blue")
         # style.configure("BW.TNotebook", foreground="black")
-        tabControl = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
+        tab_control = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
+        self.tab_control = tab_control
         # style2 = ttk.Style()
         # style2.configure("BW.TFrame", foreground="black", background="green")
 
-        frm_device = DeviceFrame(tabControl, llama, settings, self.copy_to_clipboard)
-        frm_logs = LogsFrame(tabControl, llama, settings)
-        frm_process_logs = ProcessLogsFrame(tabControl, llama, settings)
-        frm_images = ImagesFrame(tabControl, llama, settings)
-        frm_capture = CaptureFrame(tabControl, llama, settings)
-        frm_websocket = WebsocketFrame(tabControl, llama, settings, self.copy_to_clipboard)
+        frm_device = DeviceFrame(tab_control, llama, settings, self.copy_to_clipboard)
+        self.frm_device = frm_device  # persist a ref, so we can switch tabs
+        frm_logs = LogsFrame(tab_control, llama, settings)
+        frm_process_logs = ProcessLogsFrame(tab_control, llama, settings)
+        frm_images = ImagesFrame(tab_control, llama, settings)
+        frm_capture = CaptureFrame(tab_control, llama, settings)
+        frm_websocket = WebsocketFrame(tab_control, llama, settings, self.copy_to_clipboard)
 
         frm_device.pack(fill='both', expand=True)
         frm_logs.pack(fill='both', expand=True)
@@ -254,14 +264,14 @@ class GlassUI:
         frm_capture.pack(fill='both', expand=True)
         frm_websocket.pack(fill='both', expand=True)
 
-        tabControl.add(frm_device, text='Device')
-        tabControl.add(frm_images, text='Firmware Images')
-        tabControl.add(frm_logs, text='Manage Logs')
-        tabControl.add(frm_process_logs, text='Process Logs')
-        tabControl.add(frm_capture, text="Capture")
-        tabControl.add(frm_websocket, text="Monitor Websocket")
+        tab_control.add(frm_device, text='Device')
+        tab_control.add(frm_images, text='Firmware Images')
+        tab_control.add(frm_logs, text='Manage Logs')
+        tab_control.add(frm_process_logs, text='Process Logs')
+        tab_control.add(frm_capture, text="Capture")
+        tab_control.add(frm_websocket, text="Monitor Websocket")
 
-        tabControl.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        tab_control.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
         w, h = frm_device.grid_size()
 
