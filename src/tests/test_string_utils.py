@@ -1,5 +1,5 @@
 from unittest import TestCase
-from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited
+from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any
 
 
 class Test(TestCase):
@@ -26,3 +26,18 @@ class Test(TestCase):
         self.assertEqual(extract_delimited("Hello[[world]]"), "[world]")
         self.assertEqual(extract_delimited("Hello[[world]"), None)
         self.assertEqual(extract_delimited("Hello[world]]"), "world")
+
+    def test_find_any(self):
+        self.assertEqual(find_any("Hello[world]", '*'), -1)
+        self.assertEqual(find_any("Hello[world]", '['), 5)
+        self.assertEqual(find_any("Hello[world]", 'l[]'), 2)
+        self.assertEqual(find_any("Hello:world", ':=#-'), 5)
+        self.assertEqual(find_any("Hello-world:again", ':=#-'), 5)
+
+    def test_rfind_any(self):
+        self.assertEqual(rfind_any("Hello[world]", '*'), -1)
+        self.assertEqual(rfind_any("Hello[world]", '['), 5)
+        self.assertEqual(rfind_any("Hello[world]", 'l'), 9)
+        self.assertEqual(rfind_any("Hello[world]", 'l[]'), 11)
+        self.assertEqual(rfind_any("Hello:world", ':=#-'), 5)
+        self.assertEqual(rfind_any("Hello-world:again", ':=#-'), 11)

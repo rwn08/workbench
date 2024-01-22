@@ -38,35 +38,35 @@ def find_at(source, target, pos, distance=0):
     return source.find(target, pos, pos + length + distance)
 
 
-def skip_any(source, target, pos=0):
+def skip_any(source, skip_chars, pos=0):
     """
-    Skips characters from target in the source string (working left-to-right), returning the position in the source
-    of the first non-target char.
+    Skips characters from skip_chars in the source string (working left-to-right), returning the position in the source
+    of the first non-skip_chars char.
     :param source: the string to search - MUST be non-None
-    :param target: the list of characters to skip - MUST be non-None
+    :param skip_chars: the list of characters to skip - MUST be non-None
     :param pos: the start position - defaults to the start of string
-    :return: position of first non-Target character (-1 = not found)
+    :return: position of first non-skip_chars character (-1 = not found)
     """
     source_length = len(source)
     i = pos
     result = -1
     while i < source_length:
         c = source[i]
-        if target.find(c) == -1:
+        if skip_chars.find(c) == -1:
             result = i
             break
         i += 1
     return result
 
 
-def rskip_any(source, target, pos=-1):
+def rskip_any(source, skip_chars, pos=-1):
     """
-    Skips characters from target in the source string (working right-to-left), returning the position in the source
-    of the first non-target char.
+    Skips characters from skip_chars in the source string (working right-to-left), returning the position in the source
+    of the first non-skip_chars char.
     :param source: the string to search - MUST be non-None
-    :param target: the list of characters to skip - MUST be non-None
+    :param skip_chars: the list of characters to skip - MUST be non-None
     :param pos: the start position - defaults to the right end of string
-    :return: position of first non-Target character (-1 = not found)
+    :return: position of first non-skip_chars character (-1 = not found)
     """
     if pos == -1:
         pos = len(source) - 1
@@ -74,7 +74,7 @@ def rskip_any(source, target, pos=-1):
     result = -1
     while i >= 0:
         c = source[i]
-        if target.find(c) == -1:
+        if skip_chars.find(c) == -1:
             result = i
             break
         i -= 1
@@ -136,9 +136,50 @@ def is_string_type(text):
     :param text:
     :return:
     """
-    if isinstance(text, str):
-        return True
-    return False
+    return isinstance(text, str)
+
+
+def find_any(source: str, find_chars: str, pos: int = 0) -> int:
+    """
+    Finds any characters from find_chars in the source string (working left-to-right), returning the position in the source
+    of the first find_chars char.
+    :param source: the string to search - MUST be non-None
+    :param find_chars: the list of characters to find - MUST be non-None
+    :param pos: the start position - defaults to the start of string
+    :return: position of first non-skip_chars character (-1 = not found)
+    """
+    source_length = len(source)
+    i = pos
+    result = -1
+    while i < source_length:
+        c = source[i]
+        if find_chars.find(c) != -1:
+            result = i
+            break
+        i += 1
+    return result
+
+
+def rfind_any(source, find_chars, pos=-1):
+    """
+    Finds characters from find_chars in the source string (working right-to-left), returning the position in the source
+    of the first find_chars char.
+    :param source: the string to search - MUST be non-None
+    :param find_chars: the list of characters to find - MUST be non-None
+    :param pos: the start position - defaults to the right end of string
+    :return: position of first non-skip_chars character (-1 = not found)
+    """
+    if pos == -1:
+        pos = len(source) - 1
+    i = pos
+    result = -1
+    while i >= 0:
+        c = source[i]
+        if find_chars.find(c) != -1:
+            result = i
+            break
+        i -= 1
+    return result
 
 
 # Based on
