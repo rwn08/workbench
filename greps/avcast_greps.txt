@@ -1,0 +1,8 @@
+as/apps/action
+[aA][vV][cC][aA][sS][tT]
+[aA][vV].[cC][aA][sS][tT]
+keycode
+cherry.com.marmalade.monopoly
+JsonRpcInterface.h.*sendRequest
+JsonRpcInterface.h.*onMessage: On message
+Timeout for request

@@ -1,0 +1,9 @@
+Show Cherry PiP for app
+Hide Cherry PiP
+/as/peripherals/cherry/action/changeview
+Request to change the cherry view
+Sending request to AS as values are differen
+UpdateWebSocket with url: /as/peripherals/cherry/status with message:
+"firmwareVersion":
+"hashedAccountId":
+"viewState":

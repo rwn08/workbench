@@ -1,0 +1,9 @@
+process crashed
+"UNPAIRED"
+"PAIRED"
+launchApp
+closeApp
+onMessage: On message:.*pairedDeviceAccountID
+setProperty: params=.*pairedDeviceAccountID
+sendPAEvent.*error
+Update WS because app

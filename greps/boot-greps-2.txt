@@ -1,0 +1,9 @@
+usb0: network connection
+CherryModel.log: "The Cherry device is: " "connected"
+CherryModel.log: "The Cherry device is: " "disconnected, reason
+COMMAND = /lib/rdk/networkLinkEvent.sh usb0
+appsserviced.*Cherry connection status
+DeviceBridge
+[Aa]vahi
+iptables_sky_cherry_term: Remove Cherry iptables rules
+iptables_sky_cherry_term: Apply Cherry iptables rules
