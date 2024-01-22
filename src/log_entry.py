@@ -110,7 +110,7 @@ class LogEntry(object):
         # May need refactoring, "canonical" being a quick check that the parser SHOULD work when doing full parsing
         self.is_canonical = False
 
-        # TODO: May want a more sophisticated (bitwise?) mask
+        # May want a more sophisticated (bitwise?) mask
         self.masked = False  # True = hide
         self.highlight = 0  # As with masks, needs review, for now 0-10 diff highlight levels
 

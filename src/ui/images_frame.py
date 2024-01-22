@@ -91,7 +91,7 @@ class ImagesFrame(ttk.Frame):
     def click_flash_llama(self):
         """
         Flash the Llama
-        TODO: Robust handling of output - detect errors, don't block UI thread
+        TODO: Robust handling of output - don't block UI thread
         """
         path = self.llama_folder.get_folder().replace('\n', '')
         selected = self.list_llama_images.get_selected()
@@ -139,7 +139,7 @@ class ImagesFrame(ttk.Frame):
     def click_flash_cherry(self):
         """
         Flash the image to the Cherry
-        TODO: Robust handling of output - detect errors, don't block UI thread
+        TODO: Robust handling of output - don't block UI thread
         """
         path = self.cherry_folder.get_folder().replace('\n', '')
         selected = self.list_cherry_images.get_selected()

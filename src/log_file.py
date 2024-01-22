@@ -771,8 +771,7 @@ class LogFile:
             item.evaluate_value(key, values_dict)
         return values_dict
 
-    # TODO: Review - Test code
-    def create_selection_by_key(self, key):
+    def create_selection_by_key(self, key) -> [LogEntry]:
         """
         Creates an array of log entries which have a given key (of ANY value).
         """
