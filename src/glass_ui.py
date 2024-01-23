@@ -112,6 +112,9 @@ class GlassUI:
     def glass_on(self):
         self.llama.run_glass_command_by_alias("ON")
 
+    def glass_wake_on_lan(self):
+        self.llama.wake_on_lan()
+
     def restart_cherry(self):
         self.llama.cherry_restart()
 
@@ -180,6 +183,7 @@ class GlassUI:
         llama_menu.add_command(label="Deep sleep", command=self.glass_deep_sleep)
         llama_menu.add_command(label="Light sleep", command=self.glass_light_sleep)
         llama_menu.add_command(label="On", command=self.glass_on)
+        # FIXME: llama_menu.add_command(label="Wake on LAN (experimental)", command=self.glass_wake_on_lan)
         device_menu.add_cascade(label="Llama", menu=llama_menu)
 
         cherry_menu = Menu(menubar)

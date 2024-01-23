@@ -7,6 +7,7 @@ import file_utils
 from glass_commands import Command, get_default_commands
 from sky_network import check_on_vpn
 from process_utils import process_command_array_DEPRECATE, Result, find_in_array, process_command_neo
+from wake_on_lan import wake_on_lan_from_string
 
 
 def default_line_handler(line):
@@ -120,6 +121,10 @@ class LlamaDevice:
         The command uses the -f switch to 'force' background (fix to ssh not returning)
         """
         return self.run_glass_command_by_alias("LlamaRestart")
+
+    def wake_on_lan(self):
+        # Athena left "D4:52:EE:84:49:3C"
+        wake_on_lan_from_string("D4:52:EE:4A:2F:CF")
 
     def get_partner_id(self) -> Result:
         return self.post_ssh_command_line_callback("curl http://127.0.0.1:50050/authService/getDeviceId")

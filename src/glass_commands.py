@@ -654,7 +654,7 @@ glass_cmds = [
         "format": "raw",
     },
     {
-        "title": "get connection status",
+        "title": "Connection status",
         "alias": "getconnectionstatus",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getConnectionStatus","params":{}}',
         "desc": "DeviceBridge requesting the connection status.",
@@ -684,7 +684,7 @@ glass_cmds = [
         "title": "pairedDeviceMAC",
         "alias": "pairedDeviceMAC",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"pairedDeviceMAC"}}',
-        "desc": "DeviceBridge pairedDeviceMAC is the Glass IP",
+        "desc": "DeviceBridge pairedDeviceMAC is the Glass MAC",
         "target": "rdk",
         "group": "Bridge",
         "format": "json",
@@ -699,7 +699,7 @@ glass_cmds = [
         "format": "json",
     },
     {
-        "title": "networkedStandbyMode",
+        "title": "Get networkedStandbyMode",
         "alias": "networkedStandbyMode",
         "cmd": '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"networkedStandbyMode"}}',
         "desc": "DeviceBridge networkedStandbyMode",
