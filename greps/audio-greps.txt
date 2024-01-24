@@ -1,3 +1,0 @@
-PIP_MODE
-keycode
-[Aa][uU][Dd][Ii][Oo]

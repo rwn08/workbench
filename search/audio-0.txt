@@ -1,4 +1,7 @@
+PIP_MODE
+keycode
 SystemAudioPlayer
+AVCast.jsSystemAudioPlayer
 sound.mixbias
 Amlogic audio dev
 PIP_MODE

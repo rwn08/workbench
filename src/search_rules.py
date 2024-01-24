@@ -30,7 +30,7 @@ def load_search_rules(root, verbose=True):
     from lml import Lml
 
     directory = os.path.dirname(os.path.abspath(__file__))
-    greps_directory = os.path.join(os.path.dirname(directory), "greps")
+    greps_directory = os.path.join(os.path.dirname(directory), "search")
     pattern = os.path.join(greps_directory, "*.txt")
     if verbose:
         print("Working dir: " + greps_directory)
@@ -38,6 +38,9 @@ def load_search_rules(root, verbose=True):
     master = Lml()
 
     for file in glob.glob(pattern, recursive=True):
+        if file.find("README") != -1:
+            print("Skipping: " + file)
+            continue
         lml = Lml(file)
         filename = os.path.basename(file)
         filename = filename_to_group_name(filename)
@@ -48,7 +51,7 @@ def load_search_rules(root, verbose=True):
 
     print("Total files " + str(line_count))
 
-    print("All rules")
+    print("All rules " + str(len(master)))
     print(str(master))
     html = master.to_html_table(html_table_format)
     # print(html)
