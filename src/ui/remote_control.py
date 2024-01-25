@@ -1,60 +1,37 @@
 import tkinter as tk
 from glass_vnc import GlassVnc
+from ui.ui_components import WbWindow, get_resource_path
 
 
-class RemoteControl:
+class RemoteControl(WbWindow):
     """
     A window showing the Glass remote control.
     """
     TAG_NAME = "Remote"
 
-    @staticmethod
-    def find_window(root, tag_name):
-        """
-        Find any displayed remote window
-        @param root:
-        @param tag_name:
-        @return: the window Toplevel
-        """
-        for top_name, top_obj in root.children.items():
-            tag = getattr(top_obj, "tag", None)
-            if tag and tag == tag_name:
-                return top_obj
-        return None
+    def __init__(self, root, llama, win_id, **kwargs):
+        super().__init__(root, llama, win_id, **kwargs)
 
-    def __init__(self, root, llama):
-        self.llama = llama
+        self.title("Remote")
 
-        win = tk.Toplevel(root)
-        win.title("Remote")
-        win.tag = self.TAG_NAME  # Add a tag to the remote, so it can be identified later (ensure single instance)
-
-        image_relative_path = '../res/glass_remote_640.png'
         image_width, image_height = 177, 640
+        self.set_size(image_width, image_height)
 
-        from pathlib import Path
-        import os
         from PIL import ImageTk, Image
 
-        source_path = Path(__file__).resolve()
-        source_dir = source_path.parent
-
-        image_path = os.path.join(source_dir, image_relative_path)
+        image_path = get_resource_path("glass_remote_640.png")
         print("IMAGE: " + image_path)
-
-        win.geometry('{}x{}'.format(image_width, image_height))
 
         # https://stackoverflow.com/questions/67846382/tkinter-ttk-multiple-elements-in-a-clickable-area
 
         # Display image on a Label widget.
         img = ImageTk.PhotoImage(Image.open(image_path).resize((image_width, image_height)))
-        lbl = tk.Label(win, image=img)
+        lbl = tk.Label(self, image=img)
         lbl.img = img  # Keep a reference in case this code put is in a function.
         lbl.place(relx=0.5, rely=0.5, anchor='center')  # Place label in center of parent.
 
-        win.bind("<KeyRelease>", self.key_up)
-        win.bind_all("<Button-1>", self.remote_clicked)
-
+        self.bind("<KeyRelease>", self.key_up)
+        self.bind_all("<Button-1>", self.remote_clicked)
 
     def send_key(self, key_name):
         """
