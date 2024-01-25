@@ -140,16 +140,16 @@ class CaptureFrame(ttk.Frame):
         out_h = ih
 
         if iw > w or ih > h:
-            target_ratio = w/h
+            target_ratio = w/h  # Smaller is more vertical
             source_ratio = iw/ih
-            if target_ratio > source_ratio:
+            if target_ratio < source_ratio:
                 # fit width
                 delta = w/iw
                 out_w = w
                 out_h = int(ih * delta)
             else:
                 delta = h/ih
-                out_w = int(w * delta)
+                out_w = int(iw * delta)
                 out_h = h
 
         return img.resize((out_w, out_h))
@@ -165,7 +165,11 @@ class CaptureFrame(ttk.Frame):
             file_path = os.path.join(path, name)
             try:
                 img = Image.open(file_path)
-                img = self.image_size_to_fit(img, 600, 300)
+                canvas_w = self.canvas.winfo_width()
+                canvas_h = self.canvas.winfo_height()
+                print("Canvas: " + str(canvas_w) + ", " + str(canvas_h))
+
+                img = self.image_size_to_fit(img, canvas_w, canvas_h)
                 # img = img.resize((600, 300))
                 self.image = ImageTk.PhotoImage(img)
                 self.canvas.create_image(0, 0, anchor=tk.NW, image=self.image)
