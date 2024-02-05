@@ -247,9 +247,9 @@ class ScrollingObjectListBox(tk.Frame):
         selectforeground, selectmode, setgrid, takefocus, width, xscrollcommand, yscrollcommand, listvariable.
         """
         lb_valid = ["background", "bd", "bg", "borderwidth", "cursor", "exportselection", "fg", "font", "foreground",
-                    "highlightbackground", "highlightcolor", "highlightthickness", "relief", "selectbackground",
+                    "height", "highlightbackground", "highlightcolor", "highlightthickness", "relief", "selectbackground",
                     "selectborderwidth", "selectforeground", "selectmode", "setgrid", "takefocus", "xscrollcommand",
-                    "listvariable"]
+                    "listvariable", "width"]
 
         lb_kw = {n: v for (n, v) in kwargs.items() if n in lb_valid}
 
@@ -258,7 +258,7 @@ class ScrollingObjectListBox(tk.Frame):
         self.scrollbar.config(command=self.listbox.yview)
         self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y)  # removed pady=20
 
-        self.listbox.pack(fill=tk.BOTH, expand=1, side=tk.LEFT)  # added side=LEFT and removed pady=20
+        self.listbox.pack(fill=tk.BOTH, expand=True, side=tk.LEFT)  # added side=LEFT and removed pady=20
 
         # Interesting it would be possible to traverse all ListBox members and promote them to our __dict__
         # but you would pick up a lot of junk...
