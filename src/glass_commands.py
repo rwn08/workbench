@@ -10,6 +10,9 @@ from json_utils import *
 # https://wiki.at.sky/display/CHY/Implemented+-+Device+Bridge+API
 # See also, detailing WS/AS/Thunder: https://wiki.at.sky/pages/viewpage.action?pageId=520457414
 
+# See below for a number of debug options:
+# https://www.stb.bskyb.com/confluence/pages/viewpage.action?pageId=82512057
+
 # See AS documentation /system/setting /<setting> - there's a LOT to fill in.
 # AS documents it's own calls, see AS/methods call (in Workbench).
 """
@@ -1231,7 +1234,7 @@ glass_cmds = [
     {
         "title": "Stem version",
         "alias": "StemVersion",
-        "cmd": "adb shell grep ': StemApp' /opt/logs/StemApp.log | tail -1",
+        "cmd": "adb shell grep 'Stem FW' /opt/logs/StemApp.log | tail -1",
         "desc": "Version of Stem cable firmware",
         "target": "adb",
         "group": "Stem",
@@ -1392,6 +1395,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Pathway",
+        "alias": "Pathway",
+        "cmd": 'https://appmanager.sky.com/',
+        "desc": "Launch Pathway in a web browser.",
+        "target": "url",
+        "group": "[UTILITIES]",
+        "format": "raw",
+    },
+    {
         "title": "Glass Workbench Home on Wiki",
         "alias": "WorkbenchHome",
         "cmd": 'https://wiki.at.sky/display/~RWN08/Glass+Workbench',
@@ -1408,7 +1420,17 @@ glass_cmds = [
         "target": "raw",
         "group": "[UTILITIES]",
         "format": "raw",
+    },
+    {
+        "title": "Sky Live Device Manager",
+        "alias": "LiveDeviceManager",
+        "cmd": 'adb shell monkey -p com.sky.cherrydevicemanager -c android.intent.category.LAUNCHER 1',
+        "desc": "Launch the Sky Live Device Manager app on the Cherry (you need to be viewing Cherry output).",
+        "target": "adb",
+        "group": "[UTILITIES]",
+        "format": "raw",
     }
+
 ]
 
 default_commands = None
