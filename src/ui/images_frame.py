@@ -14,6 +14,17 @@ class ImagesFrame(ttk.Frame):
     """
     The UI frame for Llama/Cherry images
 
+
+    TODO: Add Stem firmware update
+    https://wiki.at.sky/display/CHY/Stem+-+HDMI+Adapter#StemHDMIAdapter-StemFWUpgradeFlow
+    adb shell
+    Update FW file Name
+    FW_NAME="VA100_1.2.1.bin"
+        Download and Program Stem using StemApp
+    cd /data/
+    SWDownload "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/$FW_NAME"
+    test -e /data/$FW_NAME && nohup StemApp -u /data/$FW_NAME > /dev/null && rm -f /data/$FW_NAME
+
     """
 
     def on_llama_path_changed(self, path):
