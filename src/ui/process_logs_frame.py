@@ -250,7 +250,6 @@ class ProcessLogsFrame(ttk.Frame):
                     item.set_highlight()
                     item.set_annotation("Kernel Panic")
 
-
     def click_a_b_uniques(self):
         logs = self.list_logs.get_selected()
 
@@ -270,7 +269,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         dir_path = self.text_path.get_folder()
 
-        log_a_name = Path(log_a.file_path).stem     # /abc/def/my_file.txt -> my_file
+        log_a_name = Path(log_a.file_path).stem  # /abc/def/my_file.txt -> my_file
         log_b_name = Path(log_b.file_path).stem
 
         self.save_set(dir_path, 'unique_to_A_' + log_a_name + '.txt', a_minus_b)
@@ -294,7 +293,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         dir_path = self.text_path.get_folder()
 
-        log_a_name = Path(log_a.file_path).stem     # /abc/def/my_file.txt -> my_file
+        log_a_name = Path(log_a.file_path).stem  # /abc/def/my_file.txt -> my_file
         log_b_name = Path(log_b.file_path).stem
 
         self.save_set(dir_path, 'intersection_of_' + log_a_name + '_' + log_b_name + '.txt', a_intersection_b)
@@ -304,7 +303,8 @@ class ProcessLogsFrame(ttk.Frame):
 
         if len(logs) != 2:
             print("2 logs needed")
-            tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform an A intersection B (single).")
+            tk.messagebox.showerror(title="",
+                                    message="At least 2 logs need selecting to perform an A intersection B (single).")
             return
 
         log_a = logs[0]  # type: log_file.LogFile
@@ -317,7 +317,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         dir_path = self.text_path.get_folder()
 
-        log_a_name = Path(log_a.file_path).stem     # /abc/def/my_file.txt -> my_file
+        log_a_name = Path(log_a.file_path).stem  # /abc/def/my_file.txt -> my_file
         log_b_name = Path(log_b.file_path).stem
 
         self.save_set(dir_path, 'intersection_of_singles_' + log_a_name + '_' + log_b_name + '.txt', a_intersection_b)
@@ -341,7 +341,6 @@ class ProcessLogsFrame(ttk.Frame):
             file.write(text)
         return save_path
 
-
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.list_logs = None
@@ -356,10 +355,13 @@ class ProcessLogsFrame(ttk.Frame):
         self.frm_imports = ttk.Frame(self)
 
         # Single
-        self.frm_file_import = ttk.LabelFrame(self.frm_imports, text="Import Single File", padding=10, style="TLabelframe")
-        glass_file_import_logs = ttk.Button(self.frm_file_import, text="Import Glass File...", command=self.click_glass_file_import)
+        self.frm_file_import = ttk.LabelFrame(self.frm_imports, text="Import Single File", padding=10,
+                                              style="TLabelframe")
+        glass_file_import_logs = ttk.Button(self.frm_file_import, text="Import Glass File...",
+                                            command=self.click_glass_file_import)
         glass_file_import_logs.pack(side=tk.LEFT, padx=(0, 5))
-        cherry_file_import_logs = ttk.Button(self.frm_file_import, text="Import Live File...", command=self.click_cherry_file_import)
+        cherry_file_import_logs = ttk.Button(self.frm_file_import, text="Import Live File...",
+                                             command=self.click_cherry_file_import)
         cherry_file_import_logs.pack(side=tk.LEFT, padx=(5, 0))
         self.frm_file_import.grid(column=1, row=0, padx=10)
 
@@ -381,23 +383,27 @@ class ProcessLogsFrame(ttk.Frame):
         self.frm_import_folder.pack(side=tk.TOP, fill=tk.X, pady=10)
 
         # ---------------
-        self.frm_logs_list = self.LogsListFrame(self.frm_imports, settings=settings, text_path=self.text_path, summary_delegate=self)
+        self.frm_logs_list = self.LogsListFrame(self.frm_imports, settings=settings, text_path=self.text_path,
+                                                summary_delegate=self)
         self.frm_logs_list.pack(side=tk.TOP, pady=10)
 
-        self.frm_imports.grid(column=0, row=0)
+        # self.frm_imports.grid(column=0, row=0)
+        self.frm_imports.pack(side=tk.LEFT, anchor=tk.NW)
         # ---------------
 
         self.frm_output = ttk.LabelFrame(self, text="Output")
-        self.frm_output.grid(column=2, row=0, padx=10)
+        # self.frm_output.grid(column=2, row=0, padx=10, sticky=tk.NSEW)
+        self.frm_output.pack(side=tk.LEFT, padx=10, fill=tk.BOTH, expand=True)
         self.text_output = tkinter.Text(self.frm_output, height=20)
-        self.text_output.pack()
+        self.text_output.pack(fill=tk.BOTH)
 
         self.module_entry = ttk.Entry(self.frm_output)
         self.module_entry.pack()
-        self.filter_module = ttk.Button(self.frm_output, text="Filter", command=self.click_filter_modules, style=button_style)
+        self.filter_module = ttk.Button(self.frm_output, text="Filter", command=self.click_filter_modules,
+                                        style=button_style)
         self.filter_module.pack()
         self.text_modules = tkinter.Text(self.frm_output, height=20)
-        self.text_modules.pack()
+        self.text_modules.pack(fill=tk.BOTH, expand=True)
 
         # frm TIMES -------------
         self.frame_time = ttk.LabelFrame(self.frm_imports, text="Times", borderwidth=1, relief="solid", padding=10)
@@ -425,10 +431,13 @@ class ProcessLogsFrame(ttk.Frame):
         button_a_b = ttk.Button(self.frm_imports, text="A-B Find unique line patterns", command=self.click_a_b_uniques)
         button_a_b.pack(side=tk.TOP)
 
-        button_a_union_b = ttk.Button(self.frm_imports, text="A∩B Find shared line patterns", command=self.click_a_intersection_b)
+        button_a_union_b = ttk.Button(self.frm_imports, text="A∩B Find shared line patterns",
+                                      command=self.click_a_intersection_b)
         button_a_union_b.pack(side=tk.TOP)
 
-        button_a_union_b_single = ttk.Button(self.frm_imports, text="A∩B Find shared line patterns with only one instance", command=self.click_a_intersection_b_single)
+        button_a_union_b_single = ttk.Button(self.frm_imports,
+                                             text="A∩B Find shared line patterns with only one instance",
+                                             command=self.click_a_intersection_b_single)
         button_a_union_b_single.pack(side=tk.TOP)
 
         # Create an alias and add the button from this container into child.
@@ -437,8 +446,8 @@ class ProcessLogsFrame(ttk.Frame):
         # self.frm_logs_list.single_select_buttons.append(self.filter_module)
         self.frm_logs_list.list_selection_toggles.add(self.filter_module, "=1")
 
-        summary_frame = ttk.LabelFrame(self, text="Summary")
-        summary_frame.grid(column=4, row=10)
+        # summary_frame = ttk.LabelFrame(self, text="Summary")
+        # summary_frame.grid(column=4, row=10)
 
     class LogsListFrame(ttk.LabelFrame):
         """
@@ -598,7 +607,7 @@ class ProcessLogsFrame(ttk.Frame):
             div2.pack(side=tk.TOP, fill=tk.X, pady=5)
 
             self.view_exported_logs = ttk.Button(self, text="View exported HTML",
-                                                command=self.click_view_in_browser, style=button_style)
+                                                 command=self.click_view_in_browser, style=button_style)
             self.view_exported_logs.pack(fill=tk.X)
 
             self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
