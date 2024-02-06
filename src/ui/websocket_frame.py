@@ -132,14 +132,17 @@ class WebsocketFrame(ttk.Frame):
         warning_style = settings.STYLE_WARNING_BUTTON
 
         frm = ttk.LabelFrame(self, text="Websockets", padding=10)
-        ws_start_ = ttk.Button(frm, text="apps/status", command=self.click_ws_start_apps_status)
+
+        frm_quick = ttk.LabelFrame(frm, text="Common", padding=10)
+        ws_start_ = ttk.Button(frm_quick, text="apps/status", command=self.click_ws_start_apps_status)
         ws_start_.pack(side=tk.TOP, fill=tk.X, pady=(0, 5))
-        ws_start_ = ttk.Button(frm, text="players/1/status", command=self.click_ws_start_player_1_status)
+        ws_start_ = ttk.Button(frm_quick, text="players/1/status", command=self.click_ws_start_player_1_status)
         ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
-        ws_start_ = ttk.Button(frm, text="peripherals/cherry/status", command=self.click_ws_start_cherry_status)
+        ws_start_ = ttk.Button(frm_quick, text="peripherals/cherry/status", command=self.click_ws_start_cherry_status)
         ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
-        ws_start_ = ttk.Button(frm, text="system/updates", command=self.click_ws_start_system_updates)
+        ws_start_ = ttk.Button(frm_quick, text="system/updates", command=self.click_ws_start_system_updates)
         ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
+        frm_quick.pack(side=tk.TOP, fill=tk.X, pady=(0, 15))
 
         combo_ws_list = []
         for cmd in self.as_ws_commands:
