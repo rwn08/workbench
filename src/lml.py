@@ -22,12 +22,36 @@ Whitespace only lines - ignored
 from pprint import pprint
 
 from html_utils import array_to_html_table
+from string_utils import find_any
 
 
 class Lml:
     """
     A list of data objects
     """
+    @staticmethod
+    def add_short_string(name: str, value: str):
+        return ">" + name + ": " + value
+
+    @staticmethod
+    def add_bool(name: str, value: bool):
+        if value:
+            txt = "true"
+        else:
+            txt = "false"
+        return ">" + name + "= " + txt
+
+    @staticmethod
+    def add_int(name: str, value: int):
+        return ">" + name + "= " + str(value)
+
+    @staticmethod
+    def add_list(name: str, value: [str]):
+        result = [">" + name + "-" + str(value)]
+        for line in value:
+            result.append(line)
+        result.append(".")
+        return result
 
     def __init__(self, path=None):
         """
@@ -36,6 +60,9 @@ class Lml:
         self.data = []  # The object tree (JSON)
         if path:
             self.load(path)
+
+    def __len__(self):
+        return len(self.data)
 
     def load(self, file_path, default_name="name"):
         """
@@ -59,7 +86,7 @@ class Lml:
                         if token != "#" and token != "/":
 
                             if token == ">":
-                                delimiter = line.find()
+                                delimiter_index = find_any(line, "=:")
                                 nv = line.split(":", 2)
                                 if len(nv) == 2:
                                     name = nv[0][1:].strip()
@@ -81,6 +108,33 @@ class Lml:
                                     self.data.append(item)
         except BaseException as err:
             print(err)
+
+    def _extract_line_value(self, line, delimiter_index):
+        """
+        With a delimiter at delimiter_index we extract the correct type of value
+        @param line:
+        @param token_index:
+        @return:
+        """
+        c = line[delimiter_index]
+        raw_value = line[delimiter_index + 1:]
+        # Trim leading single space (if present)
+        if raw_value[0] == " ":
+            raw_value = raw_value[1:]
+
+        if c == ':':
+            return raw_value
+        elif c == '=':
+            first = raw_value[0]
+            if first == "T" or first == "t":
+                return True
+            elif first == "F" or first == "f":
+                return False
+            elif first == "N" or first == "n":
+                return None
+            else:
+                return int(raw_value)
+
 
     def add_fields(self, target, dictionary, start_depth=0, end_depth=-1):
         """
