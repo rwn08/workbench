@@ -123,8 +123,9 @@ class LlamaDevice:
         return self.run_glass_command_by_alias("LlamaRestart")
 
     def wake_on_lan(self):
-        # Athena left "D4:52:EE:84:49:3C"
-        wake_on_lan_from_string("D4:52:EE:4A:2F:CF")
+        # Athena left
+        wake_on_lan_from_string("D4:52:EE:84:49:3C")
+        # wake_on_lan_from_string("D4:52:EE:4A:2F:CF")
 
     def get_partner_id(self) -> Result:
         return self.post_ssh_command_line_callback("curl http://127.0.0.1:50050/authService/getDeviceId")
