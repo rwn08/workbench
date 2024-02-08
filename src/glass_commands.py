@@ -651,7 +651,7 @@ glass_cmds = [
         "title": "Control Manager BT settings: RCU",
         "alias": "BTSettings",
         "cmd": 'ctrlmTestApp -g -n ble',
-        "desc": "BlueTooth settings including RCU sw version",
+        "desc": "BlueTooth settings including RCU (remote control) sw version",
         "target": "ssh",
         "group": "ControlManager",
         "format": "raw",
