@@ -4,6 +4,8 @@ import tkinter.messagebox
 import tkinter as tk
 from tkinter import ttk, scrolledtext
 
+import json_utils
+
 
 class OutputFrame(ttk.LabelFrame):
 
@@ -25,9 +27,14 @@ class OutputFrame(ttk.LabelFrame):
         Update the output panel with the JSON (internal)
         """
         result = json_str
-        if is_json and self.output_format_var.get() == 'pretty':
+        output_format = self.output_format_var.get()
+        if is_json and (output_format == 'pretty' or output_format == "pretty2"):
             try:
-                result = pprint.pformat(json.loads(json_str), indent=2, width=1)
+                json_obj = json.loads(json_str)
+                if output_format == 'pretty':
+                    result = pprint.pformat(json_obj, indent=2, width=1)
+                else:
+                    result = json_utils.pretty_print(json_obj)
                 # Another attempt at forcing line-per-NV-pair formatting, try DeviceAppManager for problem case.
                 # result = json.dumps(json.loads(json_str), indent=4, ensure_ascii=False)
             except:
@@ -61,7 +68,7 @@ class OutputFrame(ttk.LabelFrame):
 
         self.output_format_var = tkinter.StringVar()
         self.output_format_var.set(settings.get(settings.OUTPUT_FORMAT))
-        combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var, values=('raw', 'pretty'), state='readonly')
+        combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var, values=('raw', 'pretty', 'pretty2'), state='readonly')
         combo_output_format.pack(side=tk.LEFT, anchor=tk.W)
         self.output_format_var.trace("w", lambda name, index, mode, var=self.output_format_var: self.changed_output_format(var))
 

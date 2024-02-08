@@ -51,3 +51,98 @@ def get_with_default(node, name, default):
     if result is None:
         result = default
     return result
+
+
+def pretty_print(json, num_spaces=4):
+    lines = _pretty_print(value=json, num_spaces=num_spaces)
+    return "\n".join(lines)
+
+
+"""
+Keys must be strings, and values must be a valid JSON data type:
+
+string
+number
+boolean
+null
+
+object
+array
+"""
+
+
+def _pretty_print_dict(node: dict, num_spaces: int = 4, indent_level: int = 0) -> [str]:
+    lines = []
+    spaces = " " * num_spaces * indent_level
+    item_count = len(node.items())
+    if item_count == 0:
+        lines.append("{}")
+    else:
+        lines.append("{")
+        item_num = 0
+        for key, value in node.items():
+            item_num += 1
+            last_item = item_num == item_count
+            delimiter = ","
+            if last_item:
+                delimiter = ""
+
+            content_list = _pretty_print(key=key, value=value, num_spaces=num_spaces, indent_level=indent_level + 1,
+                                         delimiter=delimiter)
+            lines.extend(content_list)
+        lines.append(spaces + "}")
+
+    return lines
+
+
+def _pretty_print_list(node: list, num_spaces: int = 4, indent_level: int = 0) -> [str]:
+    lines = []
+    spaces = " " * num_spaces * indent_level
+    item_count = len(node)
+    if item_count == 0:
+        lines.append(spaces + "[]")
+    else:
+        lines.append("[")
+        item_num = 0
+        for value in node:
+            item_num += 1
+            last_item = item_num == item_count
+            delimiter = ","
+            if last_item:
+                delimiter = ""
+            content_list = _pretty_print(value=value, num_spaces=num_spaces, indent_level=indent_level + 1,
+                                         delimiter=delimiter)
+            lines.extend(content_list)
+        lines.append(spaces + "]")
+
+    return lines
+
+
+def _pretty_print(key: str | None = None, value: object = None, num_spaces: int = 4, indent_level: int = 0,
+                  delimiter: str = "") -> [str]:
+    lines = []
+    spaces = " " * num_spaces * indent_level
+
+    key_term = ""
+    if key:
+        key_term = '"' + key + '": '
+
+    if value is None:
+        lines.append(spaces + key_term + 'None' + delimiter)
+    elif isinstance(value, str):
+        lines.append(spaces + key_term + '"' + value + '"' + delimiter)
+    elif isinstance(value, bool):
+        lines.append(spaces + key_term + str(value) + delimiter)
+    elif isinstance(value, int):
+        lines.append(spaces + key_term + str(value) + delimiter)
+    elif isinstance(value, dict):
+        content_list = _pretty_print_dict(value, num_spaces, indent_level)
+        content = "\n".join(content_list)
+        lines.append(spaces + key_term + content + delimiter)
+    elif isinstance(value, list):
+        content_list = _pretty_print_list(value, num_spaces, indent_level)
+        content = "\n".join(content_list)
+        lines.append(spaces + key_term + content + delimiter)
+
+    return lines
+
