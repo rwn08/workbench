@@ -575,7 +575,7 @@ class ProcessLogsFrame(ttk.Frame):
 
             self.export_html_path = None
 
-            self.list_logs = ObjectListBox(self, width=60, selectmode='multiple')
+            self.list_logs = ObjectListBox(self, width=60, selectmode='multiple', exportselection=False)
             # Pad tuple=(left, right)
             self.list_logs.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10))
 
