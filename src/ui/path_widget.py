@@ -64,6 +64,8 @@ class PathWidget(ttk.Frame):
 
     def __init__(self, parent, text="", path="", on_changed=None):
         super().__init__(parent)
+        if path is None:
+            path = ""
         self.path = StringVar()
         self.on_changed = on_changed
         self.last_updated_path = None       # The last path we've sent an update for
