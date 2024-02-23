@@ -459,7 +459,7 @@ glass_cmds = [
     },
     {
         "title": "AS preferences",
-        "alias": "ASpreferences",
+        "alias": "ASPreferences",
         "cmd": 'curl -s http://127.0.0.1:9001/as/test/preferences',
         "desc": "Preferences inc accountId and DeviceID",
         "target": "ssh",
@@ -496,7 +496,7 @@ glass_cmds = [
     {
         "title": "AS ***TEST*** write to log",
         "alias": "ASLogTest",
-        "cmd": 'curl -X POST -s -d \'{"id": "1", "message": "Workbench..."\' http://127.0.0.1:9001/as/test/action/log',
+        "cmd": 'curl -X POST -s -d \'{"id": "1", "message": "Workbench..."}\' http://127.0.0.1:9001/as/test/action/log',
         "desc": "FIXME - looks like this doesn't work",
         "target": "ssh",
         "group": "AS",
@@ -1344,7 +1344,9 @@ glass_cmds = [
         "title": "Web inspector",
         "alias": "WebInspector",
         "cmd": 'http://$LLAMA_IP:10000',
-        "desc": "Launch the Web inspector in web browser. When the browser loads click 'Inspect' button.",
+        "desc": "Launch the Web inspector in web browser. When the browser loads click 'Inspect' button.\n"
+                "Documentation here:\n"
+                "https://developer.comcast.com/docs/documentation/develop/testing--debugging/remote-web-inspector",
         "target": "url",
         "group": "[UTILITIES]",
         "format": "raw",
