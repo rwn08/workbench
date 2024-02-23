@@ -57,7 +57,7 @@ def delete_folder_contents(path):
             shutil.rmtree(os.path.join(root, d))
 
 
-def download_file(url, folder_path=".", filename=None, timeout=6) -> str:
+def download_file(url, folder_path=".", filename=None, timeout=8) -> str:
     """
     Download a file from URL.
     if filename is NOT specified the filename of the source file is used.
