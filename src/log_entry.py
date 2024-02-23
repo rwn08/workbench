@@ -120,7 +120,7 @@ class LogEntry(object):
         if full_parse:
             self.parse_full()
 
-    def as_mw(self):
+    def as_mw(self) -> str:
         """
         Serialize as MV format (which is raw unless overridden)
         """

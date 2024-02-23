@@ -145,4 +145,3 @@ def _pretty_print(key: str | None = None, value: object = None, num_spaces: int 
         lines.append(spaces + key_term + content + delimiter)
 
     return lines
-

@@ -90,7 +90,7 @@ class GlassUI:
 
     @staticmethod
     def dialog_about():
-        tk.messagebox.showinfo("showinfo",
+        tk.messagebox.showinfo("About",
                                "Glass Workbench\n2024\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
 
     def copy_to_clipboard(self, text):
@@ -139,7 +139,7 @@ class GlassUI:
 
     def check_debug_ssh(self):
         """
-        FIXME: Switch to Device tab and run command - outputting to window
+        Switch to Device tab and run command - outputting to window
         @return:
         """
         self.tab_control.select(self.frm_device)
@@ -202,6 +202,7 @@ class GlassUI:
         device_menu.add_command(label="Screen Gateway", command=partial(self.run_alias, "ScreenGateway"))
         device_menu.add_command(label="Web Inspector", command=partial(self.run_alias, "WebInspector"))
         device_menu.add_separator()
+        device_menu.add_command(label="Pathway", command=partial(self.run_alias, "Pathway"))
         device_menu.add_command(label="RDK Portal (images)", command=partial(self.run_alias, "LaunchRdkPortal"))
         device_menu.add_command(label="RDK Analytics Portal (logs)", command=partial(self.run_alias, "RDKAnalyticsPortal"))
         device_menu.add_command(label="Omnia", command=partial(self.run_alias, "LaunchOmnia"))
@@ -213,7 +214,6 @@ class GlassUI:
         menubar.add_cascade(label="Go", menu=device_menu)
 
         help_menu = Menu(menubar, tearoff=0)
-        # help_menu.add_command(label="Help Index", command=self.donothing)
         help_menu.add_command(label="About...", command=self.dialog_about)
         help_menu.add_separator()
         help_menu.add_command(label="Glass Workbench Home Wiki", command=partial(self.run_alias, "WorkbenchHome"))
