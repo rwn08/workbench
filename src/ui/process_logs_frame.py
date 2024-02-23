@@ -7,6 +7,7 @@ from datetime import timedelta
 from tkinter import ttk, messagebox, filedialog
 
 from log_entry import LogEntry
+from .datetime_widget import DateTimeWidget
 from .object_listbox import ObjectListBox
 from .path_widget import PathWidget
 import log_file as log_file
@@ -186,11 +187,16 @@ class ProcessLogsFrame(ttk.Frame):
         """
         2023-08-08 02:00:04.155977
         """
-        earliest = self.earliest_entry.get()
-        latest = self.latest_entry.get()
+        dt_start = self.earliest_entry.get_datetime()
+        dt_end = self.latest_entry.get_datetime()
         import datetime
-        dt_start = datetime.datetime.fromisoformat(earliest)
-        dt_end = datetime.datetime.fromisoformat(latest)
+
+        if dt_start is None:
+            tk.messagebox.showerror("Error", "Earliest time not a valid ISO time e.g. 2024-01-20 12:30:20.12")
+            return
+        if dt_start is None:
+            tk.messagebox.showerror("Error", "Latest time not a valid ISO time e.g. 2024-01-20 12:30:20.12")
+            return
 
         time_range = TimeRange(dt_start, end_time=dt_end)
 
@@ -221,10 +227,8 @@ class ProcessLogsFrame(ttk.Frame):
         log = self.get_single_selected_log()
 
         if log:
-            self.earliest_entry.delete(0, tk.END)
-            self.earliest_entry.insert(0, str(log.earliest_time))
-            self.latest_entry.delete(0, tk.END)
-            self.latest_entry.insert(0, str(log.latest_time))
+            self.earliest_entry.set_datetime(log.earliest_time)
+            self.latest_entry.set_datetime(log.latest_time)
         else:
             tk.messagebox.showwarning("Nothing to do", "No log selected.")
 
@@ -410,12 +414,12 @@ class ProcessLogsFrame(ttk.Frame):
         self.frame_time.pack(side=tk.TOP, pady=(10, 0))
         frm_time = self.frame_time
 
-        ttk.Label(frm_time, text="Earliest").grid(column=0, row=0, sticky=tk.W)
-        self.earliest_entry = ttk.Entry(frm_time, width=25)
+        self.earliest_entry = DateTimeWidget(frm_time, "Earliest")
         self.earliest_entry.grid(column=1, row=0)
-        ttk.Label(frm_time, text="Latest").grid(column=0, row=1, sticky=tk.W)
-        self.latest_entry = ttk.Entry(frm_time, width=25)
+
+        self.latest_entry = DateTimeWidget(frm_time, "Latest")
         self.latest_entry.grid(column=1, row=1)
+
         button_unmask = ttk.Button(frm_time, text="Unmask all", command=self.click_unmask)
         button_unmask.grid(column=0, row=2)
         button_mask = ttk.Button(frm_time, text="Mask", command=self.click_time_mask)
