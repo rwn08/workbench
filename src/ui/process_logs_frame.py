@@ -84,7 +84,9 @@ class ProcessLogsFrame(ttk.Frame):
         """
         lb: ObjectListBox = self.list_logs
         lb.selection_clear(0, tk.END)
-        lb.selection_set(tk.END)
+        lb.selection_set(tk.END)  # NOTE: This doesn't fire SELECTION CHANGED
+        self.frm_logs_list.selection_changed(None)
+
         log = self.get_single_selected_log()
         if log:
             self.show_summary(log)
@@ -415,40 +417,50 @@ class ProcessLogsFrame(ttk.Frame):
         frm_time = self.frame_time
 
         self.earliest_entry = DateTimeWidget(frm_time, "Earliest")
-        self.earliest_entry.grid(column=1, row=0)
+        self.earliest_entry.grid(column=0, row=0)
 
         self.latest_entry = DateTimeWidget(frm_time, "Latest")
-        self.latest_entry.grid(column=1, row=1)
+        self.latest_entry.grid(column=0, row=1)
 
         button_unmask = ttk.Button(frm_time, text="Unmask all", command=self.click_unmask)
-        button_unmask.grid(column=0, row=2)
-        button_mask = ttk.Button(frm_time, text="Mask", command=self.click_time_mask)
-        button_mask.grid(column=1, row=2)
+        button_unmask.grid(column=1, row=0)
+        button_mask = ttk.Button(frm_time, text="Mask to range", command=self.click_time_mask)
+        button_mask.grid(column=1, row=1)
 
-        button_copy = ttk.Button(frm_time, text="Copy from selected", command=self.click_copy_times)
-        button_copy.grid(column=0, row=3)
+        self.button_copy_times = ttk.Button(frm_time, text="Copy time range from selected log",
+                                            command=self.click_copy_times, style=button_style)
+        self.button_copy_times.grid(column=0, row=2)
         # -----------
 
-        button_annotate = ttk.Button(self.frm_imports, text="Annotate WIP", command=self.click_annotate)
+        button_annotate = ttk.Button(self.frm_imports, text="Annotate WIP", command=self.click_annotate,
+                                     style=button_style)
         button_annotate.pack(side=tk.TOP)
 
-        button_a_b = ttk.Button(self.frm_imports, text="A-B Find unique line patterns", command=self.click_a_b_uniques)
+        button_a_b = ttk.Button(self.frm_imports, text="A-B Find unique line patterns", command=self.click_a_b_uniques,
+                                style=button_style)
         button_a_b.pack(side=tk.TOP)
 
         button_a_union_b = ttk.Button(self.frm_imports, text="A∩B Find shared line patterns",
-                                      command=self.click_a_intersection_b)
+                                      command=self.click_a_intersection_b, style=button_style)
         button_a_union_b.pack(side=tk.TOP)
 
         button_a_union_b_single = ttk.Button(self.frm_imports,
                                              text="A∩B Find shared line patterns with only one instance",
-                                             command=self.click_a_intersection_b_single)
+                                             command=self.click_a_intersection_b_single,
+                                             style=button_style)
         button_a_union_b_single.pack(side=tk.TOP)
 
         # Create an alias and add the button from this container into child.
         # A bit hacky making a reference of another object's member data.
         self.list_logs = self.frm_logs_list.list_logs
-        # self.frm_logs_list.single_select_buttons.append(self.filter_module)
         self.frm_logs_list.list_selection_toggles.add(self.filter_module, "=1")
+        self.frm_logs_list.list_selection_toggles.add(self.button_copy_times, "=1")
+
+        self.frm_logs_list.list_selection_toggles.add(button_annotate, "=1")
+        self.frm_logs_list.list_selection_toggles.add(button_a_b, "=2")
+        self.frm_logs_list.list_selection_toggles.add(button_a_union_b, "=2")
+        self.frm_logs_list.list_selection_toggles.add(button_a_union_b_single, "=2")
+        self.frm_logs_list.selection_changed(None)
 
         # summary_frame = ttk.LabelFrame(self, text="Summary")
         # summary_frame.grid(column=4, row=10)
