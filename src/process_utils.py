@@ -181,18 +181,17 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
         result.set_lines(stdout)
         if not quiet:
             print(result.get_text())
-    except KeyboardInterrupt as e:  # Ctrl-C
-        # FIXME: Modify Result error
-        #  raise e
-        print(str(e))
-    except SystemExit as e:  # sys.exit()
-        # raise e
-        print(str(e))
+    except (KeyboardInterrupt, SystemExit) as e:  # Ctrl-C
+        exception_text = str(e)
+        print(exception_text)
+        result.set_error_text(exception_text)
     except Exception as e:
         print('Exception while executing shell command : ' + str(cmd))
-        print(str(e))
+        exception_text = str(e)
+        print(exception_text)
         import traceback
         traceback.print_exc()
+        result.set_error_text(exception_text)
 
     return result
 
