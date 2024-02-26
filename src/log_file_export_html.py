@@ -1,9 +1,14 @@
 """
 
 """
-from log_entry import EntryType, EntrySource
+from log_entry import EntryType, EntrySource, LogEntry
 import html
 
+
+class HtmlLink:
+    def __init__(self, link_id, text):
+        self.id = link_id
+        self.text = text
 
 class LogFileExportHtml:
     """
@@ -22,6 +27,7 @@ class LogFileExportHtml:
             <!DOCTYPE html>
     <html>
     <head>
+    <meta charset="utf-8">
     <style>
     body {font-family: monospace; background-color: white;}
     h1   {color: blue;}
@@ -114,8 +120,8 @@ class LogFileExportHtml:
         result = [self.html_doc_head()]
 
         last_time = None
-        link = 1
-        links = []
+        link_num = 1
+        links: [HtmlLink] = []
 
         gap_interval2 = None
         gap_interval3 = None
@@ -124,7 +130,7 @@ class LogFileExportHtml:
             gap_interval2 = gap_interval * 10
             gap_interval3 = gap_interval * 20
 
-        for item in log_file.items:
+        for item in log_file.items:  # type: LogEntry
 
             if item.masked:
                 continue
@@ -189,11 +195,11 @@ class LogFileExportHtml:
             item_id = ''        # The id declaration (default to empty) 'id="xyz"'
             item_id_val = None  # The id value "xyz"
             if item.entry_type == EntryType.error or item.highlight > 0:
-                item_id_val = 'e' + str(link)
-                link += 1
-                # TODO: The link is the first part of the log line, then the 'id' for the href
+                item_id_val = 'e' + str(link_num)
+                link_num += 1
                 link_text = item.get_summary()
-                links.append([link_text, item_id_val])
+                link = HtmlLink(item_id_val, link_text)
+                links.append(link)
 
             # Expand the text string
             if len(item_class) > 0:
@@ -203,7 +209,7 @@ class LogFileExportHtml:
                 item_id = ' id="' + item_id_val + '"'
 
             result.append("<p" + item_class + item_id + ">")
-            result.append(html.escape(item.as_mw()))
+            result.append(html.escape(item.as_mw().rstrip()))
 
             file = item.items.get("M")
             if file:
@@ -224,7 +230,7 @@ class LogFileExportHtml:
                 # href = "http://opengrok-uk-1.synamedialabs.com:8080/xref/STB_SW/DARWIN_PLATFORM/DARWIN_OFS/src/" + file + line_ref
                 # result.append(' <a href="' + href + '">source</a>')
 
-            result.append("</p>")
+            result.append("</p>\n")
 
         result.append(self.html_doc_tail())
 
@@ -244,14 +250,14 @@ class LogFileExportHtml:
         with open(file_path, mode="w") as file:
             file.write(text)
 
-    def add_links(self, links):
+    def add_links(self, links: [HtmlLink]):
         result = """
     <div class="index">
        <ul>
         """
 
-        for link in links:
-            result += '<li><a href="#' + link[1] + '">' + link[0] + '</a></li>'
+        for link in links:  # type: HtmlLink
+            result += '<li><a href="#' + link.id + '">⚠️' + link.text + '</a></li>\n'
 
         result += "</ul></div>"
         return result
