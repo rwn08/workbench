@@ -3,6 +3,7 @@ import tkinter.ttk as ttk
 
 
 class Tooltip:
+    # noinspection SpellCheckingInspection
     """
     It creates a tooltip for a given widget as the mouse goes on it.
 
@@ -23,47 +24,44 @@ class Tooltip:
         - to stay inside the screen whenever the tooltip might go out on
           the top but still the screen is higher than the tooltip,
         - to use the more flexible mouse positioning,
-        - to add customizable background color, padding, waittime and
-          wraplength on creation
+        - to add customizable background color, padding, wait_time and
+          wrap_length on creation
       by Alberto Vassena on 2016.11.05.
 
       Tested on Ubuntu 16.04/16.10, running Python 3.5.2
-
-    TODO: themes styles support
     """
 
-    def __init__(self, widget,
-                 *,
-                 bg='#FFFFEA',
-                 fg='#404040',
-                 pad=(5, 3, 5, 3),
-                 text='widget info',
-                 waittime=400,
-                 wraplength=250):
+    def __init__(self, widget, *, bg='#FFFFEA', fg='#404040', pad=(5, 3, 5, 3), text='widget info',
+                 wait_time=400, wrap_length=250):
 
-        self.waittime = waittime  # in milliseconds, originally 500
-        self.wraplength = wraplength  # in pixels, originally 180
+        self.wait_time = wait_time  # in milliseconds
+        self.wrap_length = wrap_length  # in pixels
         self.widget = widget
         self.text = text
-        self.widget.bind("<Enter>", self.onEnter)
-        self.widget.bind("<Leave>", self.onLeave)
-        self.widget.bind("<ButtonPress>", self.onLeave)
+        self.widget.bind("<Enter>", self.on_enter)
+        self.widget.bind("<Leave>", self.on_leave)
+        self.widget.bind("<ButtonPress>", self.on_leave)
         self.bg = bg
         self.fg = fg
         self.pad = pad
         self.id = None
         self.tw = None
+        self.leave_lock = False
 
-    def onEnter(self, event=None):
+    def on_enter(self, event=None):
         self.schedule()
 
-    def onLeave(self, event=None):
+    def on_leave(self, event=None):
+        # print("On leave")
+        if self.leave_lock:
+            # print("- Leave lock")
+            return
         self.unschedule()
         self.hide()
 
     def schedule(self):
         self.unschedule()
-        self.id = self.widget.after(self.waittime, self.show)
+        self.id = self.widget.after(self.wait_time, self.show)
 
     def unschedule(self):
         id_ = self.id
@@ -72,10 +70,7 @@ class Tooltip:
             self.widget.after_cancel(id_)
 
     def show(self):
-        def tip_pos_calculator(widget, label,
-                               *,
-                               tip_delta=(10, 5), pad=(5, 3, 5, 3)):
-
+        def tip_pos_calculator(widget, label, *, tip_delta=(10, 5), pad=(5, 3, 5, 3)):
             w = widget
 
             s_width, s_height = w.winfo_screenwidth(), w.winfo_screenheight()
@@ -95,43 +90,44 @@ class Tooltip:
             if y_delta < 0:
                 y_delta = 0
 
-            offscreen = (x_delta, y_delta) != (0, 0)
+            off_screen = (x_delta, y_delta) != (0, 0)
 
-            if offscreen:
-                print("Off screen")
+            if off_screen:
+                # print("Off screen")
                 if x_delta:
-                    x1 = mouse_x - tip_delta[0] - width
+                    x1 = mouse_x + tip_delta[0] - width
 
                 if y_delta:
-                    y1 = mouse_y - tip_delta[1] - height
+                    y1 = mouse_y + tip_delta[1] - height
 
-            offscreen_again = y1 < 0  # out on the top
+            off_screen_again = y1 < 0  # out on the top
 
-            if offscreen_again:
+            if off_screen_again:
                 # No further checks will be done.
 
                 # TIP:
-                # A further mod might automagically augment the
-                # wraplength when the tooltip is too high to be
+                # A further mod might automagically augment the wrap_length when the tooltip is too high to be
                 # kept inside the screen.
                 y1 = 0
-
+            # print("x=" + str(x1) + ", y=" + str(y1))
             return x1, y1
 
         bg = self.bg
-        fg=self.fg
+        fg = self.fg
         pad = self.pad
         widget = self.widget
 
+        self.hide()  # Clean-up any previous tool-tip
+
+        self.leave_lock = True
+
         # creates a toplevel window
-        self.tw = tk.Toplevel(widget)
+        self.tw = tk.Toplevel(widget, height=1, width=1)
 
         # Leaves only the label and removes the app window
         self.tw.wm_overrideredirect(True)
 
-        win = tk.Frame(self.tw,
-                       background=bg,
-                       borderwidth=0)
+        win = tk.Frame(self.tw, background=bg, borderwidth=0)
         label = tk.Label(win,
                          text=self.text,
                          justify=tk.LEFT,
@@ -139,7 +135,7 @@ class Tooltip:
                          foreground=fg,
                          relief=tk.SOLID,
                          borderwidth=0,
-                         wraplength=self.wraplength)
+                         wraplength=self.wrap_length)
 
         label.grid(padx=(pad[0], pad[2]),
                    pady=(pad[1], pad[3]),
@@ -149,10 +145,25 @@ class Tooltip:
         x, y = tip_pos_calculator(widget, label)
 
         self.tw.wm_geometry("+%d+%d" % (x, y))
+        label.bind("<Visibility>", self.on_visibility)
+
+    def on_visibility(self, event):
+        """
+        There's a corner-case with tall tool-tips where if they 'hit' the bottom of screen the window that's created
+        forces the owning button to get a LEAVE event - instantly closing the tool-tip. The ideal fix would ensure the
+        tool-tip geometry didn't (for whatever reason) trip a LEAVE.
+
+        This workaround works, by locking the leave event handler until the widget is visible.
+        It works, but it's clunky.
+        @param event:
+        @return:
+        """
+        self.leave_lock = False
 
     def hide(self):
         tw = self.tw
         if tw:
+            # print("Destroy " + str(self.leave_lock))
             tw.destroy()
         self.tw = None
 
@@ -162,6 +173,7 @@ if __name__ == '__main__':
     import random
 
 
+    # noinspection SpellCheckingInspection
     def further_text():
         # texts generated at http://lorem-ipsum.perbang.dk/
         short_text = ('Lorem ipsum dolor sit amet, mauris tellus, '
@@ -216,7 +228,7 @@ if __name__ == '__main__':
         return '\nFurther info: ' + text
 
 
-    def main_01(wraplength=200):
+    def main_01(wrap_length=200):
 
         # alias
         stuff = further_text
@@ -234,15 +246,15 @@ if __name__ == '__main__':
         btn_s = ttk.Button(frame, text='South')
         btn_w = ttk.Button(frame, text='West')
 
-        Tooltip(btn_nw, text='North West' + stuff(), wraplength=wraplength)
-        Tooltip(btn_ne, text='North East' + stuff(), wraplength=wraplength)
-        Tooltip(btn_se, text='South East' + stuff(), wraplength=wraplength)
-        Tooltip(btn_sw, text='South West' + stuff(), wraplength=wraplength)
-        Tooltip(btn_center, text='Center' + stuff(), wraplength=wraplength)
-        Tooltip(btn_n, text='North' + stuff(), wraplength=wraplength)
-        Tooltip(btn_e, text='East' + stuff(), wraplength=wraplength)
-        Tooltip(btn_s, text='South' + stuff(), wraplength=wraplength)
-        Tooltip(btn_w, text='West' + stuff(), wraplength=wraplength)
+        Tooltip(btn_nw, text='North West' + stuff(), wrap_length=wrap_length)
+        Tooltip(btn_ne, text='North East' + stuff(), wrap_length=wrap_length)
+        Tooltip(btn_se, text='South East' + stuff(), wrap_length=wrap_length)
+        Tooltip(btn_sw, text='South West' + stuff(), wrap_length=wrap_length)
+        Tooltip(btn_center, text='Center' + stuff(), wrap_length=wrap_length)
+        Tooltip(btn_n, text='North' + stuff(), wrap_length=wrap_length)
+        Tooltip(btn_e, text='East' + stuff(), wrap_length=wrap_length)
+        Tooltip(btn_s, text='South' + stuff(), wrap_length=wrap_length)
+        Tooltip(btn_w, text='West' + stuff(), wrap_length=wrap_length)
 
         r = 0
         c = 0
@@ -270,12 +282,12 @@ if __name__ == '__main__':
         root.rowconfigure(0, weight=1)
         root.columnconfigure(0, weight=1)
 
-        root.title('Tooltip wraplength = {}'.format(wraplength))
+        root.title('Tooltip wrap_length = {}'.format(wrap_length))
         root.mainloop()
 
 
     def main():
-        print('Trying out three different wraplengths:')
+        print('Trying out three different wrap_lengths:')
         for i, wl in enumerate((200, 250, 400), 1):
             print(' ', i)
             main_01(wl)
