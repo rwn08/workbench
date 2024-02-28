@@ -1,0 +1,37 @@
+"""
+Utility functions for tkinter Widgets
+"""
+import tkinter as tk
+from functools import singledispatch
+from tkinter import Text
+from tkinter.ttk import Entry, Label
+
+
+@singledispatch
+def tk_set_text(wgt, text: str | None):
+    """
+    The singledispatch decorator gives us a kind of polymorphism (see other implementations for specific types below)
+    @param wgt:
+    @param text:
+    @return:
+    """
+    print("Not implemented for " + type(wgt))
+
+
+@tk_set_text.register(Text)
+def text_set_text(wgt: Text, text: str | None):
+    wgt.delete(1.0, tk.END)
+    if text:
+        wgt.insert(1.0, text)
+
+
+@tk_set_text.register(Entry)
+def entry_set_text(wgt: Entry, text: str | None):
+    wgt.delete(0, tk.END)
+    if text:
+        wgt.insert(0, text)
+
+
+@tk_set_text.register(Label)
+def label_set_text(wgt: Label, text: str | None):
+    wgt.configure(text=text)

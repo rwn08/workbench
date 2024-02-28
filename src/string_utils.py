@@ -378,7 +378,7 @@ def blank_numbers_RENAME_ME(s, force_single=False):
     return result
 
 
-def is_match(text, value, exact_match: bool = False):
+def is_match(text, value, exact_match: bool = False) -> bool:
     """
     Flexible string matching
     exact_match = True, returns text == value
@@ -392,4 +392,23 @@ def is_match(text, value, exact_match: bool = False):
             result = True
     elif text.lower().find(value.lower()) != -1:
         result = True
+    return result
+
+
+def find_after_text(source, target, pos, distance=0) -> str | None:
+    """
+    Finds target at position
+    :param source: string to search - MUST be non-None
+    :param target: string to find at specific position
+    :param pos: position within source (NOTE: -1 will return -1 making for simpler chaining)
+    :param distance: number of chars beyond the start position to search
+    :return: None = fail, otherwise text AFTER found position
+    """
+
+    result = None
+    idx = find_at(source, target, pos, distance)
+
+    if idx != -1:
+        skip = len(target)
+        result = source[idx + skip:]
     return result

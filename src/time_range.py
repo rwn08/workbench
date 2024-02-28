@@ -22,7 +22,7 @@ class TimeRange:
         if delta is not None:
             self.dt2 = dt + delta
 
-    def in_range(self, dt: datetime):
+    def in_range(self, dt: datetime) -> bool:
         """
         Outside range ONLY when before d1 or after d2
         """
@@ -32,6 +32,13 @@ class TimeRange:
             return False
         return True
 
+    def duration(self) -> timedelta | None:
+        """
+        The difference between t2 and t1. Does NO ordering checks.
+        """
+        if self.dt1 is None or self.dt2 is None:
+            return None
+        return self.dt2 - self.dt1
 
 # https://stackoverflow.com/questions/4628122/how-to-construct-a-timedelta-object-from-a-simple-string
 regex = re.compile(

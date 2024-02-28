@@ -1,8 +1,18 @@
 from unittest import TestCase
-from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any
+from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any, \
+    find_after_text, find_at
 
 
 class Test(TestCase):
+
+    def test_find_at(self):
+        self.assertEqual(find_at("Hello", "ll", 0), -1)
+        self.assertEqual(find_at("Hello", "ll", 1), -1)
+        self.assertEqual(find_at("Hello", "ll", 2), 2)
+        self.assertEqual(find_at("Hello", "ll", 0, 1), -1)
+        self.assertEqual(find_at("Hello", "ll", 0, 2), 2)
+        self.assertEqual(find_at("Hello", "ll", 3, 3), -1)
+
     def test_blank_numbers_rename_me(self):
         self.assertEqual(blank_numbers_RENAME_ME("Hello"), "Hello")
         self.assertEqual(blank_numbers_RENAME_ME("Hello 1234"), "Hello ####")
@@ -41,3 +51,8 @@ class Test(TestCase):
         self.assertEqual(rfind_any("Hello[world]", 'l[]'), 11)
         self.assertEqual(rfind_any("Hello:world", ':=#-'), 5)
         self.assertEqual(rfind_any("Hello-world:again", ':=#-'), 11)
+
+    def test_find_return_after(self):
+        source = '2024 Feb 21 17:18:09.796421 WPEFramework[9569]:  [9572] INFO [JsonRpcInterface.h:86] sendRequest: Sending json-rpc request: {"jsonrpc":"2.0","id":11,"method":"setProperty","params":{"property":"networkedStandbyMode","value":true}}'
+        json = '{"jsonrpc":"2.0","id":11,"method":"setProperty","params":{"property":"networkedStandbyMode","value":true}}'
+        self.assertEqual(json, find_after_text(source, "Sending json-rpc request: ", 90, 20))
