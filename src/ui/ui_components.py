@@ -49,9 +49,10 @@ class WbWindow(tk.Toplevel):
                 return top_obj
         return None
 
-    def __init__(self, root, llama=None, win_id=None, **kwargs):
+    def __init__(self, root, settings=None, llama=None, win_id=None, **kwargs):
         super().__init__(root, **kwargs)
 
+        self.settings = settings
         self.llama = llama
         self.tag = win_id  # Add a tag to the window, so it can be identified later (ensure single instance)
 

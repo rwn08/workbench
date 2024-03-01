@@ -1,0 +1,223 @@
+import json
+from enum import Enum
+
+from json_utils import get_json_node
+from log_file import LogFile
+from log_entry import LogEntry
+from time_range import TimeRange
+from string_utils import find_after_text, extract_between
+
+class RpcResult(Enum):
+    NO_RESPONSE = 0
+    SUCCESS = 1
+    FAIL = 2
+    NO_SUCCESS_FIELD = 3
+    TIMEOUT = 4
+
+    def __str__(self):
+        if self.SUCCESS:
+            return "✅ Success"
+        if self.FAIL:
+            return "🚩 Success=False"
+        if self.NO_SUCCESS_FIELD:
+            return " Success field missing"
+        if self.TIMEOUT:
+            return " Timeout"
+        if self.NO_RESPONSE:
+            return "⚠️ No response"
+
+
+class LogRpc:
+    # Entries in the LogEntry.'items' dictionary. str unless otherwise noted.
+    REQUEST = "rpc"
+    REQUEST_ID = "rpc_id"  # Int
+    RESPONSE = "rpc_resp"
+    RESPONSE_ID = "rpc_resp_id"  # Int
+    RESPONSE_PROCESSED = "rpc_resp_processed"  # Bool
+    RESPONSE_RESULT = "rpc_resp_result"  # Bool or None
+    LINKED_REQUEST = "rpc_request_item"  # LogEntry
+    LINKED_RESPONSE = "rpc_response_item"  # LogEntry
+    RESPONSE_TIMEOUT_ID = "rpc_timeout_id"  # Int
+    RESPONSE_TIME = "rpc_timeout_id"  # Timespan
+    RESULT_CODE = "rpc_result_code"  # RpcResult
+
+    @staticmethod
+    def is_request(item: LogEntry):
+        return item.items.get(LogRpc.REQUEST) is not None
+
+    @staticmethod
+    def get_request(item: LogEntry):
+        return item.items.get(LogRpc.REQUEST)
+
+    @staticmethod
+    def is_response(item: LogEntry):
+        return item.items.get(LogRpc.RESPONSE) is not None
+
+    @staticmethod
+    def is_response_slow(item: LogEntry, threshold_ms=1000) -> bool | None:
+        time_range: TimeRange = item.items.get(LogRpc.RESPONSE_TIME)
+        if time_range is None:
+            return None
+        return time_range.longer_than_ms(threshold_ms)
+
+    @staticmethod
+    def get_response_timerange(item: LogEntry) -> TimeRange | None:
+        return item.items.get(LogRpc.RESPONSE_TIME)
+
+    @staticmethod
+    def get_response(item: LogEntry):
+        return item.items.get(LogRpc.RESPONSE)
+
+    @staticmethod
+    def get_result(item: LogEntry):
+        return item.items.get(LogRpc.RESPONSE_RESULT)
+
+    @staticmethod
+    def is_response_processed(item: LogEntry):
+        return item.items.get(LogRpc.RESPONSE_PROCESSED) is not None
+
+    @staticmethod
+    def set_response_processed(item: LogEntry):
+        item.items[LogRpc.RESPONSE_PROCESSED] = True
+
+    @staticmethod
+    def get_linked_response(item: LogEntry) -> LogEntry | None:
+        return item.items.get(LogRpc.LINKED_RESPONSE)
+
+    @staticmethod
+    def request_matches_response(*, request: LogEntry, response: LogEntry):
+        result = False
+        if response.items.get(LogRpc.RESPONSE_ID) == request.items.get(LogRpc.REQUEST_ID):
+            # TODO: Note - no None checks - is this needed?
+            result = True
+        return result
+
+
+def process_bridge(log: LogFile):
+    for item in log.items:  # type: LogEntry
+        done = parse_request(item)
+
+        if not done:
+            done = parse_response(item)
+
+            if not done:
+                done = parse_timeout(item)
+
+    link_responses(log)
+
+
+def parse_request(item: LogEntry):
+    result = False
+    rpc = find_after_text(item.raw, "Sending json-rpc request: ", 90, 20)
+    if rpc is not None:
+        result = True
+        item.items[LogRpc.REQUEST] = rpc
+
+        rpc_id = extract_between(rpc, '"id":', ',')
+        if rpc_id is not None:
+            item.items[LogRpc.REQUEST_ID] = int(rpc_id)
+
+        # Default response until we know better (this item *could* be at the end of a log, so it's not definitive)
+        item.items[LogRpc.RESULT_CODE] = RpcResult.NO_RESPONSE
+    return result
+
+
+def parse_response(item: LogEntry):
+    result = False
+    # 2024 Feb 21 17:18:09.504372 WPEFramework[9569]:  [15747] INFO [JsonRpcInterface.h:111] onMessage: On message: {"result":{"success":true},"id":1,"jsonrpc":"2.0"}
+    rpc_resp = find_after_text(item.raw, 'onMessage: On message: {"result"', 85, 10)
+    if rpc_resp is not None:
+        result = True
+        # Add the result prefix back in...
+        rpc_resp = '{"result"' + rpc_resp
+        item.items[LogRpc.RESPONSE] = rpc_resp
+
+        json_resp = json.loads(rpc_resp)
+        success = get_json_node(json_resp, ["result", "success"])
+        if success is not None:
+            item.items[LogRpc.RESPONSE_RESULT] = success
+            if success:
+                item.items[LogRpc.RESULT_CODE] = RpcResult.SUCCESS
+            else:
+                item.items[LogRpc.RESULT_CODE] = RpcResult.FAIL
+        else:
+            item.items[LogRpc.RESULT_CODE] = RpcResult.NO_SUCCESS_FIELD
+
+        rpc_resp_id = json_resp.get("id")
+        if rpc_resp_id is not None:
+            item.items[LogRpc.RESPONSE_ID] = rpc_resp_id
+
+    return result
+
+
+def link_responses(log: LogFile):
+    print("Link responses")
+    current_response = None
+    current_response_id = None
+    links = 0  # The count to responses processed this pass
+
+    for item in reversed(log.items):  # type: LogEntry
+
+        if current_response is None:
+            if LogRpc.is_response(item) and LogRpc.is_response_processed(item) is False:
+                LogRpc.set_response_processed(item)
+                links += 1
+                current_response_id = item.items.get(LogRpc.RESPONSE_ID)
+                if current_response_id is not None:
+                    current_response = item
+                    continue
+                else:
+                    #     No response ID fields - TODO: error??
+                    ...
+                    print("Response with no ID: " + item.raw)
+        else:
+            if LogRpc.is_request(item):
+                # Check IDs
+                if LogRpc.request_matches_response(request=item, response=current_response):
+                    print("Linking...")
+                    item.items[LogRpc.LINKED_RESPONSE] = current_response
+                    current_response.items[LogRpc.LINKED_REQUEST] = item
+                    req_time = item.datetime
+                    resp_time = current_response.datetime
+                    time_span = TimeRange(req_time, end_time=resp_time)
+                    item.items[LogRpc.RESPONSE_TIME] = time_span
+
+                    #
+                    item.items[LogRpc.RESULT_CODE] = RpcResult.NO_RESPONSE
+
+                    # Reset for next item
+                    current_response = None
+    if links > 0:
+        # Another pass is needed
+        link_responses(log)
+
+
+def parse_timeout(item: LogEntry):
+    # 2024 Feb 21 17:20:07.203126 WPEFramework[9569]:  [9577] ERROR [JsonRpcInterface.h:154] getAsyncResponse: Timeout for request/response ID:89
+    request_id = find_after_text(item.raw, 'Timeout for request/response ID:', 100, 20)
+    if request_id is not None:
+        item.items["rpc_timeout_id"] = request_id.strip()
+
+
+def dump_bridge(log: LogFile):
+    for item in log.items:  # type: LogEntry
+        rpc = item.items.get("rpc")
+        if rpc is not None:
+            rpc_id = item.items.get("rpc_id")
+            if rpc_id is None:
+                rpc_id = ""
+            print(str(item.datetime) + " : [" + str(rpc_id) + "] : " + rpc)
+            resp = LogRpc.get_linked_response(item)
+            if resp:
+                print("  ===> " + str(item.datetime) + " : [" + str(rpc_id) + "] : " + rpc)
+
+        else:
+            rpc_resp = item.items.get("rpc_resp")
+            if rpc_resp is not None:
+                rpc_id = item.items.get("rpc_resp_id", "")
+                rpc_result = item.items.get("rpc_resp_result", "")
+                print(str(item.datetime) + " : [" + str(rpc_id) + "]=" + str(rpc_result) + " : " + rpc_resp)
+            else:
+                rpc_timeout_id = item.items.get("rpc_timeout_id")
+                if rpc_timeout_id is not None:
+                    print(str(item.datetime) + " : [" + str(rpc_timeout_id) + "]= TIMEOUT")

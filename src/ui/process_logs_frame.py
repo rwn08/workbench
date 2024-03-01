@@ -6,7 +6,10 @@ import webbrowser
 from datetime import timedelta
 from tkinter import ttk, messagebox, filedialog
 
+from glassuisettings import GlassUiSettings
 from log_entry import LogEntry
+from process_bridge import process_bridge, dump_bridge
+from llama_device import LlamaDevice
 from .datetime_widget import DateTimeWidget
 from .object_listbox import ObjectListBox
 from .path_widget import PathWidget
@@ -15,6 +18,7 @@ import log_file_llama as log_llama
 import log_file_cherry as log_cherry
 from time_range import TimeRange
 from .style_utils import set_buttons_enable
+from ui.bridge_rpc_view import BridgeRpcView
 
 
 class ProcessLogsFrame(ttk.Frame):
@@ -256,6 +260,22 @@ class ProcessLogsFrame(ttk.Frame):
                     item.set_highlight()
                     item.set_annotation("Kernel Panic")
 
+    def show_bridge_view(self, log):
+        root = self.settings.root
+        # Allow multiple instances
+        bridge_view = BridgeRpcView(root, self.settings, self.llama, win_id=BridgeRpcView.TAG_NAME)
+        bridge_view.set_log(log)
+
+    def click_extract_rpc(self):
+        log = self.get_single_selected_log()
+
+        if log:
+            process_bridge(log)
+            dump_bridge(log)
+            self.show_bridge_view(log)
+        else:
+            tk.messagebox.showwarning("Error", "You need to select a single log to extract AS/bridge calls.")
+
     def click_a_b_uniques(self):
         logs = self.list_logs.get_selected()
 
@@ -347,7 +367,7 @@ class ProcessLogsFrame(ttk.Frame):
             file.write(text)
         return save_path
 
-    def __init__(self, parent, llama, settings):
+    def __init__(self, parent, llama: LlamaDevice, settings: GlassUiSettings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.list_logs = None
         self.llama = llama
@@ -449,6 +469,10 @@ class ProcessLogsFrame(ttk.Frame):
                                              command=self.click_a_intersection_b_single,
                                              style=button_style)
         button_a_union_b_single.pack(side=tk.TOP)
+
+        button_rpc = ttk.Button(self.frm_imports, text="Extract AS/Bridge calls", command=self.click_extract_rpc,
+                                style=button_style)
+        button_rpc.pack(side=tk.TOP)
 
         # Create an alias and add the button from this container into child.
         # A bit hacky making a reference of another object's member data.
