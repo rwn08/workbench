@@ -1,3 +1,4 @@
+import atexit
 import tkinter as tk
 import tkinter.messagebox
 from functools import partial
@@ -76,6 +77,7 @@ class GlassUI:
         On app exit - check and save settings
         """
         if tk.messagebox.askokcancel("Quit", "Do you want to quit?"):
+            # TODO: settings ave can be removed as there is now an exit handler on Program
             self.settings.save()
             self.root.destroy()
 
@@ -94,8 +96,8 @@ class GlassUI:
                                "Glass Workbench\n2024\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
 
     def copy_to_clipboard(self, text):
-        self.root.clipboard_clear()
-        self.root.clipboard_append(text)
+         # FIXME: REMOVE
+        GlassUiSettings.copy_to_clipboard(text)
 
     def restart_glass(self):
         self.llama.restart()
@@ -302,17 +304,30 @@ class Program:
 
         self.glass_ui = GlassUI(self.settings, self.root, self.llama)
 
+        # Exit handler - doesn't get around the Pycharm stop/restart instantly stopping program.
+        atexit.register(self.exit_handler)
+
         # Regenerate the cmds source if needed (e.g. inserting a new param)
-        # text = glass.cmds_reserialise()
-        # self.root.clipboard_clear()
-        # self.root.clipboard_append(text)
-        # print(text)
+        # self.reserialise_commands(self)
+
+    def reserialise_commands(self):
+        """
+        Utility to convert the commands back to Python source (where you may need to add a parameter)
+        """
+        text = glass.cmds_reserialise()
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
+        print(text)
 
     def run(self):
         """
         Trigger the tk event loop.
         """
         self.root.mainloop()
+
+    def exit_handler(self):
+        print("Exit")
+        self.settings.save()
 
 
 if __name__ == '__main__':
