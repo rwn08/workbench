@@ -15,15 +15,15 @@ class RpcResult(Enum):
     TIMEOUT = 4
 
     def __str__(self):
-        if self.SUCCESS:
+        if self is RpcResult.SUCCESS:
             return "✅ Success"
-        if self.FAIL:
+        if self is RpcResult.FAIL:
             return "🚩 Success=False"
-        if self.NO_SUCCESS_FIELD:
+        if self is RpcResult.NO_SUCCESS_FIELD:
             return " Success field missing"
-        if self.TIMEOUT:
+        if self is RpcResult.TIMEOUT:
             return " Timeout"
-        if self.NO_RESPONSE:
+        if self is RpcResult.NO_RESPONSE:
             return "⚠️ No response"
 
 
@@ -71,6 +71,10 @@ class LogRpc:
     @staticmethod
     def get_result(item: LogEntry):
         return item.items.get(LogRpc.RESPONSE_RESULT)
+
+    @staticmethod
+    def get_result_code(item: LogEntry) -> RpcResult | None:
+        return item.items.get(LogRpc.RESULT_CODE)
 
     @staticmethod
     def is_response_processed(item: LogEntry):
@@ -183,7 +187,7 @@ def link_responses(log: LogFile):
                     item.items[LogRpc.RESPONSE_TIME] = time_span
 
                     #
-                    item.items[LogRpc.RESULT_CODE] = RpcResult.NO_RESPONSE
+                    item.items[LogRpc.RESULT_CODE] = current_response.items[LogRpc.RESULT_CODE]
 
                     # Reset for next item
                     current_response = None

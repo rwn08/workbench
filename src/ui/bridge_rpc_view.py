@@ -58,6 +58,10 @@ class BridgeRpcView(WbWindow):
                 resp_line = resp.raw
             tk_set_text(self.text_resp_line, resp_line)
 
+            code = LogRpc.get_result_code(item)
+            code_text = str(code)
+            tk_set_text(self.label_success, code_text)
+
 
     def set_log(self, log: LogFile):
         tk_set_text(self.label_title, log.file_path)
