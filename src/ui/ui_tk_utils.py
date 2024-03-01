@@ -6,6 +6,8 @@ from functools import singledispatch
 from tkinter import Text
 from tkinter.ttk import Entry, Label
 
+from ui.output_frame import OutputFrame
+
 
 @singledispatch
 def tk_set_text(wgt, text: str | None):
@@ -15,7 +17,7 @@ def tk_set_text(wgt, text: str | None):
     @param text:
     @return:
     """
-    print("Not implemented for " + type(wgt))
+    print("Not implemented for " + str(wgt))
 
 
 @tk_set_text.register(Text)
@@ -35,3 +37,8 @@ def entry_set_text(wgt: Entry, text: str | None):
 @tk_set_text.register(Label)
 def label_set_text(wgt: Label, text: str | None):
     wgt.configure(text=text)
+
+
+@tk_set_text.register(OutputFrame)
+def outputframe_set_text(wgt: OutputFrame, text: str | None):
+    wgt.set_text(text)
