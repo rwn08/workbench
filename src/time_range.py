@@ -40,6 +40,39 @@ class TimeRange:
             return None
         return self.dt2 - self.dt1
 
+    def longer_than_ms(self, ms: int):
+        duration = self.duration()
+        return duration_longer_than_ms(duration, ms)
+
+    def shorter_than_ms(self, ms: int):
+        duration = self.duration()
+        return duration_shorter_than_ms(duration, ms)
+
+
+def duration_longer_than_ms(duration: timedelta | None, ms: int) -> bool | None:
+    """
+    Timedelta longer than ms
+    @param duration: timedelta or None safe
+    @param ms:
+    @return: bool or None is None duration
+    """
+    if duration:
+        return duration.total_seconds() > ms / 1000
+    return None
+
+
+def duration_shorter_than_ms(duration: timedelta | None, ms: int) -> bool | None:
+    """
+    Timedelta shorter than ms
+    @param duration: timedelta or None safe
+    @param ms:
+    @return: bool or None is None duration
+    """
+    if duration:
+        return duration.total_seconds() < ms / 1000
+    return None
+
+
 # https://stackoverflow.com/questions/4628122/how-to-construct-a-timedelta-object-from-a-simple-string
 regex = re.compile(
     r'^((?P<days>[\.\d]+?)d)? *' r'((?P<hours>[\.\d]+?)h)? *' r'((?P<minutes>[\.\d]+?)m)? *' r'((?P<seconds>[\.\d]+?)s)?$')
@@ -61,4 +94,3 @@ def parse_duration(time_str):
         time_str)
     time_params = {name: float(param) for name, param in parts.groupdict().items() if param}
     return timedelta(**time_params)
-
