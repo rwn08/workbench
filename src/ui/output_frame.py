@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import ttk, scrolledtext
 
 import json_utils
+from glassuisettings import GlassUiSettings
 
 
 class OutputFrame(ttk.LabelFrame):
@@ -53,18 +54,19 @@ class OutputFrame(ttk.LabelFrame):
         if self.copy_to_clipboard:
             self.copy_to_clipboard(self.text_output.get(1.0, tk.END))
         else:
-            tk.messagebox.showwarning("Warning", "copy_to_clipboard delegate not populated.")
+            # tk.messagebox.showwarning("Warning", "copy_to_clipboard delegate not populated.")
+            GlassUiSettings.copy_to_clipboard(self.text_output.get(1.0, tk.END))
 
-    def __init__(self, parent, settings, **kwargs):
+    def __init__(self, parent, settings: GlassUiSettings, **kwargs):
         super().__init__(parent, borderwidth=1, relief="solid", padding=10, **kwargs)
         self.settings = settings
 
         self.raw_text_output = ""
-        # Delegate (must be populated)
+        # Delegate (if not populated will use the settings copy method)
         self.copy_to_clipboard = None
 
-        self.text_output = tkinter.scrolledtext.ScrolledText(self, wrap="word")
-        self.text_output.pack(side=tk.TOP, fill="both", expand=True)
+        self.text_output = tkinter.scrolledtext.ScrolledText(self, wrap="word", height=5)
+        self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         self.output_format_var = tkinter.StringVar()
         self.output_format_var.set(settings.get(settings.OUTPUT_FORMAT))
