@@ -88,7 +88,7 @@ class GlassUI:
             # Bring to front
             win.lift()
         else:
-            self.remote = RemoteControl(self.root, self.llama)
+            self.remote = RemoteControl(self.root, self.llama, win_id=RemoteControl.TAG_NAME)
 
     @staticmethod
     def dialog_about():
