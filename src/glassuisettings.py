@@ -1,5 +1,6 @@
 import math
 import os as os
+import tkinter
 from tkinter import ttk
 
 from color_utils import is_dark_theme
@@ -50,6 +51,22 @@ class GlassUiSettings(SimpleSettings):
     STYLE_WARNING_BUTTON = "Warning.TButton"
     STYLE_TOGGLE_BUTTON = "Toggle.TButton"
 
+    default = None
+
+    @classmethod
+    def get_default(cls) -> "GlassUiSettings" or None:
+        """
+        Follows the iOS/Swift pattern of resource locator for a default instance (first created).
+        """
+        return GlassUiSettings.default
+
+    @classmethod
+    def copy_to_clipboard(cls, text):
+        default = GlassUiSettings.default
+        if default and default.root:
+            default.root.clipboard_clear()
+            default.root.clipboard_append(text)
+
     def is_dark_mode(self):
         return is_dark_theme(self.root, self.style)
 
@@ -57,7 +74,7 @@ class GlassUiSettings(SimpleSettings):
         highlight_text_color = self.palette.text_highlight
         tk_text.tag_configure(Palette.COLOR_TEXT_HIGHLIGHT, foreground=highlight_text_color)
 
-    def __init__(self, root):
+    def __init__(self, root: tkinter.Tk):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")
         super().__init__(path)
         self.root = root    # A bit 'service locator' pattern, having (tk) root attached here
@@ -95,3 +112,6 @@ class GlassUiSettings(SimpleSettings):
         style.map(
             "Toggle.TButton", foreground=[("active", pal.control_text), ("disabled", pal.disabled_control_text)]
         )
+
+        if not GlassUiSettings.default:
+            GlassUiSettings.default = self
