@@ -4,10 +4,7 @@ Actually the base Listbox HAS to use strings - we're maintaining a list of
 objects to parallel the visible list of strings - patching insert/delete methods
 to ensure that they stay in-step.
 """
-import inspect
 import tkinter as tk
-from tkinter import ttk
-
 
 
 class ObjectListBox(tk.Listbox):
@@ -230,8 +227,8 @@ class ScrollingObjectListBox(tk.Frame):
     https://stackoverflow.com/questions/74870453/how-to-make-a-scrollable-listbox-tkinter-python
     """
 
+    # noinspection SpellCheckingInspection
     def __init__(self, *args, **kwargs):
-
         # Pass through args applicable to the Frame
         frame_valid = ["width", "height"]
         frame_kw = {k: v for (k, v) in kwargs.items() if k in frame_valid}
@@ -247,7 +244,8 @@ class ScrollingObjectListBox(tk.Frame):
         selectforeground, selectmode, setgrid, takefocus, width, xscrollcommand, yscrollcommand, listvariable.
         """
         lb_valid = ["background", "bd", "bg", "borderwidth", "cursor", "exportselection", "fg", "font", "foreground",
-                    "height", "highlightbackground", "highlightcolor", "highlightthickness", "relief", "selectbackground",
+                    "height", "highlightbackground", "highlightcolor", "highlightthickness", "relief",
+                    "selectbackground",
                     "selectborderwidth", "selectforeground", "selectmode", "setgrid", "takefocus", "xscrollcommand",
                     "listvariable", "width"]
 
@@ -280,4 +278,6 @@ class ScrollingObjectListBox(tk.Frame):
         self.__dict__["select_clear"] = self.listbox.select_clear
         self.__dict__["curselection"] = self.listbox.curselection
         # self.__dict__["get"] = self.listbox.get  # Would bypass the debug warning (could be an init option)
-        self.__dict__["bind"] = self.listbox.bind  # This could be tricky depending on what you want to bind (assumed selections), but could be resize
+
+        # This could be tricky depending on what you want to bind (assumed selections), but could be resize
+        self.__dict__["bind"] = self.listbox.bind
