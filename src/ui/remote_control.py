@@ -1,5 +1,6 @@
 import tkinter as tk
 from glass_vnc import GlassVnc
+from llama_device import LlamaDevice
 from ui.ui_components import WbWindow, get_resource_path
 
 
@@ -9,8 +10,8 @@ class RemoteControl(WbWindow):
     """
     TAG_NAME = "Remote"
 
-    def __init__(self, root, llama, win_id, **kwargs):
-        super().__init__(root, llama, win_id, **kwargs)
+    def __init__(self, root, llama: LlamaDevice, win_id, **kwargs):
+        super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
         self.title("Remote")
 
