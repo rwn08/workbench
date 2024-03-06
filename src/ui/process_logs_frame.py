@@ -479,6 +479,7 @@ class ProcessLogsFrame(ttk.Frame):
         self.list_logs = self.frm_logs_list.list_logs
         self.frm_logs_list.list_selection_toggles.add(self.filter_module, "=1")
         self.frm_logs_list.list_selection_toggles.add(self.button_copy_times, "=1")
+        self.frm_logs_list.list_selection_toggles.add(button_rpc, "=1")
 
         self.frm_logs_list.list_selection_toggles.add(button_annotate, "=1")
         self.frm_logs_list.list_selection_toggles.add(button_a_b, "=2")
