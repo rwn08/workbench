@@ -36,6 +36,8 @@ def entry_set_text(wgt: Entry, text: str | None):
 
 @tk_set_text.register(Label)
 def label_set_text(wgt: Label, text: str | None):
+    if text is None:
+        text = ""
     wgt.configure(text=text)
 
 

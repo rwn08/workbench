@@ -253,7 +253,7 @@ def extract_delimited(s, d1='[', d2=']'):
         return None
 
 
-def extract_between(s, left, right, start=0):
+def extract_between(s: str, left: str, right: str, start=0):
     """
     From string s, starting at (optional) 'start',
     extract the string AFTER 'left' and before the following 'right'.
@@ -411,4 +411,19 @@ def find_after_text(source, target, pos, distance=0) -> str | None:
     if idx != -1:
         skip = len(target)
         result = source[idx + skip:]
+    return result
+
+
+def to_int(text: str | None) -> int | None:
+    """
+    Convert text to int, return None on failure.
+    Can take None as input to gracefully handle nested calls.
+    @param text:
+    @return: int or None if failed
+    """
+    result = None
+    try:
+        result = int(text)
+    except (TypeError, ValueError):
+        ...
     return result

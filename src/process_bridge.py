@@ -5,7 +5,8 @@ from json_utils import get_json_node
 from log_file import LogFile
 from log_entry import LogEntry
 from time_range import TimeRange
-from string_utils import find_after_text, extract_between
+from string_utils import find_after_text, extract_between, to_int
+
 
 class RpcType(Enum):
     UNKNOWN = 0
@@ -98,11 +99,23 @@ class LogRpc:
         return item.items.get(LogRpc.LINKED_RESPONSE)
 
     @staticmethod
+    def request_matches_type_response(*, request: LogEntry, response: LogEntry):
+        request_type = LogRpc.get_rpc_type(request)
+        response_type = LogRpc.get_rpc_type(response)
+        if request_type == RpcType.AS_REQ and response_type == RpcType.AS_RESP:
+            return True
+        if request_type == RpcType.BRIDGE_REQ and response_type == RpcType.BRIDGE_RESP:
+            return True
+        return False
+
+    @staticmethod
     def request_matches_response(*, request: LogEntry, response: LogEntry):
         result = False
-        if response.items.get(LogRpc.RESPONSE_ID) == request.items.get(LogRpc.REQUEST_ID):
-            # TODO: Note - no None checks - is this needed?
-            result = True
+        type_match = LogRpc.request_matches_type_response(request=request, response=response)
+        if type_match:
+            if response.items.get(LogRpc.RESPONSE_ID) == request.items.get(LogRpc.REQUEST_ID):
+                # TODO: Note - no None checks - is this needed?
+                result = True
         return result
 
     @staticmethod
@@ -127,7 +140,10 @@ def process_bridge(log: LogFile):
                 done = parse_response(item)
 
                 if not done:
-                    done = parse_timeout(item)
+                    done = parse_response_as(item)
+
+                    if not done:
+                        done = parse_timeout(item)
 
     link_responses(log)
 
@@ -208,6 +224,39 @@ def parse_response(item: LogEntry):
 
     return result
 
+
+def parse_response_as(item: LogEntry):
+    result = False
+
+    # 2023 Dec 19 11:22:39.783876 com.sky.as.proxy[8052]:  HTTP response sent.    httpRequestHandle: 250, httpStatus: 200 httpMethod: 0, Port: 9001, URI: /as/system/setting/voice.farfield
+
+    rpc_resp = find_after_text(item.raw, 'HTTP response sent. ', 50, 10)
+    if rpc_resp is not None:
+        result = True
+        LogRpc.set_rpc_type(item, RpcType.AS_RESP)
+
+        item.items[LogRpc.RESPONSE] = rpc_resp
+
+        http_status_text = extract_between(rpc_resp, "httpStatus: ", " ")
+        http_status_code = to_int(http_status_text)
+
+        if http_status_code is not None:
+            success = http_status_code == 200
+            item.items[LogRpc.RESPONSE_RESULT] = success
+            if success:
+                item.items[LogRpc.RESULT_CODE] = RpcResult.SUCCESS
+            else:
+                item.items[LogRpc.RESULT_CODE] = RpcResult.FAIL
+        else:
+            item.items[LogRpc.RESULT_CODE] = RpcResult.NO_SUCCESS_FIELD
+
+        http_request_id_text = extract_between(rpc_resp, "httpRequestHandle: ", ",")
+        http_request_id = to_int(http_request_id_text)
+
+        if http_request_id is not None:
+            item.items[LogRpc.RESPONSE_ID] = http_request_id
+
+    return result
 
 def link_responses(log: LogFile):
     print("Link responses")
