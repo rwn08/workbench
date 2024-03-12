@@ -13,13 +13,6 @@ from ui.ui_components import WbWindow
 from ui.ui_tk_utils import tk_set_text
 
 
-class RpcResult_DEPRECATE(StrEnum):
-    SUCCESS = "✅ Success"
-    FAIL = "🚩 Success=False"
-    TIMEOUT = " Timeout"
-    NO_RESPONSE = "⚠️ No response"
-
-
 class BridgeRpcView(WbWindow):
     TAG_NAME = "BridgeRpcView"
 
@@ -113,6 +106,7 @@ class BridgeRpcView(WbWindow):
         fm = frm_2
 
         # TODO: Show info
+        #   Too busy - add tabs to interface
         #   Deal with timeouts
 
         # FRAME: Details -----------------

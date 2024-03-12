@@ -27,6 +27,8 @@ class OutputFrame(ttk.LabelFrame):
         """
         Update the output panel with the JSON (internal)
         """
+        if json_str is None:
+            json_str = ""
         result = json_str
         output_format = self.output_format_var.get()
         if is_json and (output_format == 'pretty' or output_format == "pretty2"):

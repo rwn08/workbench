@@ -7,6 +7,14 @@ from log_entry import LogEntry
 from time_range import TimeRange
 from string_utils import find_after_text, extract_between
 
+class RpcType(Enum):
+    UNKNOWN = 0
+    BRIDGE_REQ = 1
+    BRIDGE_RESP = 2
+    AS_REQ = 3
+    AS_RESP = 4
+
+
 class RpcResult(Enum):
     NO_RESPONSE = 0
     SUCCESS = 1
@@ -30,6 +38,7 @@ class RpcResult(Enum):
 class LogRpc:
     # Entries in the LogEntry.'items' dictionary. str unless otherwise noted.
     REQUEST = "rpc"
+    RPC_TYPE = "rpc_type"  # Int: 1=Bridge req, 2=Bridge resp, 3=AS req, 4=AS resp
     REQUEST_ID = "rpc_id"  # Int
     RESPONSE = "rpc_resp"
     RESPONSE_ID = "rpc_resp_id"  # Int
@@ -96,16 +105,29 @@ class LogRpc:
             result = True
         return result
 
+    @staticmethod
+    def set_rpc_type(item: LogEntry, rpc_type: RpcType):
+        item.items[LogRpc.RPC_TYPE] = rpc_type
+
+    @staticmethod
+    def get_rpc_type(item: LogEntry) -> RpcType:
+        rpc_type = item.items.get(LogRpc.RPC_TYPE)
+        if rpc_type:
+            return rpc_type
+        return RpcType.UNKNOWN
+
 
 def process_bridge(log: LogFile):
     for item in log.items:  # type: LogEntry
         done = parse_request(item)
-
         if not done:
-            done = parse_response(item)
+            done = parse_request_as(item)
 
             if not done:
-                done = parse_timeout(item)
+                done = parse_response(item)
+
+                if not done:
+                    done = parse_timeout(item)
 
     link_responses(log)
 
@@ -115,6 +137,7 @@ def parse_request(item: LogEntry):
     rpc = find_after_text(item.raw, "Sending json-rpc request: ", 90, 20)
     if rpc is not None:
         result = True
+        LogRpc.set_rpc_type(item, RpcType.BRIDGE_REQ)
         item.items[LogRpc.REQUEST] = rpc
 
         rpc_id = extract_between(rpc, '"id":', ',')
@@ -126,12 +149,44 @@ def parse_request(item: LogEntry):
     return result
 
 
+def parse_request_as(item: LogEntry):
+    """
+    FIXME:
+    CHeck for and parse an AS request
+
+    mod = com.sky.as.proxy
+    Line contains
+        HTTP Request received
+    """
+    result = False
+
+    if item.items.get("module") == "com.sky.as.proxy":
+        print("AS call!!!")
+
+        rpc = find_after_text(item.raw, "HTTP Request received.", 50, 10)
+        if rpc is not None:
+            print("  AS request " + item.raw)
+            result = True
+            LogRpc.set_rpc_type(item, RpcType.AS_REQ)
+            item.items[LogRpc.REQUEST] = rpc
+
+            rpc_id = extract_between(rpc, 'httpRequestHandle: ', ',')
+            if rpc_id is not None:
+                item.items[LogRpc.REQUEST_ID] = int(rpc_id)
+
+            # Default response until we know better (this item *could* be at the end of a log, so it's not definitive)
+            item.items[LogRpc.RESULT_CODE] = RpcResult.NO_RESPONSE
+    return result
+
+
 def parse_response(item: LogEntry):
     result = False
     # 2024 Feb 21 17:18:09.504372 WPEFramework[9569]:  [15747] INFO [JsonRpcInterface.h:111] onMessage: On message: {"result":{"success":true},"id":1,"jsonrpc":"2.0"}
     rpc_resp = find_after_text(item.raw, 'onMessage: On message: {"result"', 85, 10)
     if rpc_resp is not None:
         result = True
+        LogRpc.set_rpc_type(item, RpcType.BRIDGE_RESP)
+
         # Add the result prefix back in...
         rpc_resp = '{"result"' + rpc_resp
         item.items[LogRpc.RESPONSE] = rpc_resp
