@@ -17,3 +17,7 @@ src/log_llama.html
 venv/*
 log_llama.html
 glass_ui_settings.json
+trace_events.json
+exported_all_requests.txt
+exported_bridge_events.txt
+exported_events.txt

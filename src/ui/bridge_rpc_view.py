@@ -1,11 +1,13 @@
+import os
 import tkinter as tk
 from enum import Enum, StrEnum
-from tkinter import ttk
+from functools import partial
+from tkinter import ttk, filedialog
 
 from glassuisettings import GlassUiSettings
 from log_file import LogFile
 from log_entry import LogEntry
-from process_bridge import LogRpc
+from process_bridge import LogRpc, RpcType
 from time_range import duration_longer_than_ms
 from ui.object_listbox import ScrollingObjectListBox
 from ui.output_frame import OutputFrame
@@ -57,6 +59,7 @@ class BridgeRpcView(WbWindow):
 
 
     def set_log(self, log: LogFile):
+        self.log = log
         tk_set_text(self.label_title, log.file_path)
 
         for item in log.items:  # type: LogEntry
@@ -77,8 +80,45 @@ class BridgeRpcView(WbWindow):
 
                 self.list_rules.listbox.add_object(item, prefix + " " + time + " " + req)
 
+    def serialise_as(self, type_filter: RpcType):
+        result = []
+
+        # Allow everything and turn off options as needed
+        allow_as = RpcType.AS_REQ
+        allow_bridge = RpcType.BRIDGE_REQ
+
+        if type_filter == RpcType.AS_REQ:
+            allow_bridge = 0
+        if type_filter == RpcType.BRIDGE_REQ:
+            allow_as = 0
+
+        for item in self.log.items:
+            rpc_type = LogRpc.get_rpc_type(item)
+            if rpc_type == allow_as or rpc_type == allow_bridge:
+                result.append(item.raw)
+
+        return "".join(result)
+
+    def save_as(self, type_filter, name=None):
+
+        text = self.serialise_as(type_filter)
+        if not name:
+            name = "exported_events.txt"
+
+        # TODO: Refactor method to find project root
+        dir_path = os.path.dirname(os.path.abspath(__file__))
+        file_path = filedialog.asksaveasfilename(initialdir=dir_path, initialfile=name, defaultextension='.txt')
+        # Cancel produced '' path - which is False, but not None
+        if not file_path:
+            return None
+
+        with open(file_path, mode="w") as file:
+            file.write(text)
+
     def __init__(self, root, settings, llama, win_id, **kwargs):
         super().__init__(root, settings, llama, win_id, **kwargs)
+
+        self.log: LogFile | None = None
 
         self.title("Bridge RPC Analysis")
         self.set_size(1000, 800)
@@ -99,6 +139,20 @@ class BridgeRpcView(WbWindow):
         self.list_rules.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10)
         self.list_rules.bind('<<ListboxSelect>>', self.selection_changed)
 
+        frm_exports = ttk.Frame(fm)
+        frm_exports.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10)
+        fm = frm_exports
+        self.button_export_as_only = ttk.Button(fm, text="Export AS requests",
+                                                command=partial(self.save_as, RpcType.AS_REQ, "exported_as_requests.txt"))
+        self.button_export_as_only.pack(side=tk.LEFT)
+        self.button_export_bridge = ttk.Button(fm, text="Export Bridge requests",
+                                               command=partial(self.save_as, RpcType.BRIDGE_REQ, "exported_bridge_requests.txt"))
+        self.button_export_bridge.pack(side=tk.LEFT)
+        self.button_export_all = ttk.Button(fm, text="Export ALL requests",
+                                               command=partial(self.save_as, RpcType.UNKNOWN, "exported_all_requests.txt"))
+        self.button_export_all.pack(side=tk.LEFT)
+
+        # Bottom split view
         frm_2 = ttk.Frame(pane)
         frm_2.pack(side=tk.TOP)
         pane.add(frm_2)
