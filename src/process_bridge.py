@@ -28,9 +28,9 @@ class RpcResult(Enum):
         if self is RpcResult.FAIL:
             return "🚩 Success=False"
         if self is RpcResult.NO_SUCCESS_FIELD:
-            return " Success field missing"
+            return "❓ Success field missing"
         if self is RpcResult.TIMEOUT:
-            return " Timeout"
+            return "🔥 Timeout"
         if self is RpcResult.NO_RESPONSE:
             return "⚠️ No response"
 
