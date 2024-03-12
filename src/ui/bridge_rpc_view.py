@@ -18,7 +18,6 @@ from ui.ui_tk_utils import tk_set_text
 class BridgeRpcView(WbWindow):
     TAG_NAME = "BridgeRpcView"
 
-
     def selection_changed(self, event):
         print("capture selection changed: " + str(event))
         selection = self.list_rules.get_selected()
@@ -56,7 +55,6 @@ class BridgeRpcView(WbWindow):
             code = LogRpc.get_result_code(item)
             code_text = str(code)
             tk_set_text(self.label_success, code_text)
-
 
     def set_log(self, log: LogFile):
         self.log = log
@@ -128,28 +126,31 @@ class BridgeRpcView(WbWindow):
 
         pane = ttk.Panedwindow(self, orient=tk.VERTICAL)
         pane.pack(fill=tk.BOTH, expand=True)
+        self.pane = pane
 
-        frm_1 = ttk.Frame(pane)
-        frm_1.pack(side=tk.TOP)
-        pane.add(frm_1)
+        frm_1 = tk.Frame(pane)
+        frm_1.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        pane.add(frm_1, weight=2)
 
         fm = frm_1
 
-        self.list_rules = ScrollingObjectListBox(fm, width=50, height=20, exportselection=False, selectmode=tk.EXTENDED)
+        self.list_rules = ScrollingObjectListBox(fm, width=50, height=5, exportselection=False, selectmode=tk.EXTENDED)
         self.list_rules.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10)
         self.list_rules.bind('<<ListboxSelect>>', self.selection_changed)
 
-        frm_exports = ttk.Frame(fm)
-        frm_exports.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10)
+        frm_exports = tk.Frame(fm)
+        frm_exports.pack(side=tk.TOP, fill=tk.X, padx=10)
         fm = frm_exports
         self.button_export_as_only = ttk.Button(fm, text="Export AS requests",
-                                                command=partial(self.save_as, RpcType.AS_REQ, "exported_as_requests.txt"))
+                                                command=partial(self.save_as, RpcType.AS_REQ,
+                                                                "exported_as_requests.txt"))
         self.button_export_as_only.pack(side=tk.LEFT)
         self.button_export_bridge = ttk.Button(fm, text="Export Bridge requests",
-                                               command=partial(self.save_as, RpcType.BRIDGE_REQ, "exported_bridge_requests.txt"))
+                                               command=partial(self.save_as, RpcType.BRIDGE_REQ,
+                                                               "exported_bridge_requests.txt"))
         self.button_export_bridge.pack(side=tk.LEFT)
         self.button_export_all = ttk.Button(fm, text="Export ALL requests",
-                                               command=partial(self.save_as, RpcType.UNKNOWN, "exported_all_requests.txt"))
+                                            command=partial(self.save_as, RpcType.UNKNOWN, "exported_all_requests.txt"))
         self.button_export_all.pack(side=tk.LEFT)
 
         # Bottom split view
@@ -161,6 +162,7 @@ class BridgeRpcView(WbWindow):
 
         # TODO: Show info
         #   Too busy - add tabs to interface
+        #   Reconcile AS responses
         #   Deal with timeouts
 
         # FRAME: Details -----------------
