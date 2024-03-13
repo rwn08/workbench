@@ -15,6 +15,25 @@ class RpcType(Enum):
     AS_REQ = 3
     AS_RESP = 4
 
+class RpcTypeFilter:
+    def __init__(self, type_filter: RpcType):
+        # Allow everything and turn off options as needed
+        self.allow_as = RpcType.AS_REQ
+        self.allow_bridge = RpcType.BRIDGE_REQ
+
+        if type_filter == RpcType.AS_REQ:
+            self.allow_bridge = 0
+        if type_filter == RpcType.BRIDGE_REQ:
+            self.allow_as = 0
+
+    def passes(self, rpc_type: RpcType | None):
+        if rpc_type == self.allow_as or rpc_type == self.allow_bridge:
+            return True
+        return False
+
+    def log_item_passes(self, item: LogEntry):
+        rpc_type = LogRpc.get_rpc_type(item)
+        return self.passes(rpc_type)
 
 class RpcResult(Enum):
     NO_RESPONSE = 0
@@ -22,6 +41,7 @@ class RpcResult(Enum):
     FAIL = 2
     NO_SUCCESS_FIELD = 3
     TIMEOUT = 4
+    JSON_PARSE_ERROR = 5
 
     def __str__(self):
         if self is RpcResult.SUCCESS:
@@ -34,7 +54,22 @@ class RpcResult(Enum):
             return "🔥 Timeout"
         if self is RpcResult.NO_RESPONSE:
             return "⚠️ No response"
+        if self is RpcResult.JSON_PARSE_ERROR:
+            return "‼️ JSON parse error"
 
+    def token(self):
+        if self is RpcResult.SUCCESS:
+            return "✅"
+        if self is RpcResult.FAIL:
+            return "🚩"
+        if self is RpcResult.NO_SUCCESS_FIELD:
+            return "❓"
+        if self is RpcResult.TIMEOUT:
+            return "🔥"
+        if self is RpcResult.NO_RESPONSE:
+            return "⚠️"
+        if self is RpcResult.JSON_PARSE_ERROR:
+            return "‼️"
 
 class LogRpc:
     # Entries in the LogEntry.'items' dictionary. str unless otherwise noted.
@@ -113,8 +148,8 @@ class LogRpc:
         result = False
         type_match = LogRpc.request_matches_type_response(request=request, response=response)
         if type_match:
-            if response.items.get(LogRpc.RESPONSE_ID) == request.items.get(LogRpc.REQUEST_ID):
-                # TODO: Note - no None checks - is this needed?
+            request_id = request.items.get(LogRpc.REQUEST_ID)
+            if request_id is not None and response.items.get(LogRpc.RESPONSE_ID) == request_id:
                 result = True
         return result
 
@@ -167,8 +202,7 @@ def parse_request(item: LogEntry):
 
 def parse_request_as(item: LogEntry):
     """
-    FIXME:
-    CHeck for and parse an AS request
+    Check for and parse an AS request
 
     mod = com.sky.as.proxy
     Line contains
@@ -207,20 +241,30 @@ def parse_response(item: LogEntry):
         rpc_resp = '{"result"' + rpc_resp
         item.items[LogRpc.RESPONSE] = rpc_resp
 
-        json_resp = json.loads(rpc_resp)
-        success = get_json_node(json_resp, ["result", "success"])
-        if success is not None:
-            item.items[LogRpc.RESPONSE_RESULT] = success
-            if success:
-                item.items[LogRpc.RESULT_CODE] = RpcResult.SUCCESS
-            else:
-                item.items[LogRpc.RESULT_CODE] = RpcResult.FAIL
-        else:
-            item.items[LogRpc.RESULT_CODE] = RpcResult.NO_SUCCESS_FIELD
+        success = None
+        try:
+            json_resp = json.loads(rpc_resp)
+            success = get_json_node(json_resp, ["result", "success"])
 
-        rpc_resp_id = json_resp.get("id")
-        if rpc_resp_id is not None:
-            item.items[LogRpc.RESPONSE_ID] = rpc_resp_id
+            if success is not None:
+                item.items[LogRpc.RESPONSE_RESULT] = success
+                if success:
+                    item.items[LogRpc.RESULT_CODE] = RpcResult.SUCCESS
+                else:
+                    item.items[LogRpc.RESULT_CODE] = RpcResult.FAIL
+            else:
+                item.items[LogRpc.RESULT_CODE] = RpcResult.NO_SUCCESS_FIELD
+
+            rpc_resp_id = json_resp.get("id")
+            if rpc_resp_id is not None:
+                item.items[LogRpc.RESPONSE_ID] = rpc_resp_id
+
+        except json.decoder.JSONDecodeError as err:
+            item.items[LogRpc.RESULT_CODE] = RpcResult.JSON_PARSE_ERROR
+            print("JSON decode error: " + str(err))
+            str_len = len(rpc_resp)
+            if str_len > 200:
+                print("  *Could* be truncated JSON as response was long: " + str(str_len))
 
     return result
 
@@ -259,8 +303,19 @@ def parse_response_as(item: LogEntry):
     return result
 
 def link_responses(log: LogFile):
+    """
+    Link any responses to their requests.
+
+    Implementation:
+    Traverse backwards through log entries to find an unhandled response, then continue (backwards) to find the matching
+    request (should be quite close).
+    Keep a count of responses handled and if non-zero, repeat. This will eliminate overlapping requests.
+
+    @param log:
+    @return:
+    """
     print("Link responses")
-    current_response = None
+    current_response = None  # Any unhandled response that we are looking to pair with a request
     current_response_id = None
     links = 0  # The count to responses processed this pass
 
@@ -275,8 +330,6 @@ def link_responses(log: LogFile):
                     current_response = item
                     continue
                 else:
-                    #     No response ID fields - TODO: error??
-                    ...
                     print("Response with no ID: " + item.raw)
         else:
             if LogRpc.is_request(item):
@@ -304,7 +357,9 @@ def parse_timeout(item: LogEntry):
     # 2024 Feb 21 17:20:07.203126 WPEFramework[9569]:  [9577] ERROR [JsonRpcInterface.h:154] getAsyncResponse: Timeout for request/response ID:89
     request_id = find_after_text(item.raw, 'Timeout for request/response ID:', 100, 20)
     if request_id is not None:
-        item.items["rpc_timeout_id"] = request_id.strip()
+        item.items[LogRpc.RESPONSE_TIMEOUT_ID] = to_int(request_id.strip())
+
+        item.items[LogRpc.RESPONSE] = find_after_text(item.raw, 'getAsyncResponse: ', 85, 20)
 
 
 def dump_bridge(log: LogFile):

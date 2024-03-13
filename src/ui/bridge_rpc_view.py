@@ -7,7 +7,8 @@ from tkinter import ttk, filedialog
 from glassuisettings import GlassUiSettings
 from log_file import LogFile
 from log_entry import LogEntry
-from process_bridge import LogRpc, RpcType
+from process_bridge import LogRpc, RpcType, RpcTypeFilter
+from file_utils import get_project_root
 from time_range import duration_longer_than_ms
 from ui.object_listbox import ScrollingObjectListBox
 from ui.output_frame import OutputFrame
@@ -59,8 +60,18 @@ class BridgeRpcView(WbWindow):
     def set_log(self, log: LogFile):
         self.log = log
         tk_set_text(self.label_title, log.file_path)
+        self.refresh_log_items()
 
+    def refresh_log_items(self, type_filter: RpcType = RpcType.UNKNOWN):
+        self.list_rules.listbox.empty()
+
+        rpc_filter = RpcTypeFilter(type_filter)
+
+        log = self.log
         for item in log.items:  # type: LogEntry
+            if not rpc_filter.log_item_passes(item):
+                continue
+
             prefix = "  "
 
             req = LogRpc.get_request(item)
@@ -78,33 +89,24 @@ class BridgeRpcView(WbWindow):
 
                 self.list_rules.listbox.add_object(item, prefix + " " + time + " " + req)
 
-    def serialise_as(self, type_filter: RpcType):
+    def serialise_log_items(self, type_filter: RpcType):
         result = []
-
-        # Allow everything and turn off options as needed
-        allow_as = RpcType.AS_REQ
-        allow_bridge = RpcType.BRIDGE_REQ
-
-        if type_filter == RpcType.AS_REQ:
-            allow_bridge = 0
-        if type_filter == RpcType.BRIDGE_REQ:
-            allow_as = 0
+        rpc_filter = RpcTypeFilter(type_filter)
 
         for item in self.log.items:
             rpc_type = LogRpc.get_rpc_type(item)
-            if rpc_type == allow_as or rpc_type == allow_bridge:
+            if rpc_filter.passes(rpc_type):
                 result.append(item.raw)
 
         return "".join(result)
 
     def save_as(self, type_filter, name=None):
 
-        text = self.serialise_as(type_filter)
+        text = self.serialise_log_items(type_filter)
         if not name:
             name = "exported_events.txt"
 
-        # TODO: Refactor method to find project root
-        dir_path = os.path.dirname(os.path.abspath(__file__))
+        dir_path = get_project_root()
         file_path = filedialog.asksaveasfilename(initialdir=dir_path, initialfile=name, defaultextension='.txt')
         # Cancel produced '' path - which is False, but not None
         if not file_path:
@@ -162,7 +164,6 @@ class BridgeRpcView(WbWindow):
 
         # TODO: Show info
         #   Too busy - add tabs to interface
-        #   Reconcile AS responses
         #   Deal with timeouts
 
         # FRAME: Details -----------------

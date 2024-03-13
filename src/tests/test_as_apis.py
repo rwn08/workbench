@@ -167,5 +167,5 @@ class Test(TestCase):
                         print("Check failed: ", str(check))
                     self.assertTrue(check_passed)
             else:
-                # TODO: Add details of failure
                 print("Unable to run test, name: ", test.name)
+                print(" Command failed: ", str(result))

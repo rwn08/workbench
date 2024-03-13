@@ -11,6 +11,14 @@ import requests
 import shutil
 
 
+def get_project_root() -> str:
+    """
+    Project root path
+    @return: str full path of project folder
+    """
+    dir_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return dir_path
+
 def create_file_path_list(path, pattern="*", exclusion_list=None):
     """
     Generate a list of all file paths recursively below the given path (folder)
