@@ -15,6 +15,7 @@ class RpcType(Enum):
     AS_REQ = 3
     AS_RESP = 4
 
+
 class RpcTypeFilter:
     def __init__(self, type_filter: RpcType):
         # Allow everything and turn off options as needed
@@ -27,13 +28,15 @@ class RpcTypeFilter:
             self.allow_as = 0
 
     def passes(self, rpc_type: RpcType | None):
-        if rpc_type == self.allow_as or rpc_type == self.allow_bridge:
-            return True
+        if rpc_type:
+            if rpc_type == self.allow_as or rpc_type == self.allow_bridge:
+                return True
         return False
 
     def log_item_passes(self, item: LogEntry):
         rpc_type = LogRpc.get_rpc_type(item)
         return self.passes(rpc_type)
+
 
 class RpcResult(Enum):
     NO_RESPONSE = 0
@@ -57,8 +60,10 @@ class RpcResult(Enum):
         if self is RpcResult.JSON_PARSE_ERROR:
             return "‼️ JSON parse error"
 
-    def token(self):
+    def icon(self, succeed_quietly=False):
         if self is RpcResult.SUCCESS:
+            if succeed_quietly:
+                return "  "
             return "✅"
         if self is RpcResult.FAIL:
             return "🚩"
@@ -70,6 +75,7 @@ class RpcResult(Enum):
             return "⚠️"
         if self is RpcResult.JSON_PARSE_ERROR:
             return "‼️"
+
 
 class LogRpc:
     # Entries in the LogEntry.'items' dictionary. str unless otherwise noted.
@@ -302,6 +308,7 @@ def parse_response_as(item: LogEntry):
 
     return result
 
+
 def link_responses(log: LogFile):
     """
     Link any responses to their requests.
@@ -330,7 +337,12 @@ def link_responses(log: LogFile):
                     current_response = item
                     continue
                 else:
-                    print("Response with no ID: " + item.raw)
+                    current_response_id = item.items.get(LogRpc.RESPONSE_TIMEOUT_ID)
+                    if current_response_id is not None:
+                        current_response = item
+                        continue
+                    else:
+                        print("Response with no ID: " + item.raw)
         else:
             if LogRpc.is_request(item):
                 # Check IDs
@@ -357,6 +369,8 @@ def parse_timeout(item: LogEntry):
     # 2024 Feb 21 17:20:07.203126 WPEFramework[9569]:  [9577] ERROR [JsonRpcInterface.h:154] getAsyncResponse: Timeout for request/response ID:89
     request_id = find_after_text(item.raw, 'Timeout for request/response ID:', 100, 20)
     if request_id is not None:
+        # Flagging this as a response (although a timeout is a bit different)
+        LogRpc.set_rpc_type(item, RpcType.BRIDGE_RESP)
         item.items[LogRpc.RESPONSE_TIMEOUT_ID] = to_int(request_id.strip())
 
         item.items[LogRpc.RESPONSE] = find_after_text(item.raw, 'getAsyncResponse: ', 85, 20)
@@ -384,3 +398,64 @@ def dump_bridge(log: LogFile):
                 rpc_timeout_id = item.items.get("rpc_timeout_id")
                 if rpc_timeout_id is not None:
                     print(str(item.datetime) + " : [" + str(rpc_timeout_id) + "]= TIMEOUT")
+
+
+def serialise_log_items(log, type_filter: RpcType):
+    result = []
+    rpc_filter = RpcTypeFilter(type_filter)
+
+    for item in log.items:
+        rpc_type = LogRpc.get_rpc_type(item)
+        if rpc_filter.passes(rpc_type):
+            result.append(item.raw)
+
+    return "".join(result)
+
+
+def serialise_log_items_as_json(log, type_filter: RpcType):
+    """
+    [
+    {
+        "type": "AS",
+        "request": {
+            "raw": "the whole log line, JSON escaped..."
+        },
+        "response": {
+            "raw": "as above"
+        }
+    },
+
+    {
+        "type": "RDK",
+        "request": {etc},
+        "response": {etc}
+    },
+
+]
+    @param log:
+    @param type_filter:
+    @return:
+    """
+    result = []
+    rpc_filter = RpcTypeFilter(type_filter)
+
+    for item in log.items:
+        item_obj = {}
+        rpc_type = LogRpc.get_rpc_type(item)
+        if rpc_filter.passes(rpc_type):
+            type_name = "Bridge"
+            if rpc_type == RpcType.AS_REQ:
+                type_name = "AS"
+
+            req_text = item.raw
+            resp_item = LogRpc.get_linked_response(item)
+            resp_text = ""
+            if resp_item:
+                resp_text = resp_item.raw
+
+            item_obj["type"] = type_name
+            item_obj["request"] = {"raw": item.raw}
+            item_obj["response"] = {"raw": item.raw}
+            result.append(item_obj)
+
+    return json.dumps(result, indent=4)

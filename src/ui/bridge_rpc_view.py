@@ -1,13 +1,10 @@
-import os
 import tkinter as tk
-from enum import Enum, StrEnum
 from functools import partial
 from tkinter import ttk, filedialog
 
-from glassuisettings import GlassUiSettings
 from log_file import LogFile
 from log_entry import LogEntry
-from process_bridge import LogRpc, RpcType, RpcTypeFilter
+from process_bridge import LogRpc, RpcType, RpcTypeFilter, serialise_log_items, serialise_log_items_as_json
 from file_utils import get_project_root
 from time_range import duration_longer_than_ms
 from ui.object_listbox import ScrollingObjectListBox
@@ -20,7 +17,7 @@ class BridgeRpcView(WbWindow):
     TAG_NAME = "BridgeRpcView"
 
     def selection_changed(self, event):
-        print("capture selection changed: " + str(event))
+        # print("rpc selection changed: " + str(event))
         selection = self.list_rules.get_selected()
 
         if len(selection) == 1:
@@ -75,13 +72,16 @@ class BridgeRpcView(WbWindow):
             prefix = "  "
 
             req = LogRpc.get_request(item)
+
             if req is not None:
                 resp = LogRpc.get_linked_response(item)
+
                 if resp is None:
                     prefix = "⚠️ "
                 else:
-                    if LogRpc.get_result(resp) == False:
-                        prefix = "🚩 "
+                    result_code = LogRpc.get_result_code(resp)
+                    prefix = result_code.icon(succeed_quietly=True)
+
                     slow = LogRpc.is_response_slow(item, 50)
                     if slow:
                         prefix += "🐢 "
@@ -89,20 +89,12 @@ class BridgeRpcView(WbWindow):
 
                 self.list_rules.listbox.add_object(item, prefix + " " + time + " " + req)
 
-    def serialise_log_items(self, type_filter: RpcType):
-        result = []
-        rpc_filter = RpcTypeFilter(type_filter)
+    def save_as(self, type_filter, name=None, as_json=False):
 
-        for item in self.log.items:
-            rpc_type = LogRpc.get_rpc_type(item)
-            if rpc_filter.passes(rpc_type):
-                result.append(item.raw)
-
-        return "".join(result)
-
-    def save_as(self, type_filter, name=None):
-
-        text = self.serialise_log_items(type_filter)
+        if as_json:
+            text = serialise_log_items_as_json(self.log, type_filter)
+        else:
+            text = serialise_log_items(self.log, type_filter)
         if not name:
             name = "exported_events.txt"
 
@@ -114,6 +106,15 @@ class BridgeRpcView(WbWindow):
 
         with open(file_path, mode="w") as file:
             file.write(text)
+
+    def pick_filter(self, dummy):
+        view_filter = self.combo_filter.get()
+        if view_filter == "None":
+            self.refresh_log_items(type_filter=RpcType.UNKNOWN)
+        elif view_filter == "AS":
+            self.refresh_log_items(type_filter=RpcType.AS_REQ)
+        else:
+            self.refresh_log_items(type_filter=RpcType.BRIDGE_REQ)
 
     def __init__(self, root, settings, llama, win_id, **kwargs):
         super().__init__(root, settings, llama, win_id, **kwargs)
@@ -143,6 +144,14 @@ class BridgeRpcView(WbWindow):
         frm_exports = tk.Frame(fm)
         frm_exports.pack(side=tk.TOP, fill=tk.X, padx=10)
         fm = frm_exports
+
+        self.label_filter_prompt = ttk.Label(fm, text="Filter:")
+        self.label_filter_prompt.pack(side=tk.LEFT)
+        self.combo_filter_list = list(["None", "Bridge", "AS"])
+        self.combo_filter = ttk.Combobox(fm, values=self.combo_filter_list, state="readonly", width=12)
+        self.combo_filter.pack(side=tk.LEFT, padx=(5, 20))
+        self.combo_filter.bind("<<ComboboxSelected>>", self.pick_filter)
+
         self.button_export_as_only = ttk.Button(fm, text="Export AS requests",
                                                 command=partial(self.save_as, RpcType.AS_REQ,
                                                                 "exported_as_requests.txt"))
@@ -155,6 +164,10 @@ class BridgeRpcView(WbWindow):
                                             command=partial(self.save_as, RpcType.UNKNOWN, "exported_all_requests.txt"))
         self.button_export_all.pack(side=tk.LEFT)
 
+        self.button_json_export_all = ttk.Button(fm, text="JSON export ALL requests and responses",
+                                            command=partial(self.save_as, RpcType.UNKNOWN, "json_exported_all_requests.txt", as_json=True))
+        self.button_json_export_all.pack(side=tk.LEFT)
+
         # Bottom split view
         frm_2 = ttk.Frame(pane)
         frm_2.pack(side=tk.TOP)
@@ -164,7 +177,6 @@ class BridgeRpcView(WbWindow):
 
         # TODO: Show info
         #   Too busy - add tabs to interface
-        #   Deal with timeouts
 
         # FRAME: Details -----------------
         self.frm_details = ttk.LabelFrame(fm, text="Details", padding=10)
@@ -172,7 +184,7 @@ class BridgeRpcView(WbWindow):
 
         fm = self.frm_details
         self.label_success = ttk.Label(fm, text="")
-        self.frm_time = ttk.Frame(fm, padding=10)
+        self.frm_time = ttk.Frame(fm, padding=(0, 5, 0, 5))
 
         fm = self.frm_time
         self.label_time_prompt = ttk.Label(fm, text="Response time: ")
