@@ -455,7 +455,7 @@ def serialise_log_items_as_json(log, type_filter: RpcType):
 
             item_obj["type"] = type_name
             item_obj["request"] = {"raw": item.raw}
-            item_obj["response"] = {"raw": item.raw}
+            item_obj["response"] = {"raw": resp_item.raw}
             result.append(item_obj)
 
     return json.dumps(result, indent=4)
