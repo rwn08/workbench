@@ -173,18 +173,22 @@ class LogRpc:
 
 def process_bridge(log: LogFile):
     for item in log.items:  # type: LogEntry
-        done = parse_request(item)
-        if not done:
-            done = parse_request_as(item)
+        result_code = item.items.get(LogRpc.RESULT_CODE)
+        done = result_code is not None
 
+        if not done:
+            done = parse_request(item)
             if not done:
-                done = parse_response(item)
+                done = parse_request_as(item)
 
                 if not done:
-                    done = parse_response_as(item)
+                    done = parse_response(item)
 
                     if not done:
-                        done = parse_timeout(item)
+                        done = parse_response_as(item)
+
+                        if not done:
+                            done = parse_timeout(item)
 
     link_responses(log)
 

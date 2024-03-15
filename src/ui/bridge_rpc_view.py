@@ -1,4 +1,5 @@
 import tkinter as tk
+from datetime import timedelta
 from functools import partial
 from tkinter import ttk, filedialog
 
@@ -6,7 +7,7 @@ from log_file import LogFile
 from log_entry import LogEntry
 from process_bridge import LogRpc, RpcType, RpcTypeFilter, serialise_log_items, serialise_log_items_as_json
 from file_utils import get_project_root
-from time_range import duration_longer_than_ms
+from time_range import duration_longer_than_ms, TimeRange
 from ui.object_listbox import ScrollingObjectListBox
 from ui.output_frame import OutputFrame
 from ui.ui_components import WbWindow
@@ -15,6 +16,17 @@ from ui.ui_tk_utils import tk_set_text
 
 class BridgeRpcView(WbWindow):
     TAG_NAME = "BridgeRpcView"
+
+    def time_range_to_icon(self, time_range: TimeRange):
+        prefix = ""
+        if time_range:
+            duration = time_range.duration()
+            if duration:
+                if duration_longer_than_ms(duration, 500):
+                    prefix = "🐌 "
+                elif duration_longer_than_ms(duration, 50):
+                    prefix = "🐢 "
+        return prefix
 
     def selection_changed(self, event):
         # print("rpc selection changed: " + str(event))
@@ -32,16 +44,11 @@ class BridgeRpcView(WbWindow):
 
             time_range = LogRpc.get_response_timerange(item)
             duration_text = None
+
             if time_range:
-                prefix = ""
-                duration_text = ""
                 duration = time_range.duration()
-                if duration:
-                    if duration_longer_than_ms(duration, 500):
-                        prefix = "🐌 "
-                    elif duration_longer_than_ms(duration, 50):
-                        prefix = "🐢 "
-                    duration_text = prefix + str(duration)
+                prefix = self.time_range_to_icon(time_range)
+                duration_text = prefix + str(duration)
             tk_set_text(self.label_time, duration_text)
 
             tk_set_text(self.text_req_line, item.raw)
@@ -82,9 +89,9 @@ class BridgeRpcView(WbWindow):
                     result_code = LogRpc.get_result_code(resp)
                     prefix = result_code.icon(succeed_quietly=True)
 
-                    slow = LogRpc.is_response_slow(item, 50)
-                    if slow:
-                        prefix += "🐢 "
+                    time_range = LogRpc.get_response_timerange(item)
+                    slow_icon = self.time_range_to_icon(time_range)
+                    prefix += slow_icon
                 time = item.short_time()
 
                 self.list_rules.listbox.add_object(item, prefix + " " + time + " " + req)
