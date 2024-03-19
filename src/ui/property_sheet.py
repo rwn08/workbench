@@ -1,0 +1,129 @@
+import tkinter as tk
+from enum import Enum
+from tkinter import StringVar, IntVar, ttk, Label, Entry
+
+
+class PropertyType(Enum):
+    ENTRY = 0
+    COMBO = 1
+    CHECKBOX = 2
+    SPINBOX = 3
+
+
+class PropertyItem:
+    """
+    The model for an item in a property sheet.
+    """
+
+    def __init__(self, parent: "PropertySheet", name: str, *, value: str = "", int_value: int = 0, on_changed=None,
+                 property_type: PropertyType = PropertyType.ENTRY, min_val: int = 0, max_val: int = 100):
+        self.parent = parent
+        self.name = name
+        self.on_changed = on_changed  # fn(self) -> bool: True=Consumed (don't propagate to global handler)
+
+        # Review: Type specific stuff - possible case for sub-classing
+        self.type = property_type
+        self.value = StringVar(value=value)
+        self.int_value = IntVar(value=int_value)  # Value of Checkbox is Int (representing bool)
+        self.choices = None  # Combo choices
+        self.editable = False  # Combo editable
+        self.max_val = max_val
+        self.min_val = min_val
+
+    def on_changed_handler(self, idx, val, op):
+        """
+        Calls the supplied "on_changed" member (if used).
+        If there is None OR it returns False(=Not-consumed) the handler in the parent is called.
+        @param idx:
+        @param val:
+        @param op:
+        @return:
+        """
+        print("Changed idx:" + str(idx) + " val:" + str(val) + " op:" + str(op))
+        if self.type is PropertyType.CHECKBOX or self.type is PropertyType.SPINBOX:
+            # FIXME: You CAN delete all text from SPINBOX OR put non-numeric text it it - we get exceptions
+            #   It MUST be possible to delete text (perhaps ONLY assuming default value when focus lost).
+            # print(" " + str(self.int_value.get()))
+            ...
+        else:
+            print(" " + str(self.value.get()))
+
+        # Call local on_changed is supplied - if it returns True (consumed) don't call the generic in the parent.
+        result = False  # NOT consumed
+
+        if self.on_changed:
+            result = self.on_changed(self)
+
+        if result is False:
+            self.parent.on_changed_handler(self)
+
+    def __str__(self):
+        return self.name + ": " + self.value.get()
+
+
+class PropertySheet(ttk.Frame):
+    """
+    A property sheet (after MS .NET property sheet). A 2 column grid of NV pairs, where the values can be typed.
+    """
+
+    def __init__(self, parent, entries: [str] or None = None, on_changed=None, **kwargs):
+        super().__init__(parent, **kwargs)
+
+        self.on_changed = on_changed
+        self.entries: [PropertyItem] = []
+
+        # This forces the right column to expand
+        self.grid_columnconfigure(1, weight=1)
+
+        if entries:
+            for item in entries:
+                self.add_entry(item)
+
+    def on_changed_handler(self, property_item):
+        print("Default on_changed handler: " + str(property_item))
+        if self.on_changed:
+            self.on_changed(property_item)
+
+    def add_entry(self, name, value: str = "", on_changed=None):
+        item = PropertyItem(self, name, value=value, on_changed=on_changed)
+        self.add_item(item)
+
+    def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False):
+        item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO)
+        item.choices = choices
+        item.editable = editable
+        self.add_item(item)
+
+    def add_check(self, name, value: int = 0, on_changed=None):
+        item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.CHECKBOX)
+        self.add_item(item)
+
+    def add_spinbox(self, name, value: int = 0, on_changed=None, min_val: int = 0, max_val: int = 100):
+        item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.SPINBOX,
+                            min_val=min_val, max_val=max_val)
+        self.add_item(item)
+
+    def add_item(self, item):
+        self.entries.append(item)
+
+        i = len(self.entries) - 1
+
+        label = Label(self, text=item.name)
+        if item.type == PropertyType.ENTRY:
+            edit = Entry(self, textvariable=item.value, width=5)
+        elif item.type == PropertyType.COMBO:
+            state = "readonly"
+            if item.editable:
+                state = "normal"
+            edit = ttk.Combobox(self, values=item.choices, textvariable=item.value, state=state)
+        elif item.type == PropertyType.CHECKBOX:
+            edit = ttk.Checkbutton(self, variable=item.int_value)
+        else:
+            edit = ttk.Spinbox(self, textvariable=item.int_value, from_=item.min_val, to=item.max_val)
+
+        label.grid(column=0, row=i, sticky=tk.W, padx=(2, 0))
+        edit.grid(column=1, row=i, sticky=tk.EW, padx=(0, 2))
+
+        # Trace writes to BOTH string and int values (although only one will be changing)
+        item.value.trace('w', item.on_changed_handler)
+        item.int_value.trace('w', item.on_changed_handler)
