@@ -1,6 +1,6 @@
 from unittest import TestCase
 from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any, \
-    find_after_text, find_at
+    find_after_text, find_at, find_nearest_split
 
 
 class Test(TestCase):
@@ -56,3 +56,9 @@ class Test(TestCase):
         source = '2024 Feb 21 17:18:09.796421 WPEFramework[9569]:  [9572] INFO [JsonRpcInterface.h:86] sendRequest: Sending json-rpc request: {"jsonrpc":"2.0","id":11,"method":"setProperty","params":{"property":"networkedStandbyMode","value":true}}'
         json = '{"jsonrpc":"2.0","id":11,"method":"setProperty","params":{"property":"networkedStandbyMode","value":true}}'
         self.assertEqual(json, find_after_text(source, "Sending json-rpc request: ", 90, 20))
+
+    def test_find_nearest_split(self):
+        self.assertEqual(find_nearest_split("Hello[world]", '*'), (-1, None))
+        self.assertEqual(find_nearest_split("Hello[world] again", '['), (5, "["))
+        self.assertEqual(find_nearest_split("Hello[world] again", [']', '[']), (5, "["))
+        self.assertEqual(find_nearest_split("Hello[world] again", [']', '[', "ll"]), (2, "ll"))

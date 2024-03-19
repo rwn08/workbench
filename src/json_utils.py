@@ -43,6 +43,51 @@ def get_json_node(json_node: object, path: [str | int] or None, default: object 
     return result
 
 
+def set_json_node(json_node: object, path: [str | int] or None, value=None) -> object:
+    """
+    FIXME: Incomplete utility function - see unit tests
+    Writes "value" to node at end of path defined as an array of either:
+        string -> dictionary entries
+        int -> array entries
+            e.g. ["eventLog", 0, "action", "id"]
+
+        This creates any needed "named" object nodes as needed.
+    WARNING: Current implementation ONLY creates "named" nodes. It does NOT create indexed nodes if they do NOT exist
+    already. A complete implementation will need to give some thought to the strategy needed to create intermediate
+    array nodes.
+    :param json_node:
+    :param path:
+    :param value:
+    :return: the node which was written OR None if node not written.
+    """
+    cur_node = json_node
+    result = None
+
+    if len(path) == 0:
+        # Write
+        ...
+
+    head_node = path[0]
+
+    for p_element in path:
+        if isinstance(p_element, int):
+            if isinstance(cur_node, list):
+                if len(cur_node) > p_element:
+                    cur_node = cur_node[p_element]
+                else:
+                    break
+            else:
+                break
+        elif is_string_type(p_element):
+            cur_node = cur_node.get(p_element)
+            if cur_node is None:
+                break
+
+    else:
+        result = cur_node
+
+    return result
+
 def get_with_default(node, name, default):
     """
     Gets a json child attribute, OR default if not present

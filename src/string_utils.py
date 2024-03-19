@@ -427,3 +427,25 @@ def to_int(text: str | None) -> int | None:
     except (TypeError, ValueError):
         ...
     return result
+
+
+def find_nearest_split(text: str, delimiters: [str]) -> (int, str):
+    """
+    From a set of delimiters finds the one closest to the start of the string.
+    @param text:
+    @param delimiters:
+    @return: tuple (index in string of start char, delimiter) or (-1, None) on failure
+    """
+    nearest_idx = -1
+    nearest_delimiter = None
+
+    for delimiter in delimiters:
+        found = text.find(delimiter)
+        if found != -1:
+            if nearest_idx == -1 or found < nearest_idx:
+                nearest_idx = found
+                nearest_delimiter = delimiter
+
+    if nearest_idx != -1:
+        return nearest_idx, nearest_delimiter
+    return -1, None
