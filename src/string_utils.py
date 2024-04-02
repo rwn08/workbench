@@ -429,7 +429,7 @@ def to_int(text: str | None) -> int | None:
     return result
 
 
-def find_nearest_split(text: str, delimiters: [str]) -> (int, str):
+def find_nearest_split(text: str, delimiters: [str]) -> (int, str or None):
     """
     From a set of delimiters finds the one closest to the start of the string.
     @param text:
