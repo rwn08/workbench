@@ -6,6 +6,7 @@ from tkinter import ttk, messagebox
 
 from .path_widget import PathWidget
 from file_utils import delete_folder_contents, make_tarfile
+from .style_utils import STYLE_WARNING_BUTTON
 
 
 class LogsFrame(ttk.Frame):
@@ -217,7 +218,7 @@ class LogOpsFrame(ttk.LabelFrame):
         self.settings_key_folder_name = setting_key_folder_name
         logs_folder_name = settings.get(setting_key_folder_name)
 
-        warning_style = settings.STYLE_WARNING_BUTTON
+        warning_style = STYLE_WARNING_BUTTON
 
         self.fn_list = fn_list
         self.fn_delete = fn_delete

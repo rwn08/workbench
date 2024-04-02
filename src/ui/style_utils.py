@@ -2,6 +2,9 @@
 Utility functions for TKInter styles
 """
 
+STYLE_WARNING_BUTTON = "Warning.TButton"
+STYLE_TOGGLE_BUTTON = "Toggle.TButton"
+
 
 def set_buttons_enable(buttons, enable: bool = True):
     """
@@ -13,5 +16,65 @@ def set_buttons_enable(buttons, enable: bool = True):
     state = "disabled"
     if enable:
         state = "normal"
+
+    if type(buttons) is not list:
+        buttons = [buttons]
+
     for b in buttons:
         b['state'] = state
+
+
+class Palette:
+    """
+    Ui Palette with default colors for light/dark UI modes.
+    """
+    # This is a text style name
+    COLOR_TEXT_HIGHLIGHT = "highlight"
+
+    def __init__(self, is_dark_mode):
+        # Default for light mode
+        self.control_text = "#222"
+        self.disabled_control_text = "#bbb"
+        self.warning_text = "#C22"
+        self.text_highlight = "red"             # Highlight in text box
+        self.label_highlight = "darkorange"     # Highlight for forms text (labels)
+
+        if is_dark_mode:
+            self.control_text = "#eee"
+            self.disabled_control_text = "#888"
+            self.warning_text = "#E62"
+            self.text_highlight = "yellow"
+            self.label_highlight = "orange"
+
+
+def configure_styles(style, palette):
+    """
+    Provides a standard set of styles to a tkInter style.
+    @param style:
+    @param palette:
+    """
+    style.configure(STYLE_WARNING_BUTTON, foreground=palette.warning_text)
+    style.configure(STYLE_TOGGLE_BUTTON, foreground=palette.control_text)  # This is the 'normal' state (which isn't in the map), "#ddd" dark mode
+
+    # Button colors - don't play well with Mac, button backgrounds doesn't work although foreground does.
+
+    # We could define the style here, but the default 'aqua' looks native on Mac.
+    # https://stackoverflow.com/questions/23750141/tkinter-ttk-widgets-ignoring-background-color
+    # style.theme_use('aqua')  # 'aqua' is Mac, 'default' or 'classic'
+    # style.theme_use('clam')  # 'aqua' is Mac, 'default' or 'classic'
+
+    # On Mac default styling appears to have "invisible" splitter/sash in Panedwindow <sigh>.
+    # Unless you use "clam" theme (which is horrible)
+    # style.configure('custom.TPanedwindow', background='red')
+    # style.configure('custom.TPanedwindow.Sash', relief='flat', gripcount=15, handlesize=10, sashthinkness=20, sashpad=10)
+
+    # Debug ONLY - highlight UI layout regions (doesn't work on Mac - but very colourful on PC).
+    # style.configure("TLabelframe", background="red", foreground="blue", bordercolor="green")
+    # style.configure("TFrame", background="red", foreground="blue", bordercolor="green")
+
+    # ttk styles are pretty poorly documented, some good supplementary documentation here:
+    # https://ultrapythonic.com/ttk-and-ttk-style/
+    # Note: active is hover state - NOT just 'normal' which isn't a state.
+    style.map(
+        "Toggle.TButton", foreground=[("active", palette.control_text), ("disabled", palette.disabled_control_text)]
+    )

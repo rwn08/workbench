@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from PIL import ImageTk, Image
 
-from glassuisettings import Palette
+from .style_utils import Palette, STYLE_WARNING_BUTTON
 from .object_listbox import ObjectListBox, ScrollingObjectListBox
 from .path_widget import PathWidget
 
@@ -202,7 +202,7 @@ class CaptureFrame(ttk.Frame):
         self.list_files.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
         self.list_files.bind('<<ListboxSelect>>', self.selection_changed)
 
-        warning_style = settings.STYLE_WARNING_BUTTON
+        warning_style = STYLE_WARNING_BUTTON
         pal: Palette = settings.palette
 
         frm_file_actions = ttk.Frame(frm_left)

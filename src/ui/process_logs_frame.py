@@ -17,7 +17,7 @@ import log_file as log_file
 import log_file_llama as log_llama
 import log_file_cherry as log_cherry
 from time_range import TimeRange
-from .style_utils import set_buttons_enable
+from .style_utils import set_buttons_enable, STYLE_TOGGLE_BUTTON
 from ui.bridge_rpc_view import BridgeRpcView
 
 
@@ -372,7 +372,7 @@ class ProcessLogsFrame(ttk.Frame):
         self.list_logs = None
         self.llama = llama
         self.settings = settings
-        button_style = settings.STYLE_TOGGLE_BUTTON
+        button_style = STYLE_TOGGLE_BUTTON
 
         logs_path = settings.get(settings.PROCESS_LOGS_PATH, default="")
 
@@ -626,7 +626,7 @@ class ProcessLogsFrame(ttk.Frame):
             div = ttk.Separator(self, orient=tk.HORIZONTAL)
             div.pack(side=tk.TOP, fill=tk.X, pady=5)
 
-            button_style = settings.STYLE_TOGGLE_BUTTON
+            button_style = STYLE_TOGGLE_BUTTON
 
             bt_merge_logs = ttk.Button(self, text="Merge Selected", command=self.click_merge_selected,
                                        style=button_style)

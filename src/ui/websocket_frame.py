@@ -5,6 +5,7 @@ from tkinter import ttk
 
 from .path_widget import PathWidget
 from file_utils import delete_folder_contents
+from .style_utils import STYLE_WARNING_BUTTON
 
 
 class WebsocketFrame(ttk.Frame):
@@ -47,6 +48,10 @@ class WebsocketFrame(ttk.Frame):
     def click_ws_start_player_1_status(self):
         print("click_ws_start_player_1_status")
         self.ws_start("as/players/1/status")
+
+    def click_ws_start_player_2_status(self):
+        print("click_ws_start_player_2_status")
+        self.ws_start("as/players/2/status")
 
     def click_ws_start_cherry_status(self):
         print("click_ws_start_cherry_status")
@@ -129,7 +134,7 @@ class WebsocketFrame(ttk.Frame):
         self.settings = settings
         self.ws = None
 
-        warning_style = settings.STYLE_WARNING_BUTTON
+        warning_style = STYLE_WARNING_BUTTON
 
         frm = ttk.LabelFrame(self, text="Websockets", padding=10)
 
@@ -137,6 +142,8 @@ class WebsocketFrame(ttk.Frame):
         ws_start_ = ttk.Button(frm_quick, text="apps/status", command=self.click_ws_start_apps_status)
         ws_start_.pack(side=tk.TOP, fill=tk.X, pady=(0, 5))
         ws_start_ = ttk.Button(frm_quick, text="players/1/status", command=self.click_ws_start_player_1_status)
+        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
+        ws_start_ = ttk.Button(frm_quick, text="players/2/status", command=self.click_ws_start_player_2_status)
         ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
         ws_start_ = ttk.Button(frm_quick, text="peripherals/cherry/status", command=self.click_ws_start_cherry_status)
         ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)

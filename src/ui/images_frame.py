@@ -3,7 +3,8 @@ import tkinter as tk
 from tkinter import ttk, Listbox
 
 import string_utils
-from glassuisettings import GlassUiSettings, Palette
+from glassuisettings import GlassUiSettings
+from .style_utils import Palette, STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
 from process_utils import process_command_neo
 from .object_listbox import ScrollingObjectListBox
 from .path_widget import PathWidget
@@ -308,7 +309,7 @@ class ImagesFrame(ttk.Frame):
         tab_devices.add(frm_cherry, text="Live")
         tab_devices.add(frm_rcu, text="Remote")
 
-        button_style = settings.STYLE_TOGGLE_BUTTON
+        button_style = STYLE_TOGGLE_BUTTON
         pal: Palette = settings.palette
 
         # Llama
