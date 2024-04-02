@@ -34,7 +34,8 @@ class DateTimeWidget(ttk.Frame):
         """
         # There is an autoupdate timer which is fired if the user stops typing for
         print("on_text_changed: " + str_var.get())
-        # FIXME: Side-effect of validation
+
+        # Has side-effect of updating validation tick/cross
         dummy = self.get_datetime()
 
         if self.after_id:
@@ -43,22 +44,10 @@ class DateTimeWidget(ttk.Frame):
         if self.idle_refresh_ms_timer:
             self.after_id = self.after(self.idle_refresh_ms_timer, self.check_for_update)
 
-    def validate_time(self, text):
-        result: datetime | None = None
-        time_text = self.text_entry.get()
-
-        valid_indicator = "✓"
-        try:
-            result = datetime.fromisoformat(time_text)
-        except ValueError as err:
-            valid_indicator = "⨯"
-        self.label_valid.configure(text=valid_indicator)
-
-        return result
-
-    def get_datetime(self):
+    def get_datetime(self, update_valid=True):
         """
         Gets the selected text's datetime representation. OR None if invalid.
+        Has side-effect of updating the "valid" check/cross.
         """
         result: datetime | None = None
         time_text = self.text_entry.get()
@@ -68,7 +57,8 @@ class DateTimeWidget(ttk.Frame):
             result = datetime.fromisoformat(time_text)
         except ValueError as err:
             valid_indicator = "⨯"
-        self.label_valid.configure(text=valid_indicator)
+        if update_valid:
+            self.label_valid.configure(text=valid_indicator)
 
         return result
 
