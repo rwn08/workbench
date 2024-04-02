@@ -77,8 +77,7 @@ class GlassUI:
         On app exit - check and save settings
         """
         if tk.messagebox.askokcancel("Quit", "Do you want to quit?"):
-            # TODO: settings ave can be removed as there is now an exit handler on Program
-            self.settings.save()
+            # There is now an exit handler on Program (covers saving settings)
             self.root.destroy()
 
     def show_remote(self):
@@ -94,10 +93,6 @@ class GlassUI:
     def dialog_about():
         tk.messagebox.showinfo("About",
                                "Glass Workbench\n2024\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
-
-    def copy_to_clipboard(self, text):
-         # FIXME: REMOVE
-        GlassUiSettings.copy_to_clipboard(text)
 
     def restart_glass(self):
         self.llama.restart()
@@ -257,13 +252,13 @@ class GlassUI:
         # style2 = ttk.Style()
         # style2.configure("BW.TFrame", foreground="black", background="green")
 
-        frm_device = DeviceFrame(tab_control, llama, settings, self.copy_to_clipboard)
+        frm_device = DeviceFrame(tab_control, llama, settings, GlassUiSettings.copy_to_clipboard)
         self.frm_device = frm_device  # persist a ref, so we can switch tabs
         frm_logs = LogsFrame(tab_control, llama, settings)
         frm_process_logs = ProcessLogsFrame(tab_control, llama, settings)
         frm_images = ImagesFrame(tab_control, llama, settings)
         frm_capture = CaptureFrame(tab_control, llama, settings)
-        frm_websocket = WebsocketFrame(tab_control, llama, settings, self.copy_to_clipboard)
+        frm_websocket = WebsocketFrame(tab_control, llama, settings, GlassUiSettings.copy_to_clipboard)
 
         frm_device.pack(fill='both', expand=True)
         frm_logs.pack(fill='both', expand=True)
@@ -326,7 +321,7 @@ class Program:
         self.root.mainloop()
 
     def exit_handler(self):
-        print("Exit")
+        print("Exit - save settings")
         self.settings.save()
 
 
