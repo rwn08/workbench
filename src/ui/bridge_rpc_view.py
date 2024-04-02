@@ -8,6 +8,7 @@ from log_entry import LogEntry
 from process_bridge import LogRpc, RpcType, RpcTypeFilter, serialise_log_items, serialise_log_items_as_json
 from file_utils import get_project_root
 from time_range import duration_longer_than_ms, TimeRange
+from ui.choice_button import ChoiceButton
 from ui.object_listbox import ScrollingObjectListBox
 from ui.output_frame import OutputFrame
 from ui.ui_components import WbWindow
@@ -159,21 +160,16 @@ class BridgeRpcView(WbWindow):
         self.combo_filter.pack(side=tk.LEFT, padx=(5, 20))
         self.combo_filter.bind("<<ComboboxSelected>>", self.pick_filter)
 
-        self.button_export_as_only = ttk.Button(fm, text="Export AS requests",
-                                                command=partial(self.save_as, RpcType.AS_REQ,
-                                                                "exported_as_requests.txt"))
-        self.button_export_as_only.pack(side=tk.LEFT)
-        self.button_export_bridge = ttk.Button(fm, text="Export Bridge requests",
-                                               command=partial(self.save_as, RpcType.BRIDGE_REQ,
-                                                               "exported_bridge_requests.txt"))
-        self.button_export_bridge.pack(side=tk.LEFT)
-        self.button_export_all = ttk.Button(fm, text="Export ALL requests",
-                                            command=partial(self.save_as, RpcType.UNKNOWN, "exported_all_requests.txt"))
-        self.button_export_all.pack(side=tk.LEFT)
-
-        self.button_json_export_all = ttk.Button(fm, text="JSON export ALL requests and responses",
-                                            command=partial(self.save_as, RpcType.UNKNOWN, "json_exported_all_requests.txt", as_json=True))
-        self.button_json_export_all.pack(side=tk.LEFT)
+        export_choices = {
+            "AS requests": partial(self.save_as, RpcType.AS_REQ, "exported_as_requests.txt"),
+            "Bridge requests": partial(self.save_as, RpcType.BRIDGE_REQ, "exported_bridge_requests.txt"),
+            "All requests": partial(self.save_as, RpcType.UNKNOWN, "exported_all_requests.txt"),
+            "JSON - ALL requests and responses": partial(self.save_as, RpcType.UNKNOWN,
+                                                         "json_exported_all_requests.txt", as_json=True)
+        }
+        self.button_export_choices = ChoiceButton(fm, prompt="Export as...", entries=export_choices,
+                                                  button_prompt="Export")
+        self.button_export_choices.pack(side=tk.RIGHT)
 
         # Bottom split view
         frm_2 = ttk.Frame(pane)
@@ -181,9 +177,6 @@ class BridgeRpcView(WbWindow):
         pane.add(frm_2)
 
         fm = frm_2
-
-        # TODO: Show info
-        #   Too busy - add tabs to interface
 
         # FRAME: Details -----------------
         self.frm_details = ttk.LabelFrame(fm, text="Details", padding=10)
