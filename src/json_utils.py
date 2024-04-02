@@ -63,25 +63,31 @@ def set_json_node(json_node: object, path: [str | int] or None, value=None) -> o
     cur_node = json_node
     result = None
 
-    if len(path) == 0:
-        # Write
-        ...
-
-    head_node = path[0]
+    path_length = len(path)
 
     for p_element in path:
+        path_length -= 1
         if isinstance(p_element, int):
             if isinstance(cur_node, list):
                 if len(cur_node) > p_element:
                     cur_node = cur_node[p_element]
                 else:
+                    # We don't extend the array - we only write if target is within bounds
                     break
             else:
+                # int (index) but not in an array - nothing to do
                 break
         elif is_string_type(p_element):
-            cur_node = cur_node.get(p_element)
-            if cur_node is None:
-                break
+            next_node = cur_node.get(p_element)
+            if next_node is None:
+                if path_length == 0:
+                    cur_node[p_element] = value
+                else:
+                    # If the next item is int (array) - this is wrong (or will result in failure case)
+                    cur_node[p_element] = {}
+                    cur_node = cur_node[p_element]
+            else:
+                cur_node = next_node
 
     else:
         result = cur_node

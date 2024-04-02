@@ -114,5 +114,9 @@ class Test(TestCase):
         self.assertEqual(result, node)
 
         set_json_node(node, ["entitlements", "ids"], [])
-        result = {"version": 2}
+        result = {"version": 2,
+                  "entitlements": {
+                      "ids": []
+                  }}
+        self.assertEqual(result, node)
 
