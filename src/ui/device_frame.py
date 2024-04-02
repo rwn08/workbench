@@ -181,6 +181,7 @@ class DeviceFrame(ttk.Frame):
         links_frame = ttk.Frame(left_frame)
         links_frame.grid(column=0, row=3, columnspan=4, pady=10)
 
+        # Quick buttons
         info = ttk.Button(links_frame, text="System info", padding=5, command=partial(self.run_glass_cmd_alias, "SystemInfo"))
         info.grid(column=0, row=0, sticky=tk.EW)
         adb_fix = ttk.Button(links_frame, text="Glass Version", padding=5, command=self.click_glass_version)
@@ -204,7 +205,7 @@ class DeviceFrame(ttk.Frame):
 
         # User buttons =====
         user_frame = ttk.LabelFrame(left_frame, text="User commands")
-        user_frame.grid(column=0, row=6, columnspan=3, pady=10)
+        user_frame.grid(column=0, row=6, columnspan=3, pady=10, sticky=tk.EW)
 
         buttons_frame = ttk.Frame(user_frame)
         self.bt_user1 = ttk.Button(buttons_frame, text="User 1", padding=5, command=partial(self.click_user, "1"))
@@ -243,8 +244,8 @@ class DeviceFrame(ttk.Frame):
         }
 
         button_ids = range(1, 7)
-        for id in button_ids:
-            self.user_button_set_from_settings(str(id))
+        for but_id in button_ids:
+            self.user_button_set_from_settings(str(but_id))
 
         # RIGHT HAND PANEL ============================
 
