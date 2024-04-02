@@ -82,7 +82,7 @@ class Table(ttk.Frame):
             cell_pos = self.grid_location(x, y)
 
             print("Pos: ", str(cell_pos))
-            self.on_right_click(event)
+            self.on_right_click(event, cell_pos[0], cell_pos[1])
 
     def __init__(self, root, columns, rows, data):
 
@@ -134,13 +134,17 @@ class Table(ttk.Frame):
             if rows < self.rows:
                 self.rows = rows
 
-        while True:
-            cells = self.grid_slaves(column=self.columns)
-            if not cells:
-                break
+        width, height = self.grid_size()
+
+        for col in range(self.columns, width):
+            cells = self.grid_slaves(column=col)
             for cell in cells:
                 cell.destroy()
 
+        for row in range(self.rows, height):
+            cells = self.grid_slaves(row=row)
+            for cell in cells:
+                cell.destroy()
 
     def resize(self, columns=None, rows=None):
         self.shrink_to_size(columns=columns, rows=rows)
@@ -206,6 +210,31 @@ class Table(ttk.Frame):
         print("As text\n" + text)
         return text
 
+    def dummy_cell_text(self):
+        width, height = self.grid_size()
+
+        for i in range(width):
+            for j in range(height):
+                text = str(i) + ", " + str(j)
+                self.set_cell_text(column=i, row=j, text=text)
+    def move_cell_right(self, x, y):
+        text = self.get_cell_text(x, y)
+        self.set_cell_text(column=x + 1, row=y, text=text)
+    def move_columns_right(self, col):
+        columns = range(self.columns - 1, col - 1, -1)
+        for x in columns:
+            print(str(x))
+            for y in range(self.rows):
+                # print("  " + str(y))
+                self.move_cell_right(x, y)
+        for y in range(self.rows):
+            self.set_cell_text(col, y, text="")
+
+    def insert_column(self, col, before=True):
+        self.pack_to_size(self.columns + 1, self.rows)
+        if not before:
+            col += 1
+        self.move_columns_right(col)
 
 class JiraTableEditor(WbWindow):
     TAG_NAME = "JiraTableEditor"
@@ -239,9 +268,16 @@ class JiraTableEditor(WbWindow):
         value = prop.int_value.get()
         self.table.resize(rows=value)
 
+    def insert_column_before(self, menu):
+        column = menu.cell_column
+        row = menu.cell_row
+        self.table.insert_column(column, before=True)
 
-    def insert_column_before(self):
-        ...
+    def insert_column_after(self, menu):
+        column = menu.cell_column
+        row = menu.cell_row
+        self.table.insert_column(column, before=False)
+
 
     def __init__(self, root, llama, win_id, **kwargs):
         super().__init__(root, llama, win_id, **kwargs)
@@ -293,6 +329,8 @@ class JiraTableEditor(WbWindow):
         self.name_prefix = ttk.Entry(frm, width=40, textvariable=self.capture_prefix)
         self.name_prefix.pack(side=tk.LEFT, padx=10)
 
+        button = ttk.Button(frm, text="Dummy", command=self.table.dummy_cell_text)
+        button.pack(side=tk.LEFT)
         button = ttk.Button(frm, text="Clear", command=self.ux_clear)
         button.pack(side=tk.LEFT)
         self.bt_pop = ttk.Button(frm, text="Pop")
@@ -301,8 +339,8 @@ class JiraTableEditor(WbWindow):
 
         m = tk.Menu(root, tearoff=0)
         self.m = m
-        m.add_command(label="Insert column before", command=self.insert_column_before)
-        m.add_command(label="Insert column after")
+        m.add_command(label="Insert column before", command=partial(self.insert_column_before, m))
+        m.add_command(label="Insert column after", command=partial(self.insert_column_after, m))
         m.add_command(label="Insert row before")
         m.add_command(label="Insert row after")
         m.add_separator()
@@ -311,9 +349,11 @@ class JiraTableEditor(WbWindow):
 
         # self.bt_pop.bind("<Button-2>", self.do_popup)
 
-    def do_popup(self, event):
+    def do_popup(self, event, column, row):
         print("Do pop")
         m = self.m
+        m.cell_column = column
+        m.cell_row = row
         try:
             m.tk_popup(event.x_root, event.y_root)
         finally:
