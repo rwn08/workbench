@@ -2,6 +2,8 @@ import tkinter as tk
 from enum import Enum
 from tkinter import StringVar, IntVar, ttk, Label, Entry
 
+from ui.int_spinbox import IntSpinbox
+
 
 class PropertyType(Enum):
     ENTRY = 0
@@ -30,7 +32,7 @@ class PropertyItem:
         self.max_val = max_val
         self.min_val = min_val
 
-    def on_changed_handler(self, idx, val, op):
+    def on_changed_int_handler(self, idx, val, op):
         """
         Calls the supplied "on_changed" member (if used).
         If there is None OR it returns False(=Not-consumed) the handler in the parent is called.
@@ -39,14 +41,41 @@ class PropertyItem:
         @param op:
         @return:
         """
-        print("Changed idx:" + str(idx) + " val:" + str(val) + " op:" + str(op))
-        if self.type is PropertyType.CHECKBOX or self.type is PropertyType.SPINBOX:
-            # FIXME: You CAN delete all text from SPINBOX OR put non-numeric text it it - we get exceptions
-            #   It MUST be possible to delete text (perhaps ONLY assuming default value when focus lost).
-            # print(" " + str(self.int_value.get()))
-            ...
+        print("Changed int idx:" + str(idx) + " val:" + str(val) + " op:" + str(op))
+        print(" " + str(self.int_value.get()))
+
+        self._on_changed_bubble_up_handler()
+
+    def on_changed_text_handler(self, idx, val, op):
+        """
+        Calls the supplied "on_changed" member (if used).
+        If there is None OR it returns False(=Not-consumed) the handler in the parent is called.
+        @param idx:
+        @param val:
+        @param op:
+        @return:
+        """
+        print("Changed text idx:" + str(idx) + " val:" + str(val) + " op:" + str(op))
+        if self.type is PropertyType.SPINBOX:
+            # You CAN delete all text from SPINBOX OR put non-numeric text it it - we get exceptions
+            #   It MUST be possible to delete text.
+            value = self.value.get()
+
+            try:
+                result = int(value)
+                # Note - this doesn't range check
+            except ValueError:
+                result = 0
+
+            self.int_value.set(result)
+            # Don't bubble-up here, changing the int will bubble the result
+            return
         else:
             print(" " + str(self.value.get()))
+
+        self._on_changed_bubble_up_handler()
+
+    def _on_changed_bubble_up_handler(self):
 
         # Call local on_changed is supplied - if it returns True (consumed) don't call the generic in the parent.
         result = False  # NOT consumed
@@ -56,6 +85,14 @@ class PropertyItem:
 
         if result is False:
             self.parent.on_changed_handler(self)
+
+    def get_value(self) -> str or int:
+        if self.type is PropertyType.CHECKBOX:
+            return self.int_value.get()
+        if self.type is PropertyType.SPINBOX:
+            ...
+
+        return self.value.get()
 
     def __str__(self):
         return self.name + ": " + self.value.get()
@@ -119,11 +156,13 @@ class PropertySheet(ttk.Frame):
         elif item.type == PropertyType.CHECKBOX:
             edit = ttk.Checkbutton(self, variable=item.int_value)
         else:
-            edit = ttk.Spinbox(self, textvariable=item.int_value, from_=item.min_val, to=item.max_val)
+            # edit = ttk.Spinbox(self, textvariable=item.int_value, from_=item.min_val, to=item.max_val,
+            #                    validate="key", validatecommand=(self.register(self.spinbox_numeric_validate), "%P"))
+            edit = IntSpinbox(self, textvariable=item.value, from_=item.min_val, to=item.max_val)
 
         label.grid(column=0, row=i, sticky=tk.W, padx=(2, 0))
         edit.grid(column=1, row=i, sticky=tk.EW, padx=(0, 2))
 
         # Trace writes to BOTH string and int values (although only one will be changing)
-        item.value.trace('w', item.on_changed_handler)
-        item.int_value.trace('w', item.on_changed_handler)
+        item.value.trace('w', item.on_changed_text_handler)
+        item.int_value.trace('w', item.on_changed_int_handler)
