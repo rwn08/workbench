@@ -45,7 +45,6 @@ def get_json_node(json_node: object, path: [str | int] or None, default: object 
 
 def set_json_node(json_node: object, path: [str | int] or None, value=None) -> object:
     """
-    FIXME: Incomplete utility function - see unit tests
     Writes "value" to node at end of path defined as an array of either:
         string -> dictionary entries
         int -> array entries
@@ -70,9 +69,15 @@ def set_json_node(json_node: object, path: [str | int] or None, value=None) -> o
         if isinstance(p_element, int):
             if isinstance(cur_node, list):
                 if len(cur_node) > p_element:
+                    if path_length == 0:
+                        cur_node[p_element] = value
                     cur_node = cur_node[p_element]
                 else:
-                    # We don't extend the array - we only write if target is within bounds
+                    # We don't extend the array - we only write if target is within bounds.
+                    # If we were to extend the array, we'd need to know what to enter into the blanks: None, {}, 0, ""?
+                    # while len(cur_node) <= p_element:
+                    #     cur_node.append(None)
+
                     break
             else:
                 # int (index) but not in an array - nothing to do

@@ -120,3 +120,18 @@ class Test(TestCase):
                   }}
         self.assertEqual(result, node)
 
+        set_json_node(node, ["entitlements", "ids2"], ["Hello", "", "", ""])
+        result = {"version": 2,
+                  "entitlements": {
+                      "ids": [],
+                      "ids2": ["Hello", "", "", ""]
+                  }}
+        self.assertEqual(result, node)
+
+        set_json_node(node, ["entitlements", "ids2", 3], "HelloIdx3")
+        result = {"version": 2,
+                  "entitlements": {
+                      "ids": [],
+                      "ids2": ["Hello", "", "", "HelloIdx3"]
+                  }}
+        self.assertEqual(result, node)
