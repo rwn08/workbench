@@ -29,7 +29,7 @@ class ChoiceButton(ttk.Frame):
 
         text_choices = list(entries.keys())
 
-        label = Label(self, text=prompt)
+        label = ttk.Label(self, text=prompt)
 
         state = "readonly"
         edit = ttk.Combobox(self, values=text_choices, textvariable=self.value, state=state)
