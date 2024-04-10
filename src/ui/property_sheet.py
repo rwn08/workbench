@@ -33,6 +33,8 @@ class PropertyItem:
         self.max_val = max_val
         self.min_val = min_val
 
+        self.edit = None  # The control (once instantiated)
+
     def on_changed_int_handler(self, idx, val, op):
         """
         Calls the supplied "on_changed" member (if used).
@@ -96,6 +98,14 @@ class PropertyItem:
     def __str__(self):
         return self.name + ": " + self.value.get()
 
+    def set_value(self, value):
+        if self.type is PropertyType.CHECKBOX:
+            self.int_value.set(value)
+        elif self.type is PropertyType.SPINBOX:
+            self.value.set(str(value))
+        else:
+            self.value.set(value)
+
 
 class PropertySheet(ttk.Frame):
     """
@@ -122,26 +132,26 @@ class PropertySheet(ttk.Frame):
 
     def add_entry(self, name, value: str = "", on_changed=None):
         item = PropertyItem(self, name, value=value, on_changed=on_changed)
-        self.add_item(item)
+        return self.add_item(item)
 
     def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False):
         item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO)
         item.choices = choices
         item.editable = editable
-        self.add_item(item)
+        return self.add_item(item)
 
     def add_check(self, name, value: int = 0, on_changed=None):
         item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.CHECKBOX)
-        self.add_item(item)
+        return self.add_item(item)
 
     def add_spinbox(self, name, value: int = 0, on_changed=None, min_val: int = 0, max_val: int = 100):
         item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.SPINBOX,
                             min_val=min_val, max_val=max_val)
-        self.add_item(item)
+        return self.add_item(item)
 
     def add_label(self, name, value: str = ""):
         item = PropertyItem(self, name, value=value, property_type=PropertyType.LABEL)
-        self.add_item(item)
+        return self.add_item(item)
 
     def add_item(self, item):
         self.entries.append(item)
@@ -149,26 +159,26 @@ class PropertySheet(ttk.Frame):
         i = len(self.entries) - 1
 
         label = Label(self, text=item.name)
+        item.edit = Entry(self, textvariable=item.value, width=5)
         if item.type == PropertyType.ENTRY:
-            edit = Entry(self, textvariable=item.value, width=5)
+            pass
         elif item.type == PropertyType.COMBO:
             state = "readonly"
             if item.editable:
                 state = "normal"
-            edit = ttk.Combobox(self, values=item.choices, textvariable=item.value, state=state)
+            item.edit = ttk.Combobox(self, values=item.choices, textvariable=item.value, state=state)
         elif item.type == PropertyType.CHECKBOX:
-            edit = ttk.Checkbutton(self, variable=item.int_value)
+            item.edit = ttk.Checkbutton(self, variable=item.int_value)
         elif item.type == PropertyType.LABEL:
-            text = item.value.get()
-            if text is None:
-                text = ""
-            edit = ttk.Label(self, text=text)
+            item.edit = ttk.Label(self, textvariable=item.value)
         else:
-            edit = IntSpinbox(self, textvariable=item.value, from_=item.min_val, to=item.max_val)
+            item.edit = IntSpinbox(self, textvariable=item.value, from_=item.min_val, to=item.max_val)
 
         label.grid(column=0, row=i, sticky=tk.W, padx=(2, 0))
-        edit.grid(column=1, row=i, sticky=tk.EW, padx=(0, 2))
+        item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(0, 2))
 
         # Trace writes to BOTH string and int values (although only one will be changing)
         item.value.trace('w', item.on_changed_text_handler)
         item.int_value.trace('w', item.on_changed_int_handler)
+
+        return item
