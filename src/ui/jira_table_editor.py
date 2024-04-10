@@ -253,7 +253,6 @@ class JiraTableEditor(WbWindow):
 
     def update_text(self):
         text = self.table.to_text(use_header=True)
-        # TODO: Stop cyclic updates
         self.text_table.delete(1.0, tk.END)
         self.text_table.insert(tk.END, text)
 

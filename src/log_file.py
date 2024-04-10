@@ -205,7 +205,6 @@ class LogFile:
         self.biggest_gap_start_idx = -1
         self.biggest_gap_interval = None
 
-        # FIXME: Test!
         idx = -1  # Ensure count is 0 at first loop entry
         previous_time = None
         previous_idx = 0
