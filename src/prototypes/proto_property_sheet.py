@@ -28,5 +28,6 @@ if __name__ == '__main__':
     prop.add_check("True", value=1)
     prop.add_spinbox("Spin", value=0)
     prop.add_spinbox("Spin2", value=0, min_val=-200, max_val=10)
+    prop.add_label("Label", "Non-editable text")
 
     root.mainloop()

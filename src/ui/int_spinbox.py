@@ -9,6 +9,8 @@ class IntSpinbox(ttk.Spinbox):
     """
 
     def __init__(self, parent, **kwargs):
+        # Validation fields "%P" etc explained here:
+        # https://tcl.tk/man/tcl8.5/TkCmd/entry.htm#M7
         super().__init__(parent, validate="key",
                          validatecommand=(parent.register(self.spinbox_numeric_validate), "%P"), **kwargs)
 

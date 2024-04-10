@@ -10,6 +10,7 @@ class PropertyType(Enum):
     COMBO = 1
     CHECKBOX = 2
     SPINBOX = 3
+    LABEL = 4
 
 
 class PropertyItem:
@@ -36,10 +37,9 @@ class PropertyItem:
         """
         Calls the supplied "on_changed" member (if used).
         If there is None OR it returns False(=Not-consumed) the handler in the parent is called.
-        @param idx:
+        @param idx: Internal variable name
         @param val:
-        @param op:
-        @return:
+        @param op: w - write
         """
         print("Changed int idx:" + str(idx) + " val:" + str(val) + " op:" + str(op))
         print(" " + str(self.int_value.get()))
@@ -50,10 +50,9 @@ class PropertyItem:
         """
         Calls the supplied "on_changed" member (if used).
         If there is None OR it returns False(=Not-consumed) the handler in the parent is called.
-        @param idx:
+        @param idx: Internal variable name
         @param val:
-        @param op:
-        @return:
+        @param op: w - write
         """
         print("Changed text idx:" + str(idx) + " val:" + str(val) + " op:" + str(op))
         if self.type is PropertyType.SPINBOX:
@@ -140,6 +139,10 @@ class PropertySheet(ttk.Frame):
                             min_val=min_val, max_val=max_val)
         self.add_item(item)
 
+    def add_label(self, name, value: str = ""):
+        item = PropertyItem(self, name, value=value, property_type=PropertyType.LABEL)
+        self.add_item(item)
+
     def add_item(self, item):
         self.entries.append(item)
 
@@ -155,9 +158,12 @@ class PropertySheet(ttk.Frame):
             edit = ttk.Combobox(self, values=item.choices, textvariable=item.value, state=state)
         elif item.type == PropertyType.CHECKBOX:
             edit = ttk.Checkbutton(self, variable=item.int_value)
+        elif item.type == PropertyType.LABEL:
+            text = item.value.get()
+            if text is None:
+                text = ""
+            edit = ttk.Label(self, text=text)
         else:
-            # edit = ttk.Spinbox(self, textvariable=item.int_value, from_=item.min_val, to=item.max_val,
-            #                    validate="key", validatecommand=(self.register(self.spinbox_numeric_validate), "%P"))
             edit = IntSpinbox(self, textvariable=item.value, from_=item.min_val, to=item.max_val)
 
         label.grid(column=0, row=i, sticky=tk.W, padx=(2, 0))
