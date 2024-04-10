@@ -1,9 +1,11 @@
 import os
 import tkinter as tk
+from functools import partial
 from tkinter import ttk, Listbox
 
 import string_utils
 from glassuisettings import GlassUiSettings
+from .choice_button import ChoiceButton
 from .style_utils import Palette, STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
 from process_utils import process_command_neo
 from .object_listbox import ScrollingObjectListBox
@@ -14,7 +16,6 @@ from .selection_state_enable_list import SelectionStateEnableList
 class ImagesFrame(ttk.Frame):
     """
     The UI frame for Llama/Cherry images
-
 
     TODO: Add Stem firmware update
     https://wiki.at.sky/display/CHY/Stem+-+HDMI+Adapter#StemHDMIAdapter-StemFWUpgradeFlow
@@ -251,8 +252,11 @@ class ImagesFrame(ttk.Frame):
     def click_launch_rdk_portal(self):
         self.llama.run_glass_command_by_alias("LaunchRdkPortal")
 
-    def click_launch_rdk_portal_releases(self):
+    def click_launch_rdk_portal_g1_releases(self):
         self.llama.run_glass_command_by_alias("LaunchRdkPortalReleases")
+
+    def click_launch_rdk_portal_g2_releases(self):
+        self.llama.run_glass_command_by_alias("LaunchRdkPortalG2Releases")
 
     def click_launch_comcast_rcu(self):
         self.llama.run_glass_command_by_alias("LaunchComcastRcuReleases")
@@ -332,11 +336,13 @@ class ImagesFrame(ttk.Frame):
         button_refresh_llama__images = ttk.Button(frm_llama, text="Refresh", command=self.click_refresh_llama_images)
         button_refresh_llama__images.pack(side=tk.LEFT)
 
-        button_portal = ttk.Button(frm_llama, text="Launch RDK Portal", command=self.click_launch_rdk_portal)
-        button_portal.pack(side=tk.LEFT, padx=10)
-        button_portal = ttk.Button(frm_llama, text="Launch RDK Portal (Releases)",
-                                   command=self.click_launch_rdk_portal_releases)
-        button_portal.pack(side=tk.LEFT)
+        portal_choices = {
+            "ALL": partial(self.click_launch_rdk_portal),
+            "Glass UK Releases": partial(self.click_launch_rdk_portal_g1_releases),
+            "Glass v2 UK Releases": partial(self.click_launch_rdk_portal_g2_releases),
+        }
+        choice_portal = ChoiceButton(frm_llama, prompt="Launch RDK Portal", entries=portal_choices, button_prompt="Go")
+        choice_portal.pack(side=tk.LEFT, padx=(50, 0))
 
         # Cherry
         self.cherry_folder = PathWidget(frm_cherry, text="Cherry images path:", path=cherry_path,
