@@ -1,5 +1,3 @@
-from tkinter import TclError
-
 from PIL import ImageColor
 
 

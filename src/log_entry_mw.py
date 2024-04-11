@@ -46,6 +46,8 @@ class LogEntryMw(LogEntry):
                     sub_type_text = self.raw[45:tag_end]
                     #print(f"={sub_type_text}")
                     self.items["type"] = sub_type_text
+                else:
+                    sub_type_text = ""
 
                 # MW : ^     UTC timestamp                     !type   -module              < N:V
                 # NDS: ^[2019:12:18 05:47:19]0000000066.835415 !ERROR  -PWMC         		< p:0x000010bd P:SCD t:0x76f1a210 T:no name M:pwm_clnt_wd.c F:PWM_CLIENT_WD_RegisterWithServer L:102 > Watchdog disabled

@@ -370,6 +370,7 @@ def link_responses(log: LogFile):
 
 
 def parse_timeout(item: LogEntry):
+    result = False
     # 2024 Feb 21 17:20:07.203126 WPEFramework[9569]:  [9577] ERROR [JsonRpcInterface.h:154] getAsyncResponse: Timeout for request/response ID:89
     request_id = find_after_text(item.raw, 'Timeout for request/response ID:', 100, 20)
     if request_id is not None:
@@ -378,7 +379,8 @@ def parse_timeout(item: LogEntry):
         item.items[LogRpc.RESPONSE_TIMEOUT_ID] = to_int(request_id.strip())
 
         item.items[LogRpc.RESPONSE] = find_after_text(item.raw, 'getAsyncResponse: ', 85, 20)
-
+        result = True
+    return result
 
 def dump_bridge(log: LogFile):
     for item in log.items:  # type: LogEntry

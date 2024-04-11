@@ -10,13 +10,13 @@ UI test
 import tkinter as tk
 
 
-
 def hello():
     """
     Basic form
     """
     label1 = tk.Label(root, text='Hello World!', fg='green', font=('helvetica', 12, 'bold'))
     canvas1.create_window(150, 200, window=label1)
+
 
 if __name__ == '__main__':
     root = tk.Tk()

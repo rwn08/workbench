@@ -110,7 +110,6 @@ def format_file(filename, header_text=None):
 
         result.extend(buffer)
 
-
         # Rename original + write updated file
         if file_changed:
             print("*** File modified " + filename)
@@ -156,8 +155,6 @@ if __name__ == "__main__":
                 for filename in glob.glob(arg):
                     format_file(filename, header_file_text)
 
-
     # wait = input("Press ENTER to continue")
-
 
 # pause = input("Main pause: Press ENTER to continue")

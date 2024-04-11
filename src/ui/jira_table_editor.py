@@ -102,6 +102,7 @@ class Table(ttk.Frame):
             for j in range(rows):
                 cell = self.get_cell(column=i, row=j)
                 if type(cell) is Entry:
+                    # noinspection PyTypeChecker
                     item: Entry = cell
 
                     text = get_2d_index(data, i, j)
@@ -178,6 +179,7 @@ class Table(ttk.Frame):
     def get_cell_text(self, column, row, pad="", expand=False):
         cell = self.get_cell(column, row)
         if type(cell) is Entry:
+            # noinspection PyTypeChecker
             entry: Entry = cell
             text = entry.get()
             if text == "":
@@ -192,6 +194,7 @@ class Table(ttk.Frame):
     def set_cell_text(self, column, row, text):
         cell = self.get_cell(column, row)
         if type(cell) is Entry:
+            # noinspection PyTypeChecker
             entry: Entry = cell
             entry.delete(0, tk.END)
             entry.insert(tk.END, text)

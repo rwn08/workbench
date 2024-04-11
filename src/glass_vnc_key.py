@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-'''
+"""
 A script to send keypress simulations to the Glass "Remote Frame Buffer" aka. 'VNC' port.
 
 Example1: Send the GUIDE key to a Glass at ip address 10.209.60.6
@@ -30,13 +30,12 @@ Useful links:
   Key mapping page: https://www.stb.bskyb.com/confluence/display/2016/Sky+RCU+key+mapping
   Ben Gray's VNC page: https://www.stb.bskyb.com/confluence/pages/viewpage.action?pageId=82514673
 
-'''
+"""
 
 import time
 import argparse
 
 from glass_vnc import GlassVnc
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -68,7 +67,7 @@ if __name__ == "__main__":
     glass = GlassVnc(ip)
 
     # If the socket connection was OK, then send the key groups
-    print("Sending key sequence %s" % (key_press_sequence))
+    print("Sending key sequence %s" % key_press_sequence)
     if glass.connected:
         for i in range(iterations):
             print("Iteration %d of %d" % (i + 1, iterations))
@@ -78,13 +77,13 @@ if __name__ == "__main__":
                     if vbose: print("Send key %s" % (key_press_sequence[j][k]))
                     glass.send_key(key_press_sequence[j][k])
                     if k < len(key_press_sequence[j]) - 1:
-                        if vbose: print("Delay %f" % (keydelay))
+                        if vbose: print("Delay %f" % keydelay)
                         time.sleep(keydelay)
                 if j < len(key_press_sequence) - 1:
-                    if vbose: print("Delay %f" % (groupdelay))
+                    if vbose: print("Delay %f" % groupdelay)
                     time.sleep(groupdelay)
             if i < iterations - 1:
-                if vbose: print("Delay %f" % (loopdelay))
+                if vbose: print("Delay %f" % loopdelay)
                 time.sleep(loopdelay)
     else:
         print("Error in connection Not sending any Key")

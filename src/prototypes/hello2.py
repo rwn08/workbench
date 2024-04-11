@@ -60,6 +60,8 @@ class Test(Frame):
 
     def __init__(self, master=None):
         Frame.__init__(self, master)
+        self.starty = -1
+        self.startx = -1
         Pack.config(self)
 
         # this is a "tagOrId" for the rectangle we draw on the canvas

@@ -140,7 +140,8 @@ class LlamaDevice:
         return self.post_ssh_command_line_callback("appsservicectl set-log-level INFO")
 
     def set_video_bk(self, color="#000000") -> Result:
-        return self.post_ssh_command_line_callback('appsservicectl set-test-preference compositorbkgndcolor "' + color + '"')
+        return self.post_ssh_command_line_callback(
+            'appsservicectl set-test-preference compositorbkgndcolor "' + color + '"')
 
     def set_video_bk_magenta(self) -> Result:
         return self.set_video_bk("#800080")
@@ -251,7 +252,7 @@ class LlamaDevice:
                          '-P', '10022', '-r', '-v',
                          self.ssh_address() + ":" + remote_source, local_target]
         return process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
-                                     line_handler=line_handler)
+                                   line_handler=line_handler)
 
     def scp_upload(self, local_source=".", remote_target="/opt/logs/", line_handler=None) -> Result:
         """
@@ -264,12 +265,7 @@ class LlamaDevice:
                          '-P', '10022', '-v',
                          local_source, self.ssh_address() + ":" + remote_target]
         return process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
-                                     line_handler=line_handler)
-
-
-
-
-
+                                   line_handler=line_handler)
 
     def run_glass_command_by_alias(self, glass_cmd_alias: str, line_handler=default_line_handler, quiet=False,
                                    callback_ssh_timeout=None) -> Result:

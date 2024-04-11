@@ -140,15 +140,15 @@ class CaptureFrame(ttk.Frame):
         out_h = ih
 
         if iw > w or ih > h:
-            target_ratio = w/h  # Smaller is more vertical
-            source_ratio = iw/ih
+            target_ratio = w / h  # Smaller is more vertical
+            source_ratio = iw / ih
             if target_ratio < source_ratio:
                 # fit width
-                delta = w/iw
+                delta = w / iw
                 out_w = w
                 out_h = int(ih * delta)
             else:
-                delta = h/ih
+                delta = h / ih
                 out_w = int(iw * delta)
                 out_h = h
 
@@ -176,7 +176,7 @@ class CaptureFrame(ttk.Frame):
             except BaseException as err:
                 print(err)
         else:
-             self.canvas.delete("all")
+            self.canvas.delete("all")
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
@@ -198,7 +198,8 @@ class CaptureFrame(ttk.Frame):
         self.image_capture_folder.pack(side=tk.TOP, fill='x')
 
         # https://stackoverflow.com/questions/10048609/how-to-keep-selections-highlighted-in-a-tkinter-listbox
-        self.list_files = ScrollingObjectListBox(frm_left, width=70, height=20, exportselection=False, selectmode=tk.EXTENDED)
+        self.list_files = ScrollingObjectListBox(frm_left, width=70, height=20, exportselection=False,
+                                                 selectmode=tk.EXTENDED)
         self.list_files.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
         self.list_files.bind('<<ListboxSelect>>', self.selection_changed)
 
@@ -210,7 +211,8 @@ class CaptureFrame(ttk.Frame):
         bt_delete = ttk.Button(frm_file_actions, text="Delete", command=self.click_delete_selected, style=warning_style)
         bt_delete.pack(side=tk.LEFT, padx=50)
 
-        button_captured_images = ttk.Button(frm_file_actions, text="Refresh", command=self.click_refresh_screen_captures)
+        button_captured_images = ttk.Button(frm_file_actions, text="Refresh",
+                                            command=self.click_refresh_screen_captures)
         button_captured_images.pack(side=tk.LEFT)
 
         open_folder = ttk.Button(frm_file_actions, text="Open folder...", command=self.click_open_folder)
@@ -227,20 +229,23 @@ class CaptureFrame(ttk.Frame):
         lb_postfix.pack(side=tk.TOP, fill=tk.X)
         self.capture_postfix = tk.IntVar()
         rd_none = ttk.Radiobutton(lb_postfix, text="None", variable=self.capture_postfix, value=1)
-        rd_date = ttk.Radiobutton(lb_postfix, text="Date Time YYYYMMDD_hh-mm-ss", variable=self.capture_postfix, value=2)
+        rd_date = ttk.Radiobutton(lb_postfix, text="Date Time YYYYMMDD_hh-mm-ss", variable=self.capture_postfix,
+                                  value=2)
         rd_seq = ttk.Radiobutton(lb_postfix, text="Sequence", variable=self.capture_postfix, value=3)
         rd_none.pack(side=tk.TOP, fill=tk.X)
         rd_date.pack(side=tk.TOP, fill=tk.X)
         rd_seq.pack(side=tk.TOP, fill=tk.X)
         self.capture_postfix.set(2)
-        button_capture_screen = ttk.Button(frm_left, text="Capture Screen", command=self.click_capture_screen, default="active")
+        button_capture_screen = ttk.Button(frm_left, text="Capture Screen", command=self.click_capture_screen,
+                                           default="active")
         button_capture_screen.pack(side=tk.RIGHT, pady=10)
 
         frm_right = ttk.Frame(pane)
         frm_right.pack(side=tk.LEFT, padx=10)
         self.canvas = tk.Canvas(frm_right, width=600, height=300)
         self.canvas.pack()
-        self.lb_status = ttk.Label(frm_right, text="NOTE: Captures do NOT include Sky Live or video sources (only OSD)", foreground=pal.label_highlight)
+        self.lb_status = ttk.Label(frm_right, text="NOTE: Captures do NOT include Sky Live or video sources (only OSD)",
+                                   foreground=pal.label_highlight)
         self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10, pady=10)
 
         # Lazily update only when the tab is selected.

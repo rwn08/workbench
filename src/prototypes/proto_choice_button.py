@@ -34,7 +34,7 @@ if __name__ == '__main__':
 
     entries = {"Choice 1": choice1, "Choice 2": choice2}
 
-    prop = ChoiceButton(root, "Export as: ", entries, button_prompt="Export")
+    prop = ChoiceButton(root, prompt="Export as: ", entries=entries, button_prompt="Export")
     prop.pack(side=tk.TOP, fill=tk.BOTH)
 
     root.mainloop()

@@ -12,7 +12,7 @@ The information is very similar to that shown in ASDA. But it is easier to get t
 ## Pre-requisites
 This requires
 1. python3
-1. pip3 install websockets
+2. pip3 install websockets
 
 ## Usage
 ./monitor-websocket.py <ip-address> <AS-api>

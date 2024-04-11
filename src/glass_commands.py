@@ -1684,8 +1684,7 @@ def cmds_reserialise():
 
     Output to string escaping \n in desc - one command had \n embedded, so doesn't play nicely with Print
     """
-    result = []
-    result.append("glass_cmds = [")
+    result = ["glass_cmds = ["]
     first = True
 
     for cmd in glass_cmds:
@@ -1696,12 +1695,12 @@ def cmds_reserialise():
         target = get_with_default(cmd, 'target', "rdk")  # rdk, raw (determines the 'wrapper' curl endpoint)
         group = get_with_default(cmd, 'group', target)  # rdk, raw (determines the 'wrapper' curl endpoint)
         alias = get_with_default(cmd, 'alias', title.replace(' ', ''))
-        format = cmd.get('format')
-        if not format:
+        cmd_format = cmd.get('format')
+        if not cmd_format:
             if command.find("json") != -1 or command.find("curl") != -1:
-                format = "json"
+                cmd_format = "json"
             else:
-                format = "raw"
+                cmd_format = "raw"
         notes = cmd.get("notes")
 
         # Close the previous with the necessary comma separator
@@ -1720,7 +1719,7 @@ def cmds_reserialise():
         if notes:
             result.append('        "notes": "' + notes + '",')
         result.append('        "group": "' + group + '",')
-        result.append('        "format": "' + format + '",')
+        result.append('        "format": "' + cmd_format + '",')
 
     result.append("    }")
     result.append("]")

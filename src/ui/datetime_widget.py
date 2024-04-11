@@ -1,7 +1,6 @@
-import tkinter
 import tkinter as tk
 from datetime import datetime
-from tkinter import ttk, filedialog, StringVar
+from tkinter import ttk, StringVar
 
 
 class DateTimeWidget(ttk.Frame):
@@ -69,7 +68,7 @@ class DateTimeWidget(ttk.Frame):
     def set_datetime(self, time):
         if time is not None:
             self.set_text(str(time))
-        else :
+        else:
             self.set_text("")
 
     def __init__(self, parent, prompt_text="", time_text="", on_changed=None):
@@ -78,9 +77,9 @@ class DateTimeWidget(ttk.Frame):
             time_text = ""
         self.time_text = StringVar()
         self.on_changed = on_changed
-        self.last_updated_value = None       # The last path we've sent an update for
-        self.after_id = None                # The last timer ID (used to cancel/refresh idle timeout)
-        self.idle_refresh_ms_timer = 2000   # Auto refresh after manual typing after 'idle' ms. None == disable.
+        self.last_updated_value = None  # The last path we've sent an update for
+        self.after_id = None  # The last timer ID (used to cancel/refresh idle timeout)
+        self.idle_refresh_ms_timer = 2000  # Auto refresh after manual typing after 'idle' ms. None == disable.
 
         label_prompt = ttk.Label(self, text=prompt_text)
         label_prompt.pack(side=tk.LEFT, padx=(0, 10))

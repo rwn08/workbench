@@ -1,5 +1,6 @@
 import html
 
+
 def obj_to_html_row_data(obj: object, fields: dict) -> [str]:
     result: [str] = []
     for key, value in fields.items():
@@ -10,6 +11,7 @@ def obj_to_html_row_data(obj: object, fields: dict) -> [str]:
             token = html.escape(token)
         result.append("      <td>" + token + "</td>")
     return result
+
 
 def array_to_html_table(data: [], fields: dict) -> str:
     """
@@ -30,6 +32,7 @@ def array_to_html_table(data: [], fields: dict) -> str:
       </tbody>
     </table>
 
+    @param data:
     @param fields:
     @return:
     """

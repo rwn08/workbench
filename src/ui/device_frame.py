@@ -1,17 +1,15 @@
 import tkinter as tk
-import webbrowser
 from functools import partial
 from tkinter import ttk
 
 import glass_commands as glass
 from glassuisettings import GlassUiSettings
-
+from json_utils import get_json_node
 from .commands_frame import CommandsFrame
 # from glass_ui import llama
 # from ui.commands_frame import CommandsFrame
 from .output_frame import OutputFrame
 from .video_frame import VideoFrame
-from json_utils import get_json_node
 
 
 class DeviceFrame(ttk.Frame):
@@ -54,14 +52,15 @@ class DeviceFrame(ttk.Frame):
                 app_cat = self.llama.run_glass_command_by_alias("ASAppCatalogue")
                 j_app_cat = self.string_to_json(app_cat.get_text())
 
-                result.append("Glass MAC: " + get_json_node(j_info, ['MACAddress'], default=""))
-                result.append("Glass version: " + get_json_node(j_info, ['modelNumber'], default=""))
+                result.append("Glass MAC: " + str(get_json_node(j_info, ['MACAddress'], default="")))
+                result.append("Glass version: " + str(get_json_node(j_info, ['modelNumber'], default="")))
 
-                result.append("Live MAC:  " + get_json_node(device_info, ["result", "deviceMAC"], default=""))
-                result.append("Live version:  " + get_json_node(device_version, ["result", "firmwareVersion"], default=""))
+                result.append("Live MAC:  " + str(get_json_node(device_info, ["result", "deviceMAC"], default="")))
+                result.append(
+                    "Live version:  " + str(get_json_node(device_version, ["result", "firmwareVersion"], default="")))
 
-                result.append("AppCat URI:  " + get_json_node(j_app_cat, ["appCatalogueURI"], default=""))
-                result.append("AS Version:  " + get_json_node(j_info, ["ASVersion"], default=""))
+                result.append("AppCat URI:  " + str(get_json_node(j_app_cat, ["appCatalogueURI"], default="")))
+                result.append("AS Version:  " + str(get_json_node(j_info, ["ASVersion"], default="")))
             except BaseException as e:
                 result.append(info_text)
                 result.append(str(e))
@@ -88,6 +87,7 @@ class DeviceFrame(ttk.Frame):
     def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True, switches=None):
         """
         Runs the command (via LlamaDevice) and captures output to text window.
+        @param switches:
         @param cmd_line:
         @param cmd_type:
         @param output_is_json:
@@ -113,7 +113,6 @@ class DeviceFrame(ttk.Frame):
         if len(response.get_lines()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
 
-
     def click_user(self, button_id="Undefined"):
         """
         Click user button
@@ -122,7 +121,8 @@ class DeviceFrame(ttk.Frame):
         button = self.user_map.get(button_id)
         cmd = self.get_command_from_settings(button_id)
         if cmd:
-            self.run_glass_cmd(cmd.generate_full_command(), cmd.get_target(), cmd.get_response_is_json(), switches=cmd.get_switches())
+            self.run_glass_cmd(cmd.generate_full_command(), cmd.get_target(), cmd.get_response_is_json(),
+                               switches=cmd.get_switches())
         else:
             tk.messagebox.showwarning("Warning",
                                       "No command assigned.\n\n"
@@ -182,7 +182,8 @@ class DeviceFrame(ttk.Frame):
         links_frame.grid(column=0, row=3, columnspan=4, pady=10)
 
         # Quick buttons
-        info = ttk.Button(links_frame, text="System info", padding=5, command=partial(self.run_glass_cmd_alias, "SystemInfo"))
+        info = ttk.Button(links_frame, text="System info", padding=5,
+                          command=partial(self.run_glass_cmd_alias, "SystemInfo"))
         info.grid(column=0, row=0, sticky=tk.EW)
         adb_fix = ttk.Button(links_frame, text="Glass Version", padding=5, command=self.click_glass_version)
         adb_fix.grid(column=1, row=0, sticky=tk.EW)

@@ -12,8 +12,8 @@ class ChoiceButton(ttk.Frame):
     You CAN opt for (global) on_changed/clicked handlers, you will then have to get the value.
     """
 
-    def __init__(self, parent, *, prompt, entries: dict, default_value="--select--", button_prompt,
-                 button_style="Toggle.TButton",
+    def __init__(self, parent, *, prompt: str, entries: dict, default_value: str = "--select--", button_prompt: str,
+                 button_style: str = "Toggle.TButton",
                  on_changed=None, on_clicked=None, **kwargs):
         super().__init__(parent, **kwargs)
 

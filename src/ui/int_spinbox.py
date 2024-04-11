@@ -21,7 +21,8 @@ class IntSpinbox(ttk.Spinbox):
                            )
         """
 
-    def spinbox_numeric_validate(self, key):
+    @staticmethod
+    def spinbox_numeric_validate(key):
         """
         Stops user from adding non-numeric values into Spinbox.
         Except! "" or "-" are possible (accepted) entries which will throw when the underlying int_val.get() is called.
