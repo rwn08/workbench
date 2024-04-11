@@ -1,7 +1,7 @@
 import os
 import tkinter as tk
 from functools import partial
-from tkinter import ttk, Listbox
+from tkinter import ttk, Listbox, scrolledtext
 
 import string_utils
 from glassuisettings import GlassUiSettings
@@ -16,7 +16,6 @@ from .selection_state_enable_list import SelectionStateEnableList
 class ImagesFrame(ttk.Frame):
     """
     The UI frame for Llama/Cherry images
-
     TODO: Add Stem firmware update
     https://wiki.at.sky/display/CHY/Stem+-+HDMI+Adapter#StemHDMIAdapter-StemFWUpgradeFlow
     adb shell
@@ -400,7 +399,7 @@ class ImagesFrame(ttk.Frame):
                                       foreground=pal.label_highlight)
         self.lb_p_warning.pack(side=tk.TOP, pady=10)
 
-        self.text_output = tk.Text(self, height=5)
+        self.text_output = scrolledtext.ScrolledText(self, wrap="word", height=5)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         # background, bgstipple, borderwidth, elide, fgstipple, font, foreground, justify,
