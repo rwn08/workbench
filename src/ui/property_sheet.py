@@ -19,7 +19,7 @@ class PropertyItem:
     """
 
     def __init__(self, parent: "PropertySheet", name: str, *, value: str = "", int_value: int = 0, on_changed=None,
-                 property_type: PropertyType = PropertyType.ENTRY, min_val: int = 0, max_val: int = 100):
+                 property_type: PropertyType = PropertyType.ENTRY, min_val: int = 0, max_val: int = 100, tag=None):
         self.parent = parent
         self.name = name
         self.on_changed = on_changed  # fn(self) -> bool: True=Consumed (don't propagate to global handler)
@@ -32,6 +32,7 @@ class PropertyItem:
         self.editable = False  # Combo editable
         self.max_val = max_val
         self.min_val = min_val
+        self.tag = tag  # Can be used for and ID or arbitrary object
 
         self.edit = None  # The control (once instantiated)
 
@@ -130,8 +131,8 @@ class PropertySheet(ttk.Frame):
         if self.on_changed:
             self.on_changed(property_item)
 
-    def add_entry(self, name, value: str = "", on_changed=None):
-        item = PropertyItem(self, name, value=value, on_changed=on_changed)
+    def add_entry(self, name, value: str = "", on_changed=None, tag=None):
+        item = PropertyItem(self, name, value=value, on_changed=on_changed, tag=tag)
         return self.add_item(item)
 
     def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False):
@@ -158,7 +159,7 @@ class PropertySheet(ttk.Frame):
 
         i = len(self.entries) - 1
 
-        label = Label(self, text=item.name)
+        label = ttk.Label(self, text=item.name)
         item.edit = Entry(self, textvariable=item.value, width=5)
         if item.type == PropertyType.ENTRY:
             pass

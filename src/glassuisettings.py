@@ -27,6 +27,8 @@ class GlassUiSettings(SimpleSettings):
     PROCESS_LOGS_PATH = "process_logs_path"
     SCREEN_CAPTURE_PATH = "screen_capture_path"
 
+    PRESET_DEVICES = "preset_devices"
+
     USER_CMD_PREFIX = "user_cmd_"
 
     default = None

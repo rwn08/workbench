@@ -1,0 +1,57 @@
+#  #!/user/bin/env python3
+#
+#  Sky Logtools 2020.
+#
+#  Richard Wakelin
+
+"""
+UI test
+"""
+import tkinter as tk
+from functools import partial
+from tkinter import ttk
+
+from color_utils import is_dark_theme
+from ui.drop_menu_button import DropMenuButton
+from ui.style_utils import Palette, configure_styles
+
+
+def choice1():
+    print("Choice 1")
+
+
+def choice2():
+    print("Choice 2")
+
+def choiceN(n):
+    print("Choice " + str(n))
+
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    root.title("Menu button test")
+    root.geometry("250x600")
+
+    style = ttk.Style()
+    pal = Palette(is_dark_mode=is_dark_theme(root, style))
+
+    configure_styles(style, pal)
+
+    m = DropMenuButton(root)
+    m.pack(side=tk.TOP)
+
+    menu = m.get_menu()
+
+    # m.add_item(label="New...", command=None)
+    # m.add_item(label="Edit presets...")
+    # m.add_separator()
+    # m.add_item(label="Delete column")
+    # m.add_item(label="Delete row")
+
+    menu.add_command(label="New...", command=choice1)
+    menu.add_command(label="Edit presets...", command=choice2)
+    menu.add_separator()
+    menu.add_command(label="Delete column", command=partial(choiceN, 3))
+    menu.add_command(label="Delete row", command=partial(choiceN, 4))
+
+    root.mainloop()

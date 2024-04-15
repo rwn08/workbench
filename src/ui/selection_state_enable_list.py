@@ -46,8 +46,11 @@ class SelectionStateEnableList:
         if self.parent_list:
             selections = self.parent_list.curselection()
             count = len(selections)
-            print("Llama list sel changed: " + str(count))
+            print("List sel changed: " + str(count))
             self.update_states(count)
+        else:
+            print("auto_update_states requires a parent_list to read selections from")
+
 
     def update_states(self, selection_count):
         for item in self.items:  # type: SelectionStateEntry

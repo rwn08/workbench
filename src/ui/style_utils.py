@@ -76,5 +76,8 @@ def configure_styles(style, palette):
     # https://ultrapythonic.com/ttk-and-ttk-style/
     # Note: active is hover state - NOT just 'normal' which isn't a state.
     style.map(
-        "Toggle.TButton", foreground=[("active", palette.control_text), ("disabled", palette.disabled_control_text)]
+        STYLE_TOGGLE_BUTTON, foreground=[("active", palette.control_text), ("disabled", palette.disabled_control_text)]
+    )
+    style.map(
+        STYLE_WARNING_BUTTON, foreground=[("active", palette.warning_text), ("disabled", palette.disabled_control_text)]
     )
