@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from PIL import ImageTk, Image
 
+from .selection_state_enable_list import SelectionStateEnableList
 from .style_utils import Palette, STYLE_WARNING_BUTTON
 from .object_listbox import ObjectListBox, ScrollingObjectListBox
 from .path_widget import PathWidget
@@ -178,6 +179,8 @@ class CaptureFrame(ttk.Frame):
         else:
             self.canvas.delete("all")
 
+        self.button_enable_list.auto_update_states()
+
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
@@ -250,6 +253,10 @@ class CaptureFrame(ttk.Frame):
 
         # Lazily update only when the tab is selected.
         self.bind("<Visibility>", self.on_visibility)
+
+        self.button_enable_list = SelectionStateEnableList(self.list_files)
+        self.button_enable_list.add(bt_delete, ">0")
+        self.button_enable_list.auto_update_states()
 
     def on_visibility(self, event):
         print("Capture frame - Visible")
