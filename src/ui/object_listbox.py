@@ -277,6 +277,7 @@ class ScrollingObjectListBox(tk.Frame):
         self.__dict__["select_set"] = self.listbox.select_set
         self.__dict__["select_clear"] = self.listbox.select_clear
         self.__dict__["curselection"] = self.listbox.curselection
+        self.__dict__["size"] = self.listbox.size
         # self.__dict__["get"] = self.listbox.get  # Would bypass the debug warning (could be an init option)
 
         # This could be tricky depending on what you want to bind (assumed selections), but could be resize

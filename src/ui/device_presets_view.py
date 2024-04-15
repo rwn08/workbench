@@ -90,6 +90,35 @@ class DevicePresetsView(WbWindow):
             self.on_close_command()
         self.destroy()
 
+    def selection_move(self, dir):
+        indices = self.list_devices.curselection()
+        if len(indices) == 1:
+            index = indices[0]
+
+            dest = index + dir
+            if dest < 0:
+                print("<End")
+                return
+            if dest >= self.list_devices.size():
+                print("End>")
+                return
+
+            preset = self.presets[index]
+            self.presets.pop(index)
+            self.presets.insert(index + dir, preset)
+
+            self.list_devices.select_clear(0, tk.END)
+            self.list_devices.select_set(index + dir)
+
+            self.refresh_presets()
+
+    def click_move_down(self):
+        ...
+        self.selection_move(1)
+    def click_move_up(self):
+        self.selection_move(-1)
+        ...
+
     def click_apply(self):
         print("Apply")
         if self.on_apply_command:
@@ -120,7 +149,6 @@ class DevicePresetsView(WbWindow):
         warning_style = STYLE_WARNING_BUTTON
         toggle_style = STYLE_TOGGLE_BUTTON
 
-
         pane = ttk.Panedwindow(self, orient=tk.HORIZONTAL)
         pane.pack(fill=tk.BOTH, expand=True)
 
@@ -132,12 +160,23 @@ class DevicePresetsView(WbWindow):
         self.list_devices.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10)
         self.list_devices.bind('<<ListboxSelect>>', self.selection_changed)
 
+        # Example of UNICODE (16bit) char https://www.compart.com/en/unicode/U+25BC text=chr(0x25BC)
+        # self.button_down = ttk.Button(frm_left, text=chr(0x25BE), command=self.click_new, width=2, style=toggle_style)
+
+        self.button_down = ttk.Button(frm_left, text="▼", command=self.click_move_down, width=2, style=toggle_style)
+        self.button_down.pack(side=tk.LEFT, padx=10)
+        self.button_up = ttk.Button(frm_left, text="▲", command=self.click_move_up, width=2, style=toggle_style)
+        self.button_up.pack(side=tk.RIGHT, padx=10)
+
         frm_right = ttk.Frame(pane)
         frm_right.pack(side=tk.RIGHT, fill=tk.X, expand=True)
 
         pane.add(frm_right)
 
-        # pane.sash_place(0, x=self.winfo_width()/2)
+        # pane.sashpos(0, self.winfo_width()/2)
+        # pane.sashpos(0, 100)
+        # This "works" BUT illustrates that at creation time the geometry isn't calculated - the delay is a fudge.
+        # self.after(50, lambda: pane.sashpos(0, 100))
 
         self.frm_edit = ttk.LabelFrame(frm_right, text="Edit")
         self.frm_edit.pack(side=tk.TOP, padx=(0, 10), pady=10, fill=tk.X, expand=True)
@@ -160,7 +199,9 @@ class DevicePresetsView(WbWindow):
 
         self.button_enable_list = SelectionStateEnableList(self.list_devices)
         self.button_enable_list.add(self.button_delete, ">0")
-        self.button_enable_list.add(self.button_apply, ">0")
+        self.button_enable_list.add(self.button_apply, "=1")
+        self.button_enable_list.add(self.button_down, "=1")
+        self.button_enable_list.add(self.button_up, "=1")
         self.button_enable_list.auto_update_states()
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)

@@ -63,8 +63,10 @@ class GlassUI:
         Key handler for any change to the IP address field.
         """
         ip = event.widget.get()
-
         print('key: ' + ip)
+        self.update_ip(ip)
+
+    def update_ip(self, ip):
         self.llama.ip = ip
         self.settings.set(self.settings.IP, ip)
         self.apply_known_ip_name(ip)
@@ -196,6 +198,7 @@ class GlassUI:
 
         tk_set_text(self.ip_entry, ip)
         tk_set_text(self.ip_name_label, name)
+        self.update_ip(ip)
 
     def on_devices_pre_open(self, drop_button):
         m = drop_button.get_menu()
@@ -309,7 +312,7 @@ class GlassUI:
         # All event bindings here: https://python-course.eu/tkinter/events-and-binds-in-tkinter.php
         self.ip_entry.bind("<KeyRelease>", self.key_ip)
 
-        self.ip_name_label = (ttk.Label(ip_frame, text="<known>"))
+        self.ip_name_label = ttk.Label(ip_frame, text="<known>", font="TkSmallCaptionFont")
         self.ip_name_label.grid(column=1, row=1, sticky=tk.W)
 
         self.apply_known_ip_name(ip)
