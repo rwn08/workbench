@@ -8,14 +8,18 @@ from tkinter import ttk
 import glass_commands as glass
 import llama_device as ll
 from glassuisettings import GlassUiSettings
+from prototypes.proto_menu_button import DropMenuButton
 from search_rules import load_search_rules
 from ui.capture_frame import CaptureFrame
 from ui.device_frame import DeviceFrame
+from ui.device_presets_view import DevicePresetsView
 from ui.images_frame import ImagesFrame
 from ui.logs_frame import LogsFrame
 from ui.process_logs_frame import ProcessLogsFrame
 from ui.remote_control import RemoteControl
+from ui.ui_components import WbWindow
 from ui.websocket_frame import WebsocketFrame
+from ui.ui_tk_utils import tk_set_text
 
 
 class GlassUI:
@@ -35,6 +39,7 @@ class GlassUI:
     """
 
     # TODO: Pull in MARK, GOOD, BAD, OK, FIX.ME tokens as line annotations (VS Code TodoTree plugin)
+    # TODO: Commands that require custom code - e.g. strip the stem version from the response
 
     # FIXME: The "filter" function is almost useless - consider a check list of modules.
 
@@ -62,6 +67,22 @@ class GlassUI:
         print('key: ' + ip)
         self.llama.ip = ip
         self.settings.set(self.settings.IP, ip)
+        self.apply_known_ip_name(ip)
+
+    def apply_known_ip_name(self, ip):
+        """
+        Sets the name of the preset device - if the IP is a known preset
+        @param ip:
+        @return:
+        """
+        name = ""
+        presets = self.get_device_presets()
+        for preset in presets:
+            if preset.get("ip") == ip:
+                name = preset.get("name")
+                # name can be None
+                break
+        tk_set_text(self.ip_name_label, name)
 
     @staticmethod
     def ssh_timeout():
@@ -88,6 +109,24 @@ class GlassUI:
             win.lift()
         else:
             self.remote = RemoteControl(self.root, self.llama, win_id=RemoteControl.TAG_NAME)
+
+    def on_device_presets_close_handler(self):
+        print("on_device_presets_close_handler - saving")
+        self.settings.save()
+
+    def show_device_presets(self, presets):
+        # Ensure single instance
+        win = WbWindow.find_window(self.root, DevicePresetsView.TAG_NAME)
+        if win:
+            # Bring to front
+            win.lift()
+        else:
+            import_ip = self.ip_entry.get()
+            self.device_presets_view = DevicePresetsView(self.root, llama=self.llama, win_id=DevicePresetsView.TAG_NAME,
+                                                         settings=self.settings, on_apply_command=self.set_device_preset,
+                                                         on_close_command=self.on_device_presets_close_handler,
+                                                         import_ip=import_ip)
+            self.device_presets_view.set_presets(presets)
 
     @staticmethod
     def dialog_about():
@@ -147,6 +186,35 @@ class GlassUI:
 
     def run_alias(self, alias: str):
         self.llama.run_glass_command_by_alias(alias)
+
+    def set_device_preset(self, index):
+        print("Preset " + str(index))
+        preset = self.get_device_presets()[index]
+
+        ip = preset.get("ip")
+        name = preset.get("name")
+
+        tk_set_text(self.ip_entry, ip)
+        tk_set_text(self.ip_name_label, name)
+
+    def on_devices_pre_open(self, drop_button):
+        m = drop_button.get_menu()
+
+        m.delete(0, tk.END)
+
+        presets = self.get_device_presets()
+        self.settings.save()
+        m.add_command(label="Edit presets...", command=partial(self.show_device_presets, presets))
+        m.add_separator()
+
+        index = 0
+        for item in presets:
+            m.add_command(label=item.get("name"), command=partial(self.set_device_preset, index))
+            index += 1
+
+    def get_device_presets(self):
+        presets = self.settings.get(GlassUiSettings.PRESET_DEVICES, default=[])
+        return presets
 
     def __init__(self, settings, root, llama):
         self.settings = settings
@@ -233,14 +301,24 @@ class GlassUI:
         # Can't use the builtin font aliases in tuples (e.g. inc size): TkDefaultFont, TkFixedFont
         mono_font = tk.font.nametofont("TkFixedFont").copy()
         mono_font.configure(size=14)
-        entry = ttk.Entry(ip_frame, font=mono_font)
-        entry.grid(column=1, row=0, columnspan=2)
-        entry.insert(0, settings.get(settings.IP))
+        self.ip_entry = ttk.Entry(ip_frame, font=mono_font)
+        self.ip_entry.grid(column=1, row=0, columnspan=2)
+        ip = settings.get(settings.IP)
+        self.ip_entry.insert(0, ip)
         # This fires AFTER the entry is updated! - just what we need.
         # All event bindings here: https://python-course.eu/tkinter/events-and-binds-in-tkinter.php
-        entry.bind("<KeyRelease>", self.key_ip)
+        self.ip_entry.bind("<KeyRelease>", self.key_ip)
+
+        self.ip_name_label = (ttk.Label(ip_frame, text="<known>"))
+        self.ip_name_label.grid(column=1, row=1, sticky=tk.W)
+
+        self.apply_known_ip_name(ip)
 
         ip_frame.pack(side=tk.TOP, padx=10, pady=10)
+
+        # Preset devices menu
+        self.bt_pop = DropMenuButton(ip_frame, pre_open_command=self.on_devices_pre_open)
+        self.bt_pop.grid(column=3, row=0, ipadx=0)
 
         # PAGES =======
 
