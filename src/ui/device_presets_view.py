@@ -71,7 +71,10 @@ class DevicePresetsView(WbWindow):
 
     def click_new(self):
         ip = self.prop_ip.get_value()
-        self.presets.append({"ip": ip, "name": "New"})
+        name = self.prop_name.get_value()
+        if not name:
+            name = "<New>"
+        self.presets.append({"ip": ip, "name": name})
         self.refresh_presets()
 
     def click_delete(self):
@@ -113,11 +116,9 @@ class DevicePresetsView(WbWindow):
             self.refresh_presets()
 
     def click_move_down(self):
-        ...
         self.selection_move(1)
     def click_move_up(self):
         self.selection_move(-1)
-        ...
 
     def click_apply(self):
         print("Apply")
