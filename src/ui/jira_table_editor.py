@@ -282,7 +282,7 @@ class JiraTableEditor(WbWindow):
 
 
     def __init__(self, root, llama, win_id, **kwargs):
-        super().__init__(root, llama, win_id, **kwargs)
+        super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
         self.title("Jira Table Editor")
         self.set_size(1180, 700)

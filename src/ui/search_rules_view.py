@@ -35,7 +35,7 @@ class SearchRulesView(WbWindow):
             self.list_rules.listbox.add_object(item, prefix + item.name)
 
     def __init__(self, root, llama, win_id, **kwargs):
-        super().__init__(root, llama, win_id, **kwargs)
+        super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
         self.title("Search Rules")
         self.set_size(800, 640)

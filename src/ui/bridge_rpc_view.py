@@ -125,7 +125,7 @@ class BridgeRpcView(WbWindow):
             self.refresh_log_items(type_filter=RpcType.BRIDGE_REQ)
 
     def __init__(self, root, settings, llama, win_id, **kwargs):
-        super().__init__(root, settings, llama, win_id, **kwargs)
+        super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
 
         self.log: LogFile | None = None
 
