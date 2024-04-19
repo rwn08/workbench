@@ -3,6 +3,7 @@ from functools import partial
 from tkinter import ttk
 
 import glass_commands as glass
+import string_utils
 from glassuisettings import GlassUiSettings
 from json_utils import get_json_node
 from .commands_frame import CommandsFrame
@@ -65,6 +66,46 @@ class DeviceFrame(ttk.Frame):
                 result.append(info_text)
                 result.append(str(e))
         self.output_frame.update_output_panel("\n".join(result), is_json=False)
+
+
+    def click_whoami(self):
+        print("Who am i")
+        result = []
+
+        info = self.llama.run_glass_command_by_alias("ASInformation")
+        info_text = info.get_text()
+        if info_text:
+            try:
+                j_info = self.string_to_json(info_text)
+
+                # PMI
+                pmi_resp = self.llama.run_glass_command_by_alias("DeviceDetails")
+                resp_text = pmi_resp.get_text()
+                pmi_text = string_utils.extract_between(resp_text, "model_number=", "\n")
+                result.append("PMI:         " + pmi_text)
+
+                # SOCId
+                soc_resp = self.llama.run_glass_command_by_alias("DeviceProvisioningSOCId")
+                j_soc = self.string_to_json(soc_resp.get_text())
+                result.append("SOCId:       " + str(get_json_node(j_soc, ["result", "socid"], default="")))
+
+                # Serial
+                soc_resp = self.llama.run_glass_command_by_alias("SerialNumber")
+                j_soc = self.string_to_json(soc_resp.get_text())
+                result.append("Serial num:  " + str(get_json_node(j_soc, ["result", "serialNumber"], default="")))
+
+                result.append("Glass MAC:   " + str(get_json_node(j_info, ['MACAddress'], default="")))
+                result.append("")
+                result.append("https://etwiki.sys.comcast.net/display/RDKAR/WhoAmI+configuration+-+List+of+EntOs+devices")
+            except BaseException as e:
+                result.append(info_text)
+                result.append(str(e))
+        self.output_frame.update_output_panel("\n".join(result), is_json=False)
+
+    def click_as_info(self):
+        print("AS Info")
+        result = self.llama.run_glass_command_by_alias("ASInformation")
+        self.output_frame.update_output_panel(result.get_text(), is_json=False)
 
     def click_entitlements(self):
         print("Entitlements")
@@ -187,13 +228,17 @@ class DeviceFrame(ttk.Frame):
         info.grid(column=0, row=0, sticky=tk.EW)
         adb_fix = ttk.Button(links_frame, text="Glass Version", padding=5, command=self.click_glass_version)
         adb_fix.grid(column=1, row=0, sticky=tk.EW)
+        adb_fix = ttk.Button(links_frame, text="Who am i", padding=5, command=self.click_whoami)
+        adb_fix.grid(column=2, row=0, sticky=tk.EW)
         bt1 = ttk.Button(links_frame, text="Glass Top", padding=5, command=self.click_glass_top)
         bt1.grid(column=3, row=0, sticky=tk.EW)
 
         bt0 = ttk.Button(links_frame, text="Summary", padding=5, command=self.click_summary)
         bt0.grid(column=0, row=1, sticky=tk.EW)
-        bt0 = ttk.Button(links_frame, text="Entitlements", padding=5, command=self.click_entitlements)
+        bt0 = ttk.Button(links_frame, text="AS Information", padding=5, command=self.click_as_info)
         bt0.grid(column=1, row=1, sticky=tk.EW)
+        bt0 = ttk.Button(links_frame, text="Entitlements", padding=5, command=self.click_entitlements)
+        bt0.grid(column=2, row=1, sticky=tk.EW)
         bt2 = ttk.Button(links_frame, text="Live Top", padding=5, command=self.click_live_top)
         bt2.grid(column=3, row=1, sticky=tk.EW)
 

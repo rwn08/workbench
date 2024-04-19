@@ -50,9 +50,9 @@ class ImagesFrame(ttk.Frame):
         """
         Generic handler for UI Entry input changed for a path
         """
-        print("Changed: " + path)
-        if len(path) == 0:
+        if not path:
             return
+        print("Changed: " + path)
 
         self.settings.set(setting_name, path)
         self.refresh_images(path, output_list)
