@@ -1306,7 +1306,7 @@ glass_cmds = [
     {
         "title": "Stem version",
         "alias": "StemVersion",
-        "cmd": "adb shell grep 'Stem FW' /opt/logs/StemApp.log | tail -1",
+        "cmd": "adb shell grep 'Stem FW' /opt/logs/StemApp.log | tail -1 | cut -f5- -d:",
         "desc": "Version of Stem cable firmware",
         "target": "adb",
         "group": "Stem",

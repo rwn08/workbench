@@ -90,12 +90,15 @@ class LlamaDevice:
         result = self.ensure_adb_connected()
         if result.is_success():
             result = self.post_local_command("adb shell ls -Rl /opt/logs/")
+            # XXX: CH-41 moves logs to /data/logs
+            # ls: /opt/logs/: No such file or directory
         return result
 
     def cherry_logs_delete(self) -> Result:
         result = self.ensure_adb_connected()
         if result.is_success():
             result = self.post_local_command("adb shell rm -rf /opt/logs/*")
+            # XXX: CH-41
         return result
 
     def cherry_logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None) -> Result:
@@ -107,6 +110,8 @@ class LlamaDevice:
             command_array = ['adb', 'pull', remote_source, local_target]
             result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                          line_handler=line_handler)
+            # XXX: CH-41
+            #  adb: error: failed to stat remote object '/opt/logs/': No such file or directory
         return result
 
     def cherry_restart(self) -> Result:
