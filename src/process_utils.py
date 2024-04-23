@@ -99,9 +99,11 @@ class Result:
 
     def set_lines(self, text_array):
         self.lines = text_array
+        self.text = None  # Force rebuild of text
 
     def add_line(self, line):
         self.lines.append(line)
+        self.text = None  # Force rebuild of text
 
     def get_lines(self):
         return self.lines

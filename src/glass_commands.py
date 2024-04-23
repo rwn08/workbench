@@ -1313,6 +1313,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Stem version - CH > 41",
+        "alias": "StemVersionData",
+        "cmd": "adb shell grep 'Stem FW' /data/logs/StemApp.log | tail -1 | cut -f5- -d:",
+        "desc": "Version of Stem cable firmware",
+        "target": "adb",
+        "group": "Stem",
+        "format": "raw",
+    },
+    {
         "title": "Test ssh connection",
         "alias": "TestSsh",
         "cmd": "ls /",

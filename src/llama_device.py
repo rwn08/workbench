@@ -86,32 +86,68 @@ class LlamaDevice:
 
         return result
 
+    # With CH-41 the log path is due to change to use the encrypted region of the file system under /data
+    LEGACY_LOG_PATH = "/opt/logs/"
+    LATEST_LOG_PATH = "/data/logs/"
+
+    def ls_log_path_missing(self, result):
+        """
+        Utility method to check if a path is missing (by parsing the result of 'ls')
+        @param result:
+        @return:
+        """
+        # CH-41 moves logs to /data/logs
+        #  ls: /opt/logs/: No such file or directory
+        return result.get_text().find("No such file or directory") != -1
+
+    def _get_cherry_logs_list(self, log_path):
+        """
+        Assumes adb connected
+        @param log_path:
+        @return:
+        """
+        result = self.post_local_command("adb shell ls -Rl " + log_path)
+        return result
+
     def cherry_logs_list(self) -> Result:
         result = self.ensure_adb_connected()
         if result.is_success():
-            result = self.post_local_command("adb shell ls -Rl /opt/logs/")
-            # XXX: CH-41 moves logs to /data/logs
-            # ls: /opt/logs/: No such file or directory
+            result = self._get_cherry_logs_list(LlamaDevice.LATEST_LOG_PATH)
+            if self.ls_log_path_missing(result):
+                result = self._get_cherry_logs_list(LlamaDevice.LEGACY_LOG_PATH)
         return result
+
+    def _resolve_log_path(self):
+        """
+        Assumes ADB connected
+        @return: the log file path on the Cherry (either LEGACY or LATEST)
+        """
+        log_path = LlamaDevice.LATEST_LOG_PATH
+        # Get the file list to confirm we're on the new log path
+        result = self._get_cherry_logs_list(log_path)
+        if self.ls_log_path_missing(result):
+            print("/data/logs/ not found, using legacy log path")
+            log_path = LlamaDevice.LEGACY_LOG_PATH
+        return log_path
 
     def cherry_logs_delete(self) -> Result:
         result = self.ensure_adb_connected()
         if result.is_success():
-            result = self.post_local_command("adb shell rm -rf /opt/logs/*")
-            # XXX: CH-41
+            log_path = self._resolve_log_path()
+            result = self.post_local_command("adb shell rm -rf " + log_path + "*")
         return result
 
-    def cherry_logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None) -> Result:
+
+    def cherry_logs_copy(self, local_target=".", line_handler=None) -> Result:
         """
         adb pull /opt/logs/ <target>
         """
         result = self.ensure_adb_connected()
         if result.is_success():
-            command_array = ['adb', 'pull', remote_source, local_target]
+            log_path = self._resolve_log_path()
+            command_array = ['adb', 'pull', log_path, local_target]
             result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                          line_handler=line_handler)
-            # XXX: CH-41
-            #  adb: error: failed to stat remote object '/opt/logs/': No such file or directory
         return result
 
     def cherry_restart(self) -> Result:
