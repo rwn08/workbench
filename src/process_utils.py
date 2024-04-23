@@ -58,7 +58,7 @@ class Result:
         if text:
             self.set_error_text(text)
 
-    def get_error(self) -> int:
+    def get_error_num(self) -> int:
         """
         Get the number of the error. Note 0 = NOT an error
         @return:
@@ -76,10 +76,18 @@ class Result:
                 self.text = ""
         return self.text
 
+    def get_friendly_result(self):
+        result = "Ok"
+        if self.is_error():
+            result = "Failed [" + str(self.get_error_num()) + "] " + self.get_error_text()
+        return result
+
     def set_error_text(self, text: str):
         self.error_text = text
 
-    def get_error_text(self) -> str | None:
+    def get_error_text(self) -> str:
+        if self.error_text is None:
+            return ""
         return self.error_text
 
     def set_bool_result(self, bool_result: bool):

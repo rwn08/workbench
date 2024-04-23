@@ -118,11 +118,15 @@ class LogsFrame(ttk.Frame):
 
     def click_glass_restart(self):
         print("click_glass_restart  ")
-        self.llama.restart()
+        result = self.llama.restart()
+        self.update_output("Restarting Glass... ")
+        self.async_line_update(str(result.get_friendly_result()))
 
     def click_live_restart(self):
         print("click_live_restart  ")
-        self.llama.cherry_restart()
+        result = self.llama.cherry_restart()
+        self.update_output("Restarting Cherry... ")
+        self.async_line_update(str(result.get_friendly_result()))
 
 
     def click_glass_zip(self):
