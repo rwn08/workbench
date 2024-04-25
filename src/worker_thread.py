@@ -1,0 +1,54 @@
+from enum import Enum
+from threading import Thread
+
+
+class WorkerThread(Thread):
+    class WorkerState(Enum):
+        READY = 0
+        RUNNING = 1
+        FINISHED = 2
+
+    """
+    As a thread, but adding the option to 'abandon'. This is a 'cooperative' way of asking the thread to stop. 
+    It does NOT force the thread to stop. The thread must poll for 'abandonment' and stop if possible.
+    
+    Subclasses MUST implement work()
+    """
+    def __init__(self, daemon=True, on_progress=None, on_finished=None, **kwargs):
+        super().__init__(daemon=daemon, **kwargs)
+
+        self.on_progress = on_progress
+        self.on_finished = on_finished
+        self.state = WorkerThread.WorkerState.READY
+        self.abandoned = False
+
+    def run(self):
+        if not self.abandoned:
+            self.state = WorkerThread.WorkerState.RUNNING
+            self.work()
+            self.state = WorkerThread.WorkerState.FINISHED
+            self._update_finished()
+
+    def work(self):
+        """
+        MUST implement - does the actual work.
+        @return: None - you may test for is_abandoned and return for clean exit (state changes and on_finished callback).
+        """
+        raise NotImplementedError("work() method needs implementing")
+
+    def abandon(self, *, disable_progress: bool = False):
+        print("Thread abandoned")
+        self.abandoned = True
+        if disable_progress:
+            self.on_progress = None
+
+    def is_abandoned(self) -> bool:
+        return self.abandoned
+
+    def update_progress(self, percent: int):
+        if self.on_progress:
+            self.on_progress(self, percent)
+
+    def _update_finished(self):
+        if self.on_progress:
+            self.on_progress(self)

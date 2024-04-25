@@ -4,6 +4,10 @@ from functools import partial
 from tkinter import ttk, Listbox, scrolledtext
 
 import string_utils
+from async_flash_cherry import AsyncFlashCherry
+from async_flash_llama import AsyncFlashLlama
+from async_flash_rcu import AsyncFlashRcu
+from async_flash_stem import AsyncFlashStem
 from glassuisettings import GlassUiSettings
 from .choice_button import ChoiceButton
 from .style_utils import Palette, STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
@@ -16,16 +20,6 @@ from .selection_state_enable_list import SelectionStateEnableList
 class ImagesFrame(ttk.Frame):
     """
     The UI frame for Llama/Cherry images
-    TODO: Add Stem firmware update
-    https://wiki.at.sky/display/CHY/Stem+-+HDMI+Adapter#StemHDMIAdapter-StemFWUpgradeFlow
-    adb shell
-    Update FW file Name
-    FW_NAME="VA100_1.2.1.bin"
-        Download and Program Stem using StemApp
-    cd /data/
-    SWDownload "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/$FW_NAME"
-    test -e /data/$FW_NAME && nohup StemApp -u /data/$FW_NAME > /dev/null && rm -f /data/$FW_NAME
-
     """
 
     def on_llama_path_changed(self, path):
@@ -103,7 +97,6 @@ class ImagesFrame(ttk.Frame):
     def click_flash_llama(self):
         """
         Flash the Llama
-        TODO: Don't block UI thread
         """
         path = self.llama_folder.get_folder().replace('\n', '')
         selected = self.list_llama_images.get_selected()
@@ -113,45 +106,12 @@ class ImagesFrame(ttk.Frame):
         image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
-        file_path = os.path.join(path, image_name)
-
-        self.clear_output_window()
-        self.async_line_update("Glass image upload: " + image_name + '\n')
-        self.async_line_update("This can take a few minutes, please wait...\n", 'highlight')
-
-        success = True  # Assume operation is working
-        message = "OK"
-        result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
-
-        # Failing output:
-        # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
-        # ssh: connect to host 192.168.0.211 port 10022: Operation timed out
-        # scp: Connection closed
-        if result.get_text().find("Operation timed out") != -1:
-            success = False
-            message = "Upload failed, operation timed out"
-
-        if success:
-            # FlashApp /tmp $LLAMA_IMAGE
-            self.async_line_update("Glass flashing...\n", 'highlight')
-            result = self.llama.post_ssh_command_line_callback('FlashApp /tmp ' + image_name,
-                                                               line_handler=self.async_line_update)
-            if result.get_text().find("Image flashing completed successfully") == -1:
-                success = False
-                message = "Flash failed."
-
-        if success:
-            self.progress_bar['value'] = 100
-            self.async_line_update("Glass rebooting...", "highlight")
-            result = self.llama.restart()
-        else:
-            self.progress_bar['value'] = 0
-            self.async_line_update(message)
+        self.thread_llama = AsyncFlashLlama(self.llama, path, image_name, io_delegate=self)
+        self.thread_llama.start()
 
     def click_flash_cherry(self):
         """
         Flash the image to the Cherry
-        TODO: Don't block UI thread
         """
         path = self.cherry_folder.get_folder().replace('\n', '')
         selected = self.list_cherry_images.get_selected()
@@ -161,44 +121,10 @@ class ImagesFrame(ttk.Frame):
         image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
-        file_path = os.path.join(path, image_name)
-
-        self.clear_output_window()
-        self.async_line_update("Live image upload: " + image_name + '\n')
-        self.async_line_update("This can take a few minutes, please wait...\n", 'highlight')
-
-        response = self.llama.ensure_adb_connected()
-        if response.is_error():
-            self.progress_bar['value'] = 0
-            self.async_line_update("Error\n" + response.get_text(), "highlight")
-            return
-
-        # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
-        result = process_command_neo(['adb', 'push', '-p', file_path, "/mnt/CDL/SKVC11LER_ota.bin"],
-                                     line_handler=self.async_line_update)
-
-        if result.is_error():
-            self.progress_bar['value'] = 0
-            self.async_line_update("Image upload failed.", "highlight")
-            return
-
-        # 'adb shell "FlashApp"'
-        result = process_command_neo(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)
-        if result.get_text().find("Successfully updated the OTA Image") != -1:
-            self.progress_bar['value'] = 100
-            result = process_command_neo(['adb', 'reboot'], line_handler=self.async_line_update)
-            self.async_line_update("OK\nCherry rebooting...", "highlight")
-        else:
-            self.progress_bar['value'] = 0
-            self.async_line_update("Flash failed.", "highlight")
+        self.thread_cherry = AsyncFlashCherry(self.llama, path, image_name, io_delegate=self)
+        self.thread_cherry.start()
 
     def click_flash_rcu(self):
-        """
-        Flash the RCU
-        Source for instructions:
-        https://www.stb.bskyb.com/confluence/pages/viewpage.action?spaceKey=SI&title=Bluetooth+Remote+firmware+upgrade
-        TODO: Don't block UI thread
-        """
         path = self.rcu_folder.get_folder().replace('\n', '')
         selected = self.list_rcu_images.get_selected()
         if not selected:  # Python empty list is false
@@ -207,43 +133,20 @@ class ImagesFrame(ttk.Frame):
         image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
-        file_path = os.path.join(path, image_name)
+        self.thread_rcu = AsyncFlashRcu(self.llama, path, image_name, io_delegate=self)
+        self.thread_rcu.start()
 
-        self.clear_output_window()
-        self.async_line_update("Remote (RCU) image upload: " + image_name)
+    def click_flash_stem(self):
+        path = self.stem_folder.get_folder().replace('\n', '')
+        selected = self.list_stem_images.get_selected()
+        if not selected:  # Python empty list is false
+            return
 
-        success = True  # Assume operation is working
-        message = "OK"
-        result = self.llama.scp_upload(file_path, "/tmp", line_handler=self.async_line_update)
+        image_name = selected[0]
+        print("Image name: " + path + " " + image_name)
 
-        # Failing output:
-        # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
-        # ssh: connect to host 192.168.0.211 port 10022: Operation timed out
-        # scp: Connection closed
-        if result.get_text().find("Operation timed out") != -1:
-            success = False
-            message = "Upload failed, operation timed out"
-
-        if success:
-            # ctrlmTestApp -c /tmp/LC103-10_firmware_5103.3.4.tgz
-            self.async_line_update("RCU flashing...\n")
-            result = self.llama.post_ssh_command_line_callback('ctrlmTestApp -c /tmp/' + image_name,
-                                                               line_handler=self.async_line_update)
-            if result.get_text().find("PeripheralUpgradeEvent") == -1:
-                success = False
-                message = "Flash failed."
-            else:
-                self.async_line_update("Confirming version...\n")
-                result = self.llama.run_glass_command_by_alias('BTSettings',
-                                                               line_handler=self.async_line_update)
-                ver = string_utils.extract_between(result.get_text(), "rcuswver:", '\n')
-                self.async_line_update("RCU s/w version:" + ver + "\n")
-        if success:
-            self.progress_bar['value'] = 100
-            self.async_line_update("OK")
-        else:
-            self.progress_bar['value'] = 0
-            self.async_line_update(message)
+        self.thread_stem = AsyncFlashRcu(self.llama, path, image_name, io_delegate=self)
+        self.thread_stem.start()
 
     def click_launch_omnia(self):
         self.llama.run_glass_command_by_alias("LaunchOmnia")
@@ -293,6 +196,12 @@ class ImagesFrame(ttk.Frame):
     def selection_changed_rcu(self, event):
         self.list_rcu_state_list.auto_update_states()
 
+    def tab_changed(self, event):
+        num = str(event.widget.index(event.widget.select()))
+        print("Tab changed:" + num)
+        event.widget.update()
+        # event.widget.select().update()
+
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
         self.llama = llama
@@ -303,6 +212,7 @@ class ImagesFrame(ttk.Frame):
         rcu_path = settings.get(settings.RCU_IMAGE_PATH)
 
         tab_devices = ttk.Notebook(self, padding=10)
+        tab_devices.bind("<<NotebookTabChanged>>", self.tab_changed)
 
         frm_llama = ttk.Frame(tab_devices)
         frm_cherry = ttk.Frame(tab_devices)
@@ -315,7 +225,7 @@ class ImagesFrame(ttk.Frame):
         button_style = STYLE_TOGGLE_BUTTON
         pal: Palette = settings.palette
 
-        # Llama
+        # Llama =====================
         self.llama_folder = PathWidget(frm_llama, text="Glass images path:", path=llama_path,
                                        on_changed=self.on_llama_path_changed)
         self.llama_folder.pack(side=tk.TOP, fill='x')
@@ -343,7 +253,7 @@ class ImagesFrame(ttk.Frame):
         choice_portal = ChoiceButton(frm_llama, prompt="Launch RDK Portal", entries=portal_choices, button_prompt="Go")
         choice_portal.pack(side=tk.LEFT, padx=(50, 0))
 
-        # Cherry
+        # Cherry ====================
         self.cherry_folder = PathWidget(frm_cherry, text="Cherry images path:", path=cherry_path,
                                         on_changed=self.on_cherry_path_changed)
         self.cherry_folder.pack(side=tk.TOP, fill='x')
@@ -367,7 +277,7 @@ class ImagesFrame(ttk.Frame):
         button_omnia = ttk.Button(frm_cherry, text="Launch Omnia", command=self.click_launch_omnia)
         button_omnia.pack(side=tk.LEFT, padx=10)
 
-        # RCU
+        # RCU =======================
         self.rcu_folder = PathWidget(frm_rcu, text="RCU images path:", path=rcu_path,
                                      on_changed=self.on_rcu_path_changed)
         self.rcu_folder.pack(side=tk.TOP, fill='x')
@@ -392,6 +302,7 @@ class ImagesFrame(ttk.Frame):
                                         command=self.click_launch_comcast_rcu)
         button_comcast_rcu.pack(side=tk.LEFT, padx=10)
 
+        # END - tabs
         tab_devices.pack(side=tk.TOP)
 
         self.lb_p_warning = ttk.Label(self,

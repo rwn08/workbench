@@ -72,6 +72,9 @@ class MonitorWebsocket(Thread):
             print(" - Cancelled interrupt, exiting.")
         except websockets.exceptions.ConnectionClosedError:
             print(" - ConnectionClosed, exiting.")
+        except TimeoutError as err:
+            print(" - Timeout, exiting.")
+            self.callback("Timeout - exit")
 
     def kill(self):
         print("Thread killing")
