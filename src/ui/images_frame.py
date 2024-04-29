@@ -150,6 +150,16 @@ class ImagesFrame(ttk.Frame):
         self.prop_stem_endpoint.set_value("https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/")
         self.prop_stem_imagename.set_value("VA100_1.2.1.bin")
 
+    def click_stem_get_version(self):
+        self.clear_output_window()
+        result = self.llama.run_glass_command_by_alias("StemVersion", line_handler=self.async_line_update)
+        text = result.get_text()
+        if text.find("No such file") != -1:
+            result = self.llama.run_glass_command_by_alias("StemVersionData", line_handler=self.async_line_update)
+            text = result.get_text()
+
+        self.async_line_update(text)
+
     def click_launch_omnia(self):
         self.llama.run_glass_command_by_alias("LaunchOmnia")
 
@@ -307,6 +317,12 @@ class ImagesFrame(ttk.Frame):
         button_comcast_rcu.pack(side=tk.LEFT, padx=10)
 
         # STEM =======================
+
+        stem_warning = ttk.Label(frm_stem,
+                                 text="STEM device updates are experimental. The current implementation works, but gives very little feedback on progress or results.",
+                                 foreground=pal.label_highlight)
+        stem_warning.pack(side=tk.TOP, pady=10)
+
         prop = PropertySheet(frm_stem)
         prop.pack(side=tk.TOP, fill=tk.BOTH)
 
@@ -316,6 +332,10 @@ class ImagesFrame(ttk.Frame):
         button_stem_defaults = ttk.Button(frm_stem, text="Reset to defaults", command=self.click_stem_defaults,
                                           style=button_style)
         button_stem_defaults.pack(side=tk.TOP, anchor=tk.NE)
+
+        button_stem_get_ver = ttk.Button(frm_stem, text="Read STEM version", command=self.click_stem_get_version,
+                                         style=button_style)
+        button_stem_get_ver.pack(side=tk.BOTTOM, anchor=tk.NW)
 
         button_flash_stem = ttk.Button(frm_stem, text="Flash", command=self.click_flash_stem, default="active",
                                        style=button_style)

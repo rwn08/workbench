@@ -31,7 +31,7 @@ class AsyncFlashStem(FlashWorker):
         print("Thread working")
 
         self.clear_output_window()
-        self.async_line_update("Stem image upload: " + self.image_name)
+        self.async_line_update("Stem image upload: " + self.image_name + '\n')
 
         """
         adb shell
@@ -56,11 +56,12 @@ class AsyncFlashStem(FlashWorker):
         success = True  # Assume operation is working
         message = "OK"
 
-        self.image_name = "VA100_1.2.1.bin"
+        # self.image_name = "VA100_1.2.1.bin"
 
         line_download_template = 'SWDownload "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/<IMAGE_NAME>"'
         # line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> > /dev/null && rm -f /data/<IMAGE_NAME>'
-        line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> && rm -f /data/<IMAGE_NAME>'
+        # line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> && rm -f /data/<IMAGE_NAME>'
+        line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> && cat /data/logs/StemApp.log && rm -f /data/<IMAGE_NAME>'
 
         line_download = line_download_template.replace("<IMAGE_NAME>", self.image_name)
         line_flash = line_flash_template.replace("<IMAGE_NAME>", self.image_name)
@@ -72,10 +73,10 @@ class AsyncFlashStem(FlashWorker):
         script.append("cd /data")
         script.append("pwd")
         script.append(line_download)
-        script.append("echo Download")
+        script.append("echo Download finished")
         script.append("sleep 2")
         script.append(line_flash)
-        script.append("echo Flash")
+        script.append("echo Flash finished")
         script.append("sleep 2")
 
         script_text = "\n".join(script)
