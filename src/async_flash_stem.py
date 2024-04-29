@@ -18,9 +18,6 @@ class AsyncFlashStem(FlashWorker):
     cd /data/
     SWDownload "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/$FW_NAME"
     test -e /data/$FW_NAME && nohup StemApp -u /data/$FW_NAME > /dev/null && rm -f /data/$FW_NAME
-
-
-    XXX: Implement
     """
 
     def work(self):
@@ -94,55 +91,24 @@ class AsyncFlashStem(FlashWorker):
         with io.open(script_file_path, "wt") as file:
             file.write(script_text)
 
-        # FIXME: adb connect
+        result = self.llama.ensure_adb_connected()
+
+        if result.is_error():
+            self.async_line_update("ADB connect failed. You could try menu Troubleshoot -> Cherry restart ADB", 'highlight')
+            return
 
         result = self.llama.post_local_command("adb push " + script_file_path + " /data", line_handler=self.async_line_update)
-        commands = ["adb", "shell", 'cd /data & ls -l & chmod +x /data/' + script_file_name]
-        commands = ["adb", "shell", 'cd /data && pwd && ls -l _* && chmod +x /data/' + script_file_name + ' && ls -l _* && . ./' + script_file_name]
-        result = process_command_neo(commands, line_handler=self.async_line_update)
 
-        # result = self.llama.post_local_command('adb shell "chmod +x /data/' + script_file_name + '"', line_handler=self.async_line_update)
-
-
-        return
-
-
-        commands = '"cd /data/ & "'
-        self.llama.post_local_command("adb shell ")
+        self.progress_bar['value'] = 50
 
         if self.is_abandoned():
             return
 
-        # Failing output:
-        # debug1: connect to address 192.168.0.211 port 10022: Operation timed out
-        # ssh: connect to host 192.168.0.211 port 10022: Operation timed out
-        # scp: Connection closed
-        if result.get_text().find("Operation timed out") != -1:
-            success = False
-            message = "Upload failed, operation timed out"
+        commands = ["adb", "shell", 'cd /data & ls -l & chmod +x /data/' + script_file_name]
+        commands = ["adb", "shell", 'cd /data && pwd && ls -l _* && chmod +x /data/' + script_file_name + ' && ls -l _* && . ./' + script_file_name]
+        result = process_command_neo(commands, line_handler=self.async_line_update)
 
-        if success:
-            # ctrlmTestApp -c /tmp/LC103-10_firmware_5103.3.4.tgz
-            self.async_line_update("RCU flashing...\n")
-            result = self.llama.post_ssh_command_line_callback('ctrlmTestApp -c /tmp/' + self.image_name,
-                                                               line_handler=self.async_line_update)
-            if self.is_abandoned():
-                return
+        self.progress_bar['value'] = 100
+        self.async_line_update("Please wait for Cherry to reboot before verifying STEM version.", 'highlight')
 
-            if result.get_text().find("PeripheralUpgradeEvent") == -1:
-                success = False
-                message = "Flash failed."
-            else:
-                self.async_line_update("Confirming version...\n")
-                result = self.llama.run_glass_command_by_alias('BTSettings',
-                                                               line_handler=self.async_line_update)
-                ver = string_utils.extract_between(result.get_text(), "rcuswver:", '\n')
-                if not ver:
-                    ver = "<known>"
-                self.async_line_update("RCU s/w version:" + ver + "\n")
-        if success:
-            self.progress_bar['value'] = 100
-            self.async_line_update("OK")
-        else:
-            self.progress_bar['value'] = 0
-            self.async_line_update(message)
+        return
