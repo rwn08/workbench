@@ -4,7 +4,7 @@ def delegate_prototype_check(obj, *, methods: list = [], attributes: list = [], 
     @param obj: The delegate
     @param methods: [str]
     @param attributes: [str]
-    @param require: Is the delegate needed? (i.e. is None a failure)
+    @param require: Is the delegate (obj) needed? (i.e. is None a failure)
     @param aggressive_assert: If true we raise an exception for any failures
     @return: True is obj is compliant
     """

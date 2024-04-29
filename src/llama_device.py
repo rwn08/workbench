@@ -265,9 +265,9 @@ class LlamaDevice:
         return process_command_neo(command_array, callback_ssh_timeout=callback_ssh_timeout,
                                    line_handler=line_handler)
 
-    def post_local_command(self, command) -> Result:
+    def post_local_command(self, command, line_handler=None) -> Result:
         command_array = command.split(' ')
-        result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
+        result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)
         return result
 
     def logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None) -> Result:

@@ -1,5 +1,9 @@
+import io
+import os.path
+
 import string_utils
 from flash_worker import FlashWorker
+from src import get_project_root, process_command_neo
 
 
 class AsyncFlashStem(FlashWorker):
@@ -51,7 +55,56 @@ class AsyncFlashStem(FlashWorker):
 
         success = True  # Assume operation is working
         message = "OK"
-        result = self.llama.scp_upload(self.image_path, "/tmp", line_handler=self.async_line_update)
+
+        self.image_name = "VA100_1.2.1.bin"
+
+        line_download_template = 'SWDownload "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/<IMAGE_NAME>"'
+        # line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> > /dev/null && rm -f /data/<IMAGE_NAME>'
+        line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> && rm -f /data/<IMAGE_NAME>'
+
+        line_download = line_download_template.replace("<IMAGE_NAME>", self.image_name)
+        line_flash = line_flash_template.replace("<IMAGE_NAME>", self.image_name)
+
+        script = []
+        script.append("# This is an-auto generated script file from Glass Workbench to flash Stem firmware.")
+        script.append("# Feel free to delete me...")
+        script.append("echo Workbench STEM flash script running...")
+        script.append("cd /data")
+        script.append("pwd")
+        script.append(line_download)
+        script.append("echo Download")
+        script.append("sleep 2")
+        script.append(line_flash)
+        script.append("echo Flash")
+        script.append("sleep 2")
+
+        script_text = "\n".join(script)
+        print("Script:")
+        print(script_text)
+
+        project_path = get_project_root()
+        temp_folder_path = os.path.join(project_path, "tmp")
+        if not os.path.exists(temp_folder_path):
+            os.mkdir(temp_folder_path)
+
+        script_file_name = "_workbench_fw_update.sh"
+        script_file_path = os.path.join(temp_folder_path, script_file_name)
+
+        with io.open(script_file_path, "wt") as file:
+            file.write(script_text)
+
+        # FIXME: adb connect
+
+        result = self.llama.post_local_command("adb push " + script_file_path + " /data", line_handler=self.async_line_update)
+        commands = ["adb", "shell", 'cd /data & ls -l & chmod +x /data/' + script_file_name]
+        commands = ["adb", "shell", 'cd /data && pwd && ls -l _* && chmod +x /data/' + script_file_name + ' && ls -l _* && . ./' + script_file_name]
+        result = process_command_neo(commands, line_handler=self.async_line_update)
+
+        # result = self.llama.post_local_command('adb shell "chmod +x /data/' + script_file_name + '"', line_handler=self.async_line_update)
+
+
+        return
+
 
         commands = '"cd /data/ & "'
         self.llama.post_local_command("adb shell ")

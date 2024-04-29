@@ -38,6 +38,9 @@ class RemoteControl(WbWindow):
         """
         Send a key to Glass via VNC.
         Review: Is it slow to instantiate new VNC for each key? (Mac seems fine). Would VNC timeout if we retained it?
+
+        FIXME: GlassVnc can timeout (throw) - TimeoutError: [Errno 60] Operation timed out
+
         @param key_name: see glass_vnc.py
         @return:
         """

@@ -6,6 +6,10 @@ from worker_thread import WorkerThread
 
 
 class FlashWorker(WorkerThread):
+    """
+    An extension of the (generic) WorkerThread for device flash updates
+    """
+
     def __init__(self, llama, image_dir, image_name, io_delegate=None, **kwargs):
         super().__init__(**kwargs)
 

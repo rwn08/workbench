@@ -10,6 +10,7 @@ from async_flash_rcu import AsyncFlashRcu
 from async_flash_stem import AsyncFlashStem
 from glassuisettings import GlassUiSettings
 from .choice_button import ChoiceButton
+from .property_sheet import PropertySheet
 from .style_utils import Palette, STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
 from process_utils import process_command_neo
 from .object_listbox import ScrollingObjectListBox
@@ -137,16 +138,17 @@ class ImagesFrame(ttk.Frame):
         self.thread_rcu.start()
 
     def click_flash_stem(self):
-        path = self.stem_folder.get_folder().replace('\n', '')
-        selected = self.list_stem_images.get_selected()
-        if not selected:  # Python empty list is false
-            return
+        path = self.prop_stem_endpoint.get_value()
+        image_name = self.prop_stem_imagename.get_value()
 
-        image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
-        self.thread_stem = AsyncFlashRcu(self.llama, path, image_name, io_delegate=self)
+        self.thread_stem = AsyncFlashStem(self.llama, path, image_name, io_delegate=self)
         self.thread_stem.start()
+
+    def click_stem_defaults(self):
+        self.prop_stem_endpoint.set_value("https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/")
+        self.prop_stem_imagename.set_value("VA100_1.2.1.bin")
 
     def click_launch_omnia(self):
         self.llama.run_glass_command_by_alias("LaunchOmnia")
@@ -217,10 +219,12 @@ class ImagesFrame(ttk.Frame):
         frm_llama = ttk.Frame(tab_devices)
         frm_cherry = ttk.Frame(tab_devices)
         frm_rcu = ttk.Frame(tab_devices)
+        frm_stem = ttk.Frame(tab_devices)
 
         tab_devices.add(frm_llama, text="Glass")
         tab_devices.add(frm_cherry, text="Live")
         tab_devices.add(frm_rcu, text="Remote")
+        tab_devices.add(frm_stem, text="Stem")
 
         button_style = STYLE_TOGGLE_BUTTON
         pal: Palette = settings.palette
@@ -301,6 +305,21 @@ class ImagesFrame(ttk.Frame):
         button_comcast_rcu = ttk.Button(frm_rcu, text="Launch Comcast RCU image search",
                                         command=self.click_launch_comcast_rcu)
         button_comcast_rcu.pack(side=tk.LEFT, padx=10)
+
+        # STEM =======================
+        prop = PropertySheet(frm_stem)
+        prop.pack(side=tk.TOP, fill=tk.BOTH)
+
+        self.prop_stem_endpoint = prop.add_entry("SWDownload endpoint", "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/", v_space=10)
+        self.prop_stem_imagename = prop.add_entry("Image filename", "VA100_1.2.1.bin", v_space=5)
+
+        button_stem_defaults = ttk.Button(frm_stem, text="Reset to defaults", command=self.click_stem_defaults,
+                                          style=button_style)
+        button_stem_defaults.pack(side=tk.TOP, anchor=tk.NE)
+
+        button_flash_stem = ttk.Button(frm_stem, text="Flash", command=self.click_flash_stem, default="active",
+                                       style=button_style)
+        button_flash_stem.pack(side=tk.TOP)
 
         # END - tabs
         tab_devices.pack(side=tk.TOP)
