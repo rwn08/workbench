@@ -11,6 +11,11 @@ class AsyncFlashStem(FlashWorker):
     A thread to flash Stem
 
     https://wiki.at.sky/display/CHY/Stem+-+HDMI+Adapter#StemHDMIAdapter-StemFWUpgradeFlow
+    https://wiki.at.sky/pages/viewpage.action?spaceKey=CHY&title=Stem+-+HDMI+Adapter
+
+    Release notes link: (no automated way of parsing this)
+    https://wiki.at.sky/display/CHY/Stem+-+HDMI+Adapter#StemHDMIAdapter-StemFirmwareSkyReleasenotes
+
     adb shell
     Update FW file Name
     FW_NAME="VA100_1.2.1.bin"
@@ -54,13 +59,18 @@ class AsyncFlashStem(FlashWorker):
         message = "OK"
 
         # self.image_name = "VA100_1.2.1.bin"
+        print("Flashing STEM")
+        print("url:      " + self.image_dir)
+        print("filename: " + self.image_name)
 
-        line_download_template = 'SWDownload "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/<IMAGE_NAME>"'
+        # line_download_template = 'SWDownload "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/<IMAGE_NAME>"'
+        line_download_template = 'SWDownload "<IMAGE_DIR><IMAGE_NAME>"'
         # line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> > /dev/null && rm -f /data/<IMAGE_NAME>'
         # line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> && rm -f /data/<IMAGE_NAME>'
         line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> && cat /data/logs/StemApp.log && rm -f /data/<IMAGE_NAME>'
 
         line_download = line_download_template.replace("<IMAGE_NAME>", self.image_name)
+        line_download = line_download_template.replace("<IMAGE_DIR>", self.image_dir)
         line_flash = line_flash_template.replace("<IMAGE_NAME>", self.image_name)
 
         script = []

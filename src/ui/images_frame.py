@@ -160,6 +160,10 @@ class ImagesFrame(ttk.Frame):
 
         self.async_line_update(text)
 
+    def click_launch_stem_release_page(self):
+        self.llama.run_glass_command_by_alias("StemReleasePage")
+
+
     def click_launch_omnia(self):
         self.llama.run_glass_command_by_alias("LaunchOmnia")
 
@@ -332,6 +336,10 @@ class ImagesFrame(ttk.Frame):
         button_stem_defaults = ttk.Button(frm_stem, text="Reset to defaults", command=self.click_stem_defaults,
                                           style=button_style)
         button_stem_defaults.pack(side=tk.TOP, anchor=tk.NE)
+
+        button_stem_launch_release_page = ttk.Button(frm_stem, text="Launch STEM release page",
+                                                     command=self.click_launch_stem_release_page, style=button_style)
+        button_stem_launch_release_page.pack(side=tk.TOP, anchor=tk.NE)
 
         button_stem_get_ver = ttk.Button(frm_stem, text="Read STEM version", command=self.click_stem_get_version,
                                          style=button_style)

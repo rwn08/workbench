@@ -1505,6 +1505,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "STEM version, wiki release page",
+        "alias": "StemReleasePage",
+        "cmd": 'https://wiki.at.sky/display/CHY/Stem+-+HDMI+Adapter#StemHDMIAdapter-StemFirmwareSkyReleasenotes',
+        "desc": "Launch STEM firmware release page in a web browser.",
+        "target": "url",
+        "group": "[UTILITIES]",
+        "format": "raw",
+    },
+    {
         "title": "Fix SSH key",
         "alias": "FixSshKey",
         "cmd": 'ssh-keygen -R [$LLAMA_IP]:10022',
