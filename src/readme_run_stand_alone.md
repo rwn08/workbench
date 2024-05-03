@@ -26,7 +26,7 @@ And outputs:
 	LOGlastrun_pa0_merged.txt
 	
 ## Environment: Docker
-The officially suppported environment. See main ./Docker folder for documentation.
+The officially supported environment. See main ./Docker folder for documentation.
 
 ## Environment: PyCharm IDE
 
