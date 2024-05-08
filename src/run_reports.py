@@ -86,6 +86,7 @@ class Reports:
 
         LogEntryPa.filter_keys = filter_keys
         log_merged.export_as_mw(output_path_merged)
+        
 
         Reports.write_consts(log_pa, output_folder)
 
@@ -147,27 +148,7 @@ class Reports:
 
         return result
 
-    @staticmethod
-    def coverage_log_DEPRECATE():
-        """
-        Older version of coverage log
-        """
-
-        # test_types = log_merged.evaluate_values("free")
-        # print_evaluate(test_types, "Tag free", 6)
-
-        # test_types = log_merged.evaluate_values("M")
-        # print_evaluate(test_types, "Tag software modules (M)", 0)
-
-        # lines = load_list("test_filter.txt")
-
-        # Dump - process list
-        # print("==== Non-canonical lines ====")
-        # print(log_mw.poor_formatted_items)
-        #
-
 
 if __name__ == "__main__":
     print("Reports.run as __main__")
     Reports.run(full_parse=True, filter_keys=False)
-    # cProfile.run("Reports.run(full_parse=True)")

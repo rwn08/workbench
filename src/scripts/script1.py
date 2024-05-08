@@ -1,11 +1,8 @@
-#  #!/user/bin/env python3
-#
-#  Richard Wakelin
-
 """
 Test script
 """
 from src import LlamaDevice
+import sys
 
 
 def hello():
@@ -18,8 +15,6 @@ if __name__ == '__main__':
     print("Test script")
     print('Set environment variable LLAMA_IP="192.168.1.x"')
 
-    import sys
-
     ip = None
     if len(sys.argv) > 1:
         ip = sys.argv[1]
@@ -30,4 +25,4 @@ if __name__ == '__main__':
     ip = llama.ip
     print("Using IP: " + ip)
 
-
+    llama.logs_copy()
