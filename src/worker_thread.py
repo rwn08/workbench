@@ -1,5 +1,6 @@
 from enum import Enum
 from threading import Thread
+from typing import Callable
 
 
 class WorkerThread(Thread):
@@ -14,7 +15,10 @@ class WorkerThread(Thread):
     
     Subclasses MUST implement work()
     """
-    def __init__(self, daemon=True, on_progress=None, on_finished=None, **kwargs):
+    def __init__(self, daemon=True,
+                 on_progress: Callable[["WorkerThread", int], None] = None,
+                 on_finished: Callable[["WorkerThread"], None] = None,
+                 **kwargs):
         super().__init__(daemon=daemon, **kwargs)
 
         self.on_progress = on_progress
@@ -57,5 +61,5 @@ class WorkerThread(Thread):
             self.on_progress(self, percent)
 
     def _update_finished(self):
-        if self.on_progress:
-            self.on_progress(self)
+        if self.on_finished:
+            self.on_finished(self)
