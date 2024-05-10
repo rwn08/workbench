@@ -45,6 +45,13 @@ class WorkerThread(Thread):
     def is_abandoned(self) -> bool:
         return self.abandoned
 
+    def is_running(self) -> bool:
+        """
+        Neither finished NOR abandoned
+        @return:
+        """
+        return not (self.is_abandoned() or self.state == WorkerThread.WorkerState.FINISHED)
+
     def update_progress(self, percent: int):
         if self.on_progress:
             self.on_progress(self, percent)

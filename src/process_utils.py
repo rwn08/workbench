@@ -181,7 +181,7 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
                         if not quiet:
                             print("Process returned code: " + str(poll))
                         if poll != 0:       # Error return status
-                            result.set_error()
+                            result.set_error(poll)
                             # Error - check for timeout
                             if callback_ssh_timeout is not None:
                                 if find_in_array(stdout, "timed out", -3) != -1:
