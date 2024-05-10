@@ -44,9 +44,11 @@ class AsyncReboot(FlashWorker):
             if self.is_abandoned():
                 return
             if result.is_error():
+                # The request failed (timeout OR AS didn't respond)
                 self.async_line_update("Timeout", 'highlight')
                 sleep(2)
             else:
+                # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
                 json_text = result.get_text()
                 done = not self.is_AS_error_code(json_text)
                 sleep(1)
