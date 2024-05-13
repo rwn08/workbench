@@ -23,17 +23,18 @@ class OutputFrame(ttk.LabelFrame):
             self.raw_text_output += text
         self.update_output_panel(self.raw_text_output, is_json)
 
-    def update_output_panel(self, json_str, is_json=True):
+    def update_output_panel(self, raw_str, is_json=True):
         """
         Update the output panel with the JSON (internal)
+        FIXME: Consider making PRIVATE and forcing use of set_text instead
         """
-        if json_str is None:
-            json_str = ""
-        result = json_str
+        if raw_str is None:
+            raw_str = ""
+        result = raw_str
         output_format = self.output_format_var.get()
         if is_json and (output_format == 'pretty' or output_format == "pretty2"):
             try:
-                json_obj = json.loads(json_str)
+                json_obj = json.loads(raw_str)
                 if output_format == 'pretty':
                     result = pprint.pformat(json_obj, indent=2, width=1)
                 else:
@@ -41,7 +42,7 @@ class OutputFrame(ttk.LabelFrame):
                 # Another attempt at forcing line-per-NV-pair formatting, try DeviceAppManager for problem case.
                 # result = json.dumps(json.loads(json_str), indent=4, ensure_ascii=False)
             except:
-                result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + json_str
+                result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + raw_str
         self.text_output.delete(1.0, tk.END)
         self.text_output.insert(1.0, result)
         self.text_output.update()
