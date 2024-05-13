@@ -19,25 +19,16 @@ class AsyncReboot(FlashWorker):
         Does the work - required by WorkerThread.
         Premature 'return' may be used in the event of 'abandonment'.
         """
-        print("Thread working")
-
         self.clear_output_window()
         self.async_line_update("Rebooting: " + self.image_name + '\n')
 
-        """
-        """
-
-        success = True  # Assume operation is working
-        message = "OK"
-
         print("Rebooting...")
-
-        # result = self.llama.ensure_adb_connected()
 
         result = self.llama.run_glass_command_by_alias("LlamaRestart")
         self.progress_bar['value'] = 10
         sleep(2)
 
+        # Keep monitoring AS bootstate to check when the Glass comes back up.
         done = False
         while not done:
             result = self.llama.run_glass_command_by_alias("ASBootstate")
@@ -65,7 +56,7 @@ class AsyncReboot(FlashWorker):
            "userMessage" : "Invalid URL"
         }
         @param json_text:
-        @return:
+        @return: True if there is a JSON response with NO error.
         """
         json = loads(json_text)
         result = False
@@ -74,3 +65,27 @@ class AsyncReboot(FlashWorker):
             result = True
 
         return result
+
+
+"""
+DeviceMac (bridge call for Cherry) 
+{
+    "jsonrpc": "2.0",
+    "id": 531,
+    "error": {
+        "code": 1,
+        "message": "ERROR_GENERAL"
+    }
+}
+
+Success
+{
+    "jsonrpc": "2.0",
+    "id": 531,
+    "result": {
+        "success": True,
+        "deviceMAC": "D4:52:EE:FF:E5:6D"
+    }
+}
+
+"""

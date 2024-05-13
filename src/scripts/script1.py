@@ -8,13 +8,7 @@ from src import LlamaDevice
 import sys
 
 
-def hello():
-    """
-    """
-    ...
-
-
-class WorkerIODelegate:
+class WorkerTextIODelegate:
     def __init__(self):
         self.progress_bar = {}
 
@@ -39,9 +33,7 @@ if __name__ == '__main__':
     ip = llama.ip
     print("Using IP: " + ip)
 
-    # llama.logs_copy()
-
-    io_delegate = WorkerIODelegate()
+    io_delegate = WorkerTextIODelegate()
     boot_worker = AsyncReboot(llama, image_dir="", image_name="", io_delegate=io_delegate)
     boot_worker.start()
 
