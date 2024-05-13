@@ -21,7 +21,7 @@ class DeviceFrame(ttk.Frame):
         """
         print("Glass version")
         result = self.llama.run_glass_command_by_alias("GlassVersion")
-        self.output_frame.update_output_panel(result.get_text(), is_json=False)
+        self.output_frame.set_text(result.get_text(), is_json=False)
 
     @staticmethod
     def string_to_json(text):
@@ -65,7 +65,7 @@ class DeviceFrame(ttk.Frame):
             except BaseException as e:
                 result.append(info_text)
                 result.append(str(e))
-        self.output_frame.update_output_panel("\n".join(result), is_json=False)
+        self.output_frame.set_text("\n".join(result), is_json=False)
 
 
     def click_whoami(self):
@@ -100,22 +100,22 @@ class DeviceFrame(ttk.Frame):
             except BaseException as e:
                 result.append(info_text)
                 result.append(str(e))
-        self.output_frame.update_output_panel("\n".join(result), is_json=False)
+        self.output_frame.set_text("\n".join(result), is_json=False)
 
     def click_as_info(self):
         print("AS Info")
         result = self.llama.run_glass_command_by_alias("ASInformation")
-        self.output_frame.update_output_panel(result.get_text(), is_json=False)
+        self.output_frame.set_text(result.get_text(), is_json=False)
 
     def click_entitlements(self):
         print("Entitlements")
         result = self.llama.run_glass_command_by_alias("ASEntitlements")
-        self.output_frame.update_output_panel(result.get_text(), is_json=False)
+        self.output_frame.set_text(result.get_text(), is_json=False)
 
     def click_glass_top(self):
         print("Glass top")
         result = self.llama.run_glass_command_by_alias("LlamaTop")
-        self.output_frame.update_output_panel(result.get_text(), is_json=False)
+        self.output_frame.set_text(result.get_text(), is_json=False)
 
     def click_live_top(self):
         """
@@ -123,7 +123,7 @@ class DeviceFrame(ttk.Frame):
         """
         print("Live top")
         result = self.llama.run_glass_command_by_alias("CherryTop")
-        self.output_frame.update_output_panel(result.get_text(), is_json=False)
+        self.output_frame.set_text(result.get_text(), is_json=False)
 
     def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True, switches=None):
         """
@@ -134,7 +134,7 @@ class DeviceFrame(ttk.Frame):
         @param output_is_json:
         @return:
         """
-        self.output_frame.update_output_panel("", False)
+        self.output_frame.set_text("", False)
 
         response = self.llama.run_command(cmd_line, cmd_type, output_is_json, line_handler=None, switches=switches)
 
@@ -147,7 +147,7 @@ class DeviceFrame(ttk.Frame):
         @param alias:
         @return:
         """
-        self.output_frame.update_output_panel("", False)
+        self.output_frame.set_text("", False)
 
         response = self.llama.run_glass_command_by_alias(alias, line_handler=None)
 
