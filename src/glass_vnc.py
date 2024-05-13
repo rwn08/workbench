@@ -208,7 +208,7 @@ class GlassVnc:
         "RCUBATTERYLOW": "0000E012",
     }
 
-    def __init__(self, ip, port=None, debug=False):
+    def __init__(self, ip, port=None, debug=False, timeout=3.0):
         if not port:
             port = GlassVnc.port
         # Connect to the VNC server in Glass (we MAY want to refactor this into a 'connect' method - in case we have
@@ -222,8 +222,10 @@ class GlassVnc:
         server_address = (ip, port)
 
         try:
+            sock.settimeout(timeout)
+            if debug:
+                print('Socket connecting with Timeout: ' + str(sock.gettimeout()))
             sock.connect(server_address)
-            # print('Timeout: ' + str(sock.gettimeout()))
         except Exception as a:
             print(a)
             raise

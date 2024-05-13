@@ -1,4 +1,6 @@
 import tkinter as tk
+import tkinter.messagebox
+
 from glass_vnc import GlassVnc
 from llama_device import LlamaDevice
 from ui.ui_components import WbWindow, get_resource_path
@@ -39,13 +41,16 @@ class RemoteControl(WbWindow):
         Send a key to Glass via VNC.
         Review: Is it slow to instantiate new VNC for each key? (Mac seems fine). Would VNC timeout if we retained it?
 
-        FIXME: GlassVnc can timeout (throw) - TimeoutError: [Errno 60] Operation timed out
+        GlassVnc can timeout (throw) - TimeoutError: [Errno 60] Operation timed out
 
         @param key_name: see glass_vnc.py
         @return:
         """
-        glass_vnc = GlassVnc(self.llama.ip)
-        glass_vnc.send_key(key_name)
+        try:
+            glass_vnc = GlassVnc(self.llama.ip, timeout=3.0)
+            glass_vnc.send_key(key_name)
+        except TimeoutError:
+            tkinter.messagebox.showerror("Error", "Sending key timed-out.\nCheck Glass IP or network.")
 
     def key_up(self, e):
         """
