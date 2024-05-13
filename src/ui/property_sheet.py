@@ -89,11 +89,14 @@ class PropertyItem:
             self.parent.on_changed_handler(self)
 
     def get_value(self) -> str or int:
+        """
+        The control's value in most cases text, but CHECKBOX and SPINBOX return int
+        @return:
+        """
         if self.type is PropertyType.CHECKBOX:
             return self.int_value.get()
         if self.type is PropertyType.SPINBOX:
-            ...
-            # FIXME: Resolve for spinbox
+            return self.int_value.get()
 
         return self.value.get()
 
