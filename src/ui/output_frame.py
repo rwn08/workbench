@@ -8,6 +8,70 @@ import json_utils
 from glassuisettings import GlassUiSettings
 
 
+class OutputEntry:
+    """
+    A single 'entry' of output (device response typically). It can be 'raw' or json.
+    In the case of WS output window we get multiple lumps of JSON which when joined are not
+    valid json.
+    We need to format each lump separately. We'll also cache the json to streamline performance.
+    """
+    def __init__(self, raw_text, is_json=False):
+        if raw_text is None:
+            raw_text = ""
+        self.raw_text = raw_text      # Never None
+        self.json_pretty1 = None
+        self.json_pretty2 = None
+        self.is_json = is_json        # Whether the initial raw 'source' is intended to be json.
+        self.force_raw = not is_json  # Only true if known not to be json *OR* json formatting has already failed
+
+    def get_formatted(self, format_type: str, json_failed_text: str = ""):
+        """
+        Provide the entry text in the requested format - updating cached values.
+        @param format_type: str: raw, pretty, pretty2
+        @param json_failed_text: Text to prefix json where json parsing has failed.
+        @return:
+        """
+        if format_type == "raw":
+            return self.raw_text
+
+        if self.force_raw and self.is_json:
+            return json_failed_text + self.raw_text
+
+        result = None
+        if format_type == "pretty":
+            result = self.json_pretty1
+            if result is None:
+                result = json_pretty_format(self.raw_text, format_type)
+                self.json_pretty1 = result
+        elif format_type == "pretty2":
+            result = self.json_pretty2
+            if result is None:
+                result = json_pretty_format(self.raw_text, format_type)
+                self.json_pretty2 = result
+
+        # Json formatting has failed
+        if result is None:
+            self.force_raw = True
+            result = json_failed_text + self.raw_text
+
+        return result
+
+def json_pretty_format(raw_text, output_format: str):
+    result = None
+    if output_format == 'pretty' or output_format == "pretty2":
+        try:
+            json_obj = json.loads(raw_text)
+            if output_format == 'pretty':
+                result = pprint.pformat(json_obj, indent=2, width=1)
+            else:
+                result = json_utils.pretty_print(json_obj)
+            # Another attempt at forcing line-per-NV-pair formatting, try DeviceAppManager for problem case.
+            # result = json.dumps(json.loads(json_str), indent=4, ensure_ascii=False)
+        except:
+            ...
+            # result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + self.raw_text
+    return result
+
 class OutputFrame(ttk.LabelFrame):
 
     def set_text(self, text, is_json=True):
@@ -18,38 +82,36 @@ class OutputFrame(ttk.LabelFrame):
 
     def add_text(self, text, is_json=True, overwrite=True):
         if overwrite:
-            self.raw_text_output = text
+            self.text_entries = [OutputEntry(text, is_json)]
         else:
-            self.raw_text_output += text
-        self.update_output_panel(self.raw_text_output, is_json)
+            self.text_entries.append(OutputEntry(text, is_json))
+        output_format = self.output_format_var.get()
 
-    def update_output_panel(self, json_str, is_json=True):
+        text = self.format_output(output_format)
+        self.update_output_panel(text)
+
+    def format_output(self, format_type: str):
+        result = []
+        for item in self.text_entries:  # type: OutputEntry
+            result.append(item.get_formatted(format_type))
+
+        return "\n".join(result)
+
+    def update_output_panel(self, raw_str):
         """
         Update the output panel with the JSON (internal)
+        Client code should usually use set_text.
         """
-        if json_str is None:
-            json_str = ""
-        result = json_str
-        output_format = self.output_format_var.get()
-        if is_json and (output_format == 'pretty' or output_format == "pretty2"):
-            try:
-                json_obj = json.loads(json_str)
-                if output_format == 'pretty':
-                    result = pprint.pformat(json_obj, indent=2, width=1)
-                else:
-                    result = json_utils.pretty_print(json_obj)
-                # Another attempt at forcing line-per-NV-pair formatting, try DeviceAppManager for problem case.
-                # result = json.dumps(json.loads(json_str), indent=4, ensure_ascii=False)
-            except:
-                result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + json_str
+        if raw_str is None:
+            raw_str = ""
         self.text_output.delete(1.0, tk.END)
-        self.text_output.insert(1.0, result)
+        self.text_output.insert(1.0, raw_str)
         self.text_output.update()
 
     def changed_output_format(self, var):
         val = var.get()
         self.settings.set(self.settings.OUTPUT_FORMAT, val)
-        self.update_output_panel(self.raw_text_output)
+        self.update_output_panel(self.format_output(val))
         return
 
     def click_copy(self):
@@ -63,7 +125,7 @@ class OutputFrame(ttk.LabelFrame):
         super().__init__(parent, borderwidth=1, relief="solid", padding=10, **kwargs)
         self.settings = settings
 
-        self.raw_text_output = ""
+        self.text_entries = []
         # Delegate (if not populated will use the settings copy method)
         self.copy_to_clipboard = None
 

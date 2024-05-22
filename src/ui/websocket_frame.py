@@ -1,11 +1,8 @@
-import os.path
 import tkinter
 import tkinter as tk
 from tkinter import ttk
 
-from .path_widget import PathWidget
-from file_utils import delete_folder_contents
-from .style_utils import STYLE_WARNING_BUTTON
+from .style_utils import STYLE_WARNING_BUTTON, set_buttons_enable
 
 
 class WebsocketFrame(ttk.Frame):
@@ -32,6 +29,13 @@ class WebsocketFrame(ttk.Frame):
         if self.ws:
             self.ws.kill()
             self.reset_output()
+            set_buttons_enable(self.ws_enabled_buttons, False)
+            self.status_text.set("Stopped")
+
+        # Hit start when nothing chosen on combo (api=="")
+        if len(api) == 0:
+            return
+
         port = 9005  # Default for AS
         # Fudge ascom interface
         if api.find("ascom") != -1:
@@ -40,6 +44,8 @@ class WebsocketFrame(ttk.Frame):
         self.ws = monitor_websocket.MonitorWebsocket(self.llama.ip, port=port, api=api, callback=self.async_line_update)
         self.ws.start()
         self.status_text.set("Monitoring: " + api)
+        set_buttons_enable(self.ws_enabled_buttons, True)
+
 
     def click_ws_start_apps_status(self):
         print("click_ws_start_apps_status")
@@ -68,9 +74,10 @@ class WebsocketFrame(ttk.Frame):
 
     def click_ws_stop(self):
         print("click_ws_stop  ")
-        self.status_text.set("Stopped")
 
         self.ws.kill()
+        self.status_text.set("Stopped")
+        set_buttons_enable(self.ws_enabled_buttons, False)
 
     """
     Some of the ws endpoints:
@@ -174,3 +181,5 @@ class WebsocketFrame(ttk.Frame):
         self.output_frame = OutputFrame(self, settings=settings)
         self.output_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=10)
         self.output_frame.copy_to_clipboard = copy_to_clipboard
+
+        self.ws_enabled_buttons = [ws_stop]

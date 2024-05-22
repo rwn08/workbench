@@ -35,4 +35,7 @@ if __name__ == '__main__':
     spin.set_value(99)
     label.set_value("Updated")
 
+    val = spin.get_value()
+    print(str(val))
+
     root.mainloop()
