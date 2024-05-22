@@ -134,6 +134,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Llama processes tree (pstree)",
+        "alias": "LlamaTree",
+        "cmd": 'pstree -p',
+        "desc": "The process tree, including PIDs",
+        "target": "ssh",
+        "group": "Llama",
+        "format": "raw",
+    },
+    {
         "title": "Llama check XConf exclusion",
         "alias": "LlamaCheckXConfExclusion",
         "cmd": 'ls /opt/swupdate.conf',

@@ -31,7 +31,7 @@ class ProcessLogsFrame(ttk.Frame):
     There is already a mechanism to mark LogEntries as highlighted - the HTML export uses
     this to add some colours (probably needs review).
     We could use this (or a similar mechanism) to:
-    1. Lay down a set of markers in the logs (App starts/ends, Hame keys, 4444, Avahi restarts etc)
+    1. Lay down a set of markers in the logs (App starts/ends, Home keys, 4444, Avahi restarts etc)
     2. User defined - your preferences for 'greps' - ideally imported from file, with the option to select from a list.
 
     # FEATURE: Log summary panel - when selected in the process logs tab, see some basic info

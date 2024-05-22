@@ -51,6 +51,8 @@ class RemoteControl(WbWindow):
             glass_vnc.send_key(key_name)
         except TimeoutError:
             tkinter.messagebox.showerror("Error", "Sending key timed-out.\nCheck Glass IP or network.")
+        except OSError:
+            tkinter.messagebox.showerror("Error", "Sending key reported host is down.\nCheck Glass IP or network.")
 
     def key_up(self, e):
         """
