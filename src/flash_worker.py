@@ -36,3 +36,17 @@ class FlashWorker(WorkerThread):
     def clear_output_window(self):
         if self.io_delegate:
             self.io_delegate.clear_output_window()
+
+
+class WorkerTextIODelegate:
+    """
+    A text-only IOWorker Delegate for when you wish to run a worker with NO GUI, but you DO want feedback.
+    """
+    def __init__(self):
+        self.progress_bar = {}
+
+    def clear_output_window(self):
+        ...
+
+    def async_line_update(self, text, *args):
+        print(text)

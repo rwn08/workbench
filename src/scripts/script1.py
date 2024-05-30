@@ -3,27 +3,17 @@ Test script
 """
 from time import sleep
 
-from async_reboot import AsyncReboot
+from async_script import AsyncScript
+from script_step import ScriptKey, ScriptCommandAlias, ScriptSshCommand
+from flash_worker import WorkerTextIODelegate
 from src import LlamaDevice
 import sys
-
-
-class WorkerTextIODelegate:
-    def __init__(self):
-        self.progress_bar = {}
-
-    def clear_output_window(self):
-        ...
-
-    def async_line_update(self, text, *args):
-        print(text)
-
 
 if __name__ == '__main__':
     print("Test script")
     print('Set environment variable LLAMA_IP="192.168.1.x"')
 
-    ip = "10.54.230.197"
+    ip = "192.168.1.5"
     if len(sys.argv) > 1:
         ip = sys.argv[1]
         print("IP=" + ip)
@@ -33,10 +23,47 @@ if __name__ == '__main__':
     ip = llama.ip
     print("Using IP: " + ip)
 
-    io_delegate = WorkerTextIODelegate()
-    boot_worker = AsyncReboot(llama, image_dir="", image_name="", io_delegate=io_delegate)
-    boot_worker.start()
+    # curl -s http://127.0.0.1:9001/as/apps | grep appId
+    # | cut -f5- -d:
 
-    while boot_worker.is_running():
+    # appIds - urls - WORKS!
+    # curl -s http://127.0.0.1:9001/as/apps |grep appId | cut -f4 -d\"
+
+    # curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=YouTube
+
+    call = '{"jsonrpc":"2.0","id":116,"method":"launchApp","params":{"name":"uk.sky.iaai.coviewing"}}'
+    call = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=com.sky.watchtogether'
+    call = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'
+
+    """
+        {
+        "title": "getFirmwareUpdateState",
+        "alias": "getFirmwareUpdateState",
+        "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.DeviceBridge.1.getFirmwareUpdateState", "params":{}}',
+        "desc": "DeviceBridge - gets the firmware update state",
+        "target": "rdk",
+        "group": "Bridge",
+        "format": "json",
+    },
+    """
+
+    io_delegate = WorkerTextIODelegate()
+    script_worker = AsyncScript(llama, image_dir="", image_name="", io_delegate=io_delegate)
+    script_worker.add_step(ScriptKey("HOME"))
+    script_worker.add_step(ScriptKey("DOWN"))
+    script_worker.add_step(ScriptKey("DOWN"))
+    script_worker.add_step(ScriptKey("RIGHT"))
+    # script_worker.add_step(ScriptCommandAlias("LlamaRestart"))
+    script_worker.add_step(ScriptCommandAlias("ASBootstate", delay_ms=200))
+    script_worker.add_step(ScriptSshCommand(call, delay_ms=4000))
+    script_worker.add_step(ScriptKey("ENTER", delay_ms=5000))
+    script_worker.add_step(ScriptKey("ENTER", delay_ms=5000))
+    script_worker.add_step(ScriptKey("ENTER", delay_ms=5000))
+    script_worker.add_step(ScriptKey("BACK", delay_ms=1500))
+    script_worker.add_step(ScriptKey("BACK", delay_ms=1000))
+    script_worker.add_step(ScriptKey("BACK", delay_ms=1000))
+    script_worker.start()
+
+    while script_worker.is_running():
         print("Waiting...")
         sleep(10)

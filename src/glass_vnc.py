@@ -160,6 +160,8 @@ class GlassVnc:
         "UP": "0000E100",
         "LEFT": "0000E102",
         "SELECT": "0000E001",
+        "ENTER": "0000E001",
+        "OK": "0000E001",
         "RIGHT": "0000E103",
         "DOWN": "0000E101",
 

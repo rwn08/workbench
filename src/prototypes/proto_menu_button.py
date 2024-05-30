@@ -54,4 +54,17 @@ if __name__ == '__main__':
     menu.add_command(label="Delete column", command=partial(choiceN, 3))
     menu.add_command(label="Delete row", command=partial(choiceN, 4))
 
+    # -----
+
+    m2 = DropMenuButton(root, direction="U")
+    m2.pack(side=tk.RIGHT)
+
+    menu = m2.get_menu()
+
+    menu.add_command(label="Record", command=choice1)
+    menu.add_command(label="Stop", command=choice2)
+    menu.add_separator()
+    menu.add_command(label="Save...", command=partial(choiceN, 3))
+
+
     root.mainloop()

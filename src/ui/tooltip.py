@@ -1,5 +1,6 @@
 import tkinter as tk
 import tkinter.ttk as ttk
+from functools import partial
 
 
 class Tooltip:
@@ -39,8 +40,9 @@ class Tooltip:
         self.widget = widget
         self.text = text
         self.widget.bind("<Enter>", self.on_enter)
-        self.widget.bind("<Leave>", self.on_leave)
-        self.widget.bind("<ButtonPress>", self.on_leave)
+        self.widget.bind("<Leave>", partial(self.on_leave, text="Leave"))
+        # The add="+" parameter is SUPPOSED to register the next 'bind' without overwriting.
+        self.widget.bind("<ButtonPress>", partial(self.on_leave, text="ButtonPress"), add="+")
         self.bg = bg
         self.fg = fg
         self.pad = pad
@@ -51,8 +53,8 @@ class Tooltip:
     def on_enter(self, event=None):
         self.schedule()
 
-    def on_leave(self, event=None):
-        # print("On leave")
+    def on_leave(self, event=None, text=""):
+        # print("On leave - " + text)
         if self.leave_lock:
             # print("- Leave lock")
             return

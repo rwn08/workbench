@@ -1,9 +1,25 @@
+import datetime
 import tkinter as tk
 import tkinter.messagebox
+from tkinter.ttk import Button
 
 from glass_vnc import GlassVnc
+from glassuisettings import GlassUiSettings
 from llama_device import LlamaDevice
+from ui.drop_menu_button import DropMenuButton
+from ui.tooltip import Tooltip
 from ui.ui_components import WbWindow, get_resource_path
+
+
+class KeyEntry:
+    def __init__(self, key, time):
+        self.key = key
+        self.time = time
+
+    def as_code(self, current_base: datetime.datetime):
+        interval = self.time - current_base
+        msec = int(interval.total_seconds() * 1000)
+        return 'script.add_step(ScriptKey("' + self.key + '", delay_ms=' + str(msec) + '))'
 
 
 class RemoteControl(WbWindow):
@@ -12,6 +28,37 @@ class RemoteControl(WbWindow):
     """
     TAG_NAME = "Remote"
 
+    def on_devices_pre_open(self, drop_button):
+        m = drop_button.get_menu()
+
+        m.delete(0, tk.END)
+
+        if not self.recording:
+            m.add_command(label="Record", command=self.click_record)
+        else:
+            m.add_command(label="Reset recording", command=self.click_record)
+            m.add_command(label="Stop recording", command=self.click_recording_stop)
+        if self.base_time and len(self.keys) > 0:
+            m.add_separator()
+            m.add_command(label="Copy recording to clipboard", command=self.click_recording_save_to_clipboard)
+
+    def click_record(self):
+        self.keys.clear()
+        self.base_time = datetime.datetime.now()
+        self.recording = True
+
+    def click_recording_stop(self):
+        self.recording = False
+
+    def click_recording_save_to_clipboard(self):
+        current_base = self.base_time
+        text = []
+        for key in self.keys:  # type: KeyEntry
+            text.append(key.as_code(current_base))
+            current_base = key.time
+
+        GlassUiSettings.copy_to_clipboard("\n".join(text))
+
     def __init__(self, root, llama: LlamaDevice, win_id, **kwargs):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
@@ -19,6 +66,12 @@ class RemoteControl(WbWindow):
 
         image_width, image_height = 177, 640
         self.set_size(image_width, image_height)
+        self.resizable(False, False)
+
+        # Key recording
+        self.base_time = None  # Must be instantiated for recording in progress
+        self.recording = False
+        self.keys = []
 
         from PIL import ImageTk, Image
 
@@ -33,8 +86,13 @@ class RemoteControl(WbWindow):
         lbl.img = img  # Keep a reference in case this code put is in a function.
         lbl.place(relx=0.5, rely=0.5, anchor='center')  # Place label in center of parent.
 
+        extras_button = DropMenuButton(self, pre_open_command=self.on_devices_pre_open, direction="U")
+        extras_button.place(relx=0.99, rely=0.99, anchor=tk.SE)
+
+        Tooltip(extras_button, wait_time=1000, text="Experimental new feature to record key presses and create automation script events. See /src/scripts for examples")
+
         self.bind("<KeyRelease>", self.key_up)
-        self.bind_all("<Button-1>", self.remote_clicked)
+        lbl.bind("<Button-1>", self.remote_clicked)
 
     def send_key(self, key_name):
         """
@@ -46,6 +104,8 @@ class RemoteControl(WbWindow):
         @param key_name: see glass_vnc.py
         @return:
         """
+        if self.recording:
+            self.keys.append(KeyEntry(key_name, datetime.datetime.now()))
         try:
             glass_vnc = GlassVnc(self.llama.ip, timeout=3.0)
             glass_vnc.send_key(key_name)
