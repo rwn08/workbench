@@ -19,7 +19,8 @@ from ui.process_logs_frame import ProcessLogsFrame
 from ui.remote_control import RemoteControl
 from ui.ui_components import WbWindow
 from ui.websocket_frame import WebsocketFrame
-from ui.ui_tk_utils import tk_set_text
+from ui.tk_ui_utils import tk_set_text
+from ui.tk_utils import TkUtils
 
 
 class GlassUI:
@@ -125,7 +126,8 @@ class GlassUI:
         else:
             import_ip = self.ip_entry.get()
             self.device_presets_view = DevicePresetsView(self.root, llama=self.llama, win_id=DevicePresetsView.TAG_NAME,
-                                                         settings=self.settings, on_apply_command=self.set_device_preset,
+                                                         settings=self.settings,
+                                                         on_apply_command=self.set_device_preset,
                                                          on_close_command=self.on_device_presets_close_handler,
                                                          import_ip=import_ip)
             self.device_presets_view.set_presets(presets)
@@ -272,12 +274,14 @@ class GlassUI:
         device_menu.add_separator()
         device_menu.add_command(label="Pathway", command=partial(self.run_alias, "Pathway"))
         device_menu.add_command(label="RDK Portal (images)", command=partial(self.run_alias, "LaunchRdkPortal"))
-        device_menu.add_command(label="RDK Analytics Portal (logs)", command=partial(self.run_alias, "RDKAnalyticsPortal"))
+        device_menu.add_command(label="RDK Analytics Portal (logs)",
+                                command=partial(self.run_alias, "RDKAnalyticsPortal"))
         device_menu.add_command(label="Omnia", command=partial(self.run_alias, "LaunchOmnia"))
         device_menu.add_separator()
         device_menu.add_command(label="QMS3", command=partial(self.run_alias, "QMS3"))
         device_menu.add_command(label="ASDAQ", command=partial(self.run_alias, "ASDAQ"))
-        device_menu.add_command(label="Monitoring and Support Dashboard", command=partial(self.run_alias, "MonitoringDashboard"))
+        device_menu.add_command(label="Monitoring and Support Dashboard",
+                                command=partial(self.run_alias, "MonitoringDashboard"))
         device_menu.add_command(label="Q Services Browser", command=partial(self.run_alias, "QServicesBrowser"))
         menubar.add_cascade(label="Go", menu=device_menu)
 
@@ -333,13 +337,13 @@ class GlassUI:
         # style2 = ttk.Style()
         # style2.configure("BW.TFrame", foreground="black", background="green")
 
-        frm_device = DeviceFrame(tab_control, llama, settings, GlassUiSettings.copy_to_clipboard)
+        frm_device = DeviceFrame(tab_control, llama, settings, TkUtils.copy_to_clipboard)
         self.frm_device = frm_device  # persist a ref, so we can switch tabs
         frm_logs = LogsFrame(tab_control, llama, settings)
         frm_process_logs = ProcessLogsFrame(tab_control, llama, settings)
         frm_images = ImagesFrame(tab_control, llama, settings)
         frm_capture = CaptureFrame(tab_control, llama, settings)
-        frm_websocket = WebsocketFrame(tab_control, llama, settings, GlassUiSettings.copy_to_clipboard)
+        frm_websocket = WebsocketFrame(tab_control, llama, settings, TkUtils.copy_to_clipboard)
 
         frm_device.pack(fill='both', expand=True)
         frm_logs.pack(fill='both', expand=True)
@@ -375,7 +379,9 @@ class Program:
 
     def __init__(self):
         self.root = Tk()
-        self.settings = GlassUiSettings(self.root)
+        TkUtils(self.root)  # Ensures service locator is populated
+
+        self.settings = GlassUiSettings()
         self.llama = ll.LlamaDevice(self.settings.ip, vpn_check=False)
 
         self.glass_ui = GlassUI(self.settings, self.root, self.llama)

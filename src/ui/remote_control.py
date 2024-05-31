@@ -9,6 +9,7 @@ from llama_device import LlamaDevice
 from ui.drop_menu_button import DropMenuButton
 from ui.tooltip import Tooltip
 from ui.ui_components import WbWindow, get_resource_path
+from ui.tk_utils import TkUtils
 
 
 class KeyEntry:
@@ -57,7 +58,7 @@ class RemoteControl(WbWindow):
             text.append(key.as_code(current_base))
             current_base = key.time
 
-        GlassUiSettings.copy_to_clipboard("\n".join(text))
+        TkUtils.copy_to_clipboard("\n".join(text))
 
     def __init__(self, root, llama: LlamaDevice, win_id, **kwargs):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)

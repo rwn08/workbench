@@ -19,6 +19,7 @@ import log_file_cherry as log_cherry
 from time_range import TimeRange
 from .style_utils import set_buttons_enable, STYLE_TOGGLE_BUTTON
 from ui.bridge_rpc_view import BridgeRpcView
+from .tk_utils import TkUtils
 
 
 class ProcessLogsFrame(ttk.Frame):
@@ -261,7 +262,7 @@ class ProcessLogsFrame(ttk.Frame):
                     item.set_annotation("Kernel Panic")
 
     def show_bridge_view(self, log):
-        root = self.settings.root
+        root = TkUtils.get_tk_root()
         # Allow multiple instances
         bridge_view = BridgeRpcView(root, self.settings, self.llama, win_id=BridgeRpcView.TAG_NAME)
         bridge_view.set_log(log)

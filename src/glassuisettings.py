@@ -1,10 +1,5 @@
 import os as os
-import tkinter
-from tkinter import ttk
-
-from color_utils import is_dark_theme
 from simple_settings import SimpleSettings
-from ui.style_utils import Palette, configure_styles
 
 
 class GlassUiSettings(SimpleSettings):
@@ -40,34 +35,11 @@ class GlassUiSettings(SimpleSettings):
         """
         return GlassUiSettings.default
 
-    @classmethod
-    def copy_to_clipboard(cls, text):
-        default = GlassUiSettings.default
-        if default and default.root:
-            default.root.clipboard_clear()
-            default.root.clipboard_append(text)
-
-    def is_dark_mode(self):
-        return is_dark_theme(self.root, self.style)
-
-    def configure_text_styles(self, tk_text):
-        highlight_text_color = self.palette.text_highlight
-        tk_text.tag_configure(Palette.COLOR_TEXT_HIGHLIGHT, foreground=highlight_text_color)
-
-    def __init__(self, root: tkinter.Tk):
+    def __init__(self):
         path = os.path.join(os.getcwd(), "glass_ui_settings.json")
         super().__init__(path)
-        self.root = root  # A bit 'service locator' pattern, having (tk) root attached here
         self.ip = self.get(self.IP, default="192.168.1.20")
 
         if not GlassUiSettings.default:
             GlassUiSettings.default = self
 
-        style = ttk.Style()
-        self.style = style
-
-        # Requires style defined above
-        self.palette = Palette(self.is_dark_mode())
-        pal = self.palette
-
-        configure_styles(style, pal)

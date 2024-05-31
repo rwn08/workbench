@@ -6,6 +6,7 @@ from tkinter import ttk, scrolledtext
 
 import json_utils
 from glassuisettings import GlassUiSettings
+from .tk_utils import TkUtils
 
 
 class OutputEntry:
@@ -72,6 +73,7 @@ def json_pretty_format(raw_text, output_format: str):
             # result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + self.raw_text
     return result
 
+
 class OutputFrame(ttk.LabelFrame):
 
     def set_text(self, text, is_json=True):
@@ -119,7 +121,7 @@ class OutputFrame(ttk.LabelFrame):
             self.copy_to_clipboard(self.text_output.get(1.0, tk.END))
         else:
             # tk.messagebox.showwarning("Warning", "copy_to_clipboard delegate not populated.")
-            GlassUiSettings.copy_to_clipboard(self.text_output.get(1.0, tk.END))
+            TkUtils.copy_to_clipboard(self.text_output.get(1.0, tk.END))
 
     def __init__(self, parent, settings: GlassUiSettings, **kwargs):
         super().__init__(parent, borderwidth=1, relief="solid", padding=10, **kwargs)

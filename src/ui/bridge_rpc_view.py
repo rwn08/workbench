@@ -12,7 +12,7 @@ from ui.choice_button import ChoiceButton
 from ui.object_listbox import ScrollingObjectListBox
 from ui.output_frame import OutputFrame
 from ui.ui_components import WbWindow
-from ui.ui_tk_utils import tk_set_text
+from ui.tk_ui_utils import tk_set_text
 
 
 class BridgeRpcView(WbWindow):

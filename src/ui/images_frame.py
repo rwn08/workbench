@@ -16,6 +16,7 @@ from process_utils import process_command_neo
 from .object_listbox import ScrollingObjectListBox
 from .path_widget import PathWidget
 from .selection_state_enable_list import SelectionStateEnableList
+from .tk_utils import TkUtils
 
 
 class ImagesFrame(ttk.Frame):
@@ -241,7 +242,7 @@ class ImagesFrame(ttk.Frame):
         tab_devices.add(frm_stem, text="Stem")
 
         button_style = STYLE_TOGGLE_BUTTON
-        pal: Palette = settings.palette
+        pal: Palette = TkUtils.get_default_palette()
 
         # Llama =====================
         self.llama_folder = PathWidget(frm_llama, text="Glass images path:", path=llama_path,
@@ -366,7 +367,7 @@ class ImagesFrame(ttk.Frame):
         # self.text_output.tag_configure('highlight', background='yellow', font='TkFixedFont', relief='raised')
 
         # Apply standard styles to text box
-        self.settings.configure_text_styles(self.text_output)
+        TkUtils.default_text_styles(self.text_output)
 
         # TEST highlight state
         # self.async_line_update("Plain\n")

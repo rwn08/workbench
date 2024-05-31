@@ -6,7 +6,7 @@ from functools import singledispatch
 from tkinter import Text
 from tkinter.ttk import Entry, Label
 
-from ui.output_frame import OutputFrame
+from .output_frame import OutputFrame
 
 
 @singledispatch
@@ -44,3 +44,5 @@ def label_set_text(wgt: Label, text: str | None):
 @tk_set_text.register(OutputFrame)
 def outputframe_set_text(wgt: OutputFrame, text: str | None):
     wgt.set_text(text)
+
+

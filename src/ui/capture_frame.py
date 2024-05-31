@@ -8,6 +8,7 @@ from .selection_state_enable_list import SelectionStateEnableList
 from .style_utils import Palette, STYLE_WARNING_BUTTON
 from .object_listbox import ObjectListBox, ScrollingObjectListBox
 from .path_widget import PathWidget
+from .tk_utils import TkUtils
 
 
 class CaptureFrame(ttk.Frame):
@@ -207,7 +208,7 @@ class CaptureFrame(ttk.Frame):
         self.list_files.bind('<<ListboxSelect>>', self.selection_changed)
 
         warning_style = STYLE_WARNING_BUTTON
-        pal: Palette = settings.palette
+        pal: Palette = TkUtils.get_default_palette()
 
         frm_file_actions = ttk.Frame(frm_left)
         frm_file_actions.pack(side=tk.TOP, pady=(0, 10))
