@@ -3,9 +3,13 @@ import time
 from glass_commands import generate_curl_rpc
 from glass_vnc import GlassVnc
 from src import Result, LlamaDevice
+from worker_thread import WorkerThread
 
 
 class ScriptStep:
+    """
+    Abstract base class for a single step of a script
+    """
     def __init__(self, *, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None):
         """
 
@@ -73,7 +77,6 @@ class ScriptRdkCommand(ScriptStep):
         return self.result
 
 class ScriptSshCommand(ScriptStep):
-    # FIXME: Untested
     def __init__(self, call, **kwargs):
         super().__init__(**kwargs)
         self.call = call
@@ -82,6 +85,18 @@ class ScriptSshCommand(ScriptStep):
         llama: LlamaDevice = self.parent.llama
         self.result = llama.post_ssh_command_line_callback(self.call)
         return self.result
+
+
+class ScriptLaunchApp(ScriptSshCommand):
+    """
+    Uses AS to launch an app by id (e.g. "pointer.cherry.team.nex.luminous")
+    """
+    def __init__(self, appid, **kwargs):
+        # Literal ssh shell call is:
+        # 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'
+        call = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'.replace("<appid>", appid)
+        super().__init__(call, **kwargs)
+
 
 class ScriptKey(ScriptStep):
     def __init__(self, key_name, delay_ms=200, **kwargs):
@@ -101,3 +116,25 @@ class ScriptKey(ScriptStep):
         except OSError:
             result.set_error(text="OSError")
         return result
+
+
+class ScriptWorker(ScriptStep):
+    """
+    Runs a worker thread and waits for it to complete.
+    """
+    def __init__(self, worker, **kwargs):
+        super().__init__(**kwargs)
+        self.worker: WorkerThread = worker
+
+    def play(self) -> Result:
+        self.result = Result()
+        result = self.result
+
+        self.worker.start()
+
+        while self.worker.is_running():
+            print("Waiting...")
+            time.sleep(1)
+
+        return self.result
+
