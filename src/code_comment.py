@@ -5,6 +5,9 @@
 #  Richard Wakelin
 """
 Automatically add code comment blocks to Python source files.
+
+e.g.
+    python3 code_comment.py script_step.py
 """
 import glob
 import os
