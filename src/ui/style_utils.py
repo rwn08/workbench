@@ -27,9 +27,14 @@ def set_buttons_enable(buttons, enable: bool = True):
 class Palette:
     """
     Ui Palette with default colors for light/dark UI modes.
+
+    For colour examples (well chosen and not too saturated), try:
+    https://www.w3schools.com/colors/colors_metro.asp
     """
     # This is a text style name
     COLOR_TEXT_HIGHLIGHT = "highlight"
+    COLOR_TEXT_LOWLIGHT = "lowlight"
+    COLOR_TEXT_ACCENT1 = "accent1"
 
     def __init__(self, is_dark_mode):
         # Default for light mode
@@ -37,6 +42,8 @@ class Palette:
         self.disabled_control_text = "#bbb"
         self.warning_text = "#C22"
         self.text_highlight = "red"             # Highlight in text box
+        self.text_lowlight = "#888"             # Lowlight in text box
+        self.text_accent1 = "#2d89ef"             # Accent1 in text box
         self.label_highlight = "darkorange"     # Highlight for forms text (labels)
 
         if is_dark_mode:
@@ -44,6 +51,8 @@ class Palette:
             self.disabled_control_text = "#888"
             self.warning_text = "#E62"
             self.text_highlight = "yellow"
+            self.text_lowlight = "#888"  # Lowlight in text box
+            self.text_accent1 = "#2d89ef"  # Accent1 in text box
             self.label_highlight = "orange"
 
 

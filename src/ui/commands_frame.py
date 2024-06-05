@@ -2,6 +2,8 @@ import tkinter
 import tkinter as tk
 from tkinter import ttk, scrolledtext
 import glass_commands as glass
+from ui.style_utils import Palette
+from ui.tk_utils import TkUtils
 
 
 class CommandsFrame(ttk.LabelFrame):
@@ -40,11 +42,17 @@ class CommandsFrame(ttk.LabelFrame):
         if len(cmd_title) > 0:
             cmd = self.glass_commands.get_cmd_by_title(cmd_title)
             desc = cmd.get_description()
+            alias = cmd.get_alias()
+
             if self.text_desc is not None:
                 text_desc = self.text_desc
                 text_desc.configure(state='normal')
                 text_desc.delete(1.0, tk.END)
                 text_desc.insert(1.0, desc)
+                if alias:
+                    text_desc.insert(tk.END, '\n\nScripting alias: "', Palette.COLOR_TEXT_LOWLIGHT)
+                    text_desc.insert(tk.END, alias, Palette.COLOR_TEXT_ACCENT1)
+                    text_desc.insert(tk.END, '"', Palette.COLOR_TEXT_LOWLIGHT)
                 text_desc.configure(state='disabled')
 
             cmd_type = cmd.get_target()
@@ -110,6 +118,7 @@ class CommandsFrame(ttk.LabelFrame):
         desc_label.pack(side="top", anchor=tk.W)
         self.text_desc = tkinter.Text(self, wrap="word", height=4, state="normal")
         self.text_desc.pack(fill="x", expand=True, pady=(0, 10))
+        TkUtils.default_text_styles(self.text_desc)
 
         label_command = ttk.Label(self, text="Command")
         label_command.pack(side="top", anchor=tk.W)

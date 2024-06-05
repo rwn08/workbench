@@ -222,6 +222,7 @@ class GlassUI:
         return presets
 
     def __init__(self, settings, root, llama):
+        self.device_presets_view = None
         self.settings = settings
         self.root = root
         self.llama = llama

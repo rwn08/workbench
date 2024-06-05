@@ -32,7 +32,12 @@ class Result:
         self.lines = []         # Lines of text
         self.text = text        # Single line of text OR derived from lines
         self.format = Result.FORMAT_RAW     # The format of the text
-        self.bool_result = bool_result
+        self.bool_result = bool_result  # This is NOT the 'success' of the call - it's the result (if it's a boolean type)
+
+    @staticmethod
+    def from_bool(success: bool):
+        error = success - 1  # success -> 0 (no error)... not success -> -1 (generic error)
+        return Result(error_num=error)
 
     def is_success(self) -> bool:
         """
@@ -115,6 +120,9 @@ class Result:
 
     def get_lines(self):
         return self.lines
+
+    def __str__(self):
+        return "Result: " + self.get_friendly_result() + self.get_text()
 
 
 def process_command_array_DEPRECATE(command_array, quiet=False, callback_ssh_timeout=None) -> [str]:

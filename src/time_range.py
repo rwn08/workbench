@@ -78,7 +78,7 @@ regex = re.compile(
     r'^((?P<days>[\.\d]+?)d)? *' r'((?P<hours>[\.\d]+?)h)? *' r'((?P<minutes>[\.\d]+?)m)? *' r'((?P<seconds>[\.\d]+?)s)?$')
 
 
-def parse_duration(time_str):
+def parse_duration(time_str) -> timedelta:
     """
     Parse a duration string e.g. (2h13m) into a timedelta object.
 

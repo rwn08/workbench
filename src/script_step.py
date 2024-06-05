@@ -1,8 +1,13 @@
+"""
+Classes for defining test script steps (see AsyncScript)
+"""
 import time
+from functools import partial
 
 from glass_commands import generate_curl_rpc
 from glass_vnc import GlassVnc
 from src import Result, LlamaDevice
+from time_range import parse_duration
 from worker_thread import WorkerThread
 
 
@@ -10,30 +15,38 @@ class ScriptStep:
     """
     Abstract base class for a single step of a script
     """
-    def __init__(self, *, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None):
-        """
 
+    def __init__(self, *, name=None, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None, label=None):
+        """
+        TODO: Add timeout option
         @param delay_ms: Pre-delay before the command
         @param wait_ms: Post-delay after the command
-        @param retries:
-        @param confirm_fn:
+        @param retries: TODO: NOT IMPLEMENTED
+        @param confirm_fn: Function to confirm the Result - takes the step as parameter fn(self)
         """
-        self.name = str(self.__class__)
+        self.name = name
+        if not name:
+            self.name = str(self.__class__)
         self.delay_ms = delay_ms
         self.wait_ms = wait_ms
         self.retries = retries
         self.confirm_fn = confirm_fn
+        self.label = label
         self.parent = None
         self.result = None
 
     def _play(self) -> Result:
         """
-
+        The internal/private play step (calls sub-class play() implementations)
         @return:
         """
         time.sleep(self.delay_ms / 1000)
         self.result = self.play()
         time.sleep(self.wait_ms / 1000)
+
+        if self.confirm_fn:
+            self.confirm_fn(self)
+
         return self.result
 
     def play(self) -> Result:
@@ -44,44 +57,94 @@ class ScriptStep:
 
     def success(self) -> bool:
         """
-        @return: True on  success
+        @return: True on success
         """
         if self.confirm_fn:
             return self.confirm_fn(self.result)
         return self.result.is_success()
 
     def __str__(self):
+        """
+        Friendly string version of the step
+        """
         return self.name
 
+
+class ScriptLabel(ScriptStep):
+    """
+    No function other than to add a labelled step to the script - so you can jump to it.
+    """
+    def play(self) -> Result:
+        """
+        Just returns success
+        """
+        self.result = Result()
+        return self.result
+
+
 class ScriptCommandAlias(ScriptStep):
+    """
+    Call a command (glass_commands.py) by its alias.
+    """
     def __init__(self, call, **kwargs):
+        """
+        @param call: str the command alias (see glass_commands.py)
+        @param kwargs:
+        """
         super().__init__(**kwargs)
         self.call = call
 
     def play(self) -> Result:
+        """
+        Runs the command and returns the Result object.
+        """
         llama: LlamaDevice = self.parent.llama
         self.result = llama.run_glass_command_by_alias(self.call)
         return self.result
 
 
 class ScriptRdkCommand(ScriptStep):
-    # FIXME: Untested
+    """
+    Make an RDK call, e.g.
+        '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.DeviceBridge.1.getFirmwareUpdateState", "params":{}}'
+
+    """
     def __init__(self, call, **kwargs):
+        """
+        {"jsonrpc":"2.0", "id":1, "method":"org.rdk.DeviceBridge.1.getFirmwareUpdateState", "params":{}}
+        @param call: the rdk json call (without the curl and endpoint wrappers)
+        @param kwargs:
+        """
         super().__init__(**kwargs)
         self.call = call
 
     def play(self) -> Result:
+        """
+        Runs the RDK command and returns the Result object.
+        """
         llama: LlamaDevice = self.parent.llama
         curl_call = generate_curl_rpc(self.call)
         self.result = llama.post_ssh_command_line_callback(curl_call)
+        print(self.result)
         return self.result
 
+
 class ScriptSshCommand(ScriptStep):
+    """
+    Runs a shell command over an SSH connection to the Llama.
+    """
     def __init__(self, call, **kwargs):
+        """
+        @param call: The shell command
+        @param kwargs:
+        """
         super().__init__(**kwargs)
         self.call = call
 
     def play(self) -> Result:
+        """
+        Runs the command over SSH and returns the Result object.
+        """
         llama: LlamaDevice = self.parent.llama
         self.result = llama.post_ssh_command_line_callback(self.call)
         return self.result
@@ -91,20 +154,39 @@ class ScriptLaunchApp(ScriptSshCommand):
     """
     Uses AS to launch an app by id (e.g. "pointer.cherry.team.nex.luminous")
     """
+
     def __init__(self, appid, **kwargs):
+        """
+
+        @param appid: The Llama appid, e.g. pointer.cherry.team.nex.luminous
+        @param kwargs:
+        """
         # Literal ssh shell call is:
         # 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'
-        call = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'.replace("<appid>", appid)
+        call = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'.replace(
+            "<appid>", appid)
         super().__init__(call, **kwargs)
 
 
 class ScriptKey(ScriptStep):
-    def __init__(self, key_name, delay_ms=200, **kwargs):
-        super().__init__(delay_ms=delay_ms, **kwargs)
+    """
+    Sends a named key to the Llama.
+    """
+    def __init__(self, key_name, wait_ms=200, **kwargs):
+        """
+
+        @param key_name: "SELECT", "BACK", "DOWN", "1", "HOME"... See glass_vnc.py key_map
+        @param wait_ms:
+        @param kwargs:
+        """
+        super().__init__(wait_ms=wait_ms, **kwargs)
         self.key_name = key_name
         self.name = "Key: " + key_name
 
     def play(self) -> Result:
+        """
+        Sends the key via VNC and returns an appropriate Result object.
+        """
         self.result = Result()
         result = self.result
         try:
@@ -121,20 +203,108 @@ class ScriptKey(ScriptStep):
 class ScriptWorker(ScriptStep):
     """
     Runs a worker thread and waits for it to complete.
+
+    If this Step is inside a Loop in your script, you will need to use the
+    'factory' parameter.
+
+    'worker' - an instance of a WorkerThread - fine if your step will run only once.
+    'factory' - a 'partial' to make a WorkerThread which will be constructed EACH time that step is needed.
+
+    worker=AsynchMyWorker(param1, param2)               <--- Okay to run once - it creates an object
+    factory=partial(AsynchMyWorker, param1, param2)     <--- Okay to run in a loop - it stores the means to make an object (cls, p1, p2...)
     """
-    def __init__(self, worker, **kwargs):
+
+    def __init__(self, *, worker: WorkerThread or None = None, factory: partial or None = None, **kwargs):
+        """
+        @param worker: [Optional] An instance of a WorkerThread. NOTE: Can ONLY run once - if you're looping see 'factory'.
+        @param factory: [Optional] A partial to create a WorkerThread. This can run in a loop.
+        @param kwargs:
+        """
         super().__init__(**kwargs)
-        self.worker: WorkerThread = worker
+        self.worker = worker
+        self.factory = factory
 
     def play(self) -> Result:
+        """
+        Runs the script (thread), waits for it to complete and returns the Result object.
+
+        """
         self.result = Result()
-        result = self.result
+
+        if self.factory:
+            self.worker = self.factory()
 
         self.worker.start()
 
         while self.worker.is_running():
-            print("Waiting...")
+            print("ScriptWorker - waiting...")
             time.sleep(1)
+
+        # TODO: Check if we need to update the Result object.
 
         return self.result
 
+
+class ScriptLoop(ScriptStep):
+    """
+    A script step to deal with looping.
+    Jumps to the first script step it finds with a 'label' matching the 'dest_label' parameter.
+    """
+    def __init__(self, count=-1, dest_label="", **kwargs):
+        """
+
+        @param count: The remaining iterations. -1 = infinite loop.
+        @param dest_label: The label of the script step to jump to
+        @param kwargs:
+        """
+        super().__init__(**kwargs)
+        self.dest_label = dest_label
+        self.name = "Jump to: " + dest_label
+        self.count = count
+
+    def play(self) -> Result:
+        """
+        Jumps (changes the script's PC for the appropriate jump).
+        If the label is NOT found then it fails.
+        """
+        self.result = None  # If we've looped we may have a previous result
+
+        script = self.parent
+        if self.count != 0:
+            self.result = Result.from_bool(script.jump_to_labelled_step(self.dest_label))
+        if self.count > 0:
+            self.count -= 1
+            print("Loop count = " + str(self.count))
+
+        if not self.result:
+            self.result = Result()
+
+        return self.result
+
+    class ScriptWait(ScriptStep):
+        """
+        A minimal (always succeeds) play() implementation, so you can introduce a pause.
+            Use wait_ms= for the wait time.
+        """
+
+        # FIXME: Create unit tests - could use a string internal descriptor to make a more readable time interval
+        #   For now use the default constructor and wait_ms.
+
+        # def __init__(self, wait_str=None, **kwargs):
+        #     """
+        #     @param wait_str:
+        #     """
+        #     real_wait_ms = 0
+        #     if "wait_ms" in kwargs.keys():
+        #         real_wait_ms = kwargs.get("wait_ms")
+        #
+        #     if wait_str:
+        #         wait_dur = parse_duration(wait_str)
+        #         real_wait_ms = int(wait_dur.total_seconds() * 1000)
+        #
+        #     super().__init__(wait_ms=real_wait_ms, **kwargs)
+
+        def play(self) -> Result:
+            self.result = Result()
+            print("Waiting(ms): " + str(self.wait_ms))
+            return self.result

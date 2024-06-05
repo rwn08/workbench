@@ -108,7 +108,7 @@ class ImagesFrame(ttk.Frame):
         image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
-        self.thread_llama = AsyncFlashLlama(self.llama, path, image_name, io_delegate=self)
+        self.thread_llama = AsyncFlashLlama(llama=self.llama, image_dir=path, image_name=image_name, io_delegate=self)
         self.thread_llama.start()
 
     def click_flash_cherry(self):
@@ -123,7 +123,7 @@ class ImagesFrame(ttk.Frame):
         image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
-        self.thread_cherry = AsyncFlashCherry(self.llama, path, image_name, io_delegate=self)
+        self.thread_cherry = AsyncFlashCherry(llama=self.llama, image_dir=path, image_name=image_name, io_delegate=self)
         self.thread_cherry.start()
 
     def click_flash_rcu(self):
@@ -135,7 +135,7 @@ class ImagesFrame(ttk.Frame):
         image_name = selected[0]
         print("Image name: " + path + " " + image_name)
 
-        self.thread_rcu = AsyncFlashRcu(self.llama, path, image_name, io_delegate=self)
+        self.thread_rcu = AsyncFlashRcu(llama=self.llama, image_dir=path, image_name=image_name, io_delegate=self)
         self.thread_rcu.start()
 
     def click_flash_stem(self):
@@ -144,7 +144,7 @@ class ImagesFrame(ttk.Frame):
 
         print("Image name: " + path + " " + image_name)
 
-        self.thread_stem = AsyncFlashStem(self.llama, path, image_name, io_delegate=self)
+        self.thread_stem = AsyncFlashStem(llama=self.llama, image_dir=path, image_name=image_name, io_delegate=self)
         self.thread_stem.start()
 
     def click_stem_defaults(self):
@@ -221,6 +221,10 @@ class ImagesFrame(ttk.Frame):
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
+        self.thread_stem = None
+        self.thread_rcu = None
+        self.thread_cherry = None
+        self.thread_llama = None
         self.llama = llama
         self.settings = settings
 

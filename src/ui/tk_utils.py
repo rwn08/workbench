@@ -36,7 +36,11 @@ class TkUtils:
 
     def configure_text_styles(self, tk_text):
         highlight_text_color = self.palette.text_highlight
+        lowlight_text_color = self.palette.text_lowlight
+        accent1light_text_color = self.palette.text_accent1
         tk_text.tag_configure(Palette.COLOR_TEXT_HIGHLIGHT, foreground=highlight_text_color)
+        tk_text.tag_configure(Palette.COLOR_TEXT_LOWLIGHT, foreground=lowlight_text_color)
+        tk_text.tag_configure(Palette.COLOR_TEXT_ACCENT1, foreground=accent1light_text_color)
 
     @classmethod
     def default_text_styles(cls, tk_text):
