@@ -11,6 +11,31 @@ class AsyncFlashRcu(FlashWorker):
     A thread to flash RCU
     FIXME: Network Id: 21 Network Type: Bluetooth
       getBleStatusDeprecated - please use thunder plugin method
+
+    see:
+    https://rdkcentral.github.io/rdkservices/#/api/RemoteControlPlugin?id=getnetstatus
+    result.status.remoteData[#]?.swVersion
+    {
+        "jsonrpc": "2.0",
+        "id": 42,
+        "method": "org.rdk.RemoteControl.getNetStatus",
+        "params": {
+            "netType": 21
+        }
+    }
+
+    curl -X POST -s -d '{"jsonrpc":"2.0","id":531,"method":"org.rdk.RemoteControl.getNetStatus","params":{"netType": 21}}' http://127.0.0.1:9998/jsonrpc
+    curl -X POST -s -d '{"jsonrpc":"2.0","id":"3","method": "Controller.1.status"}' http://127.0.0.1:9998/jsonrpc
+    curl -X POST -s -d '{"jsonrpc":"2.0","id":531,"method":"org.rdk.DeviceBridge.1.getProperty","params":{"property":"hdmiMode"}}' http://127.0.0.1:9998/jsonrpc
+
+    Works
+    {
+        "jsonrpc": "2.0",
+        "id": 42,
+        "method": "org.rdk.RemoteControl.getApiVersionNumber"
+    }
+    curl -X POST -s -d '{"jsonrpc":"2.0","id":531,"method":"org.rdk.RemoteControl.getApiVersionNumber","params":{}' http://127.0.0.1:9998/jsonrpc
+
     """
 
     def work(self):
