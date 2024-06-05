@@ -7,7 +7,6 @@ sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
 
 from time import sleep
-
 from async_reboot import AsyncReboot
 from flash_worker import WorkerTextIODelegate
 from scripts.script_utils import script_init_llama

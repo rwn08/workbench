@@ -3,7 +3,9 @@ Classes for defining test script steps (see AsyncScript)
 """
 import time
 from functools import partial
+from json import loads
 
+import json_utils
 from glass_commands import generate_curl_rpc
 from glass_vnc import GlassVnc
 from src import Result, LlamaDevice
@@ -40,6 +42,8 @@ class ScriptStep:
         The internal/private play step (calls sub-class play() implementations)
         @return:
         """
+        self.result = None  # If we've looped we may have a previous result
+
         time.sleep(self.delay_ms / 1000)
         self.result = self.play()
         time.sleep(self.wait_ms / 1000)
@@ -267,8 +271,6 @@ class ScriptLoop(ScriptStep):
         Jumps (changes the script's PC for the appropriate jump).
         If the label is NOT found then it fails.
         """
-        self.result = None  # If we've looped we may have a previous result
-
         script = self.parent
         if self.count != 0:
             self.result = Result.from_bool(script.jump_to_labelled_step(self.dest_label))
@@ -308,3 +310,55 @@ class ScriptLoop(ScriptStep):
             self.result = Result()
             print("Waiting(ms): " + str(self.wait_ms))
             return self.result
+
+class ScriptCheckJsonResult(ScriptStep):
+    """
+    test
+        =
+        not or !=
+        absent or ?
+        <
+        >
+    """
+    def __init__(self, *, find_step_label, json_path, value=None, test="=", **kwargs):
+        """
+        @param kwargs:
+        """
+        super().__init__(**kwargs)
+        self.find_step_label = find_step_label
+        self.json_path = json_path
+        self.value = value
+        self.test = test
+
+    def play(self) -> Result:
+        """
+        Runs the command over SSH and returns the Result object.
+        """
+        script = self.parent
+        self.result = Result()
+        step, i = script.find_labelled_step_and_pc(self.find_step_label)
+        if step and step.result:
+            text = step.result.get_text()
+            try:
+                json = loads(text)
+                node = json_utils.get_json_node(json, self.json_path)
+                if node:
+                    if self.test == "=":
+                        if node != self.value:
+                            self.result.set_error(text="Node not expected value. Expected: " + str(self.value) + ", actual: " + str(node))
+                    elif self.test == "not" or self.test == "!=":
+                        if node == self.value:
+                            self.result.set_error(text="Node equal to failure value: " + str(node))
+                    elif self.test == "<":
+                        if node >= self.value:
+                            self.result.set_error(text="Node > than failure value of: " + str(self.value) + ", actual: " + str(node))
+                    elif self.test == ">":
+                        if node <= self.value:
+                            self.result.set_error(text="Node < than failure value of: " + str(self.value) + ", actual: " + str(node))
+                else:
+                    if self.test == "absent" or self.test != "?":
+                        self.result.set_error(text="Node not found")
+            except:
+                self.result.set_error(text="Result not json")
+
+        return self.result

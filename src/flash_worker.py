@@ -13,7 +13,7 @@ class FlashWorker(WorkerThread):
     MUST be subclassed with implementation of work()
     """
 
-    def __init__(self, *, llama=None, image_dir="", image_name="", io_delegate=None, **kwargs):
+    def __init__(self, llama=None, image_dir="", image_name="", io_delegate=None, **kwargs):
         super().__init__(**kwargs)
 
         self.llama: LlamaDevice = llama
@@ -53,6 +53,14 @@ class WorkerTextIODelegate:
 
     def async_line_update(self, text, *args):
         print(text)
+
+
+class WorkerNullIODelegate(WorkerTextIODelegate):
+    """
+    A 'silent' IOWorker Delegate for when you wish to run a worker with NO GUI, and you DON'T want feedback.
+    """
+    def async_line_update(self, text, *args):
+        ...
 
 class AsyncWorkerTest(FlashWorker):
     """

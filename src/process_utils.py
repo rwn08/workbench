@@ -34,6 +34,10 @@ class Result:
         self.format = Result.FORMAT_RAW     # The format of the text
         self.bool_result = bool_result  # This is NOT the 'success' of the call - it's the result (if it's a boolean type)
 
+        # TODO: Consider lazy instantiation of a JSON response... review
+        # self.json_result = loads(result.get_text())
+        # self.known_json_failure = False  # Used to flag failure, so we don't repeatedly re-parse
+
     @staticmethod
     def from_bool(success: bool):
         error = success - 1  # success -> 0 (no error)... not success -> -1 (generic error)
@@ -61,7 +65,7 @@ class Result:
         """
         self.error_num = error_num
         if text:
-            self.set_error_text(text)
+            self.error_text = text
 
     def get_error_num(self) -> int:
         """
@@ -87,7 +91,8 @@ class Result:
             result = "Failed [" + str(self.get_error_num()) + "] " + self.get_error_text()
         return result
 
-    def set_error_text(self, text: str):
+    def set_error_text_DEPRECATED(self, text: str):
+        # FIXME: It is possible to call this *without* the Result becoming an error (no_error num) - this needs a rethink
         self.error_text = text
 
     def get_error_text(self) -> str:
@@ -189,7 +194,7 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
                         if not quiet:
                             print("Process returned code: " + str(poll))
                         if poll != 0:       # Error return status
-                            result.set_error(poll)
+                            result.set_error(error_num=poll)
                             # Error - check for timeout
                             if callback_ssh_timeout is not None:
                                 if find_in_array(stdout, "timed out", -3) != -1:
@@ -202,14 +207,14 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
     except (KeyboardInterrupt, SystemExit) as e:  # Ctrl-C
         exception_text = str(e)
         print(exception_text)
-        result.set_error_text(exception_text)
+        result.set_error(text=exception_text)
     except Exception as e:
         print('Exception while executing shell command : ' + str(cmd))
         exception_text = str(e)
         print(exception_text)
         import traceback
         traceback.print_exc()
-        result.set_error_text(exception_text)
+        result.set_error(text=exception_text)
 
     return result
 

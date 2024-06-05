@@ -82,7 +82,7 @@ class LlamaDevice:
         # ['connected to 192.168.1.19:5555\n']
         # ["failed to connect to '192.168.0.11:5555': Operation timed out\n"]
         if find_in_array(result.get_lines(), "failed to connect", -1) != -1:
-            result.set_error()
+            result.set_error(text="adb failed to connect")
 
         return result
 

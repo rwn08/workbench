@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
 
-from flash_worker import FlashWorker
+from flash_worker import FlashWorker, WorkerNullIODelegate
 from script_step import ScriptStep
 from src import Result
 
@@ -17,8 +17,10 @@ class AsyncScript(FlashWorker):
     """
     NO_JUMP = -1
 
-    def __init__(self, *, llama=None, **kwargs):
-        super().__init__(llama=llama, **kwargs)
+    def __init__(self, llama=None, io_delegate=None, **kwargs):
+        if not io_delegate:
+            io_delegate = WorkerNullIODelegate()
+        super().__init__(llama=llama, io_delegate=io_delegate, **kwargs)
         self.steps: [ScriptStep] = []
 
         # The 'script' is a program, steps have access to the program and can affect data and flow.
@@ -36,19 +38,32 @@ class AsyncScript(FlashWorker):
         self.steps.append(step)
         return step
 
+    def find_labelled_step_and_pc(self, label):
+        """
+
+        @param label:
+        @return: Step, pc: int : (None, -1)=Failure
+        """
+        result = None
+        i = 0
+        for step in self.steps:
+            if step.label == label:
+                result = step
+                break
+            i += 1
+
+        if not result:
+            i = -1
+
+        return result, i
+
     def jump_to_labelled_step(self, label) -> bool:
         """
         Could this return a Result()?
         @param label:
         @return: bool (True if jumped)
         """
-        dest_step = None
-        i = 0
-        for step in self.steps:
-            if step.label == label:
-                dest_step = step
-                break
-            i += 1
+        dest_step, i = self.find_labelled_step_and_pc(label)
 
         if dest_step:
             self.jump_to_step = i
@@ -87,9 +102,9 @@ class AsyncScript(FlashWorker):
 
             keep_running = False
             if result.is_error():
-                # The request failed (timeout OR AS didn't respond)
-                self.async_line_update("Timeout", 'highlight')
-                self.async_line_update("Step " + str(self.pc + 1) + ": " + str(step) + " - timeout")
+                # FIXME: The request failed (timeout OR AS didn't respond)
+                self.async_line_update("Error: " + result.get_error_text(), 'highlight')
+                self.async_line_update("Step " + str(self.pc + 1) + ": " + str(step) + " - error")
             else:
                 # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
                 keep_running = True
