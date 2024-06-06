@@ -26,7 +26,7 @@ if __name__ == '__main__':
     script.add_step(ScriptCommandAlias("ASBootstate", label="state"))        # Run the command ASBootstate and label this step 'state', so we can check the results in the following step
     script.add_step(ScriptCheckJsonResult(find_step_label="state", json_path=["bootstate"], value="NORMAL"))
     script.add_step(ScriptCheckJsonResult(find_step_label="state", json_path=["bootstate"], value="ERROR", test="not"))
-    script.add_step(ScriptCheckJsonResult(find_step_label="state", json_path=["nostate"], test="?"))
+    script.add_step(ScriptCheckJsonResult(find_step_label="state", json_path=["nostate"], test="!?"))
 
     """
     The usual response JSON for ASBootstate is:    

@@ -1,5 +1,5 @@
 """
-Test script
+Test script - reboot the Llama and wait for it to reconnect to network
 """
 # https://stackoverflow.com/questions/714063/importing-modules-from-parent-folder/50194143#50194143
 import sys
@@ -16,13 +16,12 @@ if __name__ == '__main__':
     print('Run with string argument for llama IP e.g. 192.168.1.x')
 
     llama = script_init_llama()
-    ip = llama.ip
-    print("Using IP: " + ip)
+    print("Using IP: " + llama.ip)
 
     io_delegate = WorkerTextIODelegate()
-    boot_worker = AsyncReboot(llama=llama, image_dir="", image_name="", io_delegate=io_delegate)
-    boot_worker.start()
+    script = AsyncReboot(llama=llama, io_delegate=io_delegate)
+    script.start()
 
-    while boot_worker.is_running():
+    while script.is_running():
         print("Waiting...")
         sleep(10)

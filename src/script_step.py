@@ -355,8 +355,10 @@ class ScriptCheckJsonResult(ScriptStep):
                     elif self.test == ">":
                         if node <= self.value:
                             self.result.set_error(text="Node < than failure value of: " + str(self.value) + ", actual: " + str(node))
+                    elif self.test == "absent" or self.test == "!?":
+                        self.result.set_error(text="Node found - expected to be absent: " + str(node))
                 else:
-                    if self.test == "absent" or self.test != "?":
+                    if self.test == "any" or self.test == "?":
                         self.result.set_error(text="Node not found")
             except:
                 self.result.set_error(text="Result not json")

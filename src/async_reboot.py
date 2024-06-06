@@ -68,6 +68,8 @@ class AsyncReboot(FlashWorker):
 
 
 """
+For Cherry reboot...
+
 DeviceMac (bridge call for Cherry) 
 {
     "jsonrpc": "2.0",
