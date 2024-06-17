@@ -8,7 +8,7 @@ sys.path.insert(0, '../..')
 
 from flash_worker import FlashWorker, WorkerNullIODelegate
 from script_step import ScriptStep
-from src import Result
+from process_utils import Result
 
 
 class AsyncScript(FlashWorker):

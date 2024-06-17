@@ -1,11 +1,7 @@
-import io
-import os.path
 from json import loads
 from time import sleep
 
-import string_utils
 from flash_worker import FlashWorker
-from src import get_project_root, process_command_neo
 
 
 class AsyncReboot(FlashWorker):

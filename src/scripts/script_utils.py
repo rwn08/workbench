@@ -1,6 +1,6 @@
 import sys
 
-from src import LlamaDevice
+from llama_device import LlamaDevice
 
 
 def script_init_llama(ip=None):

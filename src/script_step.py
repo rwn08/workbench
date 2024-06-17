@@ -8,7 +8,8 @@ from json import loads
 import json_utils
 from glass_commands import generate_curl_rpc
 from glass_vnc import GlassVnc
-from src import Result, LlamaDevice
+from process_utils import Result
+from llama_device import LlamaDevice
 from time_range import parse_duration
 from worker_thread import WorkerThread
 

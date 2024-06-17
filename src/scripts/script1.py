@@ -15,7 +15,7 @@ from async_script import AsyncScript
 from script_step import *
 from flash_worker import WorkerTextIODelegate
 from scripts.script_utils import script_init_llama
-from src import LlamaDevice
+from llama_device import LlamaDevice
 import sys
 
 if __name__ == '__main__':
