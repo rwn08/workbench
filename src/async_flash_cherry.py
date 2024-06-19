@@ -3,7 +3,7 @@ import os
 import string_utils
 from flash_worker import FlashWorker
 from oo_utils import delegate_prototype_check
-from src import process_command_neo
+from process_utils import process_command_neo
 from worker_thread import WorkerThread
 
 

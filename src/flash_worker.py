@@ -1,7 +1,7 @@
 import os
 
 from oo_utils import delegate_prototype_check
-from src import LlamaDevice
+from llama_device import LlamaDevice
 from worker_thread import WorkerThread
 
 

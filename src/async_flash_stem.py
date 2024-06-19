@@ -3,7 +3,8 @@ import os.path
 
 import string_utils
 from flash_worker import FlashWorker
-from src import get_project_root, process_command_neo
+from file_utils import get_project_root
+from process_utils import process_command_neo
 
 
 class AsyncFlashStem(FlashWorker):
