@@ -19,7 +19,7 @@ class ScriptStep:
     Abstract base class for a single step of a script
     """
 
-    def __init__(self, *, name=None, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None, label=None):
+    def __init__(self, *, name=None, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None, label=None, line_handler=None):
         """
         TODO: Add timeout option
         @param delay_ms: Pre-delay before the command
@@ -35,6 +35,7 @@ class ScriptStep:
         self.retries = retries
         self.confirm_fn = confirm_fn
         self.label = label
+        self.line_handler = line_handler
         self.parent = None
         self.result = None
 
@@ -129,7 +130,7 @@ class ScriptRdkCommand(ScriptStep):
         """
         llama: LlamaDevice = self.parent.llama
         curl_call = generate_curl_rpc(self.call)
-        self.result = llama.post_ssh_command_line_callback(curl_call)
+        self.result = llama.post_ssh_command_line_callback(curl_call, line_handler=self.line_handler)
         print(self.result)
         return self.result
 
@@ -151,7 +152,7 @@ class ScriptSshCommand(ScriptStep):
         Runs the command over SSH and returns the Result object.
         """
         llama: LlamaDevice = self.parent.llama
-        self.result = llama.post_ssh_command_line_callback(self.call)
+        self.result = llama.post_ssh_command_line_callback(self.call, line_handler=self.line_handler)
         return self.result
 
 
