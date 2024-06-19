@@ -13,7 +13,7 @@ from process_utils import Result
 
 class AsyncScript(FlashWorker):
     """
-    A thread to work through a script
+    A thread to work through a script (set of ScriptSteps)
     """
     NO_JUMP = -1
 

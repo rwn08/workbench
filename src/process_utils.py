@@ -91,10 +91,6 @@ class Result:
             result = "Failed [" + str(self.get_error_num()) + "] " + self.get_error_text()
         return result
 
-    def set_error_text_DEPRECATED(self, text: str):
-        # FIXME: It is possible to call this *without* the Result becoming an error (no_error num) - this needs a rethink
-        self.error_text = text
-
     def get_error_text(self) -> str:
         if self.error_text is None:
             return ""
