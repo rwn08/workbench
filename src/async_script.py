@@ -28,7 +28,7 @@ class AsyncScript(FlashWorker):
         self.jump_to_step = AsyncScript.NO_JUMP     # index of next step (if you wish to force a jump). -1 == no jump.
         self.data = {}                  # common data/state
 
-    def add_step(self, step):
+    def add_step(self, step: ScriptStep) -> ScriptStep:
         """
         Adds a step to the script. The step is returned.
         @param step:

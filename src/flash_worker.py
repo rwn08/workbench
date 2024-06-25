@@ -22,11 +22,13 @@ class FlashWorker(WorkerThread):
 
         # Wire-in the io_delegate, mapping local attributes to the delegate.
         self.io_delegate = io_delegate
+        self.progress_bar = {}  # Default empty dict
 
-        delegate_prototype_check(io_delegate,
-                                 methods=["clear_output_window", "async_line_update"],
-                                 attributes=["progress_bar"], require=True)
-        self.progress_bar = io_delegate.progress_bar
+        if io_delegate:
+            delegate_prototype_check(io_delegate,
+                                     methods=["clear_output_window", "async_line_update"],
+                                     attributes=["progress_bar"], require=True)
+            self.progress_bar = io_delegate.progress_bar
 
         self.image_path = os.path.join(image_dir, image_name)
 

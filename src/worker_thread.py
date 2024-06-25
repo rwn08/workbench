@@ -63,3 +63,14 @@ class WorkerThread(Thread):
     def _update_finished(self):
         if self.on_finished:
             self.on_finished(self)
+
+    def __str__(self):
+        if self.state == WorkerThread.WorkerState.READY:
+            return "Ready"
+        if self.state == WorkerThread.WorkerState.RUNNING:
+            return "Running"
+        if self.state == WorkerThread.WorkerState.FINISHED:
+            if self.abandoned:
+                return "Finished (abandoned)"
+            else:
+                return "Finished (completed)"

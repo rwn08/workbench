@@ -1,11 +1,14 @@
 """
 Classes for defining test script steps (see AsyncScript)
 """
+import abc
 import time
+from abc import abstractmethod
 from functools import partial
 from json import loads
 
 import json_utils
+from state_observer import StateObserver
 from glass_commands import generate_curl_rpc
 from glass_vnc import GlassVnc
 from process_utils import Result
@@ -14,7 +17,7 @@ from time_range import parse_duration
 from worker_thread import WorkerThread
 
 
-class ScriptStep:
+class ScriptStep(StateObserver, abc.ABC):
     """
     Abstract base class for a single step of a script
     """
@@ -39,6 +42,14 @@ class ScriptStep:
         self.parent = None
         self.result = None
 
+        """
+        Step validate 
+        
+        reset
+        state (pass/fail/state)
+        timeout
+        """
+
     def _play(self) -> Result:
         """
         The internal/private play step (calls sub-class play() implementations)
@@ -55,6 +66,7 @@ class ScriptStep:
 
         return self.result
 
+    @abstractmethod
     def play(self) -> Result:
         """
         Sub-classes to implement
@@ -74,6 +86,9 @@ class ScriptStep:
         Friendly string version of the step
         """
         return self.name
+
+    def on_state_change(self, key, value):
+        print("State: " + key + " " + value)
 
 
 class ScriptLabel(ScriptStep):

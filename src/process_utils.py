@@ -38,6 +38,10 @@ class Result:
         # self.json_result = loads(result.get_text())
         # self.known_json_failure = False  # Used to flag failure, so we don't repeatedly re-parse
 
+        # An 'inner result' can optionally be added with detail of a dependent result (used in process_command_neo
+        # where the line_handler fn CAN force a command to return *BEFORE* the process has terminated)
+        self.inner_result = None
+
     @staticmethod
     def from_bool(success: bool):
         error = success - 1  # success -> 0 (no error)... not success -> -1 (generic error)
@@ -125,6 +129,11 @@ class Result:
     def __str__(self):
         return "Result: " + self.get_friendly_result() + self.get_text()
 
+    def set_inner_result(self, result):
+        self.inner_result = result
+
+    def get_inner_result(self):
+        return self.inner_result
 
 def process_command_array_DEPRECATE(command_array, quiet=False, callback_ssh_timeout=None) -> [str]:
     """
@@ -168,14 +177,18 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
     http://blog.kagesenshi.org/2008/02/teeing-python-subprocesspopen-output.html
 
     *** Intended to replace ALL 'process' calls ***
+    @param cmd: str - the text of the command to execute
+    @param line_handler: Function of type: fn(line_text). IF the fn returns != None, we force return (without the process completing) the result is in result.inner_result.
+    @param quiet: True to supress debug
+    @param callback_ssh_timeout: optional fn() called if timeout is detected in output
     """
+    result = Result()
+
     if not quiet:
         print(" ".join(cmd))
     try:
         with subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8') as p:
             stdout = []
-
-            result = Result()
 
             while True:
                 p.stdout.flush()
@@ -183,7 +196,16 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
                 stdout.append(line)
 
                 if line_handler is not None:
-                    line_handler(line)
+                    inner_result = line_handler(line)
+                    if inner_result is not None:
+                        result.set_inner_result(inner_result)
+                        # Without explicit 'terminate' of process we 'hang' even with break from loop.
+                        # I suspect this is to do with the 'with' waiting for exit(?)
+                        p.terminate()  # Graceful shutdown (vs kill = abrupt, no shutdown handlers)
+                        if not quiet:
+                            print("Process line handler forced exit with result: " + str(inner_result))
+                        break
+
                 if line == '':
                     poll = p.poll()         # Popen return code (if it has returned)
                     if poll is not None:    # Process terminated
