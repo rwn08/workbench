@@ -7,6 +7,7 @@ from tkinter import ttk, messagebox
 from .path_widget import PathWidget
 from file_utils import delete_folder_contents, make_tarfile
 from .style_utils import STYLE_WARNING_BUTTON
+from .tooltip import Tooltip
 
 
 class LogsFrame(ttk.Frame):
@@ -238,6 +239,8 @@ class LogOpsFrame(ttk.LabelFrame):
         self.folder_name.trace("w", lambda name, index, mode,  sv=self.folder_name: self.on_text_changed(sv))
 
         delete_logs = ttk.Button(self, text="Delete", command=self.fn_delete, style=warning_style)
+        Tooltip(delete_logs, text="Deletes logs from the device. Afterwards a restart device is recommended.")
+
         delete_logs.grid(column=0, row=0, padx=(0, 20), sticky=tk.EW)
         list_logs = ttk.Button(self, text="List", command=self.fn_list)
         list_logs.grid(column=2, row=0, sticky=tk.EW)

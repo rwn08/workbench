@@ -93,7 +93,7 @@ class CommandsFrame(ttk.LabelFrame):
 
         group_frame = ttk.Frame(self)
 
-        group_label = ttk.Label(group_frame, text="Filter")
+        group_label = ttk.Label(group_frame, text="Search/Filter")
         group_label.pack(side=tk.LEFT, anchor=tk.E)
 
         self.group_list = list(self.glass_commands.get_cmd_attribute_set('group'))

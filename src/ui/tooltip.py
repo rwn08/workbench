@@ -9,15 +9,12 @@ class Tooltip:
     It creates a tooltip for a given widget as the mouse goes on it.
 
     Source:
-    https://stackoverflow.com/questions/3221956/how-do-i-display-tooltips-in-tkinter
-
+        https://stackoverflow.com/questions/3221956/how-do-i-display-tooltips-in-tkinter
     see:
-
-    http://stackoverflow.com/questions/3221956/what-is-the-simplest-way-to-make-tooltips-in-tkinter/36221216#36221216
-    http://www.daniweb.com/programming/software-development/code/484591/a-tooltip-class-for-tkinter
+        http://stackoverflow.com/questions/3221956/what-is-the-simplest-way-to-make-tooltips-in-tkinter/36221216#36221216
+        http://www.daniweb.com/programming/software-development/code/484591/a-tooltip-class-for-tkinter
 
     - Originally written by vegaseat on 2014.09.09.
-
     - Modified to include a delay time by Victor Zaccardo on 2016.03.25.
 
     - Modified
@@ -33,7 +30,7 @@ class Tooltip:
     """
 
     def __init__(self, widget, *, bg='#FFFFEA', fg='#404040', pad=(5, 3, 5, 3), text='widget info',
-                 wait_time=400, wrap_length=250):
+                 wait_time=1000, wrap_length=250):
 
         self.wait_time = wait_time  # in milliseconds
         self.wrap_length = wrap_length  # in pixels
