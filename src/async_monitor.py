@@ -16,6 +16,7 @@ class StateTrigger:
         self.state_value = state_value
         self.force_quit = False
         self.id = -1
+        self.matched_text = None
 
     def set_id(self, id_val):
         self.id = id_val
@@ -30,7 +31,21 @@ class StateTrigger:
             if text.find(self.find) != -1:
                 result = True
 
+        # If we have a match - store it
+        if result:
+            self.matched_text = text
+        else:
+            self.matched_text = None
+
         return result
+
+    def get_matched_text(self):
+        """
+        The text from the last match that returned True. This is reset on further Failed tests, so you cannot rely on
+        it after the on_state_changed handler has fired.
+        @return: str
+        """
+        return self.matched_text
 
 
 class IdDict(dict):
@@ -73,7 +88,7 @@ class AsyncMonitor(FlashWorker):
         self.states[key] = value
         if notify:
             for ob_key, observer in self.state_observers.items():  # type: int, StateObserver
-                observer.on_state_change(key, value)
+                observer.on_state_change(key, value, trigger)
 
     def add_state_observer(self, listener: StateObserver):
         key = self.state_observers.add_item(listener)

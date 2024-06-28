@@ -87,7 +87,7 @@ class ScriptStep(StateObserver, abc.ABC):
         """
         return self.name
 
-    def on_state_change(self, key, value):
+    def on_state_change(self, key, value, trigger):
         print("State: " + key + " " + value)
 
 
