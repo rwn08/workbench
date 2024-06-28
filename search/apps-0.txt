@@ -7,3 +7,4 @@ onMessage: On message:.*pairedDeviceAccountID
 setProperty: params=.*pairedDeviceAccountID
 sendPAEvent.*error
 Update WS because app
+signal 9
