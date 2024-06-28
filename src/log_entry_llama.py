@@ -23,12 +23,14 @@ class LogEntryLlama(LogEntry):
     # 2  2022-10-13:09:29:26:829368:CHK Check RFC
     # 3  2022-10-13 08:32:23 /media/apps/etc/certs does not exist
     # 4  221013-09:29:37.053375 WEBCONFIG: generated uuid is f98e81bc-fb66-4517-816e-674c6dfae3f7
+    # 4a 221013-09:29:37.053 WEBCONFIG: generated uuid is f98e81bc-fb66-4517-816e-674c6dfae3f7
     # 5  Oct 13 08:29:26.280190 : udhcpc : deconfig,wlan0:0,,,,DNS=,
     # 6  13.10.2022_08:32.20: /lib/rdk/swupdate_utility.sh: cdl_flashed_file_name file not found !!!
     # 7  [101322-09:32:26:428191296] [pid=15664] DOWNLOAD_APP_MODULE = notowoff2
     # 8  Thu Oct 13 08:30:10 UTC 2022:Arguments - 1st:check-entry, 2nd:vm_cpu_temp-check.sh, 3rd:
     # 9  10-13-22-08-37AM-core_log.txt
     # 10 10.08.2023_14:26:17: /lib/rdk/swupdate_utility.sh: Looks like previous upgrade failed but flashed image status is showing success
+    # 11 2024-06-26T07:57:42.085Z sslendpoint[11436]:  stbrtl.r53.xcal.sky
     #        |   |  |  |  |  |      |
     #        4   8  11 14 17 20     27
     # 1  nnnn AAA nn nn:nn:nn.nnnnnn audio_server[4803]:  AudioALSADeviceParser/D (4803/4803):
@@ -41,6 +43,7 @@ class LogEntryLlama(LogEntry):
     # 8  AAA AAA nn nn:nn:nn AAA nnnn:Arguments - 1st:check-entry, 2nd:vm_cpu_temp-check.sh, 3rd:
     # 9  nn-nn-nn-nn-nnAA-AAre_log.txt
     # 10 nn.nn.nnnn_nn:nn:nn: /lib/rdk/swupdate_utility.sh: Looks like previous upgrade failed but flashed image status is showing success
+    # 11 nnnn-nn-nnAnn:nn:nn.nnnA sslendpoint[11436]:  stbrtl.r53.xcal.sky
     #        |   |  |  |  |  |      |
     #        4   8  11 14 17 20     27
 
@@ -55,7 +58,8 @@ class LogEntryLlama(LogEntry):
         "[nnnnnn-nn:nn:nn:n",
         "AAA AAA nn nn:nn:n",
         "nn-nn-nn-nn-nnAA-A",
-        "nn.nn.nnnn_nn:nn:n"
+        "nn.nn.nnnn_nn:nn:n",
+        "nnnn-nn-nnAnn:nn:n"
     ]
 
     # Reference for format codes:
@@ -66,13 +70,14 @@ class LogEntryLlama(LogEntry):
         [27, "%Y %b %d %H:%M:%S.%f"],
         [26, "%Y-%m-%d:%H:%M:%S:%f"],
         [19, "%Y-%m-%d %H:%M:%S"],
-        [22, "%y%m%d-%H:%M:%S.%f"],
+        [19, "%y%m%d-%H:%M:%S.%f"],  # Was 22 for 6 digit %f
         [22, "%b %d %H:%M:%S.%f"],
         [19, "%d.%m.%Y_%H:%M.%S"],
         [23, "[%m%d%y-%H:%M:%S:%f"],
         [28, "%a %b %d %H:%M:%S UTC %Y"],
         [16, "%m-%d-%y-%I-%M%p"],
-        [19, "%d.%m.%Y_%H:%M:%S"]
+        [19, "%d.%m.%Y_%H:%M:%S"],
+        [23, "%Y-%m-%dT%H:%M:%S.%f"]
     ]
 
     def __init__(self, raw, parent_log, full_parse=True):
@@ -224,6 +229,8 @@ class LogEntryLlama(LogEntry):
                         result = result.replace(year=year-1)
             except BaseException as err:
                 print("get_date_microsecond_time " + str(err))
+                print("  [" + str(sub_type) + "]" + line)
+                print("  " + time_str)
                 # traceback.print_tb(err.__traceback__)
         else:
             print(f"get_date_microsecond_time failed canonical sanity check {line}")
