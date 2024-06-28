@@ -233,6 +233,7 @@ class DeviceFrame(ttk.Frame):
         bt1 = ttk.Button(links_frame, text="Glass Top", padding=5, command=self.click_glass_top)
         bt1.grid(column=3, row=0, sticky=tk.EW)
 
+        # TODO: Log time now (GMT)
         bt0 = ttk.Button(links_frame, text="Summary", padding=5, command=self.click_summary)
         bt0.grid(column=0, row=1, sticky=tk.EW)
         bt0 = ttk.Button(links_frame, text="AS Information", padding=5, command=self.click_as_info)

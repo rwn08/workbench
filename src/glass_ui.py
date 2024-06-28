@@ -26,12 +26,17 @@ from ui.tk_utils import TkUtils
 class GlassUI:
     """
     FEATURE: Realtime monitor of logs (tail -f feeding a non-terminating process)
+    FEATURE: tail -f -n +1 {filename} - reads the while file then follows
     Like WS above - maybe in its own tab allowing you real-time monitoring os certain/selected?
     log files. Has the same requirement for a long running process method.
 
     FEATURE: List of search items (greps) to highlight in imported logs.
 
     FEATURE: Periodic updates on commands (Marta's request) + tracking a history/graphing?
+
+    FEATURE: "Notes" section - free text editor
+      Single click add log time now
+      Checks log size (so you know if reset is good idea)
     """
 
     """

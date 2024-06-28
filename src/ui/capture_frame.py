@@ -233,6 +233,7 @@ class CaptureFrame(ttk.Frame):
         lb_postfix.pack(side=tk.TOP, fill=tk.X)
         self.capture_postfix = tk.IntVar()
         rd_none = ttk.Radiobutton(lb_postfix, text="None", variable=self.capture_postfix, value=1)
+        # TODO: Date time with force GMT (log time) option
         rd_date = ttk.Radiobutton(lb_postfix, text="Date Time YYYYMMDD_hh-mm-ss", variable=self.capture_postfix,
                                   value=2)
         rd_seq = ttk.Radiobutton(lb_postfix, text="Sequence", variable=self.capture_postfix, value=3)
