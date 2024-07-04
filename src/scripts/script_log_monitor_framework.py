@@ -11,6 +11,8 @@ from time import sleep
 from async_monitor import AsyncMonitor, StateTrigger
 from script_key import ScriptKey
 from script_launch_app import ScriptLaunchApp
+from script_loop import ScriptLoop
+from script_step import ScriptStep
 from scripts.script_framework import ScriptFramework
 from state_validator import StateValidator
 
@@ -51,7 +53,7 @@ class TestScript(ScriptFramework):
         # Add some steps - this is where the test is defined
         step = self.script.add_step(ScriptLaunchApp("pointer.cherry.team.nex.luminous",
                                                     validator=StateValidator(pass_key="luminous", pass_value="ok"),
-                                                    timeout=datetime.timedelta(seconds=5.0)))
+                                                    timeout=datetime.timedelta(seconds=5.0), label="start"))
         self.monitor_live.add_state_observer(step)
 
         script.add_step(ScriptKey("SELECT", delay_ms=5000,
@@ -63,6 +65,7 @@ class TestScript(ScriptFramework):
         script.add_step(ScriptKey("BACK", wait_ms=3000, name="Exit to player scene"))
         script.add_step(ScriptKey("BACK", wait_ms=3000, name="Double back - exit"))
         script.add_step(ScriptKey("BACK", wait_ms=1600))
+        script.add_step(ScriptLoop(count=5, dest_label="start"))
 
     def run(self):
         print("Running")
