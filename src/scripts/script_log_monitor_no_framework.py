@@ -8,12 +8,12 @@ import sys
 from time import sleep
 
 from async_monitor import AsyncMonitor, StateTrigger
+from script_command_alias import ScriptCommandAlias
 
 sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
 
 from async_script import AsyncScript
-from script_step import *
 from flash_worker import WorkerTextIODelegate
 from scripts.script_utils import script_init_llama
 

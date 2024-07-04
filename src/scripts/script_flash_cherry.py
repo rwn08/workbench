@@ -11,6 +11,13 @@ Run from command line:
 """
 # https://stackoverflow.com/questions/714063/importing-modules-from-parent-folder/50194143#50194143
 import sys
+
+from script_key import ScriptKey
+from script_label import ScriptLabel
+from script_loop import ScriptLoop
+from script_rdk_command import ScriptRdkCommand
+from script_worker import ScriptWorker
+
 sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
 
@@ -18,8 +25,7 @@ from time import sleep
 
 from async_flash_cherry import AsyncFlashCherry
 from async_script import AsyncScript
-from script_step import *
-from flash_worker import WorkerTextIODelegate, AsyncWorkerTest
+from flash_worker import WorkerTextIODelegate
 from scripts.script_utils import script_init_llama
 
 if __name__ == '__main__':

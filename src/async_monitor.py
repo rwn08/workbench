@@ -1,15 +1,15 @@
 import re
 
 from flash_worker import FlashWorker
-from state_observer import StateObserver
+from state_observer import StateObserver, StateContext
 
 
 class StateTrigger:
     """
-    A state listener is a search term (the find string) which is fed lines of test to see if it is a match.
-    Upon triggers a state change
+    A state trigger is a search term (the find string) which is fed lines of test to see if it is a match.
+    Upon matching it stores the match. The owner of the trigger should then propagate a state change.
     """
-    def __init__(self, find, is_regex, state_key, state_value):
+    def __init__(self, find, state_key, state_value, is_regex: bool = False):
         self.find = find
         self.is_regx = is_regex
         self.state_key = state_key
@@ -53,9 +53,10 @@ class IdDict(dict):
     A dict which acts as a list (auto generating a unique ID for new entries). Adding returns the ID of the obj
     allowing the dict to be manipulated (e.g. remove obj)
     """
-    def __init__(self):
+    def __init__(self, parent):
         super().__init__()
         self.id_count = 0
+        self.parent = parent
 
     def add_item(self, obj) -> int:
         self.id_count += 1
@@ -76,24 +77,25 @@ class AsyncMonitor(FlashWorker):
         self.is_cherry = is_cherry
         self.states = {}
 
-        self.state_triggers = IdDict()
-        self.state_observers = IdDict()
+        self.state_triggers = IdDict(self)
+        self.state_observers = IdDict(self)
 
-    def add_state_trigger(self, listener: StateTrigger):
-        key = self.state_triggers.add_item(listener)
-        listener.set_id(key)
+    def add_state_trigger(self, trigger: StateTrigger):
+        key = self.state_triggers.add_item(trigger)
+        trigger.set_id(key)
         return key
 
-    def set_state(self, key, value, trigger=None, notify=False):
+    def set_state(self, key, value, trigger=None, trigger_key=0, notify=False):
         self.states[key] = value
         if notify:
             for ob_key, observer in self.state_observers.items():  # type: int, StateObserver
-                observer.on_state_change(key, value, trigger)
+                observer.on_state_change(key, value, StateContext(trigger, trigger_dict=self.state_triggers,
+                                                                  trigger_key=trigger_key,
+                                                                  observer_dict=self.state_observers,
+                                                                  observer_key=ob_key))
 
-    def add_state_observer(self, listener: StateObserver):
-        key = self.state_observers.add_item(listener)
-        # XXX: Fixme
-        # listener.set_id(key)
+    def add_state_observer(self, observer: StateObserver):
+        key = self.state_observers.add_item(observer)
         return key
 
     def handle_line(self, text):
@@ -103,8 +105,7 @@ class AsyncMonitor(FlashWorker):
             found = trigger.is_match(text)
             if found is not None:
                 print("Trigger HIT")
-                self.set_state(trigger.state_key, trigger.state_value, trigger=trigger, notify=True)
-                # self.states[trigger.state_key] = trigger.state_value
+                self.set_state(trigger.state_key, trigger.state_value, trigger=trigger, trigger_key=key, notify=True)
 
                 if trigger.force_quit:
                     self.abandon()

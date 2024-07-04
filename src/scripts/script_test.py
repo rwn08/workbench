@@ -2,12 +2,16 @@
 Test script
 """
 import sys
+
+from script_check_json_result import ScriptCheckJsonResult
+from script_command_alias import ScriptCommandAlias
+from script_key import ScriptKey
+
 sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
 
 from time import sleep
 from async_script import AsyncScript
-from script_step import *
 from flash_worker import WorkerTextIODelegate
 from scripts.script_utils import script_init_llama
 

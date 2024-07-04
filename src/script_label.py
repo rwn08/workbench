@@ -1,0 +1,15 @@
+from script_step import ScriptStep
+from src import Result
+
+
+class ScriptLabel(ScriptStep):
+    """
+    No function other than to add a labelled step to the script - so you can jump to it.
+    """
+
+    def play(self) -> Result:
+        """
+        Just returns success
+        """
+        self.result = Result()
+        return self.result

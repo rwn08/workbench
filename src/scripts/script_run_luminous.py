@@ -3,12 +3,16 @@ Test script
 """
 # https://stackoverflow.com/questions/714063/importing-modules-from-parent-folder/50194143#50194143
 import sys
+
+from script_command_alias import ScriptCommandAlias
+from script_key import ScriptKey
+from script_launch_app import ScriptLaunchApp
+
 sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
 
 from time import sleep
 from async_script import AsyncScript
-from script_step import *
 from flash_worker import WorkerTextIODelegate
 from scripts.script_utils import script_init_llama
 

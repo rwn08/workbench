@@ -1,0 +1,30 @@
+from glass_commands import generate_curl_rpc
+from script_step import ScriptStep
+from src import Result, LlamaDevice
+
+
+class ScriptRdkCommand(ScriptStep):
+    """
+    Make an RDK call, e.g.
+        '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.DeviceBridge.1.getFirmwareUpdateState", "params":{}}'
+
+    """
+
+    def __init__(self, call, **kwargs):
+        """
+        {"jsonrpc":"2.0", "id":1, "method":"org.rdk.DeviceBridge.1.getFirmwareUpdateState", "params":{}}
+        @param call: the rdk json call (without the curl and endpoint wrappers)
+        @param kwargs:
+        """
+        super().__init__(**kwargs)
+        self.call = call
+
+    def play(self) -> Result:
+        """
+        Runs the RDK command and returns the Result object.
+        """
+        llama: LlamaDevice = self.parent.llama
+        curl_call = generate_curl_rpc(self.call)
+        self.result = llama.post_ssh_command_line_callback(curl_call, line_handler=self.line_handler)
+        print(self.result)
+        return self.result

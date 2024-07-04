@@ -1,0 +1,24 @@
+from script_step import ScriptStep
+from src import Result, LlamaDevice
+
+
+class ScriptSshCommand(ScriptStep):
+    """
+    Runs a shell command over an SSH connection to the Llama.
+    """
+
+    def __init__(self, call, **kwargs):
+        """
+        @param call: The shell command
+        @param kwargs:
+        """
+        super().__init__(**kwargs)
+        self.call = call
+
+    def play(self) -> Result:
+        """
+        Runs the command over SSH and returns the Result object.
+        """
+        llama: LlamaDevice = self.parent.llama
+        self.result = llama.post_ssh_command_line_callback(self.call, line_handler=self.line_handler)
+        return self.result

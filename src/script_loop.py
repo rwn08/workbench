@@ -1,0 +1,66 @@
+from script_step import ScriptStep
+from src import Result
+
+
+class ScriptLoop(ScriptStep):
+    """
+    A script step to deal with looping.
+    Jumps to the first script step it finds with a 'label' matching the 'dest_label' parameter.
+    """
+
+    def __init__(self, count=-1, dest_label="", **kwargs):
+        """
+
+        @param count: The remaining iterations. -1 = infinite loop.
+        @param dest_label: The label of the script step to jump to
+        @param kwargs:
+        """
+        super().__init__(**kwargs)
+        self.dest_label = dest_label
+        self.name = "Jump to: " + dest_label
+        self.count = count
+
+    def play(self) -> Result:
+        """
+        Jumps (changes the script's PC for the appropriate jump).
+        If the label is NOT found then it fails.
+        """
+        script = self.parent
+        if self.count != 0:
+            self.result = Result.from_bool(script.jump_to_labelled_step(self.dest_label))
+        if self.count > 0:
+            self.count -= 1
+            print("Loop count = " + str(self.count))
+
+        if not self.result:
+            self.result = Result()
+
+        return self.result
+
+    class ScriptWait(ScriptStep):
+        """
+        A minimal (always succeeds) play() implementation, so you can introduce a pause.
+            Use wait_ms= for the wait time.
+        """
+
+        # FIXME: Create unit tests - could use a string internal descriptor to make a more readable time interval
+        #   For now use the default constructor and wait_ms.
+
+        # def __init__(self, wait_str=None, **kwargs):
+        #     """
+        #     @param wait_str:
+        #     """
+        #     real_wait_ms = 0
+        #     if "wait_ms" in kwargs.keys():
+        #         real_wait_ms = kwargs.get("wait_ms")
+        #
+        #     if wait_str:
+        #         wait_dur = parse_duration(wait_str)
+        #         real_wait_ms = int(wait_dur.total_seconds() * 1000)
+        #
+        #     super().__init__(wait_ms=real_wait_ms, **kwargs)
+
+        def play(self) -> Result:
+            self.result = Result()
+            print("Waiting(ms): " + str(self.wait_ms))
+            return self.result

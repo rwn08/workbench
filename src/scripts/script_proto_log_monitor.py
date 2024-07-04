@@ -9,6 +9,9 @@ RECOMMENDATION:
 """
 import sys
 
+from script_command_alias import ScriptCommandAlias
+from script_ssh_command import ScriptSshCommand
+
 sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
 
