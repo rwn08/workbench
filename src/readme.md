@@ -66,10 +66,8 @@ HACK: A fudge, may be covering a bug, or preventing full functionality or temp t
 TODO: Minor feature or tech debt.  
 
 ### Coming soon
-* Log downloads
 * Log parsing
-* Image uploads
-
+* Automation/scripting
 ----
 
 # Original Logtools Documentation

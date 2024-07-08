@@ -1,3 +1,13 @@
+##########################################################
+THIS FILE IS *** VERY*** OUT OF DATE
+It refers to the use of an earlier version of the code
+running on Synamedia infrastructure to process Q logs. 
+At that time it was merging Q logs with the (now defunct) 
+PA0 logs - containing key-presses which was useful for 
+debugging.
+##########################################################
+
+
 # NOTE
 The ONLY mode LogTools run in on the "Live log parsing infrastructure"(1) is within Docker. No other modes are supported.
 
@@ -8,7 +18,7 @@ It is possible to run Logtools on a desktop given an appropriate Python (2.7) en
 
 Logtools as it's name suggests is a toolkit for writing parsers. When performing a "full" parse 
 of LOGlastrun (MW) log, all fields (pid, tif, module etc) are extracted into Logtools data structures.
-If you wanted to write a custom parser to extract messages occuring in the same pid in the 5 minutes 
+If you wanted to write a custom parser to extract messages occurring in the same pid in the 5 minutes 
 before a "Fatal" event - it should be pretty easy. Custom tools however may not be useful enough to 
 include in "Live", so this guide will help you get started on your desktop.
 
