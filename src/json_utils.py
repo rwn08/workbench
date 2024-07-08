@@ -10,7 +10,7 @@ Misc functions for dealing with JSON objects (trees of lists/dictionaries)
 from string_utils import *
 
 
-def get_json_node(json_node: object, path: [str | int] or None, default: object = None) -> object | None:
+def get_json_node(json_node: object, path: [str | int] or None, default: object = None) -> object | list | None:
     """
     Returns node at end of path defined as an array of either:
         string -> dictionary entries
@@ -98,6 +98,7 @@ def set_json_node(json_node: object, path: [str | int] or None, value=None) -> o
         result = cur_node
 
     return result
+
 
 def get_with_default(node, name, default):
     """
