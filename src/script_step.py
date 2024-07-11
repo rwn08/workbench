@@ -6,13 +6,14 @@ import datetime
 import time
 from abc import abstractmethod
 
+from dict_serialisable import DictSerialisable
 from state_observer import StateObserver
 from process_utils import Result
 from state_validator import StateValidator
 from validator_result import ValidatorResult
 
 
-class ScriptStep(StateObserver, abc.ABC):
+class ScriptStep(StateObserver, DictSerialisable):
     """
     Abstract base class for a single step of a script
     """
@@ -104,3 +105,10 @@ class ScriptStep(StateObserver, abc.ABC):
         print("State: " + key + " " + value)
         if self.validator:
             self.validator.validate(self, key, value)
+
+    @staticmethod
+    def serialise_dict():
+        return {
+            "name": None, "delay_ms": 0, "wait_ms": 200, "retries": 0, "label": None,
+            "timeout": None
+        }

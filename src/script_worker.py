@@ -49,3 +49,9 @@ class ScriptWorker(ScriptStep):
         # TODO: Check if we need to update the Result object.
 
         return self.result
+
+    @staticmethod
+    def serialise_dict():
+        result = ScriptStep.serialise_dict()
+        result.update({})
+        return result

@@ -1,10 +1,11 @@
 import re
 
+from dict_serialisable import DictSerialisable
 from flash_worker import FlashWorker
 from state_observer import StateObserver, StateContext
 
 
-class StateTrigger:
+class StateTrigger(DictSerialisable):
     """
     A state trigger is a search term (the find string) which is fed lines of test to see if it is a match.
     Upon matching it stores the match. The owner of the trigger should then propagate a state change.
@@ -46,6 +47,18 @@ class StateTrigger:
         @return: str
         """
         return self.matched_text
+
+    @staticmethod
+    def serialise_dict():
+        """
+        Returns a dictionary of attributes with the (constructor) default attributes.
+        @return:
+        """
+        result = {
+            "log_path": "",
+            "is_cherry": False
+        }
+        return result
 
 
 class IdDict(dict):
@@ -133,3 +146,17 @@ class AsyncMonitor(FlashWorker):
         self.progress_bar['value'] = 100
 
         return
+
+    @staticmethod
+    def serialise_dict():
+        """
+        Returns a dictionary of attributes with the (constructor) default attributes.
+        This facilitates object serialisation/de-serialisation (via class constructor to populate defaults).
+        Defaults are provided so they can be omitted for simpler/minimal serialisation.
+        @return:
+        """
+        result = {
+            "log_path": "",
+            "is_cherry": False
+        }
+        return result

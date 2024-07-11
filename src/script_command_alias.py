@@ -22,3 +22,11 @@ class ScriptCommandAlias(ScriptStep):
         llama: LlamaDevice = self.parent.llama
         self.result = llama.run_glass_command_by_alias(self.call)
         return self.result
+
+    @staticmethod
+    def serialise_dict():
+        result = ScriptStep.serialise_dict()
+        result.update({
+            "call": None
+        })
+        return result

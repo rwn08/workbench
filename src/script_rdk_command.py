@@ -28,3 +28,11 @@ class ScriptRdkCommand(ScriptStep):
         self.result = llama.post_ssh_command_line_callback(curl_call, line_handler=self.line_handler)
         print(self.result)
         return self.result
+
+    @staticmethod
+    def serialise_dict():
+        result = ScriptStep.serialise_dict()
+        result.update({
+            "call": None
+        })
+        return result

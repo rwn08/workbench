@@ -34,3 +34,16 @@ class ScriptKey(ScriptStep):
         except OSError:
             result.set_error(text="OSError")
         return result
+
+    @staticmethod
+    def serialise_dict():
+        """
+        Returns a dictionary of attributes with the (constructor) default attributes.
+        @return:
+        """
+        result = ScriptStep.serialise_dict()
+        result.update({
+            "key_name": "",
+            "wait_ms": 200
+        })
+        return result

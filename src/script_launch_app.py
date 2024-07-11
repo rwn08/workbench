@@ -17,3 +17,11 @@ class ScriptLaunchApp(ScriptSshCommand):
         call = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'.replace(
             "<appid>", appid)
         super().__init__(call, **kwargs)
+
+    @staticmethod
+    def serialise_dict():
+        result = ScriptSshCommand.serialise_dict()
+        result.update({
+            "appid": None
+        })
+        return result

@@ -22,3 +22,11 @@ class ScriptSshCommand(ScriptStep):
         llama: LlamaDevice = self.parent.llama
         self.result = llama.post_ssh_command_line_callback(self.call, line_handler=self.line_handler)
         return self.result
+
+    @staticmethod
+    def serialise_dict():
+        result = ScriptStep.serialise_dict()
+        result.update({
+            "call": None
+        })
+        return result
