@@ -132,6 +132,8 @@ class WebsocketFrame(ttk.Frame):
                       {"name": "BT Remotes", "cmd": "as/peripherals/btremotes/status"},
                       {"name": "Soundbox", "cmd": "as/peripherals/soundbox/status"},
                       {"name": "Metrics", "cmd": "as/metrics/status"},
+                      {"name": "Bluetooth", "cmd": "/as/bluetooth/status"},
+                      {"name": "BluetoothScan", "cmd": "/as/bluetooth/scan/status"},
                       {"name": "ASCOM***", "cmd": "ascom/system/settings"},
                       {"name": "Cherry", "cmd": "as/peripherals/cherry/status"}]
 
