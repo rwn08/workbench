@@ -207,7 +207,7 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
                         break
 
                 if line == '':
-                    poll = p.poll()         # Popen return code (if it has returned)
+                    poll = p.poll()         # Popen return code (if it has returned) - timeout seems to be 255
                     if poll is not None:    # Process terminated
                         if not quiet:
                             print("Process returned code: " + str(poll))
