@@ -27,6 +27,14 @@ if __name__ == '__main__':
     root.title("Choice button test")
     root.geometry("250x600")
 
+    """
+    Experiment with second window
+    """
+    root2 = tk.Toplevel()
+    root2.title("Choice button test2")
+    root2.geometry("350x400")
+
+
     style = ttk.Style()
     pal = Palette(is_dark_mode=is_dark_theme(root, style))
 
@@ -36,5 +44,10 @@ if __name__ == '__main__':
 
     prop = ChoiceButton(root, prompt="Export as: ", entries=entries, button_prompt="Export")
     prop.pack(side=tk.TOP, fill=tk.BOTH)
+
+
+
+    prop2 = ChoiceButton(root2, prompt="Export as: ", entries=entries, button_prompt="Export")
+    prop2.pack(side=tk.TOP, fill=tk.BOTH)
 
     root.mainloop()
