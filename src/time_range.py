@@ -101,40 +101,6 @@ def parse_duration(time_str) -> timedelta:
     return timedelta(**time_params)
 
 
-def test_native_time_delta_encoding():
-    """
-    A timedelta is:
-        days
-        seconds
-        microseconds
-
-    We want a short human-readable string (each is optional). Id delta is 0 -> 0s:
-        d, h, m, s, ms
-
-    @param time_delta:
-    @return:
-    """
-    # d:m : s.us
-    # 0:01:01.005000
-    # 0:00:01
-    print(str(timedelta(days=1)))
-    print(str(timedelta(days=1, hours=2)))
-    print(str(timedelta(days=1, hours=2, minutes=3)))
-    print(str(timedelta(days=1, hours=2, minutes=3, seconds=4)))
-    print(str(timedelta(days=1, hours=2, minutes=3, seconds=4, milliseconds=5)))
-    print(str(timedelta(days=1, hours=2, minutes=3, seconds=4, milliseconds=5, microseconds=6)))
-    print(str(timedelta(days=1, hours=2, minutes=3, seconds=4, microseconds=6)))
-    print(str(timedelta(days=100)))
-    print(str(timedelta(hours=2)))
-    print(str(timedelta(hours=20)))
-    print(str(timedelta(minutes=3)))
-    print(str(timedelta(seconds=4)))
-    print(str(timedelta(seconds=4, milliseconds=5)))
-    print(str(timedelta(milliseconds=5, microseconds=6)))
-    print(str(timedelta(microseconds=6)))
-    a_delta = timedelta(days=1, hours=2, minutes=3, seconds=4, milliseconds=5, microseconds=6)
-
-
 def encode_duration(time_delta: timedelta):
     """
     A timedelta is:
