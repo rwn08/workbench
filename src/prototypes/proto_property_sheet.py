@@ -35,9 +35,11 @@ class PropertyAdaptorEntry:
     def bind_entry(self, property_item: PropertyItem):
         self.property_item = property_item
         property_item.set_on_changed(self.on_changed)
+        property_item.tag = self  # Add self to the property item's tag (will be visible in the callback)
 
     def on_changed(self, property_item: PropertyItem):
         setattr(self.obj, self.attr_name, property_item.get_value())
+        return False
 
 class PropertyAdaptor:
     """
@@ -45,6 +47,12 @@ class PropertyAdaptor:
     bound object.
     """
     def __init__(self, obj, property_sheet, named_fields):
+        """
+
+        @param obj:
+        @param property_sheet:
+        @param named_fields: Tuple of ("Field property name", "field", [optional] type)
+        """
         self.obj = obj
         self.property_sheet = property_sheet
         self.named_fields = named_fields
@@ -52,11 +60,11 @@ class PropertyAdaptor:
 
     def bind(self):
         property_sheet = self.property_sheet
-        attr_type = None
 
         for name, attr_name, *extras in self.named_fields:
             attr_val = getattr(self.obj, attr_name)
 
+            attr_type = None
             if len(extras) > 0:
                 attr_type = extras[0]
 
@@ -73,12 +81,14 @@ class PropertyAdaptor:
                 case builtins.int:
                     entry = property_sheet.add_spinbox(name, attr_val)
                 case builtins.list:
+                    # FIXME: populate dynamically
                     entry = property_sheet.add_combo(name, attr_val, choices=["ABC", "DEF"], editable=True)
                 case builtins.bool:
                     entry = property_sheet.add_check(name, attr_val)
                 case _:
-                    print("Unknown type")
-
+                    print("Unknown type for prop sheet: " + name + " type: " + str(attr_type))
+                    # FIXME: Review - fall back to text
+                    entry = property_sheet.add_entry(name, attr_val)
             if entry:
                 adaptor_entry.bind_entry(entry)
 
@@ -98,6 +108,9 @@ def on_click_empty():
     prop.add_entry("Oscar", "Is here")
     prop.add_entry("Oscar", "Is here")
 
+def on_combo(dummy):
+    print("On Combo" + str(dummy))
+
 if __name__ == '__main__':
     root = tk.Tk()
     root.title("Property sheet test")
@@ -109,7 +122,10 @@ if __name__ == '__main__':
     prop.add_entry("Rich", "Was here")
     prop.add_entry("Oscar", "Is here")
     prop.add_combo("Zoe", "Could be here", ["Or here", "Or there", "Or anywhere"])
-    combo = prop.add_combo("Zoe", "Could be here", ["Or here", "Or there", "Or anywhere"], editable=True)
+    combo = prop.add_combo("Zoe--->>>", "Could be here", ["Or here", "Or there", "Or anywhere"],
+                           editable=True)
+    combo.edit.bind("<<ComboboxSelected>>", on_combo)
+    combo.edit.bind("<<FocusIn>>", on_combo)
     prop.add_check("Yes")
     check = prop.add_check("Hello", value=-1)
     prop.add_check("True", value=1)

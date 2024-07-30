@@ -1,0 +1,63 @@
+import tkinter as tk
+import tkinter.ttk as ttk
+
+STYLE_PANE = "custom.TPanedwindow"
+
+def configure_styles(style):
+    """
+    Provides a standard set of styles to a tkInter style.
+    @param style:
+
+    See also
+    https://wiki.tcl-lang.org/page/Changing+Widget+Colors
+    """
+    # We could define the style here, but the default 'aqua' looks native on Mac.
+    # https://stackoverflow.com/questions/23750141/tkinter-ttk-widgets-ignoring-background-color
+    style.theme_use('aqua')  # 'aqua' is Mac, 'default' or 'classic'
+    # style.theme_use('clam')  # 'aqua' is Mac, 'default' or 'classic'
+    print(style.theme_use())
+
+    # On Mac default styling appears to have "invisible" splitter/sash in Panedwindow <sigh>.
+    # Unless you use "clam" theme (which is horrible)
+    style.configure(STYLE_PANE, background='red')
+    style.configure('Sash', background="blue", relief='groove', gripcount=15, handlesize=50, sashthinkness=20, sashpad=10)
+
+    # ttk styles are pretty poorly documented, some good supplementary documentation here:
+    # https://ultrapythonic.com/ttk-and-ttk-style/
+
+class Application(tk.Frame):
+    def __init__(self,master):
+        #Set top window geomotry
+
+        tk.Frame.__init__(self,master)
+
+        pane = ttk.PanedWindow(self, style=STYLE_PANE)
+        # pane.configure(sashwidth=10, sashrelief="groove")
+        pane.pack(fill=tk.BOTH, expand=1)
+
+
+        # test=tk.Label(pane, text='test', background="pink")
+        test=tk.Label(pane, text='test')
+        s = ttk.Separator(pane, orient=tk.HORIZONTAL)
+        s.pack(fill=tk.X)
+        pane.add(test)
+
+        # test2 = tk.Label(pane, text="foo", background="blue")
+        test2 = tk.Label(pane, text="foo")
+        s2 = ttk.Separator(pane, orient=tk.HORIZONTAL)
+        s2.pack(fill=tk.X)
+        pane.add(test2)
+
+
+if __name__ == '__main__':
+
+    root = tk.Tk()
+    root.geometry("800x600")
+    root.title("Ttk Paned Window test")
+
+    style = ttk.Style()
+    configure_styles(style)
+
+    app = Application(root)
+    app.pack(fill="both", expand=True)
+    tk.mainloop()
