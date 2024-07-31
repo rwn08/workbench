@@ -11,6 +11,14 @@ class WorkerState(Enum):
     RUNNING = 1
     FINISHED = 2
 
+class WorkerDriverThread(Thread):
+    def __init__(self, worker, daemon=True, **kwargs):
+        super().__init__(daemon=daemon, **kwargs)
+        self.worker = worker
+
+    def run(self):
+        self.worker.run()
+
 
 class IWorkable(DictSerialisable):
     """
@@ -31,20 +39,31 @@ class IWorkable(DictSerialisable):
             name = "No name"
         self.on_progress = on_progress
         self.on_finished = on_finished
-        # self.name = name
+        self.name = name
         self.state = WorkerState.READY
         self.abandoned = False
 
-        # self.daemon = daemon
+        # Keep the thread settings for the Thread creation
+        self.daemon = daemon
         self.kwargs = kwargs
+        self.thread: Thread or None = None
 
-        self._thread = None
+    def create_thread(self):
+        print("Create thread: " + self.name)
+        if self.thread:
+            print("...Previous thread")
+        self.thread = WorkerDriverThread(self, daemon=self.daemon, **self.kwargs)
+
+    def start(self):
+        print("start: " + self.name)
+        self.create_thread()
+        self.thread.start()
 
     def run(self):
-        """
+        if not self.thread:
+            self.create_thread()
 
-        """
-        print("Run(IWorkable)")
+        print("Run: " + self.name)
         if not self.abandoned:
             self.state = WorkerState.RUNNING
             self.work()
