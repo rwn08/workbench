@@ -1,3 +1,4 @@
+from abc import ABC
 from enum import Enum
 from threading import Thread
 from typing import Callable
@@ -5,39 +6,49 @@ from typing import Callable
 from dict_serialisable import DictSerialisable
 
 
-class WorkerThread(Thread, DictSerialisable):
-    class WorkerState(Enum):
-        READY = 0
-        RUNNING = 1
-        FINISHED = 2
+class WorkerState(Enum):
+    READY = 0
+    RUNNING = 1
+    FINISHED = 2
 
+
+class IWorkable(DictSerialisable):
     """
-    As a thread, but adding the option to 'abandon'. This is a 'cooperative' way of asking the thread to stop. 
+    Provides thread-like behaviour, but adding the option to 'abandon'. This is a 'cooperative' way of asking the
+    thread to stop.
     It does NOT force the thread to stop. The thread must poll for 'abandonment' and stop if possible.
-    
+
     Subclasses MUST implement work()
     """
 
     def __init__(self, daemon=True,
-                 on_progress: Callable[["WorkerThread", int], None] = None,
-                 on_finished: Callable[["WorkerThread"], None] = None,
+                 on_progress: Callable[["IWorkable", int], None] = None,
+                 on_finished: Callable[["IWorkable"], None] = None,
                  name=None,
                  **kwargs):
-        super().__init__(daemon=daemon, **kwargs)
-
+        print("Workable")
         if name is None:
             name = "No name"
         self.on_progress = on_progress
         self.on_finished = on_finished
-        self.name = name
-        self.state = WorkerThread.WorkerState.READY
+        # self.name = name
+        self.state = WorkerState.READY
         self.abandoned = False
 
+        # self.daemon = daemon
+        self.kwargs = kwargs
+
+        self._thread = None
+
     def run(self):
+        """
+
+        """
+        print("Run(IWorkable)")
         if not self.abandoned:
-            self.state = WorkerThread.WorkerState.RUNNING
+            self.state = WorkerState.RUNNING
             self.work()
-            self.state = WorkerThread.WorkerState.FINISHED
+            self.state = WorkerState.FINISHED
             self._update_finished()
 
     def work(self):
@@ -61,7 +72,7 @@ class WorkerThread(Thread, DictSerialisable):
         Neither finished NOR abandoned
         @return:
         """
-        return not (self.is_abandoned() or self.state == WorkerThread.WorkerState.FINISHED)
+        return not (self.is_abandoned() or self.state == WorkerState.FINISHED)
 
     def update_progress(self, percent: int):
         if self.on_progress:
@@ -72,11 +83,11 @@ class WorkerThread(Thread, DictSerialisable):
             self.on_finished(self)
 
     def get_state_description(self):
-        if self.state == WorkerThread.WorkerState.READY:
+        if self.state == WorkerState.READY:
             return "Ready"
-        if self.state == WorkerThread.WorkerState.RUNNING:
+        if self.state == WorkerState.RUNNING:
             return "Running"
-        if self.state == WorkerThread.WorkerState.FINISHED:
+        if self.state == WorkerState.FINISHED:
             if self.abandoned:
                 return "Finished (abandoned)"
             else:
@@ -91,3 +102,43 @@ class WorkerThread(Thread, DictSerialisable):
         return {
             "name": "No name"
         }
+
+    def get_thread(self):
+        print("get_thread")
+        return self._thread
+
+
+class WorkerThread(Thread, IWorkable):
+    """
+    As a thread, but adding the option to 'abandon'. This is a 'cooperative' way of asking the thread to stop. 
+    It does NOT force the thread to stop. The thread must poll for 'abandonment' and stop if possible.
+
+    A simple implementation of IWorkable which IS itself a Thread. This should ensure compatibility with older code.
+    Subclasses MUST implement work()
+    """
+
+    def __init__(self, daemon=True,
+                 on_progress: Callable[["IWorkable", int], None] = None,
+                 on_finished: Callable[["IWorkable"], None] = None,
+                 name=None,
+                 **kwargs):
+        print(WorkerThread.__mro__)
+        # IWorkable.__init__(self, daemon=daemon, on_progress=on_progress, on_finished=on_finished, name=name, **kwargs)
+        # Thread.__init__(self, daemon=daemon, **kwargs)
+        super().__init__(**kwargs)
+
+        self._thread = self
+
+    def __str__(self):
+        name = self.name
+        return name + ": " + self.get_state_description()
+
+
+class ReusableWorker(IWorkable):
+    """
+    An implementation of IWorkable which permits re-running (normally a constraint on threads is that they cannot be re-run).
+    This has a thread delegate which is repopulated each time the thread is finished.
+
+    Not inheriting from Thread means you can't inter
+    """
+    ...
