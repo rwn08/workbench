@@ -290,7 +290,7 @@ glass_cmds = [
         "title": "AS State",
         "alias": "ASState",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/state',
-        "desc": "Power related states",
+        "desc": "Power related states, including last known state and resume reason.",
         "target": "ssh",
         "group": "AS",
         "format": "json",
@@ -1791,7 +1791,7 @@ def generate_curl_rpc(json_str):
     If target is RDK the command may be defined as just the JSON payload.
     This function takes the JSON and generates the "curl" wrapper.
 
-    XXX: Confirm of ALL RDK commands are POST?
+    Confirm of ALL RDK commands are POST? They seem to be.
     """
     cmd = "curl -X POST -s -d \'" + json_str + "\' http://127.0.0.1:9998/jsonrpc"
     return cmd
