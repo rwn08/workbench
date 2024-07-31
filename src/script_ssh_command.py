@@ -7,7 +7,7 @@ class ScriptSshCommand(ScriptStep):
     Runs a shell command over an SSH connection to the Llama.
     """
 
-    def __init__(self, call, **kwargs):
+    def __init__(self, call: str = "", **kwargs):
         """
         @param call: The shell command
         @param kwargs:
@@ -30,3 +30,8 @@ class ScriptSshCommand(ScriptStep):
             "call": None
         })
         return result
+
+    def is_valid(self):
+        if self.call:
+            return True
+        return False

@@ -1,12 +1,13 @@
 import os
 from time import sleep
 
+from dict_serialisable import DictSerialisable
 from oo_utils import delegate_prototype_check
 from llama_device import LlamaDevice
 from worker_thread import WorkerThread
 
 
-class FlashWorker(WorkerThread):
+class FlashWorker(WorkerThread, DictSerialisable):
     """
     An extension of the (generic) WorkerThread which reports progress, mainly for device flash updates.
 
@@ -42,6 +43,14 @@ class FlashWorker(WorkerThread):
         if self.io_delegate:
             self.io_delegate.clear_output_window()
 
+    @staticmethod
+    def serialise_dict():
+        result = WorkerThread.serialise_dict()
+        result.update({
+            "image_dir": "",
+            "image_name": ""
+        })
+        return result
 
 class WorkerTextIODelegate:
     """

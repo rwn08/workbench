@@ -10,7 +10,7 @@ class ScriptRdkCommand(ScriptStep):
 
     """
 
-    def __init__(self, call, **kwargs):
+    def __init__(self, call: str = "", **kwargs):
         """
         {"jsonrpc":"2.0", "id":1, "method":"org.rdk.DeviceBridge.1.getFirmwareUpdateState", "params":{}}
         @param call: the rdk json call (without the curl and endpoint wrappers)
@@ -36,3 +36,8 @@ class ScriptRdkCommand(ScriptStep):
             "call": None
         })
         return result
+
+    def is_valid(self):
+        if self.call:
+            return True
+        return False

@@ -19,7 +19,7 @@ class ScriptStep(StateObserver, DictSerialisable):
     """
 
     def __init__(self, *, name=None, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None, label=None, line_handler=None,
-                 timeout: datetime.timedelta = None, validator: StateValidator = None):
+                 timeout: datetime.timedelta = None, validator: StateValidator = None, monitor_label = None):
         """
         @param delay_ms: Pre-delay before the command
         @param wait_ms: Post-delay after the command
@@ -30,7 +30,7 @@ class ScriptStep(StateObserver, DictSerialisable):
 
         self.name = name
         if not name:
-            self.name = str(self.__class__)
+            self.name = str(self.__class__.__name__)
         self.delay_ms = delay_ms
         self.wait_ms = wait_ms
         self.retries = retries
@@ -40,6 +40,9 @@ class ScriptStep(StateObserver, DictSerialisable):
         self.parent = None
         self.result = None
         self.start_time = None
+        self.time_taken = None
+        self.monitor_label = monitor_label  # TODO: Tie the step to the monitor
+
         # Default timeout
         if not timeout:
             timeout = datetime.timedelta(seconds=1.0)
@@ -70,6 +73,9 @@ class ScriptStep(StateObserver, DictSerialisable):
                 if step_time_interval > self.timeout:
                     # TODO: Set timeout result state
                     self.set_state_done(ValidatorResult(timeout=True))
+
+        time_now = datetime.datetime.now()
+        self.time_taken = time_now - self.start_time
 
         return self.result
 
@@ -110,5 +116,14 @@ class ScriptStep(StateObserver, DictSerialisable):
     def serialise_dict():
         return {
             "name": None, "delay_ms": 0, "wait_ms": 200, "retries": 0, "label": None,
-            "timeout": None
+            "timeout": datetime.timedelta(seconds=1), "monitor_label": None
         }
+
+    def is_valid(self):
+        """
+        Returns True if the step is well-formed in the sense that it could run (ScriptKey defined a keypress etc)
+        Each Step type to override as needed.
+        Subclasses to override
+        @return: True if the step is well-formed
+        """
+        return True

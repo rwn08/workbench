@@ -10,12 +10,13 @@ class ScriptCheckJsonResult(ScriptStep):
     test
         =
         not or !=
-        absent or ?
+        absent or !?
+        any or ?
         <
         >
     """
 
-    def __init__(self, *, find_step_label, json_path, value=None, test="=", **kwargs):
+    def __init__(self, *, find_step_label="", json_path="", value=None, test="=", **kwargs):
         """
         @param kwargs:
         """
@@ -62,3 +63,8 @@ class ScriptCheckJsonResult(ScriptStep):
                 self.result.set_error(text="Result not json")
 
         return self.result
+
+    def is_valid(self):
+        if self.find_step_label and self.json_path:
+            return True
+        return False

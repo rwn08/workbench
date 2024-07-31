@@ -13,3 +13,8 @@ class ScriptLabel(ScriptStep):
         """
         self.result = Result()
         return self.result
+
+    def is_valid(self):
+        if self.label:
+            return True
+        return False

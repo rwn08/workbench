@@ -8,7 +8,7 @@ class ScriptKey(ScriptStep):
     Sends a named key to the Llama.
     """
 
-    def __init__(self, key_name, wait_ms=200, **kwargs):
+    def __init__(self, key_name="HOME", wait_ms=200, **kwargs):
         """
 
         @param key_name: "SELECT", "BACK", "DOWN", "1", "HOME"... See glass_vnc.py key_map
@@ -41,9 +41,15 @@ class ScriptKey(ScriptStep):
         Returns a dictionary of attributes with the (constructor) default attributes.
         @return:
         """
-        result = ScriptStep.serialise_dict()
+        # We want the name to head the list, but we over-write the default delay - so 2 updates.
+        result = {"key_name": ""}
+        result.update(ScriptStep.serialise_dict())
         result.update({
-            "key_name": "",
             "wait_ms": 200
         })
         return result
+
+    def is_valid(self):
+        if self.key_name:
+            return True
+        return False

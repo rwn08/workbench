@@ -2,6 +2,7 @@ import re
 
 from dict_serialisable import DictSerialisable
 from flash_worker import FlashWorker
+from id_dict import IdDict
 from state_observer import StateObserver, StateContext
 
 
@@ -10,9 +11,9 @@ class StateTrigger(DictSerialisable):
     A state trigger is a search term (the find string) which is fed lines of test to see if it is a match.
     Upon matching it stores the match. The owner of the trigger should then propagate a state change.
     """
-    def __init__(self, find, state_key, state_value, is_regex: bool = False):
+    def __init__(self, find="", state_key="", state_value="", is_regex: bool = False):
         self.find = find
-        self.is_regx = is_regex
+        self.is_regex = is_regex
         self.state_key = state_key
         self.state_value = state_value
         self.force_quit = False
@@ -24,7 +25,7 @@ class StateTrigger(DictSerialisable):
 
     def is_match(self, text):
         result = False
-        if self.is_regx:
+        if self.is_regex:
             found = re.search(self.find, text)
             if found:
                 result = True
@@ -55,40 +56,36 @@ class StateTrigger(DictSerialisable):
         @return:
         """
         result = {
-            "log_path": "",
-            "is_cherry": False
+            "find": "",
+            "state_key": None,
+            "state_value": None,
+            "is_regex": False
         }
         return result
 
-
-class IdDict(dict):
-    """
-    A dict which acts as a list (auto generating a unique ID for new entries). Adding returns the ID of the obj
-    allowing the dict to be manipulated (e.g. remove obj)
-    """
-    def __init__(self, parent):
-        super().__init__()
-        self.id_count = 0
-        self.parent = parent
-
-    def add_item(self, obj) -> int:
-        self.id_count += 1
-        self[self.id_count] = obj
-        return self.id_count
+    def is_valid(self):
+        if self.find and self.state_key and self.state_value:
+            return True
+        return False
 
 
-class AsyncMonitor(FlashWorker):
+class AsyncMonitor(FlashWorker, DictSerialisable):
     """
     A thread to monitor a log file.
     You can add arbitrary numbers of 'triggers' and 'observers'. triggers respond to log lines by changing a state.
     Observers listen for state changes.
     """
 
-    def __init__(self, log_path="/opt/logs/sky-messages.log", is_cherry=False, **kwargs):
+    def __init__(self, log_path="/opt/logs/sky-messages.log", is_cherry=False, label=None, **kwargs):
         super().__init__(**kwargs)
         self.log_path = log_path
         self.is_cherry = is_cherry
-        self.states = {}
+        self.states = {}  # A dictionary of states that triggers populate and observers get told about.
+
+        # A label so that steps can reference this monitor (if not given the 'name' is used as a default)
+        self.label = label
+        if not self.label:
+            self.label = self.name
 
         self.state_triggers = IdDict(self)
         self.state_observers = IdDict(self)
@@ -97,6 +94,10 @@ class AsyncMonitor(FlashWorker):
         key = self.state_triggers.add_item(trigger)
         trigger.set_id(key)
         return key
+
+
+    def delete_state_trigger(self, trigger: StateTrigger):
+        self.state_triggers.delete_matching_value(trigger)
 
     def set_state(self, key, value, trigger=None, trigger_key=0, notify=False):
         self.states[key] = value
@@ -147,6 +148,9 @@ class AsyncMonitor(FlashWorker):
 
         return
 
+    def to_json_data(self):
+        return super().to_json_data()
+
     @staticmethod
     def serialise_dict():
         """
@@ -155,8 +159,19 @@ class AsyncMonitor(FlashWorker):
         Defaults are provided so they can be omitted for simpler/minimal serialisation.
         @return:
         """
-        result = {
+        result = FlashWorker.serialise_dict()
+        del result["image_dir"]
+        del result["image_name"]
+        result.update({
             "log_path": "",
-            "is_cherry": False
-        }
+            "is_cherry": False,
+            "label": None,
+            "state_triggers": [],
+            "state_observers": []
+        })
         return result
+
+    def is_valid(self):
+        if self.log_path and self.label:
+            return True
+        return False

@@ -7,7 +7,7 @@ class ScriptCommandAlias(ScriptStep):
     Call a command (glass_commands.py) by its alias.
     """
 
-    def __init__(self, call, **kwargs):
+    def __init__(self, call: str = "", **kwargs):
         """
         @param call: str the command alias (see glass_commands.py)
         @param kwargs:
@@ -30,3 +30,8 @@ class ScriptCommandAlias(ScriptStep):
             "call": None
         })
         return result
+
+    def is_valid(self):
+        if self.call:
+            return True
+        return False

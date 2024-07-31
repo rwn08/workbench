@@ -2,8 +2,10 @@ from enum import Enum
 from threading import Thread
 from typing import Callable
 
+from dict_serialisable import DictSerialisable
 
-class WorkerThread(Thread):
+
+class WorkerThread(Thread, DictSerialisable):
     class WorkerState(Enum):
         READY = 0
         RUNNING = 1
@@ -15,14 +17,19 @@ class WorkerThread(Thread):
     
     Subclasses MUST implement work()
     """
+
     def __init__(self, daemon=True,
                  on_progress: Callable[["WorkerThread", int], None] = None,
                  on_finished: Callable[["WorkerThread"], None] = None,
+                 name=None,
                  **kwargs):
         super().__init__(daemon=daemon, **kwargs)
 
+        if name is None:
+            name = "No name"
         self.on_progress = on_progress
         self.on_finished = on_finished
+        self.name = name
         self.state = WorkerThread.WorkerState.READY
         self.abandoned = False
 
@@ -64,7 +71,7 @@ class WorkerThread(Thread):
         if self.on_finished:
             self.on_finished(self)
 
-    def __str__(self):
+    def get_state_description(self):
         if self.state == WorkerThread.WorkerState.READY:
             return "Ready"
         if self.state == WorkerThread.WorkerState.RUNNING:
@@ -74,3 +81,13 @@ class WorkerThread(Thread):
                 return "Finished (abandoned)"
             else:
                 return "Finished (completed)"
+
+    def __str__(self):
+        name = self.name
+        return name + ": " + self.get_state_description()
+
+    @staticmethod
+    def serialise_dict():
+        return {
+            "name": "No name"
+        }

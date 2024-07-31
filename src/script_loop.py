@@ -20,6 +20,8 @@ class ScriptLoop(ScriptStep):
         self.name = "Jump to: " + dest_label
         self.count = count
 
+        # FIXME: The count UPDATES during run-time - we DON'T want the run-time value saved - we need a "working value".
+
     def play(self) -> Result:
         """
         Jumps (changes the script's PC for the appropriate jump).
@@ -37,30 +39,45 @@ class ScriptLoop(ScriptStep):
 
         return self.result
 
-    class ScriptWait(ScriptStep):
-        """
-        A minimal (always succeeds) play() implementation, so you can introduce a pause.
-            Use wait_ms= for the wait time.
-        """
+    @staticmethod
+    def serialise_dict():
+        result = {
+            "count": -1,
+            "dest_label": ""
+        }
+        result.update(ScriptStep.serialise_dict())
+        return result
 
-        # FIXME: Create unit tests - could use a string internal descriptor to make a more readable time interval
-        #   For now use the default constructor and wait_ms.
+    def is_valid(self):
+        if self.dest_label:
+            return True
+        return False
 
-        # def __init__(self, wait_str=None, **kwargs):
-        #     """
-        #     @param wait_str:
-        #     """
-        #     real_wait_ms = 0
-        #     if "wait_ms" in kwargs.keys():
-        #         real_wait_ms = kwargs.get("wait_ms")
-        #
-        #     if wait_str:
-        #         wait_dur = parse_duration(wait_str)
-        #         real_wait_ms = int(wait_dur.total_seconds() * 1000)
-        #
-        #     super().__init__(wait_ms=real_wait_ms, **kwargs)
 
-        def play(self) -> Result:
-            self.result = Result()
-            print("Waiting(ms): " + str(self.wait_ms))
-            return self.result
+class ScriptWait(ScriptStep):
+    """
+    A minimal (always succeeds) play() implementation, so you can introduce a pause.
+        Use wait_ms= for the wait time.
+    """
+
+    # FIXME: Create unit tests - could use a string internal descriptor to make a more readable time interval
+    #   For now use the default constructor and wait_ms.
+
+    # def __init__(self, wait_str=None, **kwargs):
+    #     """
+    #     @param wait_str:
+    #     """
+    #     real_wait_ms = 0
+    #     if "wait_ms" in kwargs.keys():
+    #         real_wait_ms = kwargs.get("wait_ms")
+    #
+    #     if wait_str:
+    #         wait_dur = parse_duration(wait_str)
+    #         real_wait_ms = int(wait_dur.total_seconds() * 1000)
+    #
+    #     super().__init__(wait_ms=real_wait_ms, **kwargs)
+
+    def play(self) -> Result:
+        self.result = Result()
+        print("Waiting(ms): " + str(self.wait_ms))
+        return self.result
