@@ -135,6 +135,9 @@ class BridgeRpcView(WbWindow):
         self.label_title = ttk.Label(self, text="")
         self.label_title.pack(side=tk.TOP, fill=tk.X, padx=10, pady=(10, 0))
 
+        # FIXME: Splitter/sash on ttk panedwindow DOESN'T style(on mac) use:
+        #   - tk.PanedWindow(self, sashwidth=5, bg="#202020", bd=0)
+        #   with a palette entry for bg.
         pane = ttk.Panedwindow(self, orient=tk.VERTICAL)
         pane.pack(fill=tk.BOTH, expand=True)
         self.pane = pane

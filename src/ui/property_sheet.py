@@ -1,5 +1,6 @@
 import tkinter as tk
 from enum import Enum
+from functools import partial
 from tkinter import StringVar, IntVar, ttk, Label, Entry
 
 from ui.int_spinbox import IntSpinbox
@@ -16,6 +17,13 @@ class PropertyType(Enum):
 class PropertyItem:
     """
     The model for an item in a property sheet.
+
+    TODO: Add fonts
+    TODO: Add color
+    TODO: Add option for populate list function (combos)
+    TODO: Add description (for tool tip)
+    TODO: Add validator (fn)
+    TODO: Add icons?
     """
 
     def __init__(self, parent: "PropertySheet", name: str, *, value: str = "", int_value: int = 0, on_changed=None,
@@ -23,6 +31,7 @@ class PropertyItem:
         self.parent = parent
         self.name = name
         self.on_changed = on_changed  # fn(self) -> bool: True=Consumed (don't propagate to global handler)
+        self.on_opening = None  # For combos as the dropdown is opened (can re-evaluate values for example).
 
         # Review: Type specific stuff - possible case for sub-classing
         self.type = property_type
@@ -115,6 +124,14 @@ class PropertyItem:
     def set_on_changed(self, on_changed):
         self.on_changed = on_changed
 
+    def set_on_opening(self, on_opening):
+        self.on_opening = on_opening
+
+    def call_on_opening(self):
+        print("call_on_opening")
+        if self.on_opening:
+            self.on_opening()
+
 
 class PropertySheet(ttk.Frame):
     """
@@ -143,7 +160,8 @@ class PropertySheet(ttk.Frame):
         item = PropertyItem(self, name, value=value, on_changed=on_changed, tag=tag)
         return self.add_item(item, v_space=v_space)
 
-    def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False, v_space=2):
+    def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False,
+                  v_space=2):
         item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO)
         item.choices = choices
         item.editable = editable
@@ -183,7 +201,8 @@ class PropertySheet(ttk.Frame):
                 state = "readonly"
                 if item.editable:
                     state = "normal"
-                item.edit = ttk.Combobox(self, values=item.choices, textvariable=item.value, state=state)
+                item.edit = ttk.Combobox(self, values=item.choices, textvariable=item.value, state=state,
+                                         postcommand=item.call_on_opening)
             case PropertyType.CHECKBOX:
                 item.edit = ttk.Checkbutton(self, variable=item.int_value)
             case PropertyType.LABEL:

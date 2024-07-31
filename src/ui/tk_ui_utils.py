@@ -4,7 +4,7 @@ Utility functions for tkinter Widgets
 import tkinter as tk
 from functools import singledispatch
 from tkinter import Text
-from tkinter.ttk import Entry, Label
+from tkinter.ttk import Entry, Label, Button
 
 from .output_frame import OutputFrame
 
@@ -40,9 +40,18 @@ def label_set_text(wgt: Label, text: str | None):
         text = ""
     wgt.configure(text=text)
 
+@tk_set_text.register(Button)
+def button_set_text(wgt: Button, text: str | None):
+    if text is None:
+        text = ""
+    wgt.configure(text=text)
 
 @tk_set_text.register(OutputFrame)
 def outputframe_set_text(wgt: OutputFrame, text: str | None):
     wgt.set_text(text)
 
+def bool_to_state(enabled: bool):
+    if enabled:
+        return tk.ACTIVE
+    return tk.DISABLED
 

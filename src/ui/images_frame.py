@@ -218,6 +218,8 @@ class ImagesFrame(ttk.Frame):
         print("Tab changed:" + num)
         event.widget.update()
         # event.widget.select().update()
+        self.update()
+        event.widget.update_idletasks()  # This improves the tab NOT updating until pointer hover leaves this widget.
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
