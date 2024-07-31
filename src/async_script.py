@@ -82,6 +82,7 @@ class AsyncScript(FlashWorker):
         """
         self.clear_output_window()
         self.async_line_update("Working...")
+        print("Work AsyncScript:" + self.name)
 
         self.pc = 0  # Step index
 
