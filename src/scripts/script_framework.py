@@ -1,20 +1,230 @@
+import inspect
+import json
 from abc import ABC
+from time import sleep
+from typing import Type
 
+import json_utils
+from async_monitor import AsyncMonitor
 from async_script import AsyncScript
 from flash_worker import WorkerTextIODelegate
+from script_key import ScriptKey
+from script_label import ScriptLabel
+from script_launch_app import ScriptLaunchApp
+from script_loop import ScriptLoop
+from script_rdk_command import ScriptRdkCommand
+from script_ssh_command import ScriptSshCommand
+from script_step import ScriptStep
+from scripts import dict_utils
+
+from dict_serialisable import SerialiseDictEncoder, DictSerialisable
+
+# XXX: Add state validators
+# XXX: Observers as refs
 
 
-class ScriptFramework(ABC):
-    def __init__(self, llama):
+# JSON name, class, constructor params...
+script_types = {
+    "ScriptStep": {"class": ScriptStep,
+                   "params": ["name", "delay_ms", "wait_ms", "retries", "confirm_fn", "label", "line_handler",
+                              "timeout", "validator"]},
+    "ScriptKey": {"class": ScriptKey, "base": "ScriptStep",
+                  "params": ["key_name", "wait_ms", "name"]},
+    "ScriptLaunchApp": {"class": ScriptLaunchApp, "base": "ScriptSshCommand",
+                        "params": ["appid"]},
+    "ScriptLabel": {"class": ScriptLabel, "base": "ScriptStep",
+                    "params": []},
+    "ScriptLoop": {"class": ScriptLoop, "base": "ScriptStep",
+                   "params": ["count", "dest_label"]},
+    "ScriptRdkCommand": {"class": ScriptRdkCommand, "base": "ScriptStep",
+                         "params": ["call"]},
+    "ScriptSshCommand": {"class": ScriptSshCommand, "base": "ScriptStep",
+                         "params": ["call"]},
+    "Monitor": {"class": AsyncMonitor, "base": "FlashWorker",
+                "params": ["log_path", "is_cherry", "name"]}
+}
+
+"""
+{ "class": "ScriptKey", "key_name": "SELECT", "wait_ms": 3000, "junk": "filter me" }
+
+"""
+
+
+class ScriptFramework(DictSerialisable):
+    def __init__(self, llama, json_path=None):
         self.llama = llama
         self.script = None
         self.io_delegate = None
-        self.setup()
+        self.json_path = json_path
+        self.monitors: [AsyncMonitor] = []  # Log monitors
+        self.json = None
 
-    def setup(self):
         self.io_delegate = WorkerTextIODelegate()  # To output to console
         self.script = AsyncScript(llama=self.llama, io_delegate=self.io_delegate)
 
+        self.title = ""
+        self.description = ""
+        self.steps = self.script.steps  # Alias to help with serialization
+
+    def add_monitor(self, monitor: AsyncMonitor):
+        self.monitors.append(monitor)
+
+    def setup(self):
+        path = self.json_path
+        if path:
+            try:
+                with open(path) as f:
+                    self.json = json.load(f)
+                    self.from_json(self.json)
+            except IOError as error:
+                print("Failed to open file: " + path + "\n" + str(error))
+
     def run(self):
+        for monitor in self.monitors:  # type: AsyncMonitor
+            monitor.start()
+
         # This runs the script - it runs in its own thread
         self.script.start()
+
+    def monitor(self):
+        # Monitor the test and output to console every 10sec to show it's still alive
+        while self.script.is_running():
+            script_state = "Script: " + str(self.script)
+
+            summary = ""
+            for monitor in self.monitors:
+                summary += "\n  " + str(monitor)
+            print("Waiting... " + script_state + summary + "\n")
+
+            sleep(2)
+
+    def set_json_path(self, path):
+        self.json_path = path
+
+    def has_path(self):
+        return self.json_path is not None
+
+    def save(self):
+        self.save_as(self.json_path)
+
+    def save_as(self, path):
+        self.json_path = path
+        json_data = self.to_json_data()
+        self._save(json.dumps(json_data, indent=4))
+
+
+    def _save(self, text, path=None):
+        if not path:
+            # Default to the object's path
+            path = self.json_path
+
+        if not path:
+            print("JSON save with no path")
+            return
+
+        print("Saving: " + path)
+
+        with open(path, "w") as file:
+            file.write(text)
+
+
+    @staticmethod
+    def json_factory_resolve_params(factory_defs, cls_name, factory_info):
+        """
+        Builds a list of valid class parameters based of their factory_def, recursing into base defs as needed.
+        @param factory_defs:
+        @param cls_name:
+        @param factory_info:
+        @return: [str]
+        """
+        result = []
+        # factory_info = factory_defs.get(cls_name)
+        result.extend(factory_info.get("params"))
+        base_cls_name = factory_info.get("base")
+        if base_cls_name:
+            base_factory_info = factory_defs.get(base_cls_name)
+            if base_factory_info:
+                params = ScriptFramework.json_factory_resolve_params(factory_defs, base_cls_name, base_factory_info)
+                result.extend(params)
+            else:
+                print("JSON factory cls: " + cls_name + " references undefined base: " + base_cls_name)
+        return result
+
+    @staticmethod
+    def json_factory(factory_defs, json_def):
+        result = None
+
+        cls_name = json_def.get("class")
+        if cls_name:
+            factory_info = factory_defs.get(cls_name)
+            if factory_info:
+                cls: Type = factory_info.get("class")
+                if cls:
+                    filters = ScriptFramework.json_factory_resolve_params(factory_defs, cls_name, factory_info)
+                    if filters:
+                        params = dict_utils.filter_dict(json_def, filters)
+                        cn = cls.__name__
+                        cd = cls.__bases__
+                        try:
+                            result = cls(**params)
+                        except TypeError as error:
+                            print(str(error))
+                            print(str(params))
+        return result
+
+
+    def to_json(self):
+        """
+        Turns the whole script into a JSON structure.
+        @return:
+        """
+
+        result = {
+            "title": self.title,
+            "description": self.description,
+            "monitors": [],
+            "steps": []
+        }
+
+        node = json_utils.get_json_node(result, ["monitors"])
+        for monitor in self.monitors:
+            sd = AsyncMonitor.serialise_dict()
+            monitors_json = DictSerialisable.to_json(monitor)
+            node.append(monitors_json)
+
+        node = json_utils.get_json_node(result, ["steps"])
+        for step in self.script.steps:
+            steps_json = DictSerialisable.to_json(step)
+            node.append(steps_json)
+
+        print(json.dumps(result, indent=4))
+        return result
+
+    def from_json(self, json_data):
+        """
+        json_data = {"steps": [
+            {"class": "ScriptKey", "key_name": "SELECT", "wait_ms": 3000, "junk": "filter me"},
+            {"class": "ScriptKey", "key_name": "SELECT", "wait_ms": 3000},
+            {"class": "ScriptKey", "key_name": "SELECT", "wait_ms": 3000},
+        ]}
+
+        steps = ScriptFramework.from_steps_json(json_data)
+
+        @param json_data:
+        """
+        steps: list = json_utils.get_json_node(json_data, ["steps"])
+
+        for step in steps:
+            obj = ScriptFramework.json_factory(script_types, step)
+            if obj:
+                self.script.add_step(obj)
+
+    @staticmethod
+    def serialise_dict():
+        return {"title": "", "description": "", "monitors": [], "steps": []}
+
+    def serialise_use_class_name(self):
+        return True
+
+    def to_json_data(self):
+        return DictSerialisable.to_json(self)

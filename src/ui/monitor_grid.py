@@ -1,0 +1,62 @@
+import tkinter as tk
+
+from async_monitor import AsyncMonitor, StateTrigger
+from ui.object_grid import ObjectGrid
+
+
+class MonitorGrid(ObjectGrid):
+    """
+    MonitorGrid is the table of test monitors in the Script Editor - it is an app specific component.
+    """
+
+    def __init__(self, *args, **kwargs):
+        columns = ('#01', '#02', '#03', '#04', '#05')
+        displaycolumns = ["#01", "#02", "#03", "#04"]
+        super().__init__(*args, columns=columns, displaycolumns=displaycolumns, **kwargs)
+
+        grid = self
+        grid.column('#0', stretch=False, minwidth=120, width=150, anchor='w')
+        grid.column('#01', stretch=False, anchor=tk.W, width=170)
+        grid.column('#02', stretch=False, anchor='n', width=80)
+        grid.column('#03', stretch=False, anchor=tk.W, width=75)
+        grid.column('#04', stretch=False, anchor=tk.E, width=75)
+        grid.heading('#0', text='Monitor', anchor=tk.W)
+        grid.heading('#01', text='File', anchor=tk.CENTER)
+        grid.heading('#02', text='Label', anchor=tk.CENTER)
+        grid.heading('#03', text='Is Cherry', anchor=tk.CENTER)
+        grid.heading('#04', text='Valid', anchor=tk.CENTER)
+
+    def object_to_values(self, obj: AsyncMonitor):
+        valid = "⚠️"
+        if obj.is_valid():
+            valid = "✓"
+        values = (obj.log_path, obj.label, str(obj.is_cherry), valid)
+        return values
+
+    def trigger_to_values(self, obj: StateTrigger):
+        valid = "⚠️"
+        if obj.is_valid():
+            valid = "✓"
+        values = (obj.find, obj.state_key, obj.state_value, valid)
+        return values
+
+    def add_monitor(self, obj: AsyncMonitor, text):
+        values = self.object_to_values(obj)
+        iid = super().add_object(obj=obj, text=text, values=values)
+        if len(obj.state_triggers):
+            for sub_id, trigger in obj.state_triggers.items():
+                self.add_trigger(iid, obj, trigger)
+        return iid
+
+    def add_trigger(self, iid, obj: AsyncMonitor, trigger):
+        sub_values = self.trigger_to_values(trigger)
+        _ = super().add_object(iid, obj=trigger, text="Trigger", values=sub_values)
+
+    def update_object(self, obj):
+        entry_id = self.find_object_id(obj)
+        if type(obj) is AsyncMonitor:
+            values = self.object_to_values(obj)
+        else:
+            # trigger
+            values = self.trigger_to_values(obj)
+        self.item(entry_id, values=values)  # Updates item in situ

@@ -97,7 +97,7 @@ class Program:
         self.llama = LlamaDevice(self.settings.ip, vpn_check=False)
 
         # The (Glass) ip used here is ONLY used if no arg1 is added on the command line and no LLAMA_IP="xx.xx.xx.xx" variable defined in the shell
-        llama = script_init_llama(ip="192.168.1.18")
+        llama = script_init_llama(ip="192.168.1.154")
         print("Using IP: " + llama.ip)
 
         # Param 2 - script

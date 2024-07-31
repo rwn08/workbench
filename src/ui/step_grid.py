@@ -1,0 +1,58 @@
+import tkinter as tk
+
+from script_step import ScriptStep
+from ui.object_grid import ObjectGrid
+
+
+class StepGrid(ObjectGrid):
+    """
+    StepGrid is the table of test steps in the Script Editor - it is an app specific component.
+    """
+    def __init__(self, *args, **kwargs):
+        columns = ('#01', '#02', '#03', '#04', '#05', '#06')
+        displaycolumns = ["#01", "#02", "#03", "#04", "#05", "#06"]
+        super().__init__(*args, columns=columns, displaycolumns=displaycolumns, **kwargs)
+
+        grid = self
+        grid.column('#0', stretch=True, minwidth=100, width=150, anchor='w')
+        grid.column('#01', stretch=False, anchor='n', width=70)
+        grid.column('#02', stretch=False, anchor='n', width=80)
+        grid.column('#03', stretch=False, anchor=tk.E, width=75)
+        grid.column('#04', stretch=False, anchor=tk.E, width=75)
+        grid.column('#05', stretch=False, anchor='n', width=35)
+        grid.column('#06', stretch=False, anchor='n', width=35)
+        grid.heading('#0', text=' Step ', anchor='w')
+        grid.heading('#01', text='Value', anchor='center')
+        grid.heading('#02', text='Label', anchor='center')
+        grid.heading('#03', text='Delay', anchor=tk.E)
+        grid.heading('#04', text='Wait', anchor=tk.E)
+        grid.heading('#05', text='Valid', anchor='center')
+        grid.heading('#06', text='Pass', anchor='center')
+
+
+    def object_to_values(self, obj: ScriptStep):
+        valid = "⚠️"
+        if obj.is_valid():
+            valid = "✓"
+        label = obj.label
+        if not label:
+            label = ''
+
+        success = "-"
+        if obj.result:
+            if obj.result.is_error():
+                success = "✕"
+            else:
+                success = "✓"
+
+        values = ("-", label, obj.delay_ms, obj.wait_ms, valid, success)
+        return values
+
+    def add_step(self, obj, text):
+        values = self.object_to_values(obj)
+        return super().add_object(obj=obj, text=text, values=values)
+
+    def update_object(self, obj):
+        entry_id = self.find_object_id(obj)
+        values = self.object_to_values(obj)
+        self.item(entry_id, values=values)

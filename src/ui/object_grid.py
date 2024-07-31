@@ -1,0 +1,100 @@
+from tkinter import ttk
+
+
+class ObjectGrid(ttk.Treeview):
+    """
+    A tree/grid which stores arbitrary objects with each entry.
+    Also permits item reordering.
+
+    Based on:
+    https://stackoverflow.com/questions/11570786/tkinter-treeview-drag-and-drop
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.i = 0  # The count of objects added
+        self.on_moved = None
+        self.objects = {}
+
+        self.drag_can_change_parentage = False
+
+        self.bind("<ButtonPress-1>", self.bDown)
+        self.bind("<ButtonRelease-1>", self.bUp, add='+')
+        self.bind("<B1-Motion>", self.bMove, add='+')
+
+    def empty(self):
+        self.delete(*self.get_children())
+        self.objects.clear()
+
+    def set_on_moved(self, on_moved):
+        self.on_moved = on_moved
+
+    def add_object(self, parent='', *, obj="None", text="", values=()):
+        self.i += 1
+        i = self.i
+
+        ii = self.insert(parent, 'end', iid='line%i' % i, text=text, values=values)
+        print(str(ii))
+
+        self.objects[ii] = obj
+        return ii
+
+    def get_selected_objects(self):
+        """
+        @return: A list of the selected objects (not the grid items - that's selection())
+        """
+        result = []
+
+        ids = self.selection()
+        for id in ids:
+            obj = self.objects.get(id)
+            if obj:
+                result.append(obj)
+
+        return result
+
+    def bDown_Shift(self, event):
+        tv = event.widget
+        select = [tv.index(s) for s in tv.selection()]
+        select.append(tv.index(tv.identify_row(event.y)))
+        select.sort()
+        for i in range(select[0], select[-1] + 1, 1):
+            tv.selection_add(tv.get_children()[i])
+
+    def bDown(self, event):
+        tv = event.widget
+        if tv.identify_row(event.y) not in tv.selection():
+            tv.selection_set(tv.identify_row(event.y))
+
+    def bUp(self, event):
+        tv = event.widget
+        if tv.identify_row(event.y) in tv.selection():
+            tv.selection_set(tv.identify_row(event.y))
+
+    def bUp_Shift(self, event):
+        pass
+
+    def bMove(self, event):
+        tv = event.widget
+        row_iid = tv.identify_row(event.y)
+        target_parent = tv.parent(row_iid)
+        moveto_idx = tv.index(row_iid)
+        # print("M " + "[" + row_iid + "] " + str(moveto_idx) + " " + str(tv.selection()))
+        for s in tv.selection():
+            if s is not moveto_idx:
+                parent = tv.parent(s)
+                if self.drag_can_change_parentage or parent == target_parent:
+                    tv.move(s, target_parent, moveto_idx)
+
+        if self.on_moved:
+            self.on_moved()
+
+    def find_object_id(self, obj):
+        for key, value in self.objects.items():
+            if value == obj:
+                return key
+        return None
+
+    def get_object(self, iid):
+        return self.objects.get(iid)
+
