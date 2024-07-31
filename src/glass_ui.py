@@ -1,12 +1,14 @@
 import atexit
+import json
 import tkinter as tk
 import tkinter.messagebox
 from functools import partial
+from json import JSONDecodeError
 from tkinter import *
 from tkinter import ttk
 
-import glass_commands as glass
 import llama_device as ll
+from glass_commands import get_default_commands
 from glassuisettings import GlassUiSettings
 from ui.drop_menu_button import DropMenuButton
 from search_rules import load_search_rules
@@ -166,9 +168,11 @@ class GlassUI:
     def wipe_cherry(self):
         self.llama.run_glass_command_by_alias("Wipedeviceforpairing")
 
-    def set_output_text(self, text, is_json=False):
+    def set_output_text(self, text, is_json=False, append=True):
+        overwrite = not append
+        # TODO: rename
         if self.output_frame_delegate:
-            self.output_frame_delegate.set_text(text, is_json)
+            self.output_frame_delegate.add_text(text, is_json, overwrite)
 
     def remove_ssh_key(self):
         response = self.llama.run_glass_command_by_alias("FixSshKey")
@@ -181,6 +185,30 @@ class GlassUI:
             if result.is_success():
                 result = self.llama.post_local_command("adb start-server")
         return result
+
+    def report_as_commands(self):
+        response = self.llama.run_glass_command_by_alias("ASMethods")
+        if response.is_success():
+            try:
+                json_resp = json.loads(response.get_text())
+                requests_node = json_resp.get("requests")
+                self.set_output_text("AS HTTP methods (as reported by /as/methods) which have no build-in Workbench support:")
+                count = 0
+                for request in requests_node:
+                    url = request.get("url")
+                    method = request.get("method")
+                    if url and method != "WS":
+                        found = get_default_commands().get_cmd_name_list(attribute="command", value=url, exact_match=False)
+                        if not found:
+                            count += 1
+                            self.set_output_text(url, append=True)
+
+                self.set_output_text("Total: " + str(count), append=True)
+
+            except JSONDecodeError as error:
+                self.set_output_text(error)
+        else:
+            self.set_output_text(response.get_text(), response.is_json())
 
     def check_debug_ssh(self):
         """
@@ -271,6 +299,9 @@ class GlassUI:
         trouble_menu.add_command(label="SSH remove device", command=self.remove_ssh_key)
         trouble_menu.add_command(label="Test/debug SSH connection to Llama", command=self.check_debug_ssh)
         trouble_menu.add_command(label="Cherry restart ADB", command=self.restart_adb)
+        # OPTION: AS get methods
+        trouble_menu.add_separator()
+        trouble_menu.add_command(label="Report on unsupported AS commands", command=self.report_as_commands)
         menubar.add_cascade(label="Troubleshoot", menu=trouble_menu)
 
         device_menu = Menu(menubar, tearoff=0)
@@ -309,7 +340,7 @@ class GlassUI:
 
         # IP ========================================================================
         ip_frame = ttk.Frame(frm_main)
-        ttk.Label(ip_frame, text="Glass IP", font=("Arial", 16)).grid(column=0, row=0, sticky=tk.W)
+        ttk.Label(ip_frame, text="Glass IP", font=("Arial", 16), padding=5).grid(column=0, row=0, sticky=tk.W)
         from tkinter import font
         # Can't use the builtin font aliases in tuples (e.g. inc size): TkDefaultFont, TkFixedFont
         mono_font = tk.font.nametofont("TkFixedFont").copy()
@@ -371,10 +402,10 @@ class GlassUI:
 
         print(f"Device frame w={w} + h={h}")
 
-        glass_commands = glass.get_default_commands()
+        glass_commands = get_default_commands()
         print("Command types " + str(", ".join(glass_commands.get_cmd_attribute_set("target"))))
 
-        # Bind out alias to the device output frame
+        # Bind our alias to the device output frame
         self.output_frame_delegate = frm_device.output_frame
 
 
