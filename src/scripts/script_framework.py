@@ -81,10 +81,10 @@ class ScriptFramework(DictSerialisable):
 
     def run(self):
         for monitor in self.monitors:  # type: AsyncMonitor
-            monitor.get_thread().start()
+            monitor.start()
 
         # This runs the script - it runs in its own thread
-        self.script.get_thread().start()
+        self.script.start()
 
     def monitor(self):
         # Monitor the test and output to console every 10sec to show it's still alive

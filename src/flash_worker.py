@@ -4,10 +4,10 @@ from time import sleep
 from dict_serialisable import DictSerialisable
 from oo_utils import delegate_prototype_check
 from llama_device import LlamaDevice
-from worker_thread import WorkerThread
+from worker_thread import WorkerThread, ReusableWorker
 
 
-class FlashWorker(WorkerThread, DictSerialisable):
+class FlashWorker(ReusableWorker, DictSerialisable):
     """
     An extension of the (generic) WorkerThread which reports progress, mainly for device flash updates.
 

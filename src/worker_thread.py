@@ -11,6 +11,7 @@ class WorkerState(Enum):
     RUNNING = 1
     FINISHED = 2
 
+
 class WorkerDriverThread(Thread):
     def __init__(self, worker, daemon=True, **kwargs):
         super().__init__(daemon=daemon, **kwargs)
@@ -39,31 +40,33 @@ class IWorkable(DictSerialisable):
             name = "No name"
         self.on_progress = on_progress
         self.on_finished = on_finished
-        self.name = name
+        self._name = name
         self.state = WorkerState.READY
         self.abandoned = False
 
         # Keep the thread settings for the Thread creation
-        self.daemon = daemon
+        self.daemon_setting = daemon
         self.kwargs = kwargs
         self.thread: Thread or None = None
 
-    def create_thread(self):
-        print("Create thread: " + self.name)
-        if self.thread:
-            print("...Previous thread")
-        self.thread = WorkerDriverThread(self, daemon=self.daemon, **self.kwargs)
+    def prepare_thread(self):
+        raise NotImplementedError("prepare_thread() method needs implementing")
 
     def start(self):
-        print("start: " + self.name)
-        self.create_thread()
+        print("start: " + self._name)
+        self.prepare_thread()
         self.thread.start()
 
     def run(self):
+        """
+        Called by thread.start() - don't call directly.
+        @return:
+        """
         if not self.thread:
-            self.create_thread()
+            print("No thread! " + self._name)
+            # self.create_thread()
 
-        print("Run: " + self.name)
+        print("Run: " + self._name)
         if not self.abandoned:
             self.state = WorkerState.RUNNING
             self.work()
@@ -113,7 +116,7 @@ class IWorkable(DictSerialisable):
                 return "Finished (completed)"
 
     def __str__(self):
-        name = self.name
+        name = self._name
         return name + ": " + self.get_state_description()
 
     @staticmethod
@@ -124,7 +127,7 @@ class IWorkable(DictSerialisable):
 
     def get_thread(self):
         print("get_thread")
-        return self._thread
+        return self.thread
 
 
 class WorkerThread(Thread, IWorkable):
@@ -142,16 +145,16 @@ class WorkerThread(Thread, IWorkable):
                  name=None,
                  **kwargs):
         print(WorkerThread.__mro__)
-        # IWorkable.__init__(self, daemon=daemon, on_progress=on_progress, on_finished=on_finished, name=name, **kwargs)
-        # Thread.__init__(self, daemon=daemon, **kwargs)
-        super().__init__(**kwargs)
+        IWorkable.__init__(self, daemon=daemon, on_progress=on_progress, on_finished=on_finished, name=name, **kwargs)
+        Thread.__init__(self, name=self._name, daemon=daemon, **kwargs)
 
-        self._thread = self
+        self.thread = self
 
-    def __str__(self):
-        name = self.name
-        return name + ": " + self.get_state_description()
+    def run(self):
+        IWorkable.run(self)
 
+    def prepare_thread(self):
+        print("prepare_thread (nothing to do WorkerThread): " + self._name)
 
 class ReusableWorker(IWorkable):
     """
@@ -160,4 +163,22 @@ class ReusableWorker(IWorkable):
 
     Not inheriting from Thread means you can't inter
     """
-    ...
+
+    def __init__(self, daemon=True,
+                 on_progress: Callable[["IWorkable", int], None] = None,
+                 on_finished: Callable[["IWorkable"], None] = None,
+                 name=None,
+                 **kwargs):
+        print(ReusableWorker.__mro__)
+        IWorkable.__init__(self, daemon=daemon, on_progress=on_progress, on_finished=on_finished, name=name, **kwargs)
+
+        self.name = self._name
+
+    def run(self):
+        IWorkable.run(self)
+
+    def prepare_thread(self):
+        print("prepare_thread: " + self._name)
+        if self.thread:
+            print("...Previous thread")
+        self.thread = WorkerDriverThread(self, name=self._name, daemon=self.daemon_setting, **self.kwargs)
