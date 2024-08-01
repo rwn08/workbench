@@ -13,7 +13,12 @@ class IdDict(dict, DictSerialisable):
         self.parent = parent
 
 
-    def add_item(self, obj) -> int:
+    def add_item(self, obj, no_dupes=False) -> int:
+        if no_dupes:
+            iid = self.find_key_for_value(obj)
+            if iid:
+                return -1
+        # Okay to add
         self.id_count += 1
         self[self.id_count] = obj
         return self.id_count
