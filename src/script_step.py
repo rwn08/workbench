@@ -50,6 +50,29 @@ class ScriptStep(StateObserver, DictSerialisable):
 
         self.validator: StateValidator or None = validator
 
+    def abandon_aware_pause(self, ms_pause) -> bool:
+        """
+
+        @param ms_pause:
+        @return: True IF parent was abandoned
+        """
+        result = False
+
+        interval = datetime.timedelta(milliseconds=ms_pause)
+        now = datetime.datetime.now()
+        target = now + interval
+
+        while now < target:
+            time.sleep(0.05)
+            if self.parent:
+                if self.parent.is_abandoned():
+                    result = True
+                    break
+            else:
+                print("no parent")
+            now = datetime.datetime.now()
+        return result
+
     def _play(self) -> Result:
         """
         The internal/private play step (calls sub-class play() implementations)
@@ -58,9 +81,11 @@ class ScriptStep(StateObserver, DictSerialisable):
         self.result = None  # If we've looped we may have a previous result
         self.start_time = datetime.datetime.now()
 
-        time.sleep(self.delay_ms / 1000)
+        if self.abandon_aware_pause(self.delay_ms):
+            return Result(error_num=-1, text="Run abandoned")
         self.result = self.play()
-        time.sleep(self.wait_ms / 1000)
+        if self.abandon_aware_pause(self.wait_ms):
+            return Result(error_num=-1, text="Run abandoned")
 
         if self.confirm_fn:
             self.confirm_fn(self)
