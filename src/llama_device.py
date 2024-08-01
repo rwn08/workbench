@@ -19,6 +19,15 @@ class LlamaDevice:
     Interfaces to the physical Llama.
     """
 
+    _default_instance = None
+
+    @classmethod
+    def default(cls):
+        result = cls._default_instance
+        if not result:
+            raise RuntimeError("No Llama instance created!")
+        return cls._default_instance
+
     def __init__(self, ip=None, vpn_check=True):
         env_llama_ip = os.environ.get('LLAMA_IP')
         self.callback_ssh_timeout = None
@@ -40,6 +49,9 @@ class LlamaDevice:
                 print("*** WARNING: You appear to be on SKY VPN ***")
 
         print(os.environ.get('HOME'))
+
+        if not LlamaDevice._default_instance:
+            LlamaDevice._default_instance = self
 
     """
     scp -P 10022 -r root@192.168.1.18:/opt/logs/ .

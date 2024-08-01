@@ -35,6 +35,10 @@ class FlashWorker(ReusableWorker, DictSerialisable):
 
         print(self.image_path)
 
+        if not self.llama:
+            print("Binding to default llama instance")
+            self.llama = LlamaDevice.default()
+
     def async_line_update(self, text, *args):
         if self.io_delegate:
             self.io_delegate.async_line_update(text, *args)
