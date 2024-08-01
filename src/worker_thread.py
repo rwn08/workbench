@@ -1,6 +1,7 @@
 from abc import ABC
 from enum import Enum
 from threading import Thread
+from time import sleep
 from typing import Callable
 
 from dict_serialisable import DictSerialisable
@@ -9,7 +10,8 @@ from dict_serialisable import DictSerialisable
 class WorkerState(Enum):
     READY = 0
     RUNNING = 1
-    FINISHED = 2
+    PAUSED = 2
+    FINISHED = 3
 
 
 class WorkerDriverThread(Thread):
@@ -73,6 +75,27 @@ class IWorkable(DictSerialisable):
             self.state = WorkerState.FINISHED
             self._update_finished()
 
+    def pause(self):
+        if self.is_running():
+            self.state = WorkerState.PAUSED
+
+    def resume(self):
+        if self.is_running():
+            self.state = WorkerState.RUNNING
+
+    def is_not_paused(self):
+        return self.state is not WorkerState.PAUSED
+
+    def hold_on_pause(self):
+        # This doesn't seem reliable... More thread issues
+        # Re-read: https://docs.python.org/3/library/threading.html#threading.Condition.wait
+        i=0
+        while self.is_not_paused() is False:
+            print("Paused " + str(i))
+            sleep(0.1)
+            i += 1
+        print(str(self.state))
+
     def work(self):
         """
         MUST implement - does the actual work.
@@ -83,6 +106,8 @@ class IWorkable(DictSerialisable):
     def abandon(self, *, disable_progress: bool = False):
         print("Thread abandoned")
         self.abandoned = True
+        # Side effect - we're finished
+        self.state = WorkerState.FINISHED
         if disable_progress:
             self.on_progress = None
 
@@ -91,7 +116,7 @@ class IWorkable(DictSerialisable):
 
     def is_running(self) -> bool:
         """
-        Neither finished NOR abandoned
+        Neither finished NOR abandoned (running OR paused)
         @return:
         """
         return not (self.is_abandoned() or self.state == WorkerState.FINISHED)
@@ -109,6 +134,8 @@ class IWorkable(DictSerialisable):
             return "Ready"
         if self.state == WorkerState.RUNNING:
             return "Running"
+        if self.state == WorkerState.PAUSED:
+            return "Paused"
         if self.state == WorkerState.FINISHED:
             if self.abandoned:
                 return "Finished (abandoned)"
@@ -155,6 +182,7 @@ class WorkerThread(Thread, IWorkable):
 
     def prepare_thread(self):
         print("prepare_thread (nothing to do WorkerThread): " + self._name)
+
 
 class ReusableWorker(IWorkable):
     """

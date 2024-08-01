@@ -1,5 +1,6 @@
 import tkinter as tk
 from functools import partial
+from time import sleep
 from tkinter import ttk, filedialog, messagebox
 
 from async_monitor import AsyncMonitor, StateTrigger
@@ -24,6 +25,8 @@ from ui.property_sheet import PropertySheet, PropertyItem
 from ui.style_utils import STYLE_TOGGLE_BUTTON
 from ui.tk_ui_utils import tk_set_text, bool_to_state
 from ui.ui_components import WbWindow, WbPanedWindow
+from worker_thread import WorkerState
+
 
 # ----------------
 # FIXME: Wire in monitors
@@ -240,10 +243,30 @@ class ScriptView(WbWindow):
     def click_play(self):
         self.framework.script.on_step_result_callback = self.on_step_result_callback
         self.framework.script.on_step_callback = self.on_step_callback
-        self.framework.run()
+        # self.framework.run()
 
-        # FIXME: Toggle play state
-        tk_set_text(self.bt_play, "Pause")
+        state = self.framework.script.state
+        if state == WorkerState.READY:
+            self.framework.run()
+        elif state == WorkerState.RUNNING:
+            self.framework.script.pause()
+        elif state == WorkerState.PAUSED:
+            self.framework.script.resume()
+        sleep(0.1)  # Nasty hack to let thread wake-up
+        self.update_play_state()
+
+    def update_play_state(self):
+        prompt = self.play_state_to_prompt()
+        tk_set_text(self.bt_play, prompt)
+
+    def play_state_to_prompt(self):
+        state = self.framework.script.state
+        prompt = "-"
+        if state == WorkerState.RUNNING:
+            prompt = "Pause"
+        elif state == WorkerState.PAUSED:
+            prompt = "▶︎"
+        return prompt
 
     def click_rec(self):
         # self.framework.save()
