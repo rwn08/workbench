@@ -2,7 +2,7 @@ from json import loads
 
 import json_utils
 from script_step import ScriptStep
-from src import Result
+from process_utils import Result
 
 
 class ScriptCheckJsonResult(ScriptStep):

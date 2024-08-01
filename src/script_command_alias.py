@@ -1,5 +1,6 @@
 from script_step import ScriptStep
-from src import Result, LlamaDevice
+from process_utils import Result
+from llama_device import LlamaDevice
 
 
 class ScriptCommandAlias(ScriptStep):

@@ -1,6 +1,6 @@
 from glass_vnc import GlassVnc
 from script_step import ScriptStep
-from src import Result
+from process_utils import Result
 
 
 class ScriptKey(ScriptStep):

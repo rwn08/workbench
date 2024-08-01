@@ -1,6 +1,7 @@
 from glass_commands import generate_curl_rpc
 from script_step import ScriptStep
-from src import Result, LlamaDevice
+from process_utils import Result
+from llama_device import LlamaDevice
 
 
 class ScriptRdkCommand(ScriptStep):

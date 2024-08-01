@@ -2,7 +2,7 @@ import time
 from functools import partial
 
 from script_step import ScriptStep
-from src import Result
+from process_utils import Result
 from worker_thread import WorkerThread
 
 
