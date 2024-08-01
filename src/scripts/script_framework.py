@@ -5,7 +5,7 @@ from time import sleep
 from typing import Type
 
 import json_utils
-from async_monitor import AsyncMonitor
+from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
 from flash_worker import WorkerTextIODelegate
 from script_key import ScriptKey
@@ -40,8 +40,10 @@ script_types = {
                          "params": ["call"]},
     "ScriptSshCommand": {"class": ScriptSshCommand, "base": "ScriptStep",
                          "params": ["call"]},
-    "Monitor": {"class": AsyncMonitor, "base": "FlashWorker",
-                "params": ["log_path", "is_cherry", "name"]}
+    "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",
+                   "params": ["log_path", "is_cherry", "name", "label"]},
+    "StateTrigger": {"class": StateTrigger,
+                   "params": ["find", "state_key", "state_value", "is_regex"]}
 }
 
 """
@@ -56,7 +58,7 @@ class ScriptFramework(DictSerialisable):
         self.script = None
         self.io_delegate = None
         self.json_path = json_path
-        self.monitors: [AsyncMonitor] = []  # Log monitors
+        self.monitors: [LogMonitor] = []  # Log monitors
         self.json = None
 
         self.io_delegate = WorkerTextIODelegate()  # To output to console
@@ -66,7 +68,7 @@ class ScriptFramework(DictSerialisable):
         self.description = ""
         self.steps = self.script.steps  # Alias to help with serialization
 
-    def add_monitor(self, monitor: AsyncMonitor):
+    def add_monitor(self, monitor: LogMonitor):
         self.monitors.append(monitor)
 
     def setup(self):
@@ -188,7 +190,7 @@ class ScriptFramework(DictSerialisable):
 
         node = json_utils.get_json_node(result, ["monitors"])
         for monitor in self.monitors:
-            sd = AsyncMonitor.serialise_dict()
+            sd = LogMonitor.serialise_dict()
             monitors_json = DictSerialisable.to_json(monitor)
             node.append(monitors_json)
 

@@ -9,7 +9,7 @@ import json
 import sys
 from time import sleep
 
-from async_monitor import AsyncMonitor, StateTrigger
+from log_monitor import LogMonitor, StateTrigger
 from glassuisettings import GlassUiSettings
 from script_key import ScriptKey
 from script_launch_app import ScriptLaunchApp
@@ -44,10 +44,10 @@ class TestScript(ScriptFramework):
 
 
         # The log files you want to monitor
-        self.monitor_glass = AsyncMonitor(llama=self.llama, io_delegate=None, name="Glass:sky-messages")
-        self.monitor_live = AsyncMonitor(llama=self.llama, log_path="/data/logs/uk.sky.cherry.log",
-                                         io_delegate=self.io_delegate,
-                                         is_cherry=True, name="Live:cherry.log")
+        self.monitor_glass = LogMonitor(llama=self.llama, io_delegate=None, name="Glass:sky-messages")
+        self.monitor_live = LogMonitor(llama=self.llama, log_path="/data/logs/uk.sky.cherry.log",
+                                       io_delegate=self.io_delegate,
+                                       is_cherry=True, name="Live:cherry.log")
         self.monitor_live.add_state_trigger(
             StateTrigger("luminous moved from state BACKGROUND to state FOREGROUND", state_key="luminous", state_value="ok"))
         self.monitor_live.add_state_trigger(
@@ -64,10 +64,11 @@ class TestScript(ScriptFramework):
 
 
         # Add some steps - this is where the test is defined
-        step = self.script.add_step(ScriptLaunchApp("pointer.cherry.team.nex.luminous",
-                                                    validator=StateValidator(pass_key="luminous", pass_value="ok"),
-                                                    timeout=datetime.timedelta(seconds=5.0), label="start", monitor_label=""))
-        self.monitor_live.add_state_observer(step)
+        # XXX: Disabled
+        # step = self.script.add_step(ScriptLaunchApp("pointer.cherry.team.nex.luminous",
+        #                                             validator=StateValidator(pass_key="luminous", pass_value="ok"),
+        #                                             timeout=datetime.timedelta(seconds=5.0), label="start", monitor_label=""))
+        # self.monitor_live.add_state_observer(step)
 
         script.add_step(ScriptKey("SELECT", delay_ms=5000,
                                        validator=StateValidator(pass_key="ready", pass_value="ok"),

@@ -1,6 +1,6 @@
 import tkinter as tk
 
-from async_monitor import AsyncMonitor, StateTrigger
+from log_monitor import LogMonitor, StateTrigger
 from ui.object_grid import ObjectGrid
 
 
@@ -26,7 +26,7 @@ class MonitorGrid(ObjectGrid):
         grid.heading('#03', text='Is Cherry', anchor=tk.CENTER)
         grid.heading('#04', text='Valid', anchor=tk.CENTER)
 
-    def object_to_values(self, obj: AsyncMonitor):
+    def object_to_values(self, obj: LogMonitor):
         valid = "⚠️"
         if obj.is_valid():
             valid = "✓"
@@ -40,7 +40,7 @@ class MonitorGrid(ObjectGrid):
         values = (obj.find, obj.state_key, obj.state_value, valid)
         return values
 
-    def add_monitor(self, obj: AsyncMonitor, text):
+    def add_monitor(self, obj: LogMonitor, text):
         values = self.object_to_values(obj)
         iid = super().add_object(obj=obj, text=text, values=values)
         if len(obj.state_triggers):
@@ -48,13 +48,13 @@ class MonitorGrid(ObjectGrid):
                 self.add_trigger(iid, obj, trigger)
         return iid
 
-    def add_trigger(self, iid, obj: AsyncMonitor, trigger):
+    def add_trigger(self, iid, obj: LogMonitor, trigger):
         sub_values = self.trigger_to_values(trigger)
         _ = super().add_object(iid, obj=trigger, text="Trigger", values=sub_values)
 
     def update_object(self, obj):
         entry_id = self.find_object_id(obj)
-        if type(obj) is AsyncMonitor:
+        if type(obj) is LogMonitor:
             values = self.object_to_values(obj)
         else:
             # trigger

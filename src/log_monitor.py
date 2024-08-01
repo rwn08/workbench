@@ -69,7 +69,7 @@ class StateTrigger(DictSerialisable):
         return False
 
 
-class AsyncMonitor(FlashWorker, DictSerialisable):
+class LogMonitor(FlashWorker, DictSerialisable):
     """
     A thread to monitor a log file.
     You can add arbitrary numbers of 'triggers' and 'observers'. triggers respond to log lines by changing a state.
@@ -109,7 +109,7 @@ class AsyncMonitor(FlashWorker, DictSerialisable):
                                                                   observer_key=ob_key))
 
     def add_state_observer(self, observer: StateObserver):
-        key = self.state_observers.add_item(observer)
+        key = self.state_observers.add_item(observer, no_dupes=True)
         return key
 
     def handle_line(self, text):
@@ -162,12 +162,12 @@ class AsyncMonitor(FlashWorker, DictSerialisable):
         result = FlashWorker.serialise_dict()
         del result["image_dir"]
         del result["image_name"]
+        # NOTE: NO state_observers - they are populated dynamically by linking with the step monitor_label
         result.update({
             "log_path": "",
             "is_cherry": False,
             "label": None,
-            "state_triggers": [],
-            "state_observers": []
+            "state_triggers": []
         })
         return result
 

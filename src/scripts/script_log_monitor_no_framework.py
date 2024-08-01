@@ -7,7 +7,7 @@ notify of changes.
 import sys
 from time import sleep
 
-from async_monitor import AsyncMonitor, StateTrigger
+from log_monitor import LogMonitor, StateTrigger
 from script_command_alias import ScriptCommandAlias
 
 sys.path.insert(0, '..')
@@ -26,9 +26,9 @@ if __name__ == '__main__':
 
     io_delegate = WorkerTextIODelegate()  # To output to console
 
-    script_mon = AsyncMonitor(llama=llama, io_delegate=None)
-    script_mon_live = AsyncMonitor(llama=llama, log_path="/data/logs/uk.sky.cherry.log", io_delegate=io_delegate,
-                                   is_cherry=True)
+    script_mon = LogMonitor(llama=llama, io_delegate=None)
+    script_mon_live = LogMonitor(llama=llama, log_path="/data/logs/uk.sky.cherry.log", io_delegate=io_delegate,
+                                 is_cherry=True)
     # watch = script_mon.add_state_trigger(StateTrigger("sky", is_regex=False, state_key="epg", state_value="ok"))
     watch_live = script_mon_live.add_state_trigger(
         StateTrigger("JsonRPCWebSocketListener", is_regex=False, state_key="rpc", state_value="ok"))

@@ -3,7 +3,7 @@ from functools import partial
 from time import sleep
 from tkinter import ttk, filedialog, messagebox
 
-from async_monitor import AsyncMonitor, StateTrigger
+from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root
 from prototypes.proto_property_sheet import PropertyAdaptor, PropertyAdaptorEntry
 from script_check_json_result import ScriptCheckJsonResult
@@ -90,7 +90,7 @@ class ScriptView(WbWindow):
         self.grid_monitors.empty()
 
         framework = self.framework  # type: ScriptFramework
-        for item in framework.monitors:  # type: AsyncMonitor
+        for item in framework.monitors:  # type: LogMonitor
             a = self.grid_monitors.add_monitor(item, item.name)
             # b = self.grid_monitors.insert(a, "end", text="Subitem1", open=True)
 
@@ -117,7 +117,7 @@ class ScriptView(WbWindow):
         selected = self.grid_monitors.selection()
         for iid in selected:
             obj = self.grid_monitors.get_object(iid)
-            if type(obj) is AsyncMonitor:
+            if type(obj) is LogMonitor:
                 self.framework.monitors.remove(obj)
             elif type(obj) is StateTrigger:
                 monitor_iid = self.grid_monitors.parent(iid)
@@ -149,7 +149,7 @@ class ScriptView(WbWindow):
         ...
 
     def click_add_monitor(self):
-        item = AsyncMonitor()
+        item = LogMonitor()
         self.framework.monitors.append(item)
         a = self.grid_monitors.add_monitor(item, item.name)
 
@@ -161,8 +161,8 @@ class ScriptView(WbWindow):
 
         iid = iids[0]
         obj = self.grid_monitors.get_object(iid)
-        monitor: AsyncMonitor or None = None
-        if type(obj) is AsyncMonitor:
+        monitor: LogMonitor or None = None
+        if type(obj) is LogMonitor:
             print("Monitor")
             monitor = obj
         elif type(obj) is StateTrigger:
@@ -337,7 +337,7 @@ class ScriptView(WbWindow):
 
         bt_delete_monitor_item = ttk.Button(fm, text="Delete", command=self.click_delete_monitor_item)
         bt_add_trigger = ttk.Button(fm, text="Add trigger", command=self.click_add_trigger)
-        bt_add_monitor = ttk.Button(fm, text="Add monitor", command=self.click_add_monitor)
+        bt_add_monitor = ttk.Button(fm, text="Add log monitor", command=self.click_add_monitor)
 
         bt_delete_monitor_item.pack(side=tk.LEFT, padx=(0, 5))
         bt_add_trigger.pack(side=tk.RIGHT, padx=(0, 5))
