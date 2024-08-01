@@ -47,9 +47,26 @@ from worker_thread import WorkerState
 # ----------------
 
 
-
 class ScriptView(WbWindow):
     TAG_NAME = "ScriptView"
+
+    @staticmethod
+    def new_script_window(root, settings, llama):
+        new_script = ScriptFramework(llama)
+        new_script.title = "New script"
+        editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
+        editor.set_script(new_script)
+
+    @staticmethod
+    def open_script_window(root, settings, llama):
+        files = [('Scripts', '*.json'),
+                 ('All Files', '*.*')]
+        file_path = tk.filedialog.askopenfilename(filetypes=files)
+        if file_path:
+            new_script = ScriptFramework(llama, json_path=file_path)
+            new_script.setup()
+            editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
+            editor.set_script(new_script)
 
     def selection_changed(self, event):
         grid: ObjectGrid = event.widget
@@ -179,20 +196,10 @@ class ScriptView(WbWindow):
             # self.refresh_monitors()
 
     def click_new(self):
-        new_script = ScriptFramework(self.llama)
-        new_script.title = "New script"
-        editor = ScriptView(self.root, self.settings, self.llama, win_id=ScriptView.TAG_NAME)
-        editor.set_script(new_script)
+        ScriptView.new_script_window(self.root, self.settings, self.llama)
 
     def click_open(self):
-        files = [('Scripts', '*.json'),
-                 ('All Files', '*.*')]
-        file_path = tk.filedialog.askopenfilename(filetypes=files)
-        if file_path:
-            new_script = ScriptFramework(self.llama, json_path=file_path)
-            new_script.setup()
-            editor = ScriptView(self.root, self.settings, self.llama, win_id=ScriptView.TAG_NAME)
-            editor.set_script(new_script)
+        ScriptView.open_script_window(self.root, self.settings, self.llama)
 
     def click_save(self):
         self.framework.save()
@@ -400,29 +407,6 @@ class ScriptView(WbWindow):
         self.text_req_line.pack(side=tk.TOP, fill=tk.X)
         self.label_resp_line_prompt.pack(side=tk.TOP, fill=tk.X)
         self.text_resp_line.pack(side=tk.TOP, fill=tk.X)
-
-        # Menu ----------------------------------
-        self.menubar = tk.Menu(self)
-        # try:
-        #     # Not finding a menu item is an exception
-        #     item = self.menubar.index("Script")
-        #     ...
-        # except Exception as err:
-        #     ...
-
-        filemenu = tk.Menu(self.menubar, tearoff=0)
-        filemenu.add_command(label="New", command=self.click_new)
-        filemenu.add_command(label="Open", command=self.click_open)
-        filemenu.add_command(label="Save", command=self.click_save, state=tk.DISABLED)
-        filemenu.add_separator()
-        filemenu.add_command(label="Exit", command=root.quit)
-        self.menubar.add_cascade(label="Script", menu=filemenu)
-        self.menubar.add_cascade(label="Script", menu=filemenu)
-        self.config(menu=self.menubar)
-
-        save_item = filemenu.index("Save")
-        # filemenu.entryconfig(save_item, state=tk.ACTIVE)
-        ...
 
         # File buttons ----------------------------------
         self.file_frame = ttk.Frame(self, padding=10)
