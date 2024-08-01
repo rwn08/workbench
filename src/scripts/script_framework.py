@@ -20,14 +20,13 @@ from scripts import dict_utils
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 
 # XXX: Add state validators
-# XXX: Observers as refs
 
 
 # JSON name, class, constructor params...
 script_types = {
     "ScriptStep": {"class": ScriptStep,
                    "params": ["name", "delay_ms", "wait_ms", "retries", "confirm_fn", "label", "line_handler",
-                              "timeout", "validator"]},
+                              "timeout", "validator", "monitor_label"]},
     "ScriptKey": {"class": ScriptKey, "base": "ScriptStep",
                   "params": ["key_name", "wait_ms", "name"]},
     "ScriptLaunchApp": {"class": ScriptLaunchApp, "base": "ScriptSshCommand",
@@ -82,11 +81,17 @@ class ScriptFramework(DictSerialisable):
                 print("Failed to open file: " + path + "\n" + str(error))
 
     def run(self):
-        for monitor in self.monitors:  # type: AsyncMonitor
+        self.script.reset()
+
+        for monitor in self.monitors:  # type: LogMonitor
             monitor.start()
 
         # This runs the script - it runs in its own thread
         self.script.start()
+
+    def reset(self):
+        self.script.abandon()
+        self.script.reset()
 
     def monitor(self):
         # Monitor the test and output to console every 10sec to show it's still alive
@@ -114,7 +119,6 @@ class ScriptFramework(DictSerialisable):
         json_data = self.to_json_data()
         self._save(json.dumps(json_data, indent=4))
 
-
     def _save(self, text, path=None):
         if not path:
             # Default to the object's path
@@ -128,7 +132,6 @@ class ScriptFramework(DictSerialisable):
 
         with open(path, "w") as file:
             file.write(text)
-
 
     @staticmethod
     def json_factory_resolve_params(factory_defs, cls_name, factory_info):
@@ -174,7 +177,6 @@ class ScriptFramework(DictSerialisable):
                             print(str(params))
         return result
 
-
     def to_json(self):
         """
         Turns the whole script into a JSON structure.
@@ -196,8 +198,8 @@ class ScriptFramework(DictSerialisable):
 
         node = json_utils.get_json_node(result, ["steps"])
         for step in self.script.steps:
-            steps_json = DictSerialisable.to_json(step)
-            node.append(steps_json)
+            step_json = DictSerialisable.to_json(step)
+            node.append(step_json)
 
         print(json.dumps(result, indent=4))
         return result
@@ -214,12 +216,41 @@ class ScriptFramework(DictSerialisable):
 
         @param json_data:
         """
-        steps: list = json_utils.get_json_node(json_data, ["steps"])
+        monitors: list = json_utils.get_json_node(json_data, ["monitors"])
+        if monitors:
+            for monitor in monitors:
+                obj: LogMonitor or None = ScriptFramework.json_factory(script_types, monitor)
+                if obj:
+                    self.add_monitor(obj)
 
-        for step in steps:
-            obj = ScriptFramework.json_factory(script_types, step)
-            if obj:
-                self.script.add_step(obj)
+                    state_triggers: dict = json_utils.get_json_node(monitor, ["state_triggers"])
+                    for key, value in state_triggers.items():
+                        trigger: StateTrigger or None = ScriptFramework.json_factory(script_types, value)
+
+                        obj.add_state_trigger(trigger)
+
+
+        steps: list = json_utils.get_json_node(json_data, ["steps"])
+        if steps:
+            for step in steps:
+                obj = ScriptFramework.json_factory(script_types, step)
+                if obj:
+                    self.script.add_step(obj)
+
+        self.bind_steps_to_monitors()
+
+    def find_monitor_with_label(self, label) -> LogMonitor or None:
+        for monitor in self.monitors:  #type: LogMonitor
+            if monitor.label == label:
+                return monitor
+        return None
+
+    def bind_steps_to_monitors(self):
+        for step in self.steps:  #type: ScriptStep
+            if step.monitor_label:
+                monitor: LogMonitor or None = self.find_monitor_with_label(step.monitor_label)
+                if monitor:
+                    monitor.add_state_observer(step)
 
     @staticmethod
     def serialise_dict():

@@ -75,6 +75,11 @@ class AsyncScript(FlashWorker):
         print("jump_to_labelled_step: label NOT found in script: " + label)
         return False
 
+    def reset(self):
+        self.pc = 0  # index of current step (program_counter)
+        self.jump_to_step = AsyncScript.NO_JUMP  # index of next step (if you wish to force a jump). -1 == no jump.
+        self.data.clear()  # common data/state
+
     def work(self):
         """
         Does the work - required by WorkerThread.
@@ -106,6 +111,11 @@ class AsyncScript(FlashWorker):
 
             # noinspection PyProtectedMember
             result = step._play()   # Call the base (wrapper) implementation of _play()
+            if self.is_abandoned():
+                return
+
+            self.hold_on_pause()
+
             if self.is_abandoned():
                 return
 

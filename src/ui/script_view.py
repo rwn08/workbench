@@ -22,17 +22,17 @@ from ui.monitor_grid import MonitorGrid
 from ui.object_grid import ObjectGrid
 from ui.step_grid import StepGrid
 from ui.property_sheet import PropertySheet, PropertyItem
-from ui.style_utils import STYLE_TOGGLE_BUTTON
+from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable
 from ui.tk_ui_utils import tk_set_text, bool_to_state
 from ui.ui_components import WbWindow, WbPanedWindow
 from worker_thread import WorkerState
 
 
 # ----------------
-# FIXME: Wire in monitors
-# XXX: Re-run + pause
-# XXX: Disable steps???
-# FIXME: Integrate with Workbench
+# XXX: Re-run
+# TODO: Disable steps???
+# XXX: Key names - getting longer on save/open
+# XXX:
 # ----------------
 
 # TODO: Record keys
@@ -239,9 +239,6 @@ class ScriptView(WbWindow):
         self.style_grid_step(self.grid_steps, self.last_step, ())
         self.last_step = step
 
-        # if self.last_step:
-        #     iid = self.grid_steps.find_object_id(self.last_step)
-
     def on_step_result_callback(self, step, result):
         self.grid_steps.update_object(step)
 
@@ -250,10 +247,10 @@ class ScriptView(WbWindow):
     def click_play(self):
         self.framework.script.on_step_result_callback = self.on_step_result_callback
         self.framework.script.on_step_callback = self.on_step_callback
-        # self.framework.run()
+        self.framework.script.on_finished = self.update_playback_thread_finished
 
         state = self.framework.script.state
-        if state == WorkerState.READY:
+        if state == WorkerState.READY or state == WorkerState.FINISHED:
             self.framework.run()
         elif state == WorkerState.RUNNING:
             self.framework.script.pause()
@@ -262,16 +259,31 @@ class ScriptView(WbWindow):
         sleep(0.1)  # Nasty hack to let thread wake-up
         self.update_play_state()
 
+    def update_playback_thread_finished(self, worker):
+        self.update_play_state()
+
     def update_play_state(self):
+        """
+        Update all the controls
+        @return:
+        """
         prompt = self.play_state_to_prompt()
         tk_set_text(self.bt_play, prompt)
+
+        state = self.framework.script.state
+        if state == WorkerState.READY or state == WorkerState.FINISHED:
+            # Grey out reset
+            set_buttons_enable(self.bt_reset, False)
+            self.style_grid_step(self.grid_steps, self.last_step, ())
+        else:
+            set_buttons_enable(self.bt_reset, True)
 
     def play_state_to_prompt(self):
         state = self.framework.script.state
         prompt = "-"
         if state == WorkerState.RUNNING:
             prompt = "Pause"
-        elif state == WorkerState.PAUSED:
+        elif state == WorkerState.PAUSED or state == WorkerState.FINISHED:
             prompt = "▶︎"
         return prompt
 
