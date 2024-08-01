@@ -10,7 +10,7 @@ def set_buttons_enable(buttons, enable: bool = True):
     """
     Set the enabled state of a list of buttons.
 
-    @param buttons: List of buttons
+    @param buttons: Button OR list of buttons
     @param enable: False==Disable(grey-out)
     """
     state = "disabled"

@@ -66,7 +66,6 @@ class IWorkable(DictSerialisable):
         """
         if not self.thread:
             print("No thread! " + self._name)
-            # self.create_thread()
 
         print("Run: " + self._name)
         if not self.abandoned:
