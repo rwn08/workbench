@@ -19,6 +19,7 @@ from ui.images_frame import ImagesFrame
 from ui.logs_frame import LogsFrame
 from ui.process_logs_frame import ProcessLogsFrame
 from ui.remote_control import RemoteControl
+from ui.script_view import ScriptView
 from ui.ui_components import WbWindow
 from ui.websocket_frame import WebsocketFrame
 from ui.tk_ui_utils import tk_set_text
@@ -120,6 +121,12 @@ class GlassUI:
         else:
             self.remote = RemoteControl(self.root, self.llama, win_id=RemoteControl.TAG_NAME)
 
+    def show_new_script_editor(self):
+        ScriptView.new_script_window(self.root, self.settings, self.llama)
+
+    def show_open_script_editor(self):
+        ScriptView.open_script_window(self.root, self.settings, self.llama)
+
     def on_device_presets_close_handler(self):
         print("on_device_presets_close_handler - saving")
         self.settings.save()
@@ -192,13 +199,15 @@ class GlassUI:
             try:
                 json_resp = json.loads(response.get_text())
                 requests_node = json_resp.get("requests")
-                self.set_output_text("AS HTTP methods (as reported by /as/methods) which have no build-in Workbench support:")
+                self.set_output_text(
+                    "AS HTTP methods (as reported by /as/methods) which have no build-in Workbench support:")
                 count = 0
                 for request in requests_node:
                     url = request.get("url")
                     method = request.get("method")
                     if url and method != "WS":
-                        found = get_default_commands().get_cmd_name_list(attribute="command", value=url, exact_match=False)
+                        found = get_default_commands().get_cmd_name_list(attribute="command", value=url,
+                                                                         exact_match=False)
                         if not found:
                             count += 1
                             self.set_output_text(url, append=True)
@@ -271,61 +280,81 @@ class GlassUI:
         menubar = Menu(root)
 
         file_menu = Menu(menubar, tearoff=0)
-
+        menu = file_menu
         # destroy DOESN'T trigger the on_closing fn
-        file_menu.add_command(label="Exit", command=self.on_closing)
+        menu.add_separator()
+        menu.add_command(label="Exit", command=self.on_closing)
         menubar.add_cascade(label="File", menu=file_menu)
 
         device_menu = Menu(menubar, tearoff=0)
-        device_menu.add_command(label="Restart Glass", command=self.restart_glass)
-        device_menu.add_command(label="Restart Live", command=self.restart_cherry)
-        device_menu.add_command(label="Show Remote", command=self.show_remote)
-        device_menu.add_separator()
+        menu = device_menu
+        menu.add_command(label="Restart Glass", command=self.restart_glass)
+        menu.add_command(label="Restart Live", command=self.restart_cherry)
+        menu.add_separator()
 
         llama_menu = Menu(menubar)
-        llama_menu.add_command(label="Standby", command=self.glass_standby)
-        llama_menu.add_command(label="Deep sleep", command=self.glass_deep_sleep)
-        llama_menu.add_command(label="Light sleep", command=self.glass_light_sleep)
-        llama_menu.add_command(label="On", command=self.glass_on)
+        menu = llama_menu
+        menu.add_command(label="Standby", command=self.glass_standby)
+        menu.add_command(label="Deep sleep", command=self.glass_deep_sleep)
+        menu.add_command(label="Light sleep", command=self.glass_light_sleep)
+        menu.add_command(label="On", command=self.glass_on)
         # FIXME: llama_menu.add_command(label="Wake on LAN (experimental)", command=self.glass_wake_on_lan)
         device_menu.add_cascade(label="Llama", menu=llama_menu)
 
         cherry_menu = Menu(menubar)
-        cherry_menu.add_command(label="Wipe for pairing", command=self.wipe_cherry)
+        menu = cherry_menu
+        menu.add_command(label="Wipe for pairing", command=self.wipe_cherry)
+
         device_menu.add_cascade(label="Cherry", menu=cherry_menu)
         menubar.add_cascade(label="Device", menu=device_menu)
 
+        view_menu = Menu(menubar, tearoff=0)
+        menu = view_menu
+        menu.add_command(label="Remote control", command=self.show_remote)
+        menu.add_separator()
+        menubar.add_cascade(label="View", menu=view_menu)
+
+        scripting_menu = Menu(menubar, tearoff=0)
+        menu = scripting_menu
+        menu.add_command(label="New script...", command=self.show_new_script_editor)
+        menu.add_command(label="Open script...", command=self.show_open_script_editor)
+        menu.add_separator()
+        menubar.add_cascade(label="Scripting", menu=scripting_menu)
+
         trouble_menu = Menu(menubar, tearoff=0)
-        trouble_menu.add_command(label="SSH remove device", command=self.remove_ssh_key)
-        trouble_menu.add_command(label="Test/debug SSH connection to Llama", command=self.check_debug_ssh)
-        trouble_menu.add_command(label="Cherry restart ADB", command=self.restart_adb)
+        menu = trouble_menu
+        menu.add_command(label="SSH remove device", command=self.remove_ssh_key)
+        menu.add_command(label="Test/debug SSH connection to Llama", command=self.check_debug_ssh)
+        menu.add_command(label="Cherry restart ADB", command=self.restart_adb)
         # OPTION: AS get methods
-        trouble_menu.add_separator()
-        trouble_menu.add_command(label="Report on unsupported AS commands", command=self.report_as_commands)
+        menu.add_separator()
+        menu.add_command(label="Report on unsupported AS commands", command=self.report_as_commands)
         menubar.add_cascade(label="Troubleshoot", menu=trouble_menu)
 
-        device_menu = Menu(menubar, tearoff=0)
-        device_menu.add_command(label="Appserviced Gateway", command=partial(self.run_alias, "AppservicedGateway"))
-        device_menu.add_command(label="Screen Gateway", command=partial(self.run_alias, "ScreenGateway"))
-        device_menu.add_command(label="Web Inspector", command=partial(self.run_alias, "WebInspector"))
-        device_menu.add_separator()
-        device_menu.add_command(label="Pathway", command=partial(self.run_alias, "Pathway"))
-        device_menu.add_command(label="RDK Portal (images)", command=partial(self.run_alias, "LaunchRdkPortal"))
-        device_menu.add_command(label="RDK Analytics Portal (logs)",
-                                command=partial(self.run_alias, "RDKAnalyticsPortal"))
-        device_menu.add_command(label="Omnia", command=partial(self.run_alias, "LaunchOmnia"))
-        device_menu.add_separator()
-        device_menu.add_command(label="QMS3", command=partial(self.run_alias, "QMS3"))
-        device_menu.add_command(label="ASDAQ", command=partial(self.run_alias, "ASDAQ"))
-        device_menu.add_command(label="Monitoring and Support Dashboard",
-                                command=partial(self.run_alias, "MonitoringDashboard"))
-        device_menu.add_command(label="Q Services Browser", command=partial(self.run_alias, "QServicesBrowser"))
-        menubar.add_cascade(label="Go", menu=device_menu)
+        go_menu = Menu(menubar, tearoff=0)
+        menu = go_menu
+        menu.add_command(label="Appserviced Gateway", command=partial(self.run_alias, "AppservicedGateway"))
+        menu.add_command(label="Screen Gateway", command=partial(self.run_alias, "ScreenGateway"))
+        menu.add_command(label="Web Inspector", command=partial(self.run_alias, "WebInspector"))
+        menu.add_separator()
+        menu.add_command(label="Pathway", command=partial(self.run_alias, "Pathway"))
+        menu.add_command(label="RDK Portal (images)", command=partial(self.run_alias, "LaunchRdkPortal"))
+        menu.add_command(label="RDK Analytics Portal (logs)",
+                         command=partial(self.run_alias, "RDKAnalyticsPortal"))
+        menu.add_command(label="Omnia", command=partial(self.run_alias, "LaunchOmnia"))
+        menu.add_separator()
+        menu.add_command(label="QMS3", command=partial(self.run_alias, "QMS3"))
+        menu.add_command(label="ASDAQ", command=partial(self.run_alias, "ASDAQ"))
+        menu.add_command(label="Monitoring and Support Dashboard",
+                         command=partial(self.run_alias, "MonitoringDashboard"))
+        menu.add_command(label="Q Services Browser", command=partial(self.run_alias, "QServicesBrowser"))
+        menubar.add_cascade(label="Go", menu=go_menu)
 
         help_menu = Menu(menubar, tearoff=0)
-        help_menu.add_command(label="About...", command=self.dialog_about)
-        help_menu.add_separator()
-        help_menu.add_command(label="Glass Workbench Home Wiki", command=partial(self.run_alias, "WorkbenchHome"))
+        menu = help_menu
+        menu.add_command(label="About...", command=self.dialog_about)
+        menu.add_separator()
+        menu.add_command(label="Glass Workbench Home Wiki", command=partial(self.run_alias, "WorkbenchHome"))
         menubar.add_cascade(label="Help", menu=help_menu)
 
         # Don't think you can get rid of the Python menu item
