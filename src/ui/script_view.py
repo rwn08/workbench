@@ -313,10 +313,6 @@ class ScriptView(WbWindow):
             prompt = "▶︎"
         return prompt
 
-    def click_rec(self):
-        # self.framework.save()
-        ...
-
     def on_title_changed(self, event):
         text = event.widget.get_text()
         self.framework.title = text
@@ -475,8 +471,6 @@ class ScriptView(WbWindow):
 
         self.bt_reset = ttk.Button(fm, text="Reset", command=self.click_reset, state=tk.DISABLED, style=button_style)
         self.bt_play = ttk.Button(fm, text="▶︎", command=self.click_play)
-        self.bt_record = ttk.Button(fm, text="Rec", command=self.click_rec)
 
         self.bt_reset.pack(side=tk.LEFT, padx=(0, 5))
         self.bt_play.pack(side=tk.LEFT, padx=(0, 5))
-        self.bt_record.pack(side=tk.LEFT, padx=(0, 5))
