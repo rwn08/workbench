@@ -3,6 +3,7 @@ from functools import partial
 from time import sleep
 from tkinter import ttk, filedialog, messagebox
 
+import string_utils
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root
 from prototypes.proto_property_sheet import PropertyAdaptor, PropertyAdaptorEntry
@@ -16,6 +17,7 @@ from script_rdk_command import ScriptRdkCommand
 from script_ssh_command import ScriptSshCommand
 from script_step import ScriptStep
 from scripts.script_framework import ScriptFramework
+from ui import tk_utils
 from ui.choice_button import ChoiceButton
 from ui.edit_text import EditText
 from ui.monitor_grid import MonitorGrid
@@ -24,6 +26,7 @@ from ui.step_grid import StepGrid
 from ui.property_sheet import PropertySheet, PropertyItem
 from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable
 from ui.tk_ui_utils import tk_set_text, bool_to_state
+from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow, WbPanedWindow
 from worker_thread import WorkerState
 
@@ -119,8 +122,8 @@ class ScriptView(WbWindow):
             a = self.grid_steps.add_step(item, item.name)
             b = self.grid_steps.insert(a, "end", text="Subitem1", open=True)
 
-    def add_step(self, type_cls):
-        self.framework.script.add_step(type_cls())
+    def add_step(self, type_cls, *args, **kwargs):
+        self.framework.script.add_step(type_cls(*args, **kwargs))
         self.refresh_steps()
 
     def delete_selected_step(self):
@@ -220,6 +223,25 @@ class ScriptView(WbWindow):
 
     def click_reset(self):
         self.framework.reset()
+
+    def click_paste_key_recording(self):
+        """
+        script.add_step(ScriptKey("HOME", delay_ms=1365))
+        script.add_step(ScriptKey("VOLPLUS", delay_ms=2149))
+        script.add_step(ScriptKey("VOLPLUS", delay_ms=774))
+        script.add_step(ScriptKey("VOLPLUS", delay_ms=689))
+        """
+        text = TkUtils.paste_from_clipboard()
+        lines = text.splitlines()
+        for line in lines:
+            key = string_utils.extract_between(line, 'ScriptKey("', '"')
+            delay_text = string_utils.extract_between(line, 'delay_ms=', '))')
+            if key and delay_text:
+                try:
+                    delay = int(delay_text)
+                    self.add_step(ScriptKey, key, delay_ms=delay)
+                except ValueError:
+                    messagebox.showerror("Problem with clipboard contents - sorry")
 
     def style_grid(self, grid: ObjectGrid):
         grid.tag_configure("current", background='darkorange', foreground='black')
@@ -383,6 +405,10 @@ class ScriptView(WbWindow):
 
         self.bt_delete_step = ttk.Button(fm, text="Delete", style=button_style, command=self.delete_selected_step)
         self.bt_delete_step.pack(side=tk.LEFT)
+
+        self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style, command=self.click_paste_key_recording)
+        self.bt_paste_keys.pack(side=tk.LEFT, padx=(10, 5))
+
 
         export_choices = {
             "Key": partial(self.add_step, ScriptKey),
