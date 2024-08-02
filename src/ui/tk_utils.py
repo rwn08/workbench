@@ -31,6 +31,13 @@ class TkUtils:
             root.clipboard_clear()
             root.clipboard_append(text)
 
+    @classmethod
+    def paste_from_clipboard(cls):
+        root = TkUtils.get_tk_root()
+        if root:
+            result = root.selection_get(selection='CLIPBOARD')
+            return result
+
     def is_dark_mode(self):
         return is_dark_theme(self.root, self.style)
 
