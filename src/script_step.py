@@ -6,6 +6,7 @@ import datetime
 import time
 from abc import abstractmethod
 
+import time_range
 from dict_serialisable import DictSerialisable
 from state_observer import StateObserver
 from process_utils import Result
@@ -19,7 +20,7 @@ class ScriptStep(StateObserver, DictSerialisable):
     """
 
     def __init__(self, *, name=None, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None, label=None, line_handler=None,
-                 timeout: datetime.timedelta = None, validator: StateValidator = None, monitor_label = None):
+                 timeout: datetime.timedelta or str = None, validator: StateValidator = None, monitor_label=None):
         """
         @param delay_ms: Pre-delay before the command
         @param wait_ms: Post-delay after the command
@@ -42,6 +43,9 @@ class ScriptStep(StateObserver, DictSerialisable):
         self.start_time = None
         self.time_taken = None
         self.monitor_label = monitor_label  # TODO: Tie the step to the monitor
+
+        if type(timeout) is str:
+            timeout = time_range.parse_duration(timeout)
 
         # Default timeout
         if not timeout:

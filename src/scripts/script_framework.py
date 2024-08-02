@@ -72,8 +72,12 @@ class ScriptFramework(DictSerialisable):
         self.description = ""
         self.steps = self.script.steps  # Alias to help with serialization
 
+        self.on_hit_callback = None
+
     def add_monitor(self, monitor: LogMonitor):
         self.monitors.append(monitor)
+        # Wire-in the callback to bubble-up all monitor hits to our own callback
+        monitor.set_on_hit_callback(self.on_hit)
 
     def setup(self):
         path = self.json_path
@@ -109,6 +113,13 @@ class ScriptFramework(DictSerialisable):
             print("Waiting... " + script_state + summary + "\n")
 
             sleep(2)
+
+    def set_on_hit_callback(self, on_hit_callback):
+        self.on_hit_callback = on_hit_callback
+
+    def on_hit(self, monitor, trigger):
+        if self.on_hit_callback:
+            self.on_hit_callback(monitor, trigger)
 
     def set_json_path(self, path):
         self.json_path = path
@@ -221,6 +232,10 @@ class ScriptFramework(DictSerialisable):
 
         @param json_data:
         """
+
+        self.title = json_utils.get_json_node(json_data, ["title"], "")
+        self.description = json_utils.get_json_node(json_data, ["description"], "")
+
         monitors: list = json_utils.get_json_node(json_data, ["monitors"])
         if monitors:
             for monitor in monitors:
@@ -229,11 +244,12 @@ class ScriptFramework(DictSerialisable):
                     self.add_monitor(obj)
 
                     state_triggers: dict = json_utils.get_json_node(monitor, ["state_triggers"])
-                    for key, value in state_triggers.items():
-                        trigger: StateTrigger or None = ScriptFramework.json_factory(script_types, value)
+                    if state_triggers:
+                        for key, value in state_triggers.items():
+                            trigger: StateTrigger or None = ScriptFramework.json_factory(script_types, value)
 
-                        obj.add_state_trigger(trigger)
-
+                            if trigger:
+                                obj.add_state_trigger(trigger)
 
         steps: list = json_utils.get_json_node(json_data, ["steps"])
         if steps:

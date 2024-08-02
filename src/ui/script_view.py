@@ -34,11 +34,9 @@ from worker_thread import WorkerState
 # ----------------
 # XXX: Re-run
 # TODO: Disable steps???
-# XXX: Key names - getting longer on save/open
-# XXX:
-# ----------------
+# XXX: Validators show in tree
 
-# TODO: Record keys
+# ----------------
 
 # Default script folder for dialogs
 # Script list?
@@ -247,13 +245,16 @@ class ScriptView(WbWindow):
         grid.tag_configure("current", background='darkorange', foreground='black')
         grid.tag_configure("done", background='grey', foreground='black')
         grid.tag_configure("error", background='orange', foreground='black')
+        grid.tag_configure("fired", background='darkred', foreground='black')
 
-    def style_grid_step(self, grid: ObjectGrid, step, tags):
+    def style_grid_step(self, grid: ObjectGrid, obj, tags):
         # Add None safety
-        if not step:
+        if not obj:
             return
-        iid = self.grid_steps.find_object_id(step)
-        self.grid_steps.item(iid, tags=tags)
+        iid = grid.find_object_id(obj)
+        # Items can be removed from grid - so check
+        if iid:
+            grid.item(iid, tags=tags)
 
     def on_step_callback(self, step):
         print("View --> " + str(step))
@@ -264,12 +265,15 @@ class ScriptView(WbWindow):
     def on_step_result_callback(self, step, result):
         self.grid_steps.update_object(step)
 
-
+    def on_hit_handler(self, monitor, trigger):
+        print("on hit - view")
+        self.style_grid_step(self.grid_monitors, trigger, "fired")
 
     def click_play(self):
         self.framework.script.on_step_result_callback = self.on_step_result_callback
         self.framework.script.on_step_callback = self.on_step_callback
         self.framework.script.on_finished = self.update_playback_thread_finished
+        self.framework.set_on_hit_callback(self.on_hit_handler)
 
         state = self.framework.script.state
         if state == WorkerState.READY or state == WorkerState.FINISHED:
@@ -370,6 +374,7 @@ class ScriptView(WbWindow):
         self.grid_monitors = MonitorGrid(fm, selectmode=tk.NONE, height=4)
         self.grid_monitors.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
         self.grid_monitors.bind('<<TreeviewSelect>>', self.selection_changed)
+        self.style_grid(self.grid_monitors)
 
         # Add monitor/trigger buttons ----------------------------------
         self.monitor_controls_frame = ttk.Frame(fm)

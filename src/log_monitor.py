@@ -17,11 +17,18 @@ class StateTrigger(DictSerialisable):
         self.state_key = state_key
         self.state_value = state_value
         self.force_quit = False
-        self.id = -1
+        self.id = -1  # id in logmonitor dict
         self.matched_text = None
 
+        self.iid = None  # Tag for ui (treeentry)
+
     def set_id(self, id_val):
+        """is is the id in the monitor's dict"""
         self.id = id_val
+
+    def set_iid(self, iid_val):
+        """ iid is the id in tree """
+        self.iid = iid_val
 
     def is_match(self, text):
         result = False
@@ -90,6 +97,8 @@ class LogMonitor(FlashWorker, DictSerialisable):
         self.state_triggers = IdDict(self)
         self.state_observers = IdDict(self)
 
+        self.on_hit_callback = None
+
     def add_state_trigger(self, trigger: StateTrigger):
         key = self.state_triggers.add_item(trigger)
         trigger.set_id(key)
@@ -112,15 +121,22 @@ class LogMonitor(FlashWorker, DictSerialisable):
         key = self.state_observers.add_item(observer, no_dupes=True)
         return key
 
+    def on_hit(self, trigger):
+        if self.on_hit_callback:
+            self.on_hit_callback(self, trigger)
+
+    def set_on_hit_callback(self, on_hit_callback):
+        self.on_hit_callback = on_hit_callback
+
     def handle_line(self, text):
         self.async_line_update(text)
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             found = trigger.is_match(text)
-            if found is not None:
-                print("Trigger HIT")
+            if found:
+                # print("Trigger HIT")
                 self.set_state(trigger.state_key, trigger.state_value, trigger=trigger, trigger_key=key, notify=True)
-
+                self.on_hit(trigger)
                 if trigger.force_quit:
                     self.abandon()
 
@@ -137,11 +153,12 @@ class LogMonitor(FlashWorker, DictSerialisable):
         print("Monitoring...")
 
         # This won't terminate!
+        # tail -n0 -f  -> follows the file output only from new output -n0 is the count of 'back' lines to include.
         if self.is_cherry:
-            result = self.llama.post_local_command("adb shell tail -f " + self.log_path,
+            result = self.llama.post_local_command("adb shell tail -n0 -f " + self.log_path,
                                                    line_handler=self.handle_line)
         else:
-            result = self.llama.post_ssh_command_line_callback("tail -f " + self.log_path,
+            result = self.llama.post_ssh_command_line_callback("tail -n0 -f " + self.log_path,
                                                                line_handler=self.handle_line)
 
         self.progress_bar['value'] = 100

@@ -50,7 +50,8 @@ class MonitorGrid(ObjectGrid):
 
     def add_trigger(self, iid, obj: LogMonitor, trigger):
         sub_values = self.trigger_to_values(trigger)
-        _ = super().add_object(iid, obj=trigger, text="Trigger", values=sub_values)
+        iid = super().add_object(iid, obj=trigger, text="Trigger", values=sub_values)
+        trigger.iid = iid
 
     def update_object(self, obj):
         entry_id = self.find_object_id(obj)
