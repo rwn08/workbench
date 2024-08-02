@@ -48,7 +48,12 @@ class ScriptStep(StateObserver, DictSerialisable):
             timeout = datetime.timedelta(seconds=1.0)
         self.timeout = timeout
 
-        self.validator: StateValidator or None = validator
+        self.validators: [StateValidator] = []
+        if validator:
+            self.add_validator(validator)
+
+    def add_validator(self, validator: StateValidator):
+        self.validators.append(validator)
 
     def abandon_aware_pause(self, ms_pause) -> bool:
         """
@@ -90,7 +95,8 @@ class ScriptStep(StateObserver, DictSerialisable):
         if self.confirm_fn:
             self.confirm_fn(self)
 
-        if self.validator:
+        # Empty list is 'false'
+        if self.validators:
             self.reset_state_done()
             while not self.done:
                 time_now = datetime.datetime.now()
@@ -134,14 +140,15 @@ class ScriptStep(StateObserver, DictSerialisable):
         @return:
         """
         print("State: " + key + " " + value)
-        if self.validator:
-            self.validator.validate(self, key, value)
+        if self.validators:
+            for validator in self.validators:  # type: StateValidator
+                validator.validate(self, key, value)
 
     @staticmethod
     def serialise_dict():
         return {
             "name": None, "delay_ms": 0, "wait_ms": 200, "retries": 0, "label": None,
-            "timeout": datetime.timedelta(seconds=1), "monitor_label": None
+            "timeout": datetime.timedelta(seconds=1), "monitor_label": None, "validators": []
         }
 
     def is_valid(self):

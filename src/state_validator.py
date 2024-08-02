@@ -1,9 +1,11 @@
+from dict_serialisable import DictSerialisable
 from state_observer import StateObserver
 from validator_result import ValidatorResult
 
 
-class StateValidator:
-    def __init__(self, *, pass_key, pass_value, fail_key=None, fail_value=None, timeout=None):
+class StateValidator(DictSerialisable):
+
+    def __init__(self, *, pass_key=None, pass_value=None, fail_key=None, fail_value=None, timeout=None):
         self.pass_key = pass_key
         self.pass_value = pass_value
         self.fail_key = fail_key
@@ -34,3 +36,7 @@ class StateValidator:
 
         if valid_pass or valid_fail:
             step.set_state_done(ValidatorResult(success=valid_pass, fail=valid_fail))
+
+    @staticmethod
+    def serialise_dict():
+        return {"pass_key": None, "pass_value": None, "fail_key": None, "fail_value": None, "timeout": None}

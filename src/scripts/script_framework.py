@@ -18,8 +18,10 @@ from script_step import ScriptStep
 from scripts import dict_utils
 
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
+from state_validator import StateValidator
 
 # XXX: Add state validators
+# XXX: Don't show triggers in properties
 
 
 # JSON name, class, constructor params...
@@ -42,7 +44,10 @@ script_types = {
     "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",
                    "params": ["log_path", "is_cherry", "name", "label"]},
     "StateTrigger": {"class": StateTrigger,
-                   "params": ["find", "state_key", "state_value", "is_regex"]}
+                     "params": ["find", "state_key", "state_value", "is_regex"]},
+    "StateValidator": {"class": StateValidator,
+                       "params": ["pass_key", "pass_value", "fail_key", "fail_value", "timeout"]}
+
 }
 
 """
@@ -236,6 +241,13 @@ class ScriptFramework(DictSerialisable):
                 obj = ScriptFramework.json_factory(script_types, step)
                 if obj:
                     self.script.add_step(obj)
+
+                    state_validators: dict = json_utils.get_json_node(step, ["validators"])
+                    if state_validators:
+                        for value in state_validators:
+                            validator: StateValidator or None = ScriptFramework.json_factory(script_types, value)
+                            if validator:
+                                obj.add_validator(validator)
 
         self.bind_steps_to_monitors()
 
