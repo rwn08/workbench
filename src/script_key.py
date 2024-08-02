@@ -17,7 +17,9 @@ class ScriptKey(ScriptStep):
         """
         super().__init__(wait_ms=wait_ms, **kwargs)
         self.key_name = key_name
-        self.name = "Key: " + key_name + " " + self.name
+
+        if not self.name:
+            self.name = "Key: " + key_name + " "
 
     def play(self) -> Result:
         """
