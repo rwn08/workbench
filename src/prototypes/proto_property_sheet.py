@@ -10,10 +10,21 @@ UI test
 import builtins
 import tkinter as tk
 
-from ui.property_sheet import PropertySheet, PropertyItem
+from ui.property_adaptor import PropertyAdaptor
+from ui.property_sheet import PropertySheet, PropertyDescriptorTable, IDescribableProperties, \
+    PropertyDescriptor, PropertyStyle
 
 
-class Test:
+class Test(IDescribableProperties):
+    @classmethod
+    def describe_properties(cls, property_table: "PropertyDescriptorTable"):
+        props = [
+            PropertyDescriptor("name", style="highlight")
+            ]
+        property_table.add(cls, props)
+        property_table.update(cls, "x", style="lowlight")
+
+
     def __init__(self):
         self.x = 10
         self.name = "Freddy"
@@ -26,79 +37,6 @@ class Test:
         print(key + " = " + str(value))
         super().__setattr__(key, value)
 
-class PropertyAdaptorEntry:
-    def __init__(self, obj, attr_name):
-        self.obj = obj
-        self.attr_name = attr_name
-        self.property_item: PropertyItem or None = None
-
-    def bind_entry(self, property_item: PropertyItem):
-        self.property_item = property_item
-        property_item.set_on_changed(self.on_changed)
-        property_item.tag = self  # Add self to the property item's tag (will be visible in the callback)
-
-    def on_changed(self, property_item: PropertyItem):
-        setattr(self.obj, self.attr_name, property_item.get_value())
-        return False
-
-class PropertyAdaptor:
-    """
-    Populates a property sheet with fields from an object and bind changing values in property sheet to the
-    bound object.
-    """
-    def __init__(self, obj, property_sheet, named_fields):
-        """
-
-        @param obj:
-        @param property_sheet:
-        @param named_fields: Tuple of ("Field property name", "field", [optional] type)
-        """
-        self.obj = obj
-        self.property_sheet = property_sheet
-        self.named_fields = named_fields
-        self.entries: [PropertyAdaptorEntry] = []
-
-    def bind(self):
-        property_sheet = self.property_sheet
-
-        for name, attr_name, *extras in self.named_fields:
-            attr_val = getattr(self.obj, attr_name)
-
-            attr_type = None
-            if len(extras) > 0:
-                attr_type = extras[0]
-
-            # If the attribute type isn't specified in the tuple
-            if not attr_type:
-                attr_type = type(attr_val)
-
-            adaptor_entry = PropertyAdaptorEntry(self.obj, attr_name)
-
-            entry = None
-            match attr_type:
-                case builtins.str:
-                    entry = property_sheet.add_entry(name, attr_val)
-                case builtins.int:
-                    entry = property_sheet.add_spinbox(name, attr_val)
-                case builtins.list:
-                    # FIXME: populate dynamically
-                    entry = property_sheet.add_combo(name, attr_val, choices=["ABC", "DEF"], editable=True)
-                case builtins.bool:
-                    entry = property_sheet.add_check(name, attr_val)
-                case _:
-                    print("Unknown type for prop sheet: " + name + " type: " + str(attr_type))
-                    # FIXME: Review - fall back to text
-                    entry = property_sheet.add_entry(name, attr_val)
-            if entry:
-                adaptor_entry.bind_entry(entry)
-
-            # Store
-            self.entries.append(adaptor_entry)
-
-    def unbind(self):
-        property_sheet = self.property_sheet
-        for entry in self.entries:  # type: PropertyAdaptorEntry
-            property_sheet.remove_item(entry.property_item)
 
 def on_click_remove():
     adaptor.unbind()
@@ -148,8 +86,13 @@ if __name__ == '__main__':
 
     prop.add_label("Object heading")
 
+    props_table = PropertyDescriptorTable()
+    props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="yellow"))
+    props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
     test = Test()
-    adaptor = PropertyAdaptor(test, prop, [("X", "x"), ("Name", "name", builtins.str), ("Value", "value", builtins.list), ("Enabled", "enabled", builtins.bool)])
+    adaptor = PropertyAdaptor(test, prop,
+                              [("X", "x"), ("Name", "name", builtins.str), ("Value", "value", builtins.list), ("Enabled", "enabled", builtins.bool)],
+                              descriptor_table=props_table)
     adaptor.bind()
 
     root.mainloop()

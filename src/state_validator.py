@@ -40,3 +40,14 @@ class StateValidator(DictSerialisable):
     @staticmethod
     def serialise_dict():
         return {"pass_key": None, "pass_value": None, "fail_key": None, "fail_value": None, "timeout": None}
+
+    def is_valid(self):
+        """
+        This is the "well formedness" of the object ***NOT*** if the validation has succeeded!!!
+        @return:
+        """
+        if self.pass_key and self.pass_value:
+            return True
+        if self.fail_key and self.fail_value:
+            return True
+        return False

@@ -6,7 +6,7 @@ from tkinter import ttk, filedialog, messagebox
 import string_utils
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root
-from prototypes.proto_property_sheet import PropertyAdaptor, PropertyAdaptorEntry
+from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor
 from script_check_json_result import ScriptCheckJsonResult
 from script_command_alias import ScriptCommandAlias
 from script_key import ScriptKey
@@ -17,13 +17,14 @@ from script_rdk_command import ScriptRdkCommand
 from script_ssh_command import ScriptSshCommand
 from script_step import ScriptStep
 from scripts.script_framework import ScriptFramework
+from state_validator import StateValidator
 from ui import tk_utils
 from ui.choice_button import ChoiceButton
 from ui.edit_text import EditText
 from ui.monitor_grid import MonitorGrid
 from ui.object_grid import ObjectGrid
 from ui.step_grid import StepGrid
-from ui.property_sheet import PropertySheet, PropertyItem
+from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle
 from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable
 from ui.tk_ui_utils import tk_set_text, bool_to_state
 from ui.tk_utils import TkUtils
@@ -34,7 +35,6 @@ from worker_thread import WorkerState
 # ----------------
 # XXX: Re-run
 # TODO: Disable steps???
-# XXX: Validators show in tree
 
 # ----------------
 
@@ -83,7 +83,7 @@ class ScriptView(WbWindow):
                 fields.append((key, key))
             # adaptor = PropertyAdaptor(item, self.properties, [("X", "x"), ("Name", "name", builtins.str), ("Value", "value", builtins.list), ("Enabled", "enabled", builtins.bool)])
             self.properties.empty()
-            adaptor = PropertyAdaptor(item, self.properties, fields)
+            adaptor = PropertyAdaptor(item, self.properties, fields, descriptor_table=self.props_table)
             adaptor.bind()
             self.properties.set_on_changed(partial(self.object_updated, grid=grid))
             self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
@@ -118,7 +118,6 @@ class ScriptView(WbWindow):
         framework = self.framework  # type: ScriptFramework
         for item in framework.script.steps:  # type: ScriptStep
             a = self.grid_steps.add_step(item, item.name)
-            b = self.grid_steps.insert(a, "end", text="Subitem1", open=True)
 
     def add_step(self, type_cls, *args, **kwargs):
         self.framework.script.add_step(type_cls(*args, **kwargs))
@@ -440,6 +439,11 @@ class ScriptView(WbWindow):
 
         self.properties = PropertySheet(fm)
         self.properties.pack(side=tk.TOP, fill=tk.BOTH)
+
+        props_table = PropertyDescriptorTable()
+        self.props_table = props_table
+        props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="yellow"))
+        props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
 
         # Layout ---
         self.label_req_line_prompt.pack(side=tk.TOP, fill=tk.X)

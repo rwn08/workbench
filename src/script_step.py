@@ -11,10 +11,11 @@ from dict_serialisable import DictSerialisable
 from state_observer import StateObserver
 from process_utils import Result
 from state_validator import StateValidator
+from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
 from validator_result import ValidatorResult
 
 
-class ScriptStep(StateObserver, DictSerialisable):
+class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
     """
     Abstract base class for a single step of a script
     """
@@ -163,3 +164,15 @@ class ScriptStep(StateObserver, DictSerialisable):
         @return: True if the step is well-formed
         """
         return True
+
+    @classmethod
+    def describe_properties(cls, property_table: PropertyDescriptorTable):
+        props = [
+            PropertyDescriptor("delay_ms", style="lowlight"),
+            PropertyDescriptor("wait_ms", style="lowlight"),
+            PropertyDescriptor("retries", style="lowlight"),
+            PropertyDescriptor("validators", hidden=True)
+        ]
+        property_table.add(cls, props)
+        # property_table.update(cls, "x", style="lowlight")
+

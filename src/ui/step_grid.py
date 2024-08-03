@@ -1,6 +1,7 @@
 import tkinter as tk
 
 from script_step import ScriptStep
+from state_validator import StateValidator
 from ui.object_grid import ObjectGrid
 
 
@@ -48,11 +49,28 @@ class StepGrid(ObjectGrid):
         values = ("-", label, obj.delay_ms, obj.wait_ms, valid, success)
         return values
 
-    def add_step(self, obj, text):
+    def add_step(self, obj: ScriptStep, text):
         values = self.object_to_values(obj)
-        return super().add_object(obj=obj, text=text, values=values)
+        iid = super().add_object(obj=obj, text=text, values=values)
+        if len(obj.validators):
+            for validator in obj.validators:
+                self.add_validator(iid, obj, validator)
+
+        return iid
 
     def update_object(self, obj):
         entry_id = self.find_object_id(obj)
         values = self.object_to_values(obj)
         self.item(entry_id, values=values)
+
+    def validator_to_values(self, obj: StateValidator):
+        valid = "⚠️"
+        if obj.is_valid():
+            valid = "✓"
+        values = (obj.pass_key, obj.pass_value, obj.fail_key, obj.fail_value, valid)
+        return values
+
+    def add_validator(self, parent_iid, obj: ScriptStep, validator):
+        sub_values = self.validator_to_values(validator)
+        iid = super().add_object(parent_iid, obj=validator, text="Validator", values=sub_values)
+        validator.iid = iid

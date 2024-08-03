@@ -14,6 +14,134 @@ class PropertyType(Enum):
     LABEL = 4
 
 
+class IDescribableProperties:
+    @classmethod
+    def describe_properties(cls, property_table: "PropertyDescriptorTable"):
+        ...
+        props = [
+            PropertyDescriptor("call", style="highlight")
+            ]
+        property_table.add(cls, props)
+        property_table.update(cls, "prop", style="lowlight")
+
+
+class PropertyDescriptor:
+    """
+    A descriptor for a specific property sheet attribute.
+    """
+    def __init__(self, attribute, force_type=None, hidden=False, prompt_text=None, options_generator=None, style=None):
+        self.attribute = attribute
+        self.force_type = force_type
+        self.hidden = hidden
+        self.prompt_text = prompt_text
+        self.options_generator = options_generator
+
+        # If property style is str (uses template) it will be expanded by the PropertyDescriptorTable upon adding.
+        if style is None:
+            style = PropertyStyle()
+        self.style: str or PropertyStyle = style
+
+
+class PropertyStyle:
+    """
+    A style for a property sheet entry (could be applied to any attribute)
+    """
+    def __init__(self, prompt_text_color=None):
+        self.prompt_text_color = prompt_text_color
+
+    def update_style(self, new_style):
+        attributes = ["prompt_text_color"]
+        for a in attributes:
+            self.smart_update_attribute(a, new_style)
+
+    def smart_update_attribute(self, attribute, new_style):
+        """
+        A copy of an attribute from new_style ONLY if the style defines it (non-None).
+        @param attribute:
+        @param new_style:
+        @return:
+        """
+        if hasattr(new_style, attribute):
+            val = getattr(new_style, attribute)
+            if val is not None:
+                setattr(self, attribute, val)
+
+
+class PropertyDescriptorTable:
+    def __init__(self):
+        # dict key cls of dict key attribute of PropertyDescriptor
+        self.descriptors = {}
+        # dict key style_name of PropertyStyle
+        self.style_templates = {}
+
+    def populate_for_class(self, cls):
+        cls_dict = self.descriptors.get(cls)
+        if cls_dict:
+            # Done already
+            return
+        if issubclass(cls, IDescribableProperties):
+            cls.describe_properties(self)
+
+    def expand_style(self, prop: PropertyDescriptor):
+        if type(prop.style) is str:
+            style_name = prop.style
+            style_entry = self.style_templates.get(style_name)
+            if style_entry:
+                prop.style = PropertyStyle()
+                prop.style.update_style(style_entry)
+            else:
+                print("property style template undefined: " + style_name)
+
+    def add(self, cls, prop_descriptors):
+        if type(prop_descriptors) is PropertyDescriptor:
+            prop_descriptors = [prop_descriptors]
+
+        cls_dict = self.get_or_create_class_descriptor(cls)
+
+        for prop in prop_descriptors: # type: PropertyDescriptor
+            # add
+            key = prop.attribute
+            if key:
+                self.expand_style(prop)
+                cls_dict[key] = prop
+
+    def add_style_template(self, style: str, template: PropertyStyle):
+        self.style_templates[style] = template
+
+    def get_or_create_class_descriptor(self, cls):
+        cls_dict = self.descriptors.get(cls)
+        if cls_dict is None:
+            cls_dict = {}
+            self.descriptors[cls] = cls_dict
+        return cls_dict
+
+    @staticmethod
+    def safe_get_descriptor(descriptor: "PropertyDescriptorTable", cls, attribute) -> PropertyDescriptor or None:
+        if descriptor:
+            return descriptor.get_descriptor(cls, attribute)
+        return None
+
+    def get_descriptor(self, cls, attribute) -> PropertyDescriptor or None:
+        result = None
+        cls_dict = self.descriptors.get(cls)
+        if cls_dict:
+            result = cls_dict.get(attribute)
+        return result
+
+    def update(self, cls, attribute, style):
+        cls_dict = self.get_or_create_class_descriptor(cls)
+        prop = cls_dict.get(attribute)
+        if not prop:
+            print("No styling to update - creating: " + str(cls) + ", " + attribute)
+            prop = PropertyDescriptor(attribute)
+            cls_dict[attribute] = prop
+        style_item = self.style_templates.get(style)
+        if not style_item:
+            print("No defined style: " + style)
+            return
+        prop.style.update_style(style_item)
+
+
 class PropertyItem:
     """
     The model for an item in a property sheet.
@@ -27,7 +155,8 @@ class PropertyItem:
     """
 
     def __init__(self, parent: "PropertySheet", name: str, *, value: str = "", int_value: int = 0, on_changed=None,
-                 property_type: PropertyType = PropertyType.ENTRY, min_val: int = 0, max_val: int = 100, tag=None):
+                 property_type: PropertyType = PropertyType.ENTRY, min_val: int = 0, max_val: int = 100, tag=None,
+                 descriptor: PropertyDescriptor = None):
         self.parent = parent
         self.name = name
         self.on_changed = on_changed  # fn(self) -> bool: True=Consumed (don't propagate to global handler)
@@ -42,6 +171,7 @@ class PropertyItem:
         self.max_val = max_val
         self.min_val = min_val
         self.tag = tag  # Can be used for an ID or arbitrary object
+        self.descriptor = descriptor
 
         self.label = None  # The label (prompt)
         self.edit = None  # The control (once instantiated)
@@ -156,35 +286,36 @@ class PropertySheet(ttk.Frame):
         if self.on_changed:
             self.on_changed(property_item)
 
-    def add_entry(self, name, value: str = "", on_changed=None, tag=None, v_space=2):
-        item = PropertyItem(self, name, value=value, on_changed=on_changed, tag=tag)
+    def add_entry(self, name, value: str = "", on_changed=None, tag=None, v_space=2, descriptor=None):
+        item = PropertyItem(self, name, value=value, on_changed=on_changed, tag=tag, descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 
     def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False,
-                  v_space=2):
-        item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO)
+                  v_space=2, descriptor=None):
+        item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO, descriptor=descriptor)
         item.choices = choices
         item.editable = editable
         return self.add_item(item, v_space=v_space)
 
-    def add_check(self, name, value: int = 0, on_changed=None, v_space=2):
-        item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.CHECKBOX)
+    def add_check(self, name, value: int = 0, on_changed=None, v_space=2, descriptor=None):
+        item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.CHECKBOX, descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 
-    def add_spinbox(self, name, value: int = 0, on_changed=None, min_val: int = 0, max_val: int = 100, v_space=2):
+    def add_spinbox(self, name, value: int = 0, on_changed=None, min_val: int = 0, max_val: int = 100, v_space=2, descriptor=None):
         item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.SPINBOX,
-                            min_val=min_val, max_val=max_val)
+                            min_val=min_val, max_val=max_val, descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 
-    def add_label(self, name, value: str = "", v_space=2):
+    def add_label(self, name, value: str = "", v_space=2, descriptor=None):
         """
         A label has NAME and VALUE - so it can act as column headings
+        @param descriptor:
         @param name:
         @param value:
         @param v_space:
         @return:
         """
-        item = PropertyItem(self, name, value=value, property_type=PropertyType.LABEL)
+        item = PropertyItem(self, name, value=value, property_type=PropertyType.LABEL, descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 
     def add_item(self, item, v_space=2):
@@ -192,7 +323,10 @@ class PropertySheet(ttk.Frame):
 
         i = len(self.entries) - 1
 
-        item.label = ttk.Label(self, text=item.name)
+        foreground = None
+        if item.descriptor:
+            foreground = item.descriptor.style.prompt_text_color
+        item.label = ttk.Label(self, text=item.name, foreground=foreground)
 
         match item.type:
             case PropertyType.ENTRY:
