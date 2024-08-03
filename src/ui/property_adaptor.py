@@ -54,8 +54,11 @@ class PropertyAdaptor:
 
             # See if there's a descriptor table entry for it
             descriptor = PropertyDescriptorTable.safe_get_descriptor(self.descriptor_table, obj_cls, attr_name)
-            if descriptor and descriptor.force_type is not None:
-                attr_type = descriptor.force_type
+            if descriptor:
+                if descriptor.force_type is not None:
+                    attr_type = descriptor.force_type
+                if descriptor.hidden is True:
+                    continue
 
             # If the attribute type isn't specified in the tuple
             if not attr_type:

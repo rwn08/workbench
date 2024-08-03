@@ -25,7 +25,7 @@ from ui.monitor_grid import MonitorGrid
 from ui.object_grid import ObjectGrid
 from ui.step_grid import StepGrid
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle
-from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable
+from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON
 from ui.tk_ui_utils import tk_set_text, bool_to_state
 from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow, WbPanedWindow
@@ -333,6 +333,7 @@ class ScriptView(WbWindow):
         self.set_size(1200, 800)
 
         button_style = STYLE_TOGGLE_BUTTON
+        warning_style = STYLE_WARNING_BUTTON
 
         pane = WbPanedWindow(self, orient=tk.HORIZONTAL)
         pane.pack(fill=tk.BOTH, expand=True)
@@ -376,7 +377,7 @@ class ScriptView(WbWindow):
         self.monitor_controls_frame.pack(side=tk.TOP, fill=tk.X, pady=(5,0))
         fm = self.monitor_controls_frame
 
-        bt_delete_monitor_item = ttk.Button(fm, text="Delete", command=self.click_delete_monitor_item)
+        bt_delete_monitor_item = ttk.Button(fm, text="Delete", command=self.click_delete_monitor_item, style=warning_style)
         bt_add_trigger = ttk.Button(fm, text="Add trigger", command=self.click_add_trigger)
         bt_add_monitor = ttk.Button(fm, text="Add log monitor", command=self.click_add_monitor)
 
@@ -403,7 +404,7 @@ class ScriptView(WbWindow):
         frm_exports.pack(side=tk.TOP, fill=tk.X)
         fm = frm_exports
 
-        self.bt_delete_step = ttk.Button(fm, text="Delete", style=button_style, command=self.delete_selected_step)
+        self.bt_delete_step = ttk.Button(fm, text="Delete", style=warning_style, command=self.delete_selected_step)
         self.bt_delete_step.pack(side=tk.LEFT)
 
         self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style, command=self.click_paste_key_recording)
@@ -442,7 +443,7 @@ class ScriptView(WbWindow):
 
         props_table = PropertyDescriptorTable()
         self.props_table = props_table
-        props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="yellow"))
+        props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="darkorange"))
         props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
 
         # Layout ---

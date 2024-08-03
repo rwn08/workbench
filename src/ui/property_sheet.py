@@ -147,7 +147,6 @@ class PropertyItem:
     The model for an item in a property sheet.
 
     TODO: Add fonts
-    TODO: Add color
     TODO: Add option for populate list function (combos)
     TODO: Add description (for tool tip)
     TODO: Add validator (fn)
@@ -261,6 +260,11 @@ class PropertyItem:
         print("call_on_opening")
         if self.on_opening:
             self.on_opening()
+
+        if self.descriptor:
+            if self.descriptor.options_generator:
+                options = self.descriptor.options_generator()
+                self.edit['values'] = options
 
 
 class PropertySheet(ttk.Frame):

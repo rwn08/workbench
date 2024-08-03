@@ -1,9 +1,10 @@
 from glass_vnc import GlassVnc
 from script_step import ScriptStep
 from process_utils import Result
+from ui.property_sheet import IDescribableProperties, PropertyDescriptor, PropertyDescriptorTable
 
 
-class ScriptKey(ScriptStep):
+class ScriptKey(ScriptStep, IDescribableProperties):
     """
     Sends a named key to the Llama.
     """
@@ -55,3 +56,16 @@ class ScriptKey(ScriptStep):
         if self.key_name:
             return True
         return False
+
+    @classmethod
+    def get_key_options(cls):
+        return list(GlassVnc.key_map.keys())
+
+    @classmethod
+    def describe_properties(cls, property_table: PropertyDescriptorTable):
+        super().describe_properties(property_table)
+        props = [
+            PropertyDescriptor("key_name", style="highlight", force_type=list, options_generator=cls.get_key_options)
+        ]
+        property_table.add(cls, props)
+        # property_table.update(cls, "x", style="lowlight")

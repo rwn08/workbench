@@ -1,8 +1,9 @@
 from script_step import ScriptStep
 from process_utils import Result
+from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
 
 
-class ScriptLoop(ScriptStep):
+class ScriptLoop(ScriptStep, IDescribableProperties):
     """
     A script step to deal with looping.
     Jumps to the first script step it finds with a 'label' matching the 'dest_label' parameter.
@@ -53,6 +54,14 @@ class ScriptLoop(ScriptStep):
             return True
         return False
 
+    @classmethod
+    def describe_properties(cls, property_table: PropertyDescriptorTable):
+        super().describe_properties(property_table)
+        props = [
+            PropertyDescriptor("dest_label", style="highlight"),
+            PropertyDescriptor("count", style="highlight")
+        ]
+        property_table.add(cls, props)
 
 class ScriptWait(ScriptStep):
     """
