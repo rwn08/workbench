@@ -147,7 +147,6 @@ class PropertyItem:
     The model for an item in a property sheet.
 
     TODO: Add fonts
-    TODO: Add option for populate list function (combos)
     TODO: Add description (for tool tip)
     TODO: Add validator (fn)
     TODO: Add icons?

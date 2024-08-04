@@ -58,3 +58,4 @@ class ScriptCommandAlias(ScriptStep, IDescribableProperties):
             PropertyDescriptor("call", force_type=list, style="highlight", options_generator=cls.get_aliases_generator)
         ]
         property_table.add(cls, props)
+

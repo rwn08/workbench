@@ -4,9 +4,10 @@ from dict_serialisable import DictSerialisable
 from flash_worker import FlashWorker
 from id_dict import IdDict
 from state_observer import StateObserver, StateContext
+from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
 
 
-class StateTrigger(DictSerialisable):
+class StateTrigger(DictSerialisable, IDescribableProperties):
     """
     A state trigger is a search term (the find string) which is fed lines of test to see if it is a match.
     Upon matching it stores the match. The owner of the trigger should then propagate a state change.
@@ -76,7 +77,17 @@ class StateTrigger(DictSerialisable):
         return False
 
 
-class LogMonitor(FlashWorker, DictSerialisable):
+    @classmethod
+    def describe_properties(cls, property_table: PropertyDescriptorTable):
+        super().describe_properties(property_table)
+        props = [
+            PropertyDescriptor("find", style="highlight"),
+            PropertyDescriptor("state_key", style="highlight"),
+            PropertyDescriptor("state_value", style="highlight")
+        ]
+        property_table.add(cls, props)
+
+class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     """
     A thread to monitor a log file.
     You can add arbitrary numbers of 'triggers' and 'observers'. triggers respond to log lines by changing a state.
@@ -192,3 +203,319 @@ class LogMonitor(FlashWorker, DictSerialisable):
         if self.log_path and self.label:
             return True
         return False
+
+    @classmethod
+    def get_log_paths_generator(cls):
+        result = []
+
+        result.append("===== Common =====")
+        common_paths = [
+            "/opt/logs/sky-messages.log",
+            "/opt/logs/swupdate.log",
+            "/opt/logs/wpeframework.log",
+            "/data/logs/com.sky.apkmanager.log",
+            "/data/logs/kernel.log",
+            "/data/logs/uk.sky.cherry.log",
+            "/data/logs/com.sky.apkmanager.log",
+            "/data/logs/zygote64.log"
+        ]
+        result.extend(common_paths)
+
+        result.append("===== All =====")
+        llama_files = ["CapDebug.txt", "ConnectionStats.txt", "airplay.log", "audiocapturemgr.log", "audioserver.log", "bluez.log", "btmgrlog.txt", "card-provision-check.log", "caupdate.log", "cec_log.txt", "certinfo.txt", "cgrmemorytest.log", "cgrpmemory.log", "core_log.txt", "cridataparser.log", "cronjobs_update.log", "crun.log", "ctrlm_log.txt", "dcmscript.log", "device_details.log", "dibbler.log", "disk_cleanup.log", "diskinfo.log", "dnsmasq.log", "dropbear.log", "ecfs.txt", "fog.log", "gst-cleanup.log", "ipSetupLogs.txt", "iptables.log", "libledger.log", "lighttpd.error.log", "mediarite.log", "messages.txt", "mount_log.txt", "netsrvmgr.log", "nlmon.log", "ntp.log", "parodus.log", "perfmonstatus.log", "ping_telemetry.log", "pqserver.log", "pqstats.log", "pwrstate.log", "rdk_milestones.log", "rdk_shell.log", "rdkconfig.txt", "rdkssa.txt", "rdkssaott.txt", "rdm_status.log", "rebootInfo.log", "rebootreason.log", "remote-debugger.log", "restartXdial.txt", "rfcscript.log", "ripple.log", "rippleversion.txt", "rtrouted.log", "servicenumber.log", "sky-messages.log", "skyversion.txt", "socprov.log", "sslendpoints.log", "ssmdataparser.log", "startup_stdout_log.txt", "storagemgr.log", "subttxrend-app.log", "swupdate.log", "syslog_fallback.log", "system.log", "systimemgr.log", "telemetry2_0.txt.0", "top_log.txt", "tr69hostif.log", "tvservice.log", "uimgr_log.txt", "usbpublish.log", "version.txt", "videodecoder.log", "webconfig.log", "wpa_supplicant.log", "wpeframework.log", "xdial.log"]
+        for file in llama_files:
+            result.append("/opt/logs/" + file)
+        cherry_files = ["AndroidRuntime.log", "BOOT.log", "BootAnimation.log", "DeviceInfoService.log", "DeviceManagerUtilService.log", "Diag_Lib.log", "FWManagerService.log", "IPC.log", "LEDManagerService.log", "LibBpfLoader.log", "MirroringApp.log", "PowerResetManagerService.log", "QCOMSysDaemon.log", "RFCControlService.log", "ResourceMonitorService.log", "ResourceType.log", "S3LogUpload.log", "SecurityManagerService.log", "StemApp.log", "StemSDR.log", "UpdateBootReason.log", "WebViewLibraryLoader.log", "WebViewLoader-.log", "XConfInit.log", "XpkiManagerService.log", "adbd.log", "adsprpcd.log", "android.ext.services.log", "android.hardware.atrace@1.0-service.log", "android.hardware.audio@2.0-service.log", "android.hardware.bluetooth@1.0-service-qti.log", "android.hardware.boot@1.0-service.log", "android.hardware.camera.provider@2.4-service_64.log", "android.hardware.cas@1.1-service.log", "android.hardware.configstore@1.1-service.log", "android.hardware.contexthub@1.0-service.log", "android.hardware.drm@1.0-service.log", "android.hardware.drm@1.2-service.clearkey.log", "android.hardware.gatekeeper@1.0-service-qti.log", "android.hardware.gnss@2.0-service-qti.log", "android.hardware.graphics.composer@2.3-service.log", "android.hardware.health@2.0-service.log", "android.hardware.keymaster@4.0-service-qti.log", "android.hardware.light@2.0-service.log", "android.hardware.memtrack@1.0-service.log", "android.hardware.neuralnetworks@1.2-service-qti.log", "android.hardware.power@1.0-service.log", "android.hardware.sensors@2.0-service.log", "android.hardware.thermal@1.0-service.log", "android.hardware.tv.cec@1.0-service.log", "android.hardware.usb@1.0-service.log", "android.hardware.vibrator@1.0-service.log", "android.hardware.wifi@1.0-service.log", "android.hidl.allocator@1.0-service.log", "android.process.acore.log", "android.process.media.log", "android.system.suspend@1.0-service.log", "apexd.log", "art_apex.log", "audioserver.log", "bootstat.log", "cameraserver.log", "cdsprpcd.log", "cnss-daemon.log", "com.android.bluetooth.log", "com.android.dynsystem.log", "com.android.keychain.log", "com.android.localtransport.log", "com.android.managedprovisioning.log", "com.android.mtp.log", "com.android.music.log", "com.android.onetimeinitializer.log", "com.android.packageinstaller.log", "com.android.permissioncontroller.log", "com.android.printspooler.log", "com.android.providers.calendar.log", "com.android.se.log", "com.android.settings.log", "com.android.systemui.log", "com.android.traceur.log", "com.iwedia.skyaskeyboard.log", "com.qti.diagservices.log", "com.qualcomm.qti.qdma.log", "com.qualcomm.qti.qms.service.connectionsecurity.log", "com.qualcomm.qti.services.secureui:sui_service.log", "com.qualcomm.qti.workloadclassifier.log", "com.qualcomm.timeservice.log", "com.sky.analytics_manager.log", "com.sky.apkmanager.log", "com.sky.bluetoothrcuservicehostapp.log", "com.sky.cherry.appsupport.log", "com.sky.cherry.devicemanagerservice.log", "com.sky.cherry.pullswupdate.log", "com.sky.cherry.wdmonitor.log", "com.sky.reporting_service.log", "console.log", "dun-server.log", "flags_health_check.log", "fsverity_init.log", "gatekeeperd.log", "hwservicemanager.log", "incidentd.log", "init.log", "init.qcom.early.log", "initiatePullSWUpdate.log", "initiateSWUpdate.log", "installd.log", "ipacm.log", "irsc_util.log", "kernel.log", "keystore.log", "libledger.log", "lmkd.log", "logd.log", "media.codec.log", "media.extractor.log", "media.metrics.log", "media.swcodec.log", "mediadrmserver.log", "mediaserver.log", "migrate-seriali.log", "migrate_legacy_obb_data.log", "mini-keyctl.log", "mm-pp-dpps.log", "netd.log", "org.rdk.cast.log", "pd-mapper.log", "perfservice.log", "pm-proxy.log", "pm-service.log", "properties.log", "qcom-system-daemon.log", "qseecomd.log", "rdkutil.log", "rmt_storage.log", "sdcard.log", "sensors.qti.log", "servicemanager.log", "slLogMonitor.log", "slXConfMgrService.log", "ssgqmigd.log", "statsd.log", "storaged.log", "surfaceflinger.log", "sw_version.log", "system_server.log", "tftp_server.log", "thermal-engine.log", "time_daemon.log", "tombstoned.log", "tzdatacheck.log", "uk.sky.cherry.launcher.log", "uk.sky.cherry.log", "update_engine.log", "usbd.log", "vendor.display.color@1.0-service.log", "vendor.qti.esepowermanager@1.0-service.log", "vendor.qti.hardware.capabilityconfigstore@1.0-service.log", "vendor.qti.hardware.cryptfshw@1.0-service-qti.log", "vendor.qti.hardware.display.allocator@1.0-service.log", "vendor.qti.hardware.perf@2.1-service.log", "vendor.qti.hardware.qdutils_disp@1.0-service-qti.log", "vendor.qti.hardware.qseecom@1.0-service.log", "vendor.qti.hardware.qteeconnector@1.0-service.log", "vendor.qti.hardware.sensorscalibrate@1.0-service.log", "vendor.qti.hardware.soter@1.0-service.log", "vendor.qti.hardware.tui_comm@1.0-service-qti.log", "vendor.qti.secure_element@1.0-service.log", "vndservicemanager.log", "vold.log", "vold_prepare_subdirs.log", "webview_zygote.log", "wfdhdcphalservice.log", "wfdvndservice.log", "wificond.log", "wifidisplayhalservice.log", "wpa_supplicant.log", "xconfTeleUpload.log", "xconf_prop_service.log", "zygote.log", "zygote64.log"]
+        for file in cherry_files:
+            result.append("/data/logs/" + file)
+        return result
+
+
+    @classmethod
+    def describe_properties(cls, property_table: PropertyDescriptorTable):
+        super().describe_properties(property_table)
+        props = [
+            PropertyDescriptor("log_path", force_type=list, style="highlight", options_generator=cls.get_log_paths_generator),
+            PropertyDescriptor("state_triggers", hidden=True)
+        ]
+        property_table.add(cls, props)
+
+
+"""
+[Use: https://arraythis.com/ to convert raw ls list to array]
+Lllama logs
+
+
+CapDebug.txt
+ConnectionStats.txt
+airplay.log
+audiocapturemgr.log
+audioserver.log
+bluez.log
+btmgrlog.txt
+card-provision-check.log
+caupdate.log
+cec_log.txt
+certinfo.txt
+cgrmemorytest.log
+cgrpmemory.log
+core_log.txt
+cridataparser.log
+cronjobs_update.log
+crun.log
+ctrlm_log.txt
+dcmscript.log
+device_details.log
+dibbler.log
+disk_cleanup.log
+diskinfo.log
+dnsmasq.log
+dropbear.log
+ecfs.txt
+fog.log
+gst-cleanup.log
+ipSetupLogs.txt
+iptables.log
+libledger.log
+lighttpd.error.log
+mediarite.log
+messages.txt
+mount_log.txt
+netsrvmgr.log
+nlmon.log
+ntp.log
+parodus.log
+perfmonstatus.log
+ping_telemetry.log
+pqserver.log
+pqstats.log
+pwrstate.log
+rdk_milestones.log
+rdk_shell.log
+rdkconfig.txt
+rdkssa.txt
+rdkssaott.txt
+rdm_status.log
+rebootInfo.log
+rebootreason.log
+remote-debugger.log
+restartXdial.txt
+rfcscript.log
+ripple.log
+rippleversion.txt
+rtrouted.log
+servicenumber.log
+sky-messages.log
+skyversion.txt
+socprov.log
+sslendpoints.log
+ssmdataparser.log
+startup_stdout_log.txt
+storagemgr.log
+subttxrend-app.log
+swupdate.log
+syslog_fallback.log
+system.log
+systimemgr.log
+telemetry2_0.txt.0
+top_log.txt
+tr69hostif.log
+tvservice.log
+uimgr_log.txt
+usbpublish.log
+version.txt
+videodecoder.log
+webconfig.log
+wpa_supplicant.log
+wpeframework.log
+xdial.log
+
+=====
+
+Cherry
+
+AndroidRuntime.log
+BOOT.log
+BootAnimation.log
+DeviceInfoService.log
+DeviceManagerUtilService.log
+Diag_Lib.log
+FWManagerService.log
+IPC.log
+LEDManagerService.log
+LibBpfLoader.log
+MirroringApp.log
+PowerResetManagerService.log
+QCOMSysDaemon.log
+RFCControlService.log
+ResourceMonitorService.log
+ResourceType.log
+S3LogUpload.log
+SecurityManagerService.log
+StemApp.log
+StemSDR.log
+UpdateBootReason.log
+WebViewLibraryLoader.log
+WebViewLoader-.log
+XConfInit.log
+XpkiManagerService.log
+adbd.log
+adsprpcd.log
+android.ext.services.log
+android.hardware.atrace@1.0-service.log
+android.hardware.audio@2.0-service.log
+android.hardware.bluetooth@1.0-service-qti.log
+android.hardware.boot@1.0-service.log
+android.hardware.camera.provider@2.4-service_64.log
+android.hardware.cas@1.1-service.log
+android.hardware.configstore@1.1-service.log
+android.hardware.contexthub@1.0-service.log
+android.hardware.drm@1.0-service.log
+android.hardware.drm@1.2-service.clearkey.log
+android.hardware.gatekeeper@1.0-service-qti.log
+android.hardware.gnss@2.0-service-qti.log
+android.hardware.graphics.composer@2.3-service.log
+android.hardware.health@2.0-service.log
+android.hardware.keymaster@4.0-service-qti.log
+android.hardware.light@2.0-service.log
+android.hardware.memtrack@1.0-service.log
+android.hardware.neuralnetworks@1.2-service-qti.log
+android.hardware.power@1.0-service.log
+android.hardware.sensors@2.0-service.log
+android.hardware.thermal@1.0-service.log
+android.hardware.tv.cec@1.0-service.log
+android.hardware.usb@1.0-service.log
+android.hardware.vibrator@1.0-service.log
+android.hardware.wifi@1.0-service.log
+android.hidl.allocator@1.0-service.log
+android.process.acore.log
+android.process.media.log
+android.system.suspend@1.0-service.log
+apexd.log
+art_apex.log
+audioserver.log
+bootstat.log
+cameraserver.log
+cdsprpcd.log
+cnss-daemon.log
+com.android.bluetooth.log
+com.android.dynsystem.log
+com.android.keychain.log
+com.android.localtransport.log
+com.android.managedprovisioning.log
+com.android.mtp.log
+com.android.music.log
+com.android.onetimeinitializer.log
+com.android.packageinstaller.log
+com.android.permissioncontroller.log
+com.android.printspooler.log
+com.android.providers.calendar.log
+com.android.se.log
+com.android.settings.log
+com.android.systemui.log
+com.android.traceur.log
+com.iwedia.skyaskeyboard.log
+com.qti.diagservices.log
+com.qualcomm.qti.qdma.log
+com.qualcomm.qti.qms.service.connectionsecurity.log
+com.qualcomm.qti.services.secureui:sui_service.log
+com.qualcomm.qti.workloadclassifier.log
+com.qualcomm.timeservice.log
+com.sky.analytics_manager.log
+com.sky.apkmanager.log
+com.sky.bluetoothrcuservicehostapp.log
+com.sky.cherry.appsupport.log
+com.sky.cherry.devicemanagerservice.log
+com.sky.cherry.pullswupdate.log
+com.sky.cherry.wdmonitor.log
+com.sky.reporting_service.log
+console.log
+dun-server.log
+flags_health_check.log
+fsverity_init.log
+gatekeeperd.log
+hwservicemanager.log
+incidentd.log
+init.log
+init.qcom.early.log
+initiatePullSWUpdate.log
+initiateSWUpdate.log
+installd.log
+ipacm.log
+irsc_util.log
+kernel.log
+keystore.log
+libledger.log
+lmkd.log
+logd.log
+media.codec.log
+media.extractor.log
+media.metrics.log
+media.swcodec.log
+mediadrmserver.log
+mediaserver.log
+migrate-seriali.log
+migrate_legacy_obb_data.log
+mini-keyctl.log
+mm-pp-dpps.log
+netd.log
+org.rdk.cast.log
+pd-mapper.log
+perfservice.log
+pm-proxy.log
+pm-service.log
+properties.log
+qcom-system-daemon.log
+qseecomd.log
+rdkutil.log
+rmt_storage.log
+sdcard.log
+sensors.qti.log
+servicemanager.log
+slLogMonitor.log
+slXConfMgrService.log
+ssgqmigd.log
+statsd.log
+storaged.log
+surfaceflinger.log
+sw_version.log
+system_server.log
+tftp_server.log
+thermal-engine.log
+time_daemon.log
+tombstoned.log
+tzdatacheck.log
+uk.sky.cherry.launcher.log
+uk.sky.cherry.log
+update_engine.log
+usbd.log
+vendor.display.color@1.0-service.log
+vendor.qti.esepowermanager@1.0-service.log
+vendor.qti.hardware.capabilityconfigstore@1.0-service.log
+vendor.qti.hardware.cryptfshw@1.0-service-qti.log
+vendor.qti.hardware.display.allocator@1.0-service.log
+vendor.qti.hardware.perf@2.1-service.log
+vendor.qti.hardware.qdutils_disp@1.0-service-qti.log
+vendor.qti.hardware.qseecom@1.0-service.log
+vendor.qti.hardware.qteeconnector@1.0-service.log
+vendor.qti.hardware.sensorscalibrate@1.0-service.log
+vendor.qti.hardware.soter@1.0-service.log
+vendor.qti.hardware.tui_comm@1.0-service-qti.log
+vendor.qti.secure_element@1.0-service.log
+vndservicemanager.log
+vold.log
+vold_prepare_subdirs.log
+webview_zygote.log
+wfdhdcphalservice.log
+wfdvndservice.log
+wificond.log
+wifidisplayhalservice.log
+wpa_supplicant.log
+xconfTeleUpload.log
+xconf_prop_service.log
+zygote.log
+zygote64.log
+
+
+
+"""
