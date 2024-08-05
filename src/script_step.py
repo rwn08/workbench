@@ -83,6 +83,15 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             now = datetime.datetime.now()
         return result
 
+    def reset(self):
+        """
+        Called prior to start/reset to clear all run-time data.
+        @return:
+        """
+        self.result = None
+        self.start_time = None
+        self.time_taken = None
+
     def _play(self) -> Result:
         """
         The internal/private play step (calls sub-class play() implementations)

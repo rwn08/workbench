@@ -33,7 +33,6 @@ from worker_thread import WorkerState
 
 
 # ----------------
-# XXX: Re-run
 # TODO: Disable steps???
 
 # ----------------
@@ -41,7 +40,6 @@ from worker_thread import WorkerState
 # Default script folder for dialogs
 # Script list?
 
-# TODO: Property enumerators (for combos like launch app)
 
 # TODO: Sub-class paned window - make split visible
 # Split / collapse window

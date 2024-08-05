@@ -22,11 +22,18 @@ from state_validator import StateValidator
 
 
 # XXX: Add state validators
+# XXX: Produce report
+# XXX: Tab for results
+
+# XXX: List for monitor labels, jump dest label
+
+# XXX: Batch job ScriptJson.py
+
 # XXX: Review use of times (1h etc)
 
 # XXX: Paste keys enable based on clipboad - refresh on gain focus
-# XXX: Tab for results
-# XXX: Batch job ScriptJson.py
+
+# XXX: Use of columns Loop count??
 
 # JSON name, class, constructor params...
 script_types = {
@@ -103,6 +110,10 @@ class ScriptFramework(DictSerialisable):
         self.script.start()
 
     def reset(self):
+        """
+        XXX: Is this complete?
+        @return:
+        """
         self.script.abandon()
         self.script.reset()
 

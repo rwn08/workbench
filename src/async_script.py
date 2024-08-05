@@ -79,6 +79,8 @@ class AsyncScript(FlashWorker):
         self.pc = 0  # index of current step (program_counter)
         self.jump_to_step = AsyncScript.NO_JUMP  # index of next step (if you wish to force a jump). -1 == no jump.
         self.data.clear()  # common data/state
+        for step in self.steps:  # type: ScriptStep
+            step.reset()
 
     def work(self):
         """
@@ -107,7 +109,7 @@ class AsyncScript(FlashWorker):
             # Callback to script observer
             if self.on_step_callback:
                 self.on_step_callback(step)
-                print("")
+                print("on_step_callback")
 
             # noinspection PyProtectedMember
             result = step._play()   # Call the base (wrapper) implementation of _play()

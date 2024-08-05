@@ -19,9 +19,12 @@ class ScriptLoop(ScriptStep, IDescribableProperties):
         super().__init__(**kwargs)
         self.dest_label = dest_label
         self.name = "Jump to: " + dest_label
-        self.count = count
+        self.count = count          # The number of times to loop (doesn't change). Needed to reset the script.
+        self.runtime_count = count  # The number of times left (on this run) to loop.
 
-        # FIXME: The count UPDATES during run-time - we DON'T want the run-time value saved - we need a "working value".
+    def reset(self):
+        super().reset()
+        self.runtime_count = self.count
 
     def play(self) -> Result:
         """
@@ -29,11 +32,11 @@ class ScriptLoop(ScriptStep, IDescribableProperties):
         If the label is NOT found then it fails.
         """
         script = self.parent
-        if self.count != 0:
+        if self.runtime_count != 0:
             self.result = Result.from_bool(script.jump_to_labelled_step(self.dest_label))
-        if self.count > 0:
-            self.count -= 1
-            print("Loop count = " + str(self.count))
+        if self.runtime_count > 0:
+            self.runtime_count -= 1
+            print("Loop count = " + str(self.runtime_count))
 
         if not self.result:
             self.result = Result()
