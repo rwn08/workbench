@@ -58,7 +58,7 @@ class ScriptKey(ScriptStep, IDescribableProperties):
         return False
 
     @classmethod
-    def get_key_options(cls):
+    def get_key_options(cls, prop_item):
         return list(GlassVnc.key_map.keys())
 
     @classmethod

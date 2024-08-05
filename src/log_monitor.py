@@ -145,7 +145,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             found = trigger.is_match(text)
             if found:
-                # print("Trigger HIT")
+                print("Trigger HIT")
                 self.set_state(trigger.state_key, trigger.state_value, trigger=trigger, trigger_key=key, notify=True)
                 self.on_hit(trigger)
                 if trigger.force_quit:
@@ -161,7 +161,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         self.clear_output_window()
         self.async_line_update("Monitoring: " + self.image_name + '\n')
 
-        print("Monitoring...")
+        print("Monitoring..." + self.log_path)
 
         # This won't terminate!
         # tail -n0 -f  -> follows the file output only from new output -n0 is the count of 'back' lines to include.
@@ -205,7 +205,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         return False
 
     @classmethod
-    def get_log_paths_generator(cls):
+    def get_log_paths_generator(cls, prop_item):
         result = []
 
         result.append("===== Common =====")

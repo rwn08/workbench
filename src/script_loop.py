@@ -1,6 +1,6 @@
 from script_step import ScriptStep
 from process_utils import Result
-from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
+from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor, PropertyItem
 
 
 class ScriptLoop(ScriptStep, IDescribableProperties):
@@ -57,11 +57,23 @@ class ScriptLoop(ScriptStep, IDescribableProperties):
             return True
         return False
 
+    destination_label_generator = None
+
+    @classmethod
+    def generate_dest_labels(cls, prop_item: PropertyItem):
+        result = ["Empty"]
+
+        if cls.destination_label_generator:
+            result = cls.destination_label_generator()
+
+        return result
+
     @classmethod
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         super().describe_properties(property_table)
         props = [
-            PropertyDescriptor("dest_label", style="highlight"),
+            PropertyDescriptor("dest_label", style="highlight", force_type=list,
+                               options_generator=cls.generate_dest_labels),
             PropertyDescriptor("count", style="highlight")
         ]
         property_table.add(cls, props)

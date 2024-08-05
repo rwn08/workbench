@@ -265,7 +265,7 @@ class PropertyItem:
 
         if self.descriptor:
             if self.descriptor.options_generator:
-                options = self.descriptor.options_generator()
+                options = self.descriptor.options_generator(self)
 
                 # If we have a filter which DOES NOT exactly match an option item - filter
                 if self.descriptor.options_filter is True:
@@ -282,11 +282,12 @@ class PropertySheet(ttk.Frame):
     A property sheet (after MS .NET property sheet). A 2 column grid of NV pairs, where the values can be typed.
     """
 
-    def __init__(self, parent, entries: [str] or None = None, on_changed=None, **kwargs):
+    def __init__(self, parent, entries: [str] or None = None, on_changed=None, tag=None, **kwargs):
         super().__init__(parent, **kwargs)
 
         self.on_changed = on_changed
         self.entries: [PropertyItem] = []
+        self.tag = tag
 
         # This forces the right column to expand
         self.grid_columnconfigure(1, weight=1)

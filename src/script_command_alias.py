@@ -40,7 +40,7 @@ class ScriptCommandAlias(ScriptStep, IDescribableProperties):
         return False
 
     @classmethod
-    def get_aliases_generator(cls):
+    def get_aliases_generator(cls, prop_item):
         cmds = glass_commands.glass_cmds
         aliases = []
         for cmd in cmds:

@@ -35,7 +35,7 @@ class ScriptLaunchApp(ScriptSshCommand, IDescribableProperties):
         return False
 
     @classmethod
-    def get_apps_generator(cls):
+    def get_apps_generator(cls, prop_item):
         result = ["Airplay", "DiscoveryPlus", "DisneyPlus", "Netflix", "NexBowling", "NexGalax", "NexStarzzle",
                   "NexTennis", "NexTumboBots", "ParamountPlus", "Vevo", "YouTube", "amazon.music", "apple.tv",
                   "cherry.com.sky.minerush", "com.bskyb.bbcbridge", "com.bskyb.bbcwebapp", "com.bskyb.epgui",

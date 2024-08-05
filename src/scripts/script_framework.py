@@ -24,12 +24,18 @@ from state_validator import StateValidator
 
 # XXX: Produce report
 
+# FIXME: Change Monitor/step name (in props) doesn't update
+# FIXME: Feedback on step
+# FIXME: Single doc interface
+# FIXME: Filepath in editor window title
+# TODO: Count total steps
 
+# XXX: Fix pause/reset
 
 # XXX: Check reboot
 # XXX: Check JSON step?
 
-# XXX: Combo list for monitor labels, jump dest label
+# XXX: Combo list for jump dest label
 # XXX: Review use of times (1h etc)
 
 
@@ -85,6 +91,7 @@ class ScriptFramework(DictSerialisable):
         self.title = ""
         self.description = ""
         self.steps = self.script.steps  # Alias to help with serialization
+        self.step_count = 0  # Running count of steps executed NOT program counter
 
         self.on_hit_callback = None
 

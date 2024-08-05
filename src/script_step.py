@@ -11,8 +11,9 @@ from dict_serialisable import DictSerialisable
 from state_observer import StateObserver
 from process_utils import Result
 from state_validator import StateValidator
-from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
+from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor, PropertyItem
 from validator_result import ValidatorResult
+
 
 
 class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
@@ -174,12 +175,25 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         """
         return True
 
+    monitor_label_generator = None
+
+    @classmethod
+    def generator_get_monitor_labels(cls, prop_item: PropertyItem):
+        result = ["Empty"]
+
+        if cls.monitor_label_generator:
+            result = cls.monitor_label_generator()
+
+        return result
+
+
     @classmethod
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         props = [
             PropertyDescriptor("delay_ms", style="lowlight"),
             PropertyDescriptor("wait_ms", style="lowlight"),
             PropertyDescriptor("retries", style="lowlight"),
+            PropertyDescriptor("monitor_label", force_type=list, options_generator=cls.generator_get_monitor_labels),
             PropertyDescriptor("validators", hidden=True)
         ]
         property_table.add(cls, props)

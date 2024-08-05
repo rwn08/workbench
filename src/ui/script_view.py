@@ -343,6 +343,22 @@ class ScriptView(WbWindow):
         self.framework.description = text
         print(text)
 
+    def generate_monitor_labels(self):
+        result = []
+        for monitor in self.framework.monitors:  # type: LogMonitor
+            label = monitor.label
+            if label:
+                result.append(label)
+        return result
+
+    def generate_step_labels(self):
+        result = []
+        for step in self.framework.steps:  # type: ScriptStep
+            label = step.label
+            if label:
+                result.append(label)
+        return result
+
 
     def __init__(self, root, settings, llama, win_id, **kwargs):
         super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
@@ -482,6 +498,8 @@ class ScriptView(WbWindow):
         self.props_table = props_table
         props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="darkorange"))
         props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
+        ScriptStep.monitor_label_generator = self.generate_monitor_labels
+        ScriptLoop.destination_label_generator = self.generate_step_labels
 
         # Layout ---
         self.label_title_prompt.pack(side=tk.TOP, fill=tk.X)
