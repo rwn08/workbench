@@ -1,5 +1,6 @@
 import tkinter as tk
 
+from script_loop import ScriptLoop
 from script_step import ScriptStep
 from state_validator import StateValidator
 from ui.object_grid import ObjectGrid
@@ -39,6 +40,11 @@ class StepGrid(ObjectGrid):
         if not label:
             label = ''
 
+        # HACK: Need to refactor to some kind of generator fn
+        value = '-'
+        if type(obj) is ScriptLoop:
+            value = str(obj.count)
+
         success = "-"
         if obj.result:
             if obj.result.is_error():
@@ -46,7 +52,7 @@ class StepGrid(ObjectGrid):
             else:
                 success = "✓"
 
-        values = ("-", label, obj.delay_ms, obj.wait_ms, valid, success)
+        values = (value, label, obj.delay_ms, obj.wait_ms, valid, success)
         return values
 
     def add_step(self, obj: ScriptStep, text):
@@ -60,7 +66,11 @@ class StepGrid(ObjectGrid):
 
     def update_object(self, obj):
         entry_id = self.find_object_id(obj)
-        values = self.object_to_values(obj)
+        values = ("Unknown type", str(obj))
+        if isinstance(obj, ScriptStep):
+            values = self.object_to_values(obj)
+        elif isinstance(obj, StateValidator):
+            values = self.validator_to_values(obj)
         self.item(entry_id, values=values)
 
     def validator_to_values(self, obj: StateValidator):

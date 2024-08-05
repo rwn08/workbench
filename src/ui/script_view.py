@@ -191,7 +191,30 @@ class ScriptView(WbWindow):
             monitor.add_state_trigger(trigger)
             self.grid_monitors.add_trigger(monitor_iid, monitor, trigger)
 
-            # self.refresh_monitors()
+
+    def click_add_validator(self):
+        iids = self.grid_steps.selection()
+        if len(iids) == 0:
+            messagebox.showwarning("Nothing to do", "No step selected.")
+            return
+
+        iid = iids[0]
+        obj = self.grid_steps.get_object(iid)
+        step: ScriptStep or None = None
+        # Find the step OR (if a validator is selected) the step that is the parent
+        if isinstance(obj, ScriptStep):
+            print("ScriptStep")
+            step = obj
+        elif type(obj) is StateValidator:
+            print("Validator")
+            p_iid = self.grid_steps.parent(iid)
+            step = self.grid_steps.get_object(p_iid)
+
+        if step:
+            step_iid = self.grid_steps.find_object_id(step)
+            validator = StateValidator()
+            step.add_validator(validator)
+            self.grid_steps.add_validator(step_iid, step, validator)
 
     def click_new(self):
         ScriptView.new_script_window(self.root, self.settings, self.llama)
@@ -422,6 +445,9 @@ class ScriptView(WbWindow):
         self.button_export_choices = ChoiceButton(fm, prompt="Add step...", entries=export_choices,
                                                   button_prompt="+")
         self.button_export_choices.pack(side=tk.RIGHT)
+
+        self.bt_add_state_validator = ttk.Button(fm, text="Add validator", style=button_style, command=self.click_add_validator)
+        self.bt_add_state_validator.pack(side=tk.TOP, padx=(10, 5))
 
         # Right split view ====================================================================
         frm_2 = ttk.Frame(pane, relief="raised", borderwidth=0)
