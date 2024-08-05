@@ -217,7 +217,6 @@ class ImagesFrame(ttk.Frame):
         num = str(event.widget.index(event.widget.select()))
         print("Tab changed:" + num)
         event.widget.update()
-        # event.widget.select().update()
         self.update()
         event.widget.update_idletasks()  # This improves the tab NOT updating until pointer hover leaves this widget.
 
