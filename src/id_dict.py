@@ -36,7 +36,6 @@ class IdDict(dict, DictSerialisable):
 
     def to_json_data(self):
         result = {}
-        # HACK: Finish me
         for key, value in self.items():
             if has_method(value, "to_json_data"):
                 result[key] = value.to_json_data()

@@ -1,5 +1,6 @@
 import inspect
 import json
+import os.path
 from abc import ABC
 from time import sleep
 from typing import Type
@@ -22,18 +23,19 @@ from state_validator import StateValidator
 
 
 # XXX: Produce report
-# XXX: Tab for results
 
 
-# XXX: Check JSON
+
+# XXX: Check reboot
+# XXX: Check JSON step?
 
 # XXX: Combo list for monitor labels, jump dest label
-
-# XXX: Batch job ScriptJson.py
-
 # XXX: Review use of times (1h etc)
 
+
+
 # XXX: Paste keys enable based on clipboad - refresh on gain focus
+
 
 
 # JSON name, class, constructor params...
@@ -99,7 +101,10 @@ class ScriptFramework(DictSerialisable):
                     self.json = json.load(f)
                     self.from_json(self.json)
             except IOError as error:
+                dir = os.path.curdir
+                full_path = os.path.join(dir, path)
                 print("Failed to open file: " + path + "\n" + str(error))
+                print("Abspath: " + os.path.abspath(full_path) + "\n")
 
     def run(self):
         self.script.reset()
@@ -112,8 +117,7 @@ class ScriptFramework(DictSerialisable):
 
     def reset(self):
         """
-        XXX: Is this complete?
-        @return:
+        Resets the script ready to run again.
         """
         self.script.abandon()
         self.script.reset()
