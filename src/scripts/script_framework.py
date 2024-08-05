@@ -20,9 +20,13 @@ from scripts import dict_utils
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
-# XXX: Add state validators
-# XXX: Don't show triggers in properties
 
+# XXX: Add state validators
+# XXX: Review use of times (1h etc)
+
+# XXX: Paste keys enable based on clipboad - refresh on gain focus
+# XXX: Tab for results
+# XXX: Batch job ScriptJson.py
 
 # JSON name, class, constructor params...
 script_types = {

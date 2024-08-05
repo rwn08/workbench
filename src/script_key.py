@@ -65,7 +65,8 @@ class ScriptKey(ScriptStep, IDescribableProperties):
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         super().describe_properties(property_table)
         props = [
-            PropertyDescriptor("key_name", style="highlight", force_type=list, options_generator=cls.get_key_options)
+            PropertyDescriptor("key_name", style="highlight", force_type=list,
+                               options_generator=cls.get_key_options, options_filter=True)
         ]
         property_table.add(cls, props)
         # property_table.update(cls, "x", style="lowlight")

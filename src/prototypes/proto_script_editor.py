@@ -64,7 +64,7 @@ class TestScript(ScriptFramework):
 
 
         # Add some steps - this is where the test is defined
-        # XXX: Disabled
+        # XXX: Disabled test code
         # step = self.script.add_step(ScriptLaunchApp("pointer.cherry.team.nex.luminous",
         #                                             validator=StateValidator(pass_key="luminous", pass_value="ok"),
         #                                             timeout=datetime.timedelta(seconds=5.0), label="start", monitor_label=""))

@@ -73,13 +73,12 @@ class PropertyAdaptor:
                 case builtins.int:
                     entry = property_sheet.add_spinbox(name, attr_val, descriptor=descriptor)
                 case builtins.list:
-                    # FIXME: populate dynamically
-                    entry = property_sheet.add_combo(name, attr_val, choices=["ABC", "DEF"], editable=True, descriptor=descriptor)
+                    entry = property_sheet.add_combo(name, attr_val, choices=["Empty"], editable=True, descriptor=descriptor)
                 case builtins.bool:
                     entry = property_sheet.add_check(name, attr_val, descriptor=descriptor)
                 case _:
                     print("Unknown type for prop sheet: " + name + " type: " + str(attr_type))
-                    # FIXME: Review - fall back to text
+                    # Review - fall back to text
                     entry = property_sheet.add_entry(name, attr_val, descriptor=descriptor)
             if entry:
                 adaptor_entry.bind_entry(entry)

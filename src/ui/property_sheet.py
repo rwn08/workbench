@@ -3,6 +3,7 @@ from enum import Enum
 from functools import partial
 from tkinter import StringVar, IntVar, ttk, Label, Entry
 
+import string_utils
 from ui.int_spinbox import IntSpinbox
 
 
@@ -29,12 +30,14 @@ class PropertyDescriptor:
     """
     A descriptor for a specific property sheet attribute.
     """
-    def __init__(self, attribute, force_type=None, hidden=False, prompt_text=None, options_generator=None, style=None):
+    def __init__(self, attribute, force_type=None, hidden=False, prompt_text=None,
+                 options_generator=None, options_filter=None, style=None):
         self.attribute = attribute
         self.force_type = force_type
         self.hidden = hidden
         self.prompt_text = prompt_text
         self.options_generator = options_generator
+        self.options_filter = options_filter
 
         # If property style is str (uses template) it will be expanded by the PropertyDescriptorTable upon adding.
         if style is None:
@@ -263,6 +266,14 @@ class PropertyItem:
         if self.descriptor:
             if self.descriptor.options_generator:
                 options = self.descriptor.options_generator()
+
+                # If we have a filter which DOES NOT exactly match an option item - filter
+                if self.descriptor.options_filter is True:
+                    text = self.get_value()
+                    if text:
+                        if text not in options:
+                            options = [item for item in options if string_utils.is_match(item, text)]
+
                 self.edit['values'] = options
 
 

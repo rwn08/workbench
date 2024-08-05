@@ -216,7 +216,6 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
             "/data/logs/com.sky.apkmanager.log",
             "/data/logs/kernel.log",
             "/data/logs/uk.sky.cherry.log",
-            "/data/logs/com.sky.apkmanager.log",
             "/data/logs/zygote64.log"
         ]
         result.extend(common_paths)
@@ -235,7 +234,8 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         super().describe_properties(property_table)
         props = [
-            PropertyDescriptor("log_path", force_type=list, style="highlight", options_generator=cls.get_log_paths_generator),
+            PropertyDescriptor("log_path", force_type=list, style="highlight",
+                               options_generator=cls.get_log_paths_generator, options_filter=True),
             PropertyDescriptor("state_triggers", hidden=True)
         ]
         property_table.add(cls, props)
