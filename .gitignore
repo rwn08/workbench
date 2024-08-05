@@ -24,3 +24,4 @@ exported_events.txt
 json_exported_all_requests.txt
 _workbench_fw_update.sh
 a_test_*.json
+test_scripts

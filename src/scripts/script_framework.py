@@ -21,11 +21,13 @@ from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
 
-# XXX: Add state validators
 # XXX: Produce report
 # XXX: Tab for results
 
-# XXX: List for monitor labels, jump dest label
+
+# XXX: Check JSON
+
+# XXX: Combo list for monitor labels, jump dest label
 
 # XXX: Batch job ScriptJson.py
 
@@ -33,7 +35,6 @@ from state_validator import StateValidator
 
 # XXX: Paste keys enable based on clipboad - refresh on gain focus
 
-# XXX: Use of columns Loop count??
 
 # JSON name, class, constructor params...
 script_types = {
