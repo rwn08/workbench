@@ -35,18 +35,23 @@ class Application(tk.Frame):
         # pane.configure(sashwidth=10, sashrelief="groove")
         pane.pack(fill=tk.BOTH, expand=1)
 
+        frame1 = ttk.Frame(self, padding=0)
+        frame2 = ttk.Frame(self, padding=10)
 
         # test=tk.Label(pane, text='test', background="pink")
-        test=tk.Label(pane, text='test')
-        s = ttk.Separator(pane, orient=tk.HORIZONTAL)
-        s.pack(fill=tk.X)
-        pane.add(test)
+        test=ttk.Button(frame1, text='test')
+        test.pack()
+        # Separators are visible on Mac Aqua, but you have no control over the color
+        s = ttk.Separator(frame1, orient=tk.HORIZONTAL)
+        s.pack(side=tk.BOTTOM, fill=tk.X)
+        pane.add(frame1)
 
         # test2 = tk.Label(pane, text="foo", background="blue")
-        test2 = tk.Label(pane, text="foo")
-        s2 = ttk.Separator(pane, orient=tk.HORIZONTAL)
-        s2.pack(fill=tk.X)
-        pane.add(test2)
+        test2 = ttk.Button(frame2, text="foo")
+        test2.pack(side=tk.TOP)
+        # s2 = ttk.Separator(pane, orient=tk.HORIZONTAL)
+        # s2.pack()
+        pane.add(frame2)
 
 
 if __name__ == '__main__':
