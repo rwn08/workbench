@@ -95,8 +95,8 @@ class ScriptView(WbWindow):
 
     def set_script(self, script: ScriptFramework):
         self.framework = script
-        tk_set_text(self.text_req_line, script.title)
-        tk_set_text(self.text_resp_line, script.description)
+        tk_set_text(self.text_title, script.title)
+        tk_set_text(self.text_description, script.description)
         self.refresh_monitors()
         self.refresh_steps()
 
@@ -373,12 +373,12 @@ class ScriptView(WbWindow):
 
         fm = self.frm_details
 
-        self.label_req_line_prompt = ttk.Label(fm, text="Title")
-        self.text_req_line = EditText(fm, height=1)
-        self.text_req_line.bind("<<TextModified>>", self.on_title_changed)
-        self.label_resp_line_prompt = ttk.Label(fm, text="Description")
-        self.text_resp_line = EditText(fm, height=3)
-        self.text_resp_line.bind("<<TextModified>>", self.on_description_changed)
+        self.label_title_prompt = ttk.Label(fm, text="Title")
+        self.text_title = EditText(fm, height=1)
+        self.text_title.bind("<<TextModified>>", self.on_title_changed)
+        self.label_description_prompt = ttk.Label(fm, text="Description")
+        self.text_description = EditText(fm, height=3)
+        self.text_description.bind("<<TextModified>>", self.on_description_changed)
 
         # Monitor pane -----------------------------------------
 
@@ -460,21 +460,34 @@ class ScriptView(WbWindow):
         # s = ttk.Separator(fm, orient=tk.VERTICAL)
         # s.pack(side=tk.LEFT, fill=tk.Y)
         s = tk.Frame(fm, bg="#202020", width=1, bd=0)
-        s.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 8), pady=(60, 60))
+        s.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 6), pady=(60, 60))
 
+        # Tabbed view
+        self.right_tabs = ttk.Notebook(fm, padding=10)
+        tabs = self.right_tabs
+        # tab.bind("<<NotebookTabChanged>>", self.tab_changed)
+
+        fm_edit = ttk.Frame(fm)
+        fm_results = ttk.Frame(fm)
+        tabs.add(fm_edit, text="Edit")
+        tabs.add(fm_results, text="Results")
+        tabs.pack(side=tk.TOP, fill=tk.BOTH)
+
+        fm = fm_edit
         self.properties = PropertySheet(fm)
         self.properties.pack(side=tk.TOP, fill=tk.BOTH)
 
+        # Property table - not widget
         props_table = PropertyDescriptorTable()
         self.props_table = props_table
         props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="darkorange"))
         props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
 
         # Layout ---
-        self.label_req_line_prompt.pack(side=tk.TOP, fill=tk.X)
-        self.text_req_line.pack(side=tk.TOP, fill=tk.X)
-        self.label_resp_line_prompt.pack(side=tk.TOP, fill=tk.X)
-        self.text_resp_line.pack(side=tk.TOP, fill=tk.X)
+        self.label_title_prompt.pack(side=tk.TOP, fill=tk.X)
+        self.text_title.pack(side=tk.TOP, fill=tk.X)
+        self.label_description_prompt.pack(side=tk.TOP, fill=tk.X)
+        self.text_description.pack(side=tk.TOP, fill=tk.X)
 
         # File buttons ----------------------------------
         self.file_frame = ttk.Frame(self, padding=10)

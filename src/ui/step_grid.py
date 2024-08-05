@@ -1,5 +1,6 @@
 import tkinter as tk
 
+from script_key import ScriptKey
 from script_loop import ScriptLoop
 from script_step import ScriptStep
 from state_validator import StateValidator
@@ -44,6 +45,8 @@ class StepGrid(ObjectGrid):
         value = '-'
         if type(obj) is ScriptLoop:
             value = str(obj.count)
+        elif type(obj) is ScriptKey:
+            value = obj.key_name
 
         success = "-"
         if obj.result:
