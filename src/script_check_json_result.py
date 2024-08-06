@@ -43,7 +43,12 @@ class ScriptCheckJsonResult(ScriptStep):
                 # result/
                 path = self.json_path
                 node = json_utils.get_json_node(json, path, strip_strings=True)
-                if node:
+                if node is not None:
+
+                    # HACK: If we created this step in the editor the value will be 'str' so we'll force the node into a 'str'
+                    if self.value and type(self.value) is str:
+                        node = str(node)
+
                     if self.test == "=":
                         if node != self.value:
                             self.result.set_error(
