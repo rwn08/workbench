@@ -499,7 +499,7 @@ class ScriptView(WbWindow):
         props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="darkorange"))
         props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
         ScriptStep.monitor_label_generator = self.generate_monitor_labels
-        ScriptLoop.destination_label_generator = self.generate_step_labels
+        ScriptStep.destination_label_generator = self.generate_step_labels
 
         # Layout ---
         self.label_title_prompt.pack(side=tk.TOP, fill=tk.X)

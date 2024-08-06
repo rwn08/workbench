@@ -27,6 +27,7 @@ class AsyncScript(FlashWorker):
         self.pc = 0        # index of current step (program_counter)
         self.jump_to_step = AsyncScript.NO_JUMP     # index of next step (if you wish to force a jump). -1 == no jump.
         self.data = {}                  # common data/state
+        self.step_count = 0  # Total steps executed (for stats)
 
         self.on_step_callback = None
         self.on_step_result_callback = None
@@ -76,6 +77,7 @@ class AsyncScript(FlashWorker):
         return False
 
     def reset(self):
+        self.step_count = 0
         self.pc = 0  # index of current step (program_counter)
         self.jump_to_step = AsyncScript.NO_JUMP  # index of next step (if you wish to force a jump). -1 == no jump.
         self.data.clear()  # common data/state
@@ -102,6 +104,7 @@ class AsyncScript(FlashWorker):
             if self.pc >= total_steps:
                 break
 
+            self.step_count += 1
             step = self.steps[self.pc]
 
             self.jump_to_step = AsyncScript.NO_JUMP

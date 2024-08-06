@@ -3,6 +3,7 @@ from json import loads
 import json_utils
 from script_step import ScriptStep
 from process_utils import Result
+from ui.property_sheet import PropertyDescriptorTable, PropertyDescriptor
 
 
 class ScriptCheckJsonResult(ScriptStep):
@@ -37,7 +38,11 @@ class ScriptCheckJsonResult(ScriptStep):
             text = step.result.get_text()
             try:
                 json = loads(text)
-                node = json_utils.get_json_node(json, self.json_path)
+                # Path in comma, slash delimited or dot notation
+                # result.memory
+                # result/
+                path = self.json_path
+                node = json_utils.get_json_node(json, path, strip_strings=True)
                 if node:
                     if self.test == "=":
                         if node != self.value:
@@ -64,7 +69,40 @@ class ScriptCheckJsonResult(ScriptStep):
 
         return self.result
 
+    @staticmethod
+    def serialise_dict():
+        """
+        Returns a dictionary of attributes with the (constructor) default attributes.
+        @return:
+        """
+        # We want the name to head the list, but we over-write the default delay - so 2 updates.
+        result = {
+            "find_step_label": "",
+            "json_path": "",
+            "value": "",
+            "test": ""
+        }
+        result.update(ScriptStep.serialise_dict())
+        return result
+
     def is_valid(self):
         if self.find_step_label and self.json_path:
             return True
         return False
+
+    @classmethod
+    def generate_test_comparitors(cls, prop_item):
+        return ["=", "!=", "<", ">", "absent", "any"]
+
+    @classmethod
+    def describe_properties(cls, property_table: PropertyDescriptorTable):
+        super().describe_properties(property_table)
+        props = [
+            PropertyDescriptor("find_step_label", style="highlight", force_type=list,
+                               options_generator=ScriptStep.generate_dest_labels, options_filter=True),
+            PropertyDescriptor("json_path", style="highlight"),
+            PropertyDescriptor("value", style="highlight", force_type=str),
+            PropertyDescriptor("test", style="highlight", force_type=list,
+                               options_generator=cls.generate_test_comparitors, options_filter=True)
+        ]
+        property_table.add(cls, props)

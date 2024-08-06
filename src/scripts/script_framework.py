@@ -9,6 +9,8 @@ import json_utils
 from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
 from flash_worker import WorkerTextIODelegate
+from script_check_json_result import ScriptCheckJsonResult
+from script_command_alias import ScriptCommandAlias
 from script_key import ScriptKey
 from script_label import ScriptLabel
 from script_launch_app import ScriptLaunchApp
@@ -21,6 +23,8 @@ from scripts import dict_utils
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
+# XXX: Feeback on step
+# XXX: Prop sheet for results
 
 # XXX: Produce report
 
@@ -33,7 +37,7 @@ from state_validator import StateValidator
 # XXX: Fix pause/reset
 
 # XXX: Check reboot
-# XXX: Check JSON step?
+# XXX: Check JSON validation step?
 
 # XXX: Combo list for jump dest label
 # XXX: Review use of times (1h etc)
@@ -61,6 +65,10 @@ script_types = {
                          "params": ["call"]},
     "ScriptSshCommand": {"class": ScriptSshCommand, "base": "ScriptStep",
                          "params": ["call"]},
+    "ScriptCommandAlias": {"class": ScriptCommandAlias, "base": "ScriptStep",
+                         "params": ["call"]},
+    "ScriptCheckJsonResult": {"class": ScriptCheckJsonResult, "base": "ScriptStep",
+                         "params": ["find_step_label", "json_path", "value", "test"]},
     "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",
                    "params": ["log_path", "is_cherry", "name", "label"]},
     "StateTrigger": {"class": StateTrigger,
@@ -91,7 +99,6 @@ class ScriptFramework(DictSerialisable):
         self.title = ""
         self.description = ""
         self.steps = self.script.steps  # Alias to help with serialization
-        self.step_count = 0  # Running count of steps executed NOT program counter
 
         self.on_hit_callback = None
 

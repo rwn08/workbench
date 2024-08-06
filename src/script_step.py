@@ -175,6 +175,18 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         """
         return True
 
+    # Generators =========================================
+    destination_label_generator = None
+
+    @classmethod
+    def generate_dest_labels(cls, prop_item: PropertyItem):
+        result = ["Empty"]
+
+        if cls.destination_label_generator:
+            result = cls.destination_label_generator()
+
+        return result
+
     monitor_label_generator = None
 
     @classmethod
@@ -192,7 +204,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         props = [
             PropertyDescriptor("delay_ms", style="lowlight"),
             PropertyDescriptor("wait_ms", style="lowlight"),
-            PropertyDescriptor("retries", style="lowlight"),
+            PropertyDescriptor("retries", hidden=True, style="lowlight"),
             PropertyDescriptor("monitor_label", force_type=list, options_generator=cls.generator_get_monitor_labels),
             PropertyDescriptor("validators", hidden=True)
         ]

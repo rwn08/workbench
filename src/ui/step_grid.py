@@ -1,6 +1,8 @@
 import tkinter as tk
 
+from script_command_alias import ScriptCommandAlias
 from script_key import ScriptKey
+from script_launch_app import ScriptLaunchApp
 from script_loop import ScriptLoop
 from script_step import ScriptStep
 from state_validator import StateValidator
@@ -18,7 +20,7 @@ class StepGrid(ObjectGrid):
 
         grid = self
         grid.column('#0', stretch=True, minwidth=100, width=150, anchor='w')
-        grid.column('#01', stretch=False, anchor='n', width=70)
+        grid.column('#01', stretch=False, anchor='n', width=100)
         grid.column('#02', stretch=False, anchor='n', width=80)
         grid.column('#03', stretch=False, anchor=tk.E, width=75)
         grid.column('#04', stretch=False, anchor=tk.E, width=75)
@@ -47,6 +49,10 @@ class StepGrid(ObjectGrid):
             value = str(obj.count)
         elif type(obj) is ScriptKey:
             value = obj.key_name
+        elif type(obj) is ScriptCommandAlias:
+            value = obj.call
+        elif type(obj) is ScriptLaunchApp:
+            value = obj.appid
 
         success = "-"
         if obj.result:

@@ -25,7 +25,6 @@ class StateObserver(ABC):
     def on_state_change(self, key, value, context):
         ...
 
-    # def on_
 
     def set_state_done(self, validator_result: ValidatorResult):
         self.done = True

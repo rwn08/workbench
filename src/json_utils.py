@@ -10,7 +10,7 @@ Misc functions for dealing with JSON objects (trees of lists/dictionaries)
 from string_utils import *
 
 
-def get_json_node(json_node: object, path: [str | int] or None, default: object = None) -> object | list | dict | None:
+def get_json_node(json_node: object, path: [str | int] or str or None, default: object = None, strip_strings=False) -> object | list | dict | None:
     """
     Returns node at end of path defined as an array of either:
         string -> dictionary entries
@@ -19,10 +19,14 @@ def get_json_node(json_node: object, path: [str | int] or None, default: object 
     :param json_node:
     :param path:
     :param default:
+    :param strip_strings:
     :return: node value if the terminal node is a leaf (string) OR None if node not found
     """
     cur_node = json_node
     result = default
+
+    if type(path) is str:
+        path = path.replace("/", ",").replace(".", ",").split(',')
 
     for p_element in path:
         if isinstance(p_element, int):
@@ -34,6 +38,8 @@ def get_json_node(json_node: object, path: [str | int] or None, default: object 
             else:
                 break
         elif is_string_type(p_element):
+            if strip_strings:
+                p_element = p_element.strip()
             cur_node = cur_node.get(p_element)
             if cur_node is None:
                 break

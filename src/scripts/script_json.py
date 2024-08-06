@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
+sys.path.insert(0, './scripts')
 
 from scripts.script_framework import ScriptFramework
 from scripts.script_utils import script_init_llama
