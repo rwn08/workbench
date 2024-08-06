@@ -1,3 +1,4 @@
+import os.path
 import tkinter as tk
 from functools import partial
 from time import sleep
@@ -79,12 +80,24 @@ class ScriptView(WbWindow):
             fields = []
             for key, value in raw_fields.items():
                 fields.append((key, key))
-            # adaptor = PropertyAdaptor(item, self.properties, [("X", "x"), ("Name", "name", builtins.str), ("Value", "value", builtins.list), ("Enabled", "enabled", builtins.bool)])
             self.properties.empty()
             adaptor = PropertyAdaptor(item, self.properties, fields, descriptor_table=self.props_table)
             adaptor.bind()
             self.properties.set_on_changed(partial(self.object_updated, grid=grid))
             self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
+
+            if isinstance(item, ScriptStep):
+                result = item.result
+                if result:
+                    self.properties_results.empty()
+                    raw_fields = {"error_num":"", "error_text":"", "text":"", "format":""}
+                    fields =[]
+                    for key, value in raw_fields.items():
+                        fields.append((key, key))
+                    adaptor_results = PropertyAdaptor(result, self.properties_results, fields, descriptor_table=self.props_table)
+                    adaptor_results.bind()
+                    # self.properties_results.set_on_changed(partial(self.object_updated, grid=grid))
+                    self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
 
     def object_updated(self, property_item: PropertyItem, grid=None):
         print("Updated... " + str(property_item))
@@ -101,6 +114,15 @@ class ScriptView(WbWindow):
         self.refresh_steps()
 
         self.bt_save.config(state=bool_to_state(self.framework.has_path()))
+        self.update_title()
+
+    def update_title(self):
+        title = "Script Editor"
+        path = self.framework.json_path
+        if path:
+            file = os.path.basename(path)
+            title += " [" + file + "]"
+        self.winfo_toplevel().title(title)
 
     def refresh_monitors(self):
         self.grid_monitors.empty()
@@ -238,6 +260,7 @@ class ScriptView(WbWindow):
         self.framework.save_as(file_path)
         # Side-effect - enable the "save" button
         self.bt_save.config(state=bool_to_state(self.framework.has_path()))
+        self.update_title()
 
     def click_reset(self):
         self.framework.reset()
@@ -500,6 +523,11 @@ class ScriptView(WbWindow):
         props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
         ScriptStep.monitor_label_generator = self.generate_monitor_labels
         ScriptStep.destination_label_generator = self.generate_step_labels
+
+        fm = fm_results
+        self.properties_results = PropertySheet(fm)
+        self.properties_results.pack(side=tk.TOP, fill=tk.BOTH)
+
 
         # Layout ---
         self.label_title_prompt.pack(side=tk.TOP, fill=tk.X)

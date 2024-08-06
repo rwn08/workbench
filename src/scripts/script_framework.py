@@ -29,19 +29,12 @@ from state_validator import StateValidator
 # XXX: Produce report
 
 # FIXME: Change Monitor/step name (in props) doesn't update
-# FIXME: Feedback on step
 # FIXME: Single doc interface
-# FIXME: Filepath in editor window title
-# TODO: Count total steps
 
 # XXX: Fix pause/reset
 
 # XXX: Check reboot
-# XXX: Check JSON validation step?
-
-# XXX: Combo list for jump dest label
 # XXX: Review use of times (1h etc)
-
 
 
 # XXX: Paste keys enable based on clipboad - refresh on gain focus
