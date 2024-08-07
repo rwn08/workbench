@@ -28,3 +28,19 @@ class EditText(tk.Text):
     def get_text(self):
         text = self.get("1.0", "end-1c")
         return text
+
+    """
+    Interesting note on cget and widget configs:
+    https://stackoverflow.com/questions/3221908/is-it-possible-to-get-widget-settings-in-tkinter
+    
+    """
+    def set_text(self, text):
+        state = self.cget('state')
+        if state is not 'normal':
+            self.configure(state="normal")
+
+        self.delete(1.0, tk.END)
+        if text:
+            self.insert(1.0, text)
+
+        self.configure(state=state)

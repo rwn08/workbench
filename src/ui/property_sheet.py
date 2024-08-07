@@ -345,6 +345,9 @@ class PropertySheet(ttk.Frame):
         foreground = None
         lines = 1
         state = "normal"
+        label_sticky = tk.W
+        pad_y_trim = 0
+
         if item.descriptor:
             foreground = item.descriptor.style.prompt_text_color
             lines = item.descriptor.lines
@@ -357,7 +360,10 @@ class PropertySheet(ttk.Frame):
                 if lines == 1:
                     item.edit = ttk.Entry(self, textvariable=item.value, width=5)
                 else:
+                    label_sticky = tk.NW
+                    pad_y_trim = 4
                     item.edit = WbScrolledText(self, wrap="word", height=lines, state=state)
+                    item.edit.set_text(item.value.get())
             case PropertyType.COMBO:
                 state = "readonly"
                 if item.combo_editable:
@@ -371,10 +377,11 @@ class PropertySheet(ttk.Frame):
             case _:
                 item.edit = IntSpinbox(self, textvariable=item.int_value, from_=item.min_val, to=item.max_val)
 
-        pad_y = (v_space, 0)
+        pad_y_label = (v_space + pad_y_trim, 0)
+        pad_y_edit = (v_space, 0)
 
-        item.label.grid(column=0, row=i, sticky=tk.NW, padx=(2, 0), pady=pad_y)
-        item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(0, 2), pady=pad_y)
+        item.label.grid(column=0, row=i, sticky=label_sticky, padx=(2, 0), pady=pad_y_label)
+        item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(0, 2), pady=pad_y_edit)
 
         # Trace writes to BOTH string and int values (although only one will be changing)
         item.value.trace('w', item.on_changed_text_handler)
