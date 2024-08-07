@@ -23,7 +23,6 @@ from scripts import dict_utils
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
-# XXX: Robust True/False in prop sheet compare
 # XXX: Prop sheet for results
 #  - Read only
 # TODO: Map of state changes - (prop sheet entry for dict?)

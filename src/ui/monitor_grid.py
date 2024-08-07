@@ -55,10 +55,13 @@ class MonitorGrid(ObjectGrid):
 
     def update_object(self, obj):
         entry_id = self.find_object_id(obj)
+        name = "Unknown"
         if type(obj) is LogMonitor:
             values = self.object_to_values(obj)
+            name = obj.name
         else:
             # trigger
             values = self.trigger_to_values(obj)
-        self.item(entry_id, text=obj.name, values=values)  # Updates item in situ
+            name = "Trigger"
+        self.item(entry_id, text=name, values=values)  # Updates item in situ
 
