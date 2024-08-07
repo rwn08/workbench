@@ -7,6 +7,7 @@ from tkinter import Text
 from tkinter.ttk import Entry, Label, Button
 
 from .output_frame import OutputFrame
+from .wbscrolledtext import WbScrolledText
 
 
 @singledispatch
@@ -48,6 +49,10 @@ def button_set_text(wgt: Button, text: str | None):
 
 @tk_set_text.register(OutputFrame)
 def outputframe_set_text(wgt: OutputFrame, text: str | None):
+    wgt.set_text(text)
+
+@tk_set_text.register(WbScrolledText)
+def wbscrolledtext_set_text(wgt: WbScrolledText, text: str | None):
     wgt.set_text(text)
 
 def bool_to_state(enabled: bool):

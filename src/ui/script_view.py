@@ -31,6 +31,7 @@ from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNIN
 from ui.tk_ui_utils import tk_set_text, bool_to_state
 from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow, WbPanedWindow
+from ui.wbscrolledtext import WbScrolledText
 from worker_thread import WorkerState
 
 
@@ -412,13 +413,20 @@ class ScriptView(WbWindow):
         self.frm_details.pack(side=tk.TOP, padx=(10, 10), pady=10, fill=tk.BOTH)
 
         fm = self.frm_details
-
+        fm.columnconfigure(0, pad=4)
+        fm.columnconfigure(1, weight=1)
         self.label_title_prompt = ttk.Label(fm, text="Title")
         self.text_title = EditText(fm, height=1)
         self.text_title.bind("<<TextModified>>", self.on_title_changed)
         self.label_description_prompt = ttk.Label(fm, text="Description")
-        self.text_description = EditText(fm, height=3)
+        self.text_description = WbScrolledText(fm, height=3)
         self.text_description.bind("<<TextModified>>", self.on_description_changed)
+
+        # Layout ---
+        self.label_title_prompt.grid(column=0, row=0, sticky=tk.W)
+        self.text_title.grid(column=1, row=0, sticky=tk.NSEW)
+        self.label_description_prompt.grid(column=0, row=1, sticky=tk.NW)
+        self.text_description.grid(column=1, row=1, sticky=tk.NSEW)
 
         # Monitor pane -----------------------------------------
 
@@ -471,8 +479,7 @@ class ScriptView(WbWindow):
         self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style, command=self.click_paste_key_recording)
         self.bt_paste_keys.pack(side=tk.LEFT, padx=(10, 5))
 
-
-        export_choices = {
+        add_step_choices = {
             "Key": partial(self.add_step, ScriptKey),
             "Launch App": partial(self.add_step, ScriptLaunchApp),
             "Loop": partial(self.add_step, ScriptLoop),
@@ -482,7 +489,7 @@ class ScriptView(WbWindow):
             "Command Alias": partial(self.add_step, ScriptCommandAlias),
             "Check JSON": partial(self.add_step, ScriptCheckJsonResult)
         }
-        self.button_export_choices = ChoiceButton(fm, prompt="Add step...", entries=export_choices,
+        self.button_export_choices = ChoiceButton(fm, prompt="Add step...", entries=add_step_choices,
                                                   button_prompt="+")
         self.button_export_choices.pack(side=tk.RIGHT)
 
@@ -533,12 +540,6 @@ class ScriptView(WbWindow):
         self.properties_results = PropertySheet(fm)
         self.properties_results.pack(side=tk.TOP, fill=tk.BOTH)
 
-
-        # Layout ---
-        self.label_title_prompt.pack(side=tk.TOP, fill=tk.X)
-        self.text_title.pack(side=tk.TOP, fill=tk.X)
-        self.label_description_prompt.pack(side=tk.TOP, fill=tk.X)
-        self.text_description.pack(side=tk.TOP, fill=tk.X)
 
         # File buttons ----------------------------------
         self.file_frame = ttk.Frame(self, padding=10)

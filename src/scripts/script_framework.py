@@ -23,21 +23,32 @@ from scripts import dict_utils
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
+# XXX: Robust True/False in prop sheet compare
+# XXX: Prop sheet for results
+#  - Read only
+# TODO: Map of state changes - (prop sheet entry for dict?)
+# TODO: No result - clears property sheet
+
+
 # XXX: Feedback on step
 
-# XXX: Prop sheet for results
-# XXX: Title/Desc into grid
-# XXX: Multiline prop
-# XXX: Text prop - non-editable
 
-# XXX: Produce report
+# TODO: Regex capture to monitor state
 
 # FIXME: Single doc interface
+#  - Open with empty framework should replace?
 
 # XXX: Fix pause/reset
 
 # XXX: Check reboot
+
 # XXX: Review use of times (1h etc)
+
+
+# XXX: Produce report
+# XXX: Time test log
+#  - Compare with system/log time
+#  - Merge + format output
 
 
 # XXX: Paste keys enable based on clipboad - refresh on gain focus
