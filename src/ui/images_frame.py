@@ -17,6 +17,7 @@ from .object_listbox import ScrollingObjectListBox
 from .path_widget import PathWidget
 from .selection_state_enable_list import SelectionStateEnableList
 from .tk_utils import TkUtils
+from .wbscrolledtext import WbScrolledText
 
 
 class ImagesFrame(ttk.Frame):
@@ -363,7 +364,7 @@ class ImagesFrame(ttk.Frame):
                                       foreground=pal.label_highlight)
         self.lb_p_warning.pack(side=tk.TOP, pady=10)
 
-        self.text_output = scrolledtext.ScrolledText(self, wrap="word", height=5)
+        self.text_output = WbScrolledText(self, wrap="word", height=5)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         # background, bgstipple, borderwidth, elide, fgstipple, font, foreground, justify,

@@ -5,6 +5,7 @@ from tkinter import StringVar, IntVar, ttk, Label, Entry
 
 import string_utils
 from ui.int_spinbox import IntSpinbox
+from ui.wbscrolledtext import WbScrolledText
 
 
 class PropertyType(Enum):
@@ -19,6 +20,7 @@ class IDescribableProperties:
     @classmethod
     def describe_properties(cls, property_table: "PropertyDescriptorTable"):
         ...
+        # XXX: Delete me
         props = [
             PropertyDescriptor("call", style="highlight")
             ]
@@ -31,13 +33,15 @@ class PropertyDescriptor:
     A descriptor for a specific property sheet attribute.
     """
     def __init__(self, attribute, force_type=None, hidden=False, prompt_text=None,
-                 options_generator=None, options_filter=None, style=None):
+                 options_generator=None, options_filter=None, style=None, read_only=False, lines=1):
         self.attribute = attribute
         self.force_type = force_type
         self.hidden = hidden
+        self.read_only = read_only
         self.prompt_text = prompt_text
         self.options_generator = options_generator
         self.options_filter = options_filter
+        self.lines = lines
 
         # If property style is str (uses template) it will be expanded by the PropertyDescriptorTable upon adding.
         if style is None:
@@ -168,7 +172,7 @@ class PropertyItem:
         self.value = StringVar(value=value)
         self.int_value = IntVar(value=int_value)  # Value of Checkbox is Int (representing bool)
         self.choices = None  # Combo choices
-        self.editable = False  # Combo editable
+        self.combo_editable = False  # Combo editable
         self.max_val = max_val
         self.min_val = min_val
         self.tag = tag  # Can be used for an ID or arbitrary object
@@ -309,7 +313,7 @@ class PropertySheet(ttk.Frame):
                   v_space=2, descriptor=None):
         item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO, descriptor=descriptor)
         item.choices = choices
-        item.editable = editable
+        item.combo_editable = editable
         return self.add_item(item, v_space=v_space)
 
     def add_check(self, name, value: int = 0, on_changed=None, v_space=2, descriptor=None):
@@ -339,16 +343,24 @@ class PropertySheet(ttk.Frame):
         i = len(self.entries) - 1
 
         foreground = None
+        lines = 1
+        state = "normal"
         if item.descriptor:
             foreground = item.descriptor.style.prompt_text_color
+            lines = item.descriptor.lines
+            if item.descriptor.read_only:
+                state = "disabled"
         item.label = ttk.Label(self, text=item.name, foreground=foreground)
 
         match item.type:
             case PropertyType.ENTRY:
-                item.edit = Entry(self, textvariable=item.value, width=5)
+                if lines == 1:
+                    item.edit = ttk.Entry(self, textvariable=item.value, width=5)
+                else:
+                    item.edit = WbScrolledText(self, wrap="word", height=lines, state=state)
             case PropertyType.COMBO:
                 state = "readonly"
-                if item.editable:
+                if item.combo_editable:
                     state = "normal"
                 item.edit = ttk.Combobox(self, values=item.choices, textvariable=item.value, state=state,
                                          postcommand=item.call_on_opening)
@@ -361,7 +373,7 @@ class PropertySheet(ttk.Frame):
 
         pad_y = (v_space, 0)
 
-        item.label.grid(column=0, row=i, sticky=tk.W, padx=(2, 0), pady=pad_y)
+        item.label.grid(column=0, row=i, sticky=tk.NW, padx=(2, 0), pady=pad_y)
         item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(0, 2), pady=pad_y)
 
         # Trace writes to BOTH string and int values (although only one will be changing)

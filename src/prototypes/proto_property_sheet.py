@@ -19,7 +19,8 @@ class Test(IDescribableProperties):
     @classmethod
     def describe_properties(cls, property_table: "PropertyDescriptorTable"):
         props = [
-            PropertyDescriptor("name", style="highlight")
+            PropertyDescriptor("name", style="highlight"),
+            PropertyDescriptor("text", style="highlight", lines=5)
             ]
         property_table.add(cls, props)
         property_table.update(cls, "x", style="lowlight")
@@ -31,6 +32,7 @@ class Test(IDescribableProperties):
         self.value = ""
         self.value_options = ["Yes", "No", "Maybe"]
         self.enabled = True
+        self.text = "Some longer,\nmultiline text that could go on and on..."
 
 
     def __setattr__(self, key, value):
@@ -89,9 +91,13 @@ if __name__ == '__main__':
     props_table = PropertyDescriptorTable()
     props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="yellow"))
     props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
+    props_table.populate_for_class(Test)
+    props_table.add(Test, PropertyDescriptor("x", read_only=True))
     test = Test()
     adaptor = PropertyAdaptor(test, prop,
-                              [("X", "x"), ("Name", "name", builtins.str), ("Value", "value", builtins.list), ("Enabled", "enabled", builtins.bool)],
+                              [("X", "x"), ("Name", "name", builtins.str),
+                               ("Value", "value", builtins.list), ("Enabled", "enabled", builtins.bool),
+                               ("Text", "text")],
                               descriptor_table=props_table)
     adaptor.bind()
 

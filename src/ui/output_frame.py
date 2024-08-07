@@ -7,6 +7,7 @@ from tkinter import ttk, scrolledtext
 import json_utils
 from glassuisettings import GlassUiSettings
 from .tk_utils import TkUtils
+from .wbscrolledtext import WbScrolledText
 
 
 class OutputEntry:
@@ -131,7 +132,7 @@ class OutputFrame(ttk.LabelFrame):
         # Delegate (if not populated will use the settings copy method)
         self.copy_to_clipboard = None
 
-        self.text_output = tkinter.scrolledtext.ScrolledText(self, wrap="word", height=5)
+        self.text_output = WbScrolledText(self, wrap="word", height=5)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         self.output_format_var = tkinter.StringVar()

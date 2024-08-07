@@ -8,6 +8,7 @@ from .path_widget import PathWidget
 from file_utils import delete_folder_contents, make_tarfile
 from .style_utils import STYLE_WARNING_BUTTON
 from .tooltip import Tooltip
+from .wbscrolledtext import WbScrolledText
 
 
 class LogsFrame(ttk.Frame):
@@ -210,7 +211,7 @@ class LogsFrame(ttk.Frame):
                                      command=self.click_download_all_logs, default="active")
         bt_download_all.pack(side=tk.TOP, fill=tk.X, pady=(10, 0), ipady=10)
 
-        self.text_output = tkinter.Text(self, width=120, height=20)
+        self.text_output = WbScrolledText(self, width=120, height=20)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=(10, 0))
 
 

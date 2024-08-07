@@ -80,7 +80,7 @@ class StepGrid(ObjectGrid):
             values = self.object_to_values(obj)
         elif isinstance(obj, StateValidator):
             values = self.validator_to_values(obj)
-        self.item(entry_id, values=values)
+        self.item(entry_id, text=obj.name, values=values)
 
     def validator_to_values(self, obj: StateValidator):
         valid = "⚠️"

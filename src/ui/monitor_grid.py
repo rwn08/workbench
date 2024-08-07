@@ -60,4 +60,5 @@ class MonitorGrid(ObjectGrid):
         else:
             # trigger
             values = self.trigger_to_values(obj)
-        self.item(entry_id, values=values)  # Updates item in situ
+        self.item(entry_id, text=obj.name, values=values)  # Updates item in situ
+

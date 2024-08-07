@@ -52,6 +52,8 @@ class PropertyAdaptor:
             if len(extras) > 0:
                 attr_type = extras[0]
 
+            read_only = False
+
             # See if there's a descriptor table entry for it
             descriptor = PropertyDescriptorTable.safe_get_descriptor(self.descriptor_table, obj_cls, attr_name)
             if descriptor:
@@ -59,6 +61,9 @@ class PropertyAdaptor:
                     attr_type = descriptor.force_type
                 if descriptor.hidden is True:
                     continue
+                if descriptor.read_only is True:
+                    read_only = True
+
 
             # If the attribute type isn't specified in the tuple
             if not attr_type:
@@ -67,19 +72,24 @@ class PropertyAdaptor:
             adaptor_entry = PropertyAdaptorEntry(self.obj, attr_name)
 
             entry = None
-            match attr_type:
-                case builtins.str:
-                    entry = property_sheet.add_entry(name, attr_val, descriptor=descriptor)
-                case builtins.int:
-                    entry = property_sheet.add_spinbox(name, attr_val, descriptor=descriptor)
-                case builtins.list:
-                    entry = property_sheet.add_combo(name, attr_val, choices=["Empty"], editable=True, descriptor=descriptor)
-                case builtins.bool:
-                    entry = property_sheet.add_check(name, attr_val, descriptor=descriptor)
-                case _:
-                    print("Unknown type for prop sheet: " + name + " type: " + str(attr_type))
-                    # Review - fall back to text
-                    entry = property_sheet.add_entry(name, attr_val, descriptor=descriptor)
+
+            if read_only:
+                entry = property_sheet.add_entry(name, attr_val, descriptor=descriptor)
+
+            if not entry:
+                match attr_type:
+                    case builtins.str:
+                        entry = property_sheet.add_entry(name, attr_val, descriptor=descriptor)
+                    case builtins.int:
+                        entry = property_sheet.add_spinbox(name, attr_val, descriptor=descriptor)
+                    case builtins.list:
+                        entry = property_sheet.add_combo(name, attr_val, choices=["Empty"], editable=True, descriptor=descriptor)
+                    case builtins.bool:
+                        entry = property_sheet.add_check(name, attr_val, descriptor=descriptor)
+                    case _:
+                        print("Unknown type for prop sheet: " + name + " type: " + str(attr_type))
+                        # Review - fall back to text
+                        entry = property_sheet.add_entry(name, attr_val, descriptor=descriptor)
             if entry:
                 adaptor_entry.bind_entry(entry)
 

@@ -23,12 +23,15 @@ from scripts import dict_utils
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
-# XXX: Feeback on step
+# XXX: Feedback on step
+
 # XXX: Prop sheet for results
+# XXX: Title/Desc into grid
+# XXX: Multiline prop
+# XXX: Text prop - non-editable
 
 # XXX: Produce report
 
-# FIXME: Change Monitor/step name (in props) doesn't update
 # FIXME: Single doc interface
 
 # XXX: Fix pause/reset

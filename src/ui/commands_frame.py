@@ -4,6 +4,7 @@ from tkinter import ttk, scrolledtext
 import glass_commands as glass
 from ui.style_utils import Palette
 from ui.tk_utils import TkUtils
+from ui.wbscrolledtext import WbScrolledText
 
 
 class CommandsFrame(ttk.LabelFrame):
@@ -122,7 +123,7 @@ class CommandsFrame(ttk.LabelFrame):
 
         label_command = ttk.Label(self, text="Command")
         label_command.pack(side="top", anchor=tk.W)
-        self.text_command = scrolledtext.ScrolledText(self, wrap="word", height=4)
+        self.text_command = WbScrolledText(self, wrap="word", height=4)
         self.text_command.pack(fill="x", expand=True, pady=(0, 10))
 
         target_label = ttk.Label(self, text="Target")

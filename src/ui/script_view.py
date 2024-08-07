@@ -7,6 +7,7 @@ from tkinter import ttk, filedialog, messagebox
 import string_utils
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root
+from process_utils import Result
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor
 from script_check_json_result import ScriptCheckJsonResult
 from script_command_alias import ScriptCommandAlias
@@ -25,7 +26,7 @@ from ui.edit_text import EditText
 from ui.monitor_grid import MonitorGrid
 from ui.object_grid import ObjectGrid
 from ui.step_grid import StepGrid
-from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle
+from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle, PropertyDescriptor
 from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON
 from ui.tk_ui_utils import tk_set_text, bool_to_state
 from ui.tk_utils import TkUtils
@@ -90,8 +91,8 @@ class ScriptView(WbWindow):
                 result = item.result
                 if result:
                     self.properties_results.empty()
-                    raw_fields = {"error_num":"", "error_text":"", "text":"", "format":""}
-                    fields =[]
+                    raw_fields = {"error_num": "", "error_text": "", "text": "", "format": ""}
+                    fields = []
                     for key, value in raw_fields.items():
                         fields.append((key, key))
                     adaptor_results = PropertyAdaptor(result, self.properties_results, fields, descriptor_table=self.props_table)
@@ -523,6 +524,10 @@ class ScriptView(WbWindow):
         props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
         ScriptStep.monitor_label_generator = self.generate_monitor_labels
         ScriptStep.destination_label_generator = self.generate_step_labels
+        props_table.add(Result, PropertyDescriptor("error_num", read_only=True))
+        props_table.add(Result, PropertyDescriptor("error_text", read_only=True))
+        props_table.add(Result, PropertyDescriptor("text", read_only=True, lines=5))
+        props_table.add(Result, PropertyDescriptor("format", read_only=True))
 
         fm = fm_results
         self.properties_results = PropertySheet(fm)

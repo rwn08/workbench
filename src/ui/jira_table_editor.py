@@ -5,6 +5,7 @@ from tkinter import ttk, scrolledtext, Entry
 from search_rules import SearchRule
 from ui.property_sheet import PropertySheet, PropertyItem
 from ui.ui_components import WbWindow
+from ui.wbscrolledtext import WbScrolledText
 
 
 def valid_2d_index(array2d, x, y) -> bool:
@@ -297,7 +298,7 @@ class JiraTableEditor(WbWindow):
         frm_top.pack(side=tk.LEFT)
         pane.add(frm_top)
 
-        self.text_table = scrolledtext.ScrolledText(frm_top, width=50, height=20, exportselection=False)
+        self.text_table = WbScrolledText(frm_top, width=50, height=20, exportselection=False)
         self.text_table.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=10, pady=10)
         self.text_table.bind('<<Modified>>', self.text_changed)
 
