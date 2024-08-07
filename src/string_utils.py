@@ -449,3 +449,22 @@ def find_nearest_split(text: str, delimiters: [str]) -> (int, str or None):
     if nearest_idx != -1:
         return nearest_idx, nearest_delimiter
     return -1, None
+
+
+def str_to_bool(val: str, default: bool or None = None):
+    """
+    Convert various string representations of True/False to bool (or default if no match)
+    Slight variation of:
+    https://stackoverflow.com/questions/715417/converting-from-a-string-to-boolean-in-python
+    Convert a string representation of truth to true (1) or false (0).
+    True values are 'y', 'yes', 't', 'true', 'on', and '1'
+    False values are 'n', 'no', 'f', 'false', 'off', and '0'.
+    Uses default if anything else.
+    """
+    val = val.lower()
+    if val in ('y', 'yes', 't', 'true', 'on', '1'):
+        return True
+    elif val in ('n', 'no', 'f', 'false', 'off', '0'):
+        return False
+    else:
+        return default

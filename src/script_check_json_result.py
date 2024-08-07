@@ -1,6 +1,7 @@
 from json import loads
 
 import json_utils
+import string_utils
 from script_step import ScriptStep
 from process_utils import Result
 from ui.property_sheet import PropertyDescriptorTable, PropertyDescriptor
@@ -44,26 +45,31 @@ class ScriptCheckJsonResult(ScriptStep):
                 path = self.json_path
                 node = json_utils.get_json_node(json, path, strip_strings=True)
                 if node is not None:
+                    value = self.value  # This is likely to be a string from the UI, but could be JSON int or bool
 
-                    # HACK: If we created this step in the editor the value will be 'str' so we'll force the node into a 'str'
-                    if self.value and type(self.value) is str:
+                    # If we created this step in the editor the value will be 'str' so we'll convert the value (if possible)
+                    if type(node) is bool:
+                        # See if the text IS bool
+                        value = string_utils.str_to_bool(self.value, None)
+                    elif self.value and type(self.value) is str:
+                        # Anything else (ints), well ensure the node value is a string
                         node = str(node)
 
                     if self.test == "=":
-                        if node != self.value:
+                        if node != value:
                             self.result.set_error(
-                                text="Node not expected value. Expected: " + str(self.value) + ", actual: " + str(node))
+                                text="Node not expected value. Expected: " + str(value) + ", actual: " + str(node))
                     elif self.test == "not" or self.test == "!=":
-                        if node == self.value:
+                        if node == value:
                             self.result.set_error(text="Node equal to failure value: " + str(node))
                     elif self.test == "<":
-                        if node >= self.value:
+                        if node >= value:
                             self.result.set_error(
-                                text="Node > than failure value of: " + str(self.value) + ", actual: " + str(node))
+                                text="Node > than failure value of: " + str(value) + ", actual: " + str(node))
                     elif self.test == ">":
-                        if node <= self.value:
+                        if node <= value:
                             self.result.set_error(
-                                text="Node < than failure value of: " + str(self.value) + ", actual: " + str(node))
+                                text="Node < than failure value of: " + str(value) + ", actual: " + str(node))
                     elif self.test == "absent" or self.test == "!?":
                         self.result.set_error(text="Node found - expected to be absent: " + str(node))
                 else:

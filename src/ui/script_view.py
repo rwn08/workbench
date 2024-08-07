@@ -90,8 +90,8 @@ class ScriptView(WbWindow):
 
             if isinstance(item, ScriptStep):
                 result = item.result
+                self.properties_results.empty()
                 if result:
-                    self.properties_results.empty()
                     raw_fields = {"error_num": "", "error_text": "", "text": "", "format": ""}
                     fields = []
                     for key, value in raw_fields.items():
@@ -382,6 +382,8 @@ class ScriptView(WbWindow):
             label = step.label
             if label:
                 result.append(label)
+
+        print("Labels: " + str(result))
         return result
 
 

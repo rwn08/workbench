@@ -273,7 +273,9 @@ class PropertyItem:
 
                 # If we have a filter which DOES NOT exactly match an option item - filter
                 if self.descriptor.options_filter is True:
-                    text = self.get_value()
+                    text = self.get_value().strip()
+                    print(str(options))
+                    print('['+text+"]")
                     if text:
                         if text not in options:
                             options = [item for item in options if string_utils.is_match(item, text)]

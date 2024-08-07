@@ -27,7 +27,6 @@ from state_validator import StateValidator
 # XXX: Prop sheet for results
 #  - Read only
 # TODO: Map of state changes - (prop sheet entry for dict?)
-# TODO: No result - clears property sheet
 
 
 # XXX: Feedback on step
