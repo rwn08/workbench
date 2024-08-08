@@ -26,10 +26,16 @@ from state_validator import StateValidator
 
 # TODO: Map of state changes - (prop sheet entry for dict?)
 # FIXME: Timeout error - doesn't reset script
-# XXX: ttk scrollbar on objectlist??? Consider treeview - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
+
+# TODO: Consider using treeview as a list - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
 
 
 # XXX: Feedback on step
+
+
+# XXX: Time test log
+#  - Compare with system/log time
+#  - Merge + format output
 
 
 # TODO: Regex capture to monitor state
@@ -46,9 +52,6 @@ from state_validator import StateValidator
 
 
 # FIXME: Produce report
-# FIXME: Time test log
-#  - Compare with system/log time
-#  - Merge + format output
 
 
 

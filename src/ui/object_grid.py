@@ -1,7 +1,9 @@
 from tkinter import ttk
 
+from ui.wbtreeview import WbTreeView
 
-class ObjectGrid(ttk.Treeview):
+
+class ObjectGrid(WbTreeView):
     """
     A tree/grid which stores arbitrary objects with each entry.
     Also permits item reordering.
@@ -11,7 +13,8 @@ class ObjectGrid(ttk.Treeview):
     """
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        kwargs.pop("padding", None)  # Remove any padding args
+        super().__init__(*args, **kwargs, padding=(0, 0, 16, 0))
         self.i = 0  # The count of objects added
         self.on_moved = None
         self.objects = {}

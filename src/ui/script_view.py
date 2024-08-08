@@ -574,7 +574,7 @@ class ScriptView(WbWindow):
         fm = self.playback_frame
 
         self.bt_reset = ttk.Button(fm, text="Reset", command=self.click_reset, state=tk.DISABLED, style=button_style)
-        self.bt_play = ttk.Button(fm, text="▶︎", command=self.click_play)
+        self.bt_play = ttk.Button(fm, text="▶︎", command=self.click_play, style=button_style, default="active")
 
         self.bt_reset.pack(side=tk.LEFT, padx=(0, 5))
         self.bt_play.pack(side=tk.LEFT, padx=(0, 5))

@@ -2,16 +2,37 @@
 import tkinter.ttk as ttk
 import tkinter as tk
 
+from ui.wbtreeview import WbTreeView
+
+
 # https://stackoverflow.com/questions/69921759/how-to-change-the-background-color-of-tkinter-ttk-panedwindow-widget
+
+
+class WbTreeViewProto(ttk.Treeview):
+    """
+    Raw implementation
+    Better one uses 'auto scrollbar'
+    """
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        scroll = ttk.Scrollbar(self)
+        scroll.pack(side=tk.RIGHT, fill=tk.Y)
+
+        self.configure(yscrollcommand=scroll.set)
+
+        # tree.pack(side=LEFT, fill=BOTH)
+        scroll.config(command=self.yview)
+
 
 def create_treeview(parent):
     # Create Treeview
     Cols = ('#01', '#02', '#03', '#04', '#05', '#06')
-    tv = ttk.Treeview(parent, columns=Cols, height=2,
-                      displaycolumn=['#05', '#06', '#01',
+    tv = WbTreeView(parent, columns=Cols, height=2,
+                    displaycolumn=['#05', '#06', '#01',
                                      '#02', '#03', '#04'],
-                      style='my.Treeview',
-                      selectmode='extended', takefocus=True)
+                    style='my.Treeview',
+                    selectmode='extended', takefocus=True)
     # Setup column & it's headings
     tv.column('#0', stretch=0, minwidth=100, width=100, anchor='w')
     tv.column('#01', stretch=0, anchor='n', width=70)
@@ -51,19 +72,20 @@ if __name__ == '__main__':
                          orient=tk.HORIZONTAL,
                          style='my.TPanedwindow',
                          width=1000, height=200)
-    pw.grid(row=0, column=0, )  # sticky='nsew')
+    pw.grid(row=0, column=0, sticky='nsew')
 
     b = ttk.Button(pw, text='Test ttk.PanedWindow')
     pw.add(b)
 
     tv = create_treeview(pw)
-    pw.add(tv)
+    pw.add(tv, weight=1)
     v0 = ('', '', '', '', 'xxx', str('home'), '', '')
-    tv.insert('', '0', iid='home',
-              text='Hello',
-              open=True,
-              tag='dir',
-              values=v0
-              )
+    for i in range(15):
+        tv.insert('', 'end', iid='home' + str(i),
+                  text='Hello',
+                  open=True,
+                  tag='dir',
+                  values=v0
+                  )
 
     root.mainloop()
