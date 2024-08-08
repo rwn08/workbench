@@ -9,6 +9,8 @@ UI test
 """
 import tkinter as tk
 
+def on_focus_handler(event):
+    print("Focus " + str(event))
 
 def hello():
     """
@@ -26,5 +28,8 @@ if __name__ == '__main__':
 
     button1 = tk.Button(text='Click Me', command=hello, bg='brown', fg='red')
     canvas1.create_window(150, 150, window=button1)
+
+    # Refresh 'paste' on focus
+    canvas1.bind("<Enter>", on_focus_handler)
 
     root.mainloop()

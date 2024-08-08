@@ -60,3 +60,16 @@ def bool_to_state(enabled: bool):
         return tk.ACTIVE
     return tk.DISABLED
 
+def set_enabled_state(widgets, enable: bool = True):
+    if widgets is None:
+        return
+
+    if not isinstance(widgets, list):
+        widgets = [widgets]
+
+    state = "disabled"
+    if enable:
+        state = "normal"
+
+    for widget in widgets:
+        widget['state'] = state

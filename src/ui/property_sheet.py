@@ -360,7 +360,8 @@ class PropertySheet(ttk.Frame):
         match item.type:
             case PropertyType.ENTRY:
                 if lines == 1:
-                    item.edit = ttk.Entry(self, textvariable=item.value, width=5)
+                    # TODO: Review read_only -> disabled state - that means no copy and greyed-out text
+                    item.edit = ttk.Entry(self, textvariable=item.value, width=5, state=state)
                 else:
                     label_sticky = tk.NW
                     pad_y_trim = 4

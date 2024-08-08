@@ -5,6 +5,8 @@ objects to parallel the visible list of strings - patching insert/delete methods
 to ensure that they stay in-step.
 """
 import tkinter as tk
+from tkinter import ttk
+
 from json_utils import *
 
 class ObjectListBox(tk.Listbox):
@@ -193,7 +195,7 @@ class ObjectListBox(tk.Listbox):
         return index
 
 
-class AutoScrollbar(tk.Scrollbar):
+class AutoScrollbar(ttk.Scrollbar):
     # a scrollbar that hides itself if it's not needed.  only
     # works if you use the pack geometry manager.
 

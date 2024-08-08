@@ -36,7 +36,7 @@ class EditText(tk.Text):
     """
     def set_text(self, text):
         state = self.cget('state')
-        if state is not 'normal':
+        if state != 'normal':
             self.configure(state="normal")
 
         self.delete(1.0, tk.END)

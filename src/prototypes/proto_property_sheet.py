@@ -20,11 +20,10 @@ class Test(IDescribableProperties):
     def describe_properties(cls, property_table: "PropertyDescriptorTable"):
         props = [
             PropertyDescriptor("name", style="highlight"),
-            PropertyDescriptor("text", style="highlight", lines=5)
-            ]
+            PropertyDescriptor("text", style="highlight", lines=5, read_only=True)
+        ]
         property_table.add(cls, props)
         property_table.update(cls, "x", style="lowlight")
-
 
     def __init__(self):
         self.x = 10
@@ -34,7 +33,6 @@ class Test(IDescribableProperties):
         self.enabled = True
         self.text = "Some longer,\nmultiline text that could go on and on..."
 
-
     def __setattr__(self, key, value):
         print(key + " = " + str(value))
         super().__setattr__(key, value)
@@ -43,13 +41,16 @@ class Test(IDescribableProperties):
 def on_click_remove():
     adaptor.unbind()
 
+
 def on_click_empty():
     prop.empty()
     prop.add_entry("Oscar", "Is here")
     prop.add_entry("Oscar", "Is here")
 
+
 def on_combo(dummy):
     print("On Combo" + str(dummy))
+
 
 if __name__ == '__main__':
     root = tk.Tk()
@@ -102,5 +103,3 @@ if __name__ == '__main__':
     adaptor.bind()
 
     root.mainloop()
-
-

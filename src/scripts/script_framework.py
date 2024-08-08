@@ -23,9 +23,10 @@ from scripts import dict_utils
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
-# XXX: Prop sheet for results
-#  - Read only
+
 # TODO: Map of state changes - (prop sheet entry for dict?)
+# FIXME: Timeout error - doesn't reset script
+# XXX: ttk scrollbar on objectlist??? Consider treeview - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
 
 
 # XXX: Feedback on step
@@ -36,20 +37,20 @@ from state_validator import StateValidator
 # FIXME: Single doc interface
 #  - Open with empty framework should replace?
 
-# XXX: Fix pause/reset
+# FIXME: Fix pause/reset
 
-# XXX: Check reboot
+# FIXME: Check reboot
+#  - Restart monitors
 
-# XXX: Review use of times (1h etc)
+# FIXME: Review use of times (1h etc)
 
 
-# XXX: Produce report
-# XXX: Time test log
+# FIXME: Produce report
+# FIXME: Time test log
 #  - Compare with system/log time
 #  - Merge + format output
 
 
-# XXX: Paste keys enable based on clipboad - refresh on gain focus
 
 
 

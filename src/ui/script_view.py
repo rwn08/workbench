@@ -28,7 +28,7 @@ from ui.object_grid import ObjectGrid
 from ui.step_grid import StepGrid
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle, PropertyDescriptor
 from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON
-from ui.tk_ui_utils import tk_set_text, bool_to_state
+from ui.tk_ui_utils import tk_set_text, bool_to_state, set_enabled_state
 from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow, WbPanedWindow
 from ui.wbscrolledtext import WbScrolledText
@@ -267,6 +267,14 @@ class ScriptView(WbWindow):
     def click_reset(self):
         self.framework.reset()
 
+    def on_focus_handler(self, event):
+        print("Focus" + str(event))
+        self.paste_update_state()
+    def paste_update_state(self):
+        text = TkUtils.paste_from_clipboard()
+        clip_contents_good = (text.find("ScriptKey") != -1)
+        set_enabled_state(self.bt_paste_keys, clip_contents_good)
+
     def click_paste_key_recording(self):
         """
         script.add_step(ScriptKey("HOME", delay_ms=1365))
@@ -480,6 +488,7 @@ class ScriptView(WbWindow):
 
         self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style, command=self.click_paste_key_recording)
         self.bt_paste_keys.pack(side=tk.LEFT, padx=(10, 5))
+        self.paste_update_state()
 
         add_step_choices = {
             "Key": partial(self.add_step, ScriptKey),
@@ -514,7 +523,6 @@ class ScriptView(WbWindow):
         # Tabbed view
         self.right_tabs = ttk.Notebook(fm, padding=10)
         tabs = self.right_tabs
-        # tab.bind("<<NotebookTabChanged>>", self.tab_changed)
 
         fm_edit = ttk.Frame(fm)
         fm_results = ttk.Frame(fm)
@@ -570,3 +578,6 @@ class ScriptView(WbWindow):
 
         self.bt_reset.pack(side=tk.LEFT, padx=(0, 5))
         self.bt_play.pack(side=tk.LEFT, padx=(0, 5))
+
+        # Refresh 'paste' on focus (mouse hover)
+        self.bind("<FocusIn>", self.on_focus_handler)
