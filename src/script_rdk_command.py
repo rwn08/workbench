@@ -33,10 +33,8 @@ class ScriptRdkCommand(ScriptStep, IDescribableProperties):
 
     @staticmethod
     def serialise_dict():
-        result = ScriptStep.serialise_dict()
-        result.update({
-            "call": None
-        })
+        result = {"call": None}
+        result.update(ScriptStep.serialise_dict())
         return result
 
     def is_valid(self):

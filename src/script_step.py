@@ -22,7 +22,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
     """
 
     def __init__(self, *, name=None, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None, label=None, line_handler=None,
-                 timeout: datetime.timedelta or str = None, validator: StateValidator = None, monitor_label=None):
+                 timeout: datetime.timedelta or str = None, validator: StateValidator = None, monitor_label=None, disabled=False):
         """
         @param delay_ms: Pre-delay before the command
         @param wait_ms: Post-delay after the command
@@ -44,7 +44,8 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.result = None
         self.start_time = None
         self.time_taken = None
-        self.monitor_label = monitor_label  # TODO: Tie the step to the monitor
+        self.monitor_label = monitor_label  # Ties the step to the monitor
+        self.disabled = disabled  # Option to disable a step
 
         if type(timeout) is str:
             timeout = time_range.parse_duration(timeout)
@@ -101,24 +102,27 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.result = None  # If we've looped we may have a previous result
         self.start_time = datetime.datetime.now()
 
-        if self.abandon_aware_pause(self.delay_ms):
-            return Result(error_num=-1, text="Run abandoned")
-        self.result = self.play()
-        if self.abandon_aware_pause(self.wait_ms):
-            return Result(error_num=-1, text="Run abandoned")
+        if self.disabled:
+            self.result = Result(0, text="Step disabled - skipped")
+        else:
+            if self.abandon_aware_pause(self.delay_ms):
+                return Result(error_num=-1, text="Run abandoned")
+            self.result = self.play()
+            if self.abandon_aware_pause(self.wait_ms):
+                return Result(error_num=-1, text="Run abandoned")
 
-        if self.confirm_fn:
-            self.confirm_fn(self)
+            if self.confirm_fn:
+                self.confirm_fn(self)
 
-        # Empty list is 'false'
-        if self.validators:
-            self.reset_state_done()
-            while not self.done:
-                time_now = datetime.datetime.now()
-                step_time_interval = time_now - self.start_time
-                if step_time_interval > self.timeout:
-                    # TODO: Set timeout result state
-                    self.set_state_done(ValidatorResult(timeout=True))
+            # Empty list is 'false'
+            if self.validators:
+                self.reset_state_done()
+                while not self.done:
+                    time_now = datetime.datetime.now()
+                    step_time_interval = time_now - self.start_time
+                    if step_time_interval > self.timeout:
+                        # TODO: Set timeout result state
+                        self.set_state_done(ValidatorResult(timeout=True))
 
         time_now = datetime.datetime.now()
         self.time_taken = time_now - self.start_time
@@ -163,7 +167,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
     def serialise_dict():
         return {
             "name": None, "delay_ms": 0, "wait_ms": 200, "retries": 0, "label": None,
-            "timeout": datetime.timedelta(seconds=1), "monitor_label": None, "validators": []
+            "timeout": datetime.timedelta(seconds=1), "monitor_label": None, "validators": [], "disabled": False
         }
 
     def is_valid(self):
@@ -206,7 +210,8 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             PropertyDescriptor("wait_ms", style="lowlight"),
             PropertyDescriptor("retries", hidden=True, style="lowlight"),
             PropertyDescriptor("monitor_label", force_type=list, options_generator=cls.generator_get_monitor_labels),
-            PropertyDescriptor("validators", hidden=True)
+            PropertyDescriptor("validators", hidden=True),
+            PropertyDescriptor("disabled", force_type=bool, style="lowlight")
         ]
         property_table.add(cls, props)
         # property_table.update(cls, "x", style="lowlight")

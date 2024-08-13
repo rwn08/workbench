@@ -101,3 +101,40 @@ class ObjectGrid(WbTreeView):
     def get_object(self, iid):
         return self.objects.get(iid)
 
+    def style_grid_item(self, obj, *, tags=None, modify_tags=None):
+        # Add None safety
+        if not obj:
+            return
+        iid = self.find_object_id(obj)
+        # Items can be removed from grid - so check
+        if iid:
+            if modify_tags:
+                tags = self.item(iid, "tags")
+                tags = create_modify_tags(tags, modify_tags)
+            self.item(iid, tags=tags)
+
+def create_modify_tags(orig_tags, tags):
+    """
+    Take the existing tags and remove tags prefixed '-' and add tags NOT '-' prefixed.
+    To get orig_tags:
+        orig_tags = self.item(iid, "tags")
+    @param iid:
+    @param tags: list of tags
+    @return: [tags]
+    """
+    if not tags:
+        return orig_tags
+    if type(tags) is str:
+        tags = [tags]
+
+    result = []
+    for tag in orig_tags:
+        if '-'+tag not in tags:
+            result.append(tag)
+
+    for tag in tags:
+        if tag[0:1] != '-':
+            if tag not in result:
+                result.append(tag)
+
+    return result

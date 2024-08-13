@@ -4,6 +4,7 @@ from script_command_alias import ScriptCommandAlias
 from script_key import ScriptKey
 from script_launch_app import ScriptLaunchApp
 from script_loop import ScriptLoop
+from script_reboot import ScriptReboot
 from script_step import ScriptStep
 from state_validator import StateValidator
 from ui.object_grid import ObjectGrid
@@ -53,6 +54,8 @@ class StepGrid(ObjectGrid):
             value = obj.call
         elif type(obj) is ScriptLaunchApp:
             value = obj.appid
+        elif type(obj) is ScriptReboot:
+            value = obj.device
 
         success = "-"
         if obj.result:
@@ -67,6 +70,7 @@ class StepGrid(ObjectGrid):
     def add_step(self, obj: ScriptStep, text):
         values = self.object_to_values(obj)
         iid = super().add_object(obj=obj, text=text, values=values)
+        self.update_object(obj)  # Re-styles item (includes disabled)
         if len(obj.validators):
             for validator in obj.validators:
                 self.add_validator(iid, obj, validator)
@@ -76,11 +80,18 @@ class StepGrid(ObjectGrid):
     def update_object(self, obj):
         entry_id = self.find_object_id(obj)
         values = ("Unknown type", str(obj))
+        disabled = False
         if isinstance(obj, ScriptStep):
             values = self.object_to_values(obj)
+            disabled = obj.disabled
         elif isinstance(obj, StateValidator):
             values = self.validator_to_values(obj)
         self.item(entry_id, text=obj.name, values=values)
+
+        prefix = ""
+        if not disabled:
+            prefix = '-'
+        self.style_grid_item(obj, modify_tags=[prefix + "disabled"])
 
     def validator_to_values(self, obj: StateValidator):
         valid = "⚠️"

@@ -56,7 +56,7 @@ from state_validator import StateValidator
 script_types = {
     "ScriptStep": {"class": ScriptStep,
                    "params": ["name", "delay_ms", "wait_ms", "retries", "confirm_fn", "label", "line_handler",
-                              "timeout", "validator", "monitor_label"]},
+                              "timeout", "validator", "monitor_label", "disabled"]},
     "ScriptKey": {"class": ScriptKey, "base": "ScriptStep",
                   "params": ["key_name", "wait_ms", "name"]},
     "ScriptLaunchApp": {"class": ScriptLaunchApp, "base": "ScriptSshCommand",

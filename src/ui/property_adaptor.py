@@ -81,7 +81,7 @@ class PropertyAdaptor:
                     case builtins.str:
                         entry = property_sheet.add_entry(name, attr_val, descriptor=descriptor)
                     case builtins.int:
-                        entry = property_sheet.add_spinbox(name, attr_val, descriptor=descriptor)
+                        entry = property_sheet.add_spinbox(name, attr_val, max_val=9999999, descriptor=descriptor)
                     case builtins.list:
                         entry = property_sheet.add_combo(name, attr_val, choices=["Empty"], editable=True, descriptor=descriptor)
                     case builtins.bool:

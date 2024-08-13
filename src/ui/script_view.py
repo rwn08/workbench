@@ -308,20 +308,15 @@ class ScriptView(WbWindow):
         grid.tag_configure("done", background='grey', foreground='black')
         grid.tag_configure("error", background='orange', foreground='black')
         grid.tag_configure("fired", background='darkred', foreground='black')
+        grid.tag_configure("disabled", foreground='grey')
 
-    def style_grid_step(self, grid: ObjectGrid, obj, tags):
-        # Add None safety
-        if not obj:
-            return
-        iid = grid.find_object_id(obj)
-        # Items can be removed from grid - so check
-        if iid:
-            grid.item(iid, tags=tags)
+    def style_grid_step(self, grid: ObjectGrid, obj, *, tags=None, modify_tags=None):
+        grid.style_grid_item(obj, tags=tags, modify_tags=modify_tags)
 
     def on_step_callback(self, step):
         print("View --> " + str(step))
-        self.style_grid_step(self.grid_steps, step, "current")
-        self.style_grid_step(self.grid_steps, self.last_step, ())
+        self.style_grid_step(self.grid_steps, step, modify_tags="current")
+        self.style_grid_step(self.grid_steps, self.last_step, modify_tags="-current")
         self.last_step = step
 
     def on_step_result_callback(self, step, result):
@@ -329,7 +324,7 @@ class ScriptView(WbWindow):
 
     def on_hit_handler(self, monitor, trigger):
         print("on hit - view")
-        self.style_grid_step(self.grid_monitors, trigger, "fired")
+        self.style_grid_step(self.grid_monitors, trigger, modify_tags="fired")
 
     def click_play(self):
         self.framework.script.on_step_result_callback = self.on_step_result_callback
@@ -362,7 +357,7 @@ class ScriptView(WbWindow):
         if state == WorkerState.READY or state == WorkerState.FINISHED:
             # Grey out reset
             set_buttons_enable(self.bt_reset, False)
-            self.style_grid_step(self.grid_steps, self.last_step, ())
+            self.style_grid_step(self.grid_steps, self.last_step, tags=())
         else:
             set_buttons_enable(self.bt_reset, True)
 

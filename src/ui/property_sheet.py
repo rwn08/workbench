@@ -362,6 +362,8 @@ class PropertySheet(ttk.Frame):
                 else:
                     label_sticky = tk.NW
                     pad_y_trim = 4
+                    # FIXME: wire-in textvariable - editing currently doesn't work
+                    #  see: https://stackoverflow.com/questions/21507178/tkinter-text-binding-a-variable-to-widget-text-contents?rq=3
                     item.edit = WbScrolledText(self, wrap="word", height=lines, state=state)
                     item.edit.set_text(item.value.get())
             case PropertyType.COMBO:
