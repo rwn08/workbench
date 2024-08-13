@@ -16,6 +16,7 @@ from script_label import ScriptLabel
 from script_launch_app import ScriptLaunchApp
 from script_loop import ScriptLoop
 from script_rdk_command import ScriptRdkCommand
+from script_reboot import ScriptReboot
 from script_ssh_command import ScriptSshCommand
 from script_step import ScriptStep
 from scripts import dict_utils
@@ -24,35 +25,29 @@ from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
 
+# XXX: Restart monitors on reboot
+
+
 # TODO: Map of state changes - (prop sheet entry for dict?)
 # FIXME: Timeout error - doesn't reset script
 
-# TODO: Consider using treeview as a list - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
-
 
 # XXX: Feedback on step
-
 
 # XXX: Time test log
 #  - Compare with system/log time
 #  - Merge + format output
 
-
 # TODO: Regex capture to monitor state
-
-# FIXME: Single doc interface
-#  - Open with empty framework should replace?
 
 # FIXME: Fix pause/reset
 
-# FIXME: Check reboot
-#  - Restart monitors
-
 # FIXME: Review use of times (1h etc)
-
 
 # FIXME: Produce report
 
+
+# Review: Consider using treeview as a list - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
 
 
 
@@ -83,7 +78,9 @@ script_types = {
     "StateTrigger": {"class": StateTrigger,
                      "params": ["find", "state_key", "state_value", "is_regex"]},
     "StateValidator": {"class": StateValidator,
-                       "params": ["pass_key", "pass_value", "fail_key", "fail_value", "timeout"]}
+                       "params": ["pass_key", "pass_value", "fail_key", "fail_value", "timeout"]},
+    "ScriptReboot": {"class": ScriptReboot, "base": "ScriptStep",
+                       "params": ["device"]}
 
 }
 
@@ -110,6 +107,18 @@ class ScriptFramework(DictSerialisable):
         self.steps = self.script.steps  # Alias to help with serialization
 
         self.on_hit_callback = None
+
+    def is_empty(self):
+        """
+        @return: True if this script is 'blank', no steps, monitors, description.
+        """
+        if len(self.monitors) > 0:
+            return False
+        if self.script.steps:
+            return False
+        if self.description:
+            return False
+        return True
 
     def add_monitor(self, monitor: LogMonitor):
         self.monitors.append(monitor)

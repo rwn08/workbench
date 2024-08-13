@@ -8,6 +8,7 @@ RECOMMENDATION:
     AsyncMonitor class. It is highly recommended you look at examples using AsyncMonitor.
 """
 import sys
+from functools import partial
 
 from script_command_alias import ScriptCommandAlias
 from script_ssh_command import ScriptSshCommand

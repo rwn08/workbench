@@ -1,5 +1,7 @@
 import tkinter as tk
 
+from _tkinter import TclError
+
 
 class EditText(tk.Text):
     """
@@ -18,7 +20,12 @@ class EditText(tk.Text):
 
     def _proxy(self, command, *args):
         cmd = (self._orig, command) + args
-        result = self.tk.call(cmd)
+        result = None
+        try:
+            result = self.tk.call(cmd)
+        except TclError as error:
+            # There seems to be a problem with pasting
+            print("TclError exception: " + str(error))
 
         if command in ("insert", "delete", "replace"):
             self.event_generate("<<TextModified>>")

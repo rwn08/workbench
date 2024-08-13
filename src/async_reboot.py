@@ -10,37 +10,52 @@ class AsyncReboot(FlashWorker):
 
     """
 
+    def __init__(self, device: str = "glass", **kwargs):
+        super().__init__(**kwargs)
+        self.device = device.lower()
+
     def work(self):
         """
         Does the work - required by WorkerThread.
         Premature 'return' may be used in the event of 'abandonment'.
         """
         self.clear_output_window()
-        self.async_line_update("Rebooting: " + self.image_name + '\n')
+        self.async_line_update("AsyncReboot: " + self.device + '\n')
 
-        print("Rebooting...")
-
-        result = self.llama.run_glass_command_by_alias("LlamaRestart")
-        self.progress_bar['value'] = 10
-        sleep(2)
-
-        # Keep monitoring AS bootstate to check when the Glass comes back up.
-        done = False
-        while not done:
-            result = self.llama.run_glass_command_by_alias("ASBootstate")
-            if self.is_abandoned():
+        if self.device in ["both", "live", "cherry"]:
+            print("Rebooting... live")
+            self.result = self.llama.run_glass_command_by_alias("RebootCherry", callback_ssh_timeout=False)
+            self.progress_bar['value'] = 10
+            if self.result.is_error():
                 return
-            if result.is_error():
-                # The request failed (timeout OR AS didn't respond)
-                self.async_line_update("Timeout", 'highlight')
-                sleep(2)
-            else:
-                # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
-                json_text = result.get_text()
-                done = not self.is_AS_error_code(json_text)
-                sleep(1)
+            sleep(2)
 
-        self.progress_bar['value'] = 100
+        if self.device in ["both", "glass", "llama"]:
+            print("Rebooting... glass")
+            self.result = self.llama.run_glass_command_by_alias("LlamaRestart", callback_ssh_timeout=False)
+            self.progress_bar['value'] = 10
+            if self.result.is_error():
+                return
+            sleep(2)
+
+        if self.result.is_success():
+            # Keep monitoring AS bootstate to check when the Glass comes back up.
+            done = False
+            while not done:
+                self.result = self.llama.run_glass_command_by_alias("ASBootstate", callback_ssh_timeout=False)
+                if self.is_abandoned():
+                    return
+                if self.result.is_error():
+                    # The request failed (timeout OR AS didn't respond)
+                    self.async_line_update("Timeout", 'highlight')
+                    sleep(2)
+                else:
+                    # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
+                    json_text = self.result.get_text()
+                    done = not self.is_AS_error_code(json_text)
+                    sleep(1)
+
+            self.progress_bar['value'] = 100
 
         return
 

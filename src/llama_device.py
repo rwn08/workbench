@@ -265,7 +265,7 @@ class LlamaDevice:
         "Pseudo-terminal will not be allocated because stdin is not a terminal"
         https://stackoverflow.com/questions/48648572/how-to-deal-with-pseudo-terminal-will-not-be-allocated-because-stdin-is-not-a-t
         """
-        if not callback_ssh_timeout:
+        if callback_ssh_timeout is None:
             callback_ssh_timeout = self.callback_ssh_timeout
         command_array = ['ssh', '-o ConnectTimeout=3', '-o HostKeyAlgorithms=+ssh-rsa',
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
@@ -327,7 +327,7 @@ class LlamaDevice:
         @param glass_cmd_alias:
         @param line_handler:
         @param quiet:
-        @param callback_ssh_timeout:
+        @param callback_ssh_timeout: callback() OR None=Use default OR False=disable
         @return: list (output lines), bool (is json format)
         """
         commands = get_default_commands()
@@ -358,6 +358,7 @@ class LlamaDevice:
         NOTE:
         cmd_type = "rdk" - caller is expected to have called generate_full_command to get the expanded command.
         """
+        # If None - use the default, you can also use False to disable.
         if callback_ssh_timeout is None:
             callback_ssh_timeout = self.callback_ssh_timeout
 

@@ -8,6 +8,7 @@ import string_utils
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root
 from process_utils import Result
+from script_reboot import ScriptReboot
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor
 from script_check_json_result import ScriptCheckJsonResult
 from script_command_alias import ScriptCommandAlias
@@ -60,14 +61,22 @@ class ScriptView(WbWindow):
         editor.set_script(new_script)
 
     @staticmethod
-    def open_script_window(root, settings, llama):
+    def open_script_window(root, settings, llama, editor_window: "ScriptView" = None):
         files = [('Scripts', '*.json'),
                  ('All Files', '*.*')]
         file_path = tk.filedialog.askopenfilename(filetypes=files)
         if file_path:
             new_script = ScriptFramework(llama, json_path=file_path)
             new_script.setup()
-            editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
+
+            # If a ScriptView window is provided and it's empty, we can open the script in that.
+            editor = None
+            if editor_window and editor_window.framework:
+                if editor_window.framework.is_empty():
+                    editor = editor_window
+
+            if not editor:
+                editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
             editor.set_script(new_script)
 
     def selection_changed(self, event):
@@ -244,7 +253,7 @@ class ScriptView(WbWindow):
         ScriptView.new_script_window(self.root, self.settings, self.llama)
 
     def click_open(self):
-        ScriptView.open_script_window(self.root, self.settings, self.llama)
+        ScriptView.open_script_window(self.root, self.settings, self.llama, editor_window=self)
 
     def click_save(self):
         self.framework.save()
@@ -498,7 +507,8 @@ class ScriptView(WbWindow):
             "RDK Command": partial(self.add_step, ScriptRdkCommand),
             "SSH Command": partial(self.add_step, ScriptSshCommand),
             "Command Alias": partial(self.add_step, ScriptCommandAlias),
-            "Check JSON": partial(self.add_step, ScriptCheckJsonResult)
+            "Check JSON": partial(self.add_step, ScriptCheckJsonResult),
+            "Reboot Device": partial(self.add_step, ScriptReboot)
         }
         self.button_export_choices = ChoiceButton(fm, prompt="Add step...", entries=add_step_choices,
                                                   button_prompt="+")

@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
 
+from _tkinter import TclError
+
 from color_utils import is_dark_theme
 from ui.style_utils import Palette, configure_styles
 
@@ -34,9 +36,14 @@ class TkUtils:
     @classmethod
     def paste_from_clipboard(cls):
         root = TkUtils.get_tk_root()
+        result = ""
         if root:
-            result = root.selection_get(selection='CLIPBOARD')
-            return result
+            try:
+                result = root.selection_get(selection='CLIPBOARD')
+            except TclError:
+                # If the clipboard is empty
+                ...
+        return result
 
     def is_dark_mode(self):
         return is_dark_theme(self.root, self.style)

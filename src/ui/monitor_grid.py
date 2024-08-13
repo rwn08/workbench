@@ -16,8 +16,8 @@ class MonitorGrid(ObjectGrid):
 
         grid = self
         grid.column('#0', stretch=False, minwidth=120, width=150, anchor='w')
-        grid.column('#01', stretch=False, anchor=tk.W, width=170)
-        grid.column('#02', stretch=False, anchor='n', width=80)
+        grid.column('#01', stretch=False, anchor=tk.W, width=190)
+        grid.column('#02', stretch=False, anchor='n', width=90)
         grid.column('#03', stretch=False, anchor=tk.W, width=75)
         grid.column('#04', stretch=False, anchor=tk.E, width=75)
         grid.heading('#0', text='Monitor', anchor=tk.W)

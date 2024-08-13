@@ -5,6 +5,7 @@ from time import sleep
 from typing import Callable
 
 from dict_serialisable import DictSerialisable
+from process_utils import Result
 
 
 class WorkerState(Enum):
@@ -45,6 +46,7 @@ class IWorkable(DictSerialisable):
         self._name = name
         self.state = WorkerState.READY
         self.abandoned = False
+        self.result: Result or None = None  #
 
         # Keep the thread settings for the Thread creation
         self.daemon_setting = daemon

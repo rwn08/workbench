@@ -20,7 +20,8 @@ class Result:
 
     def __init__(self, error_num: int = 0, text: str | None = None, error_text: str | None = None, bool_result=False):
         """
-
+        A generic 'result' incorporating error code and response text.
+        Defaults to error=0 (= success).
         @param error_num: 0=success (default)
         @param text:
         @param error_text:
@@ -29,9 +30,9 @@ class Result:
         self.error_num = error_num
         self.error_text = error_text
 
-        self.lines = []         # Lines of text
-        self.text = text        # Single line of text OR derived from lines
-        self.format = Result.FORMAT_RAW     # The format of the text
+        self.lines = []  # Lines of text
+        self.text = text  # Single line of text OR derived from lines
+        self.format = Result.FORMAT_RAW  # The format of the text
         self.bool_result = bool_result  # This is NOT the 'success' of the call - it's the result (if it's a boolean type)
 
         # TODO: Consider lazy instantiation of a JSON response... review
@@ -135,6 +136,7 @@ class Result:
     def get_inner_result(self):
         return self.inner_result
 
+
 def process_command_array_DEPRECATE(command_array, quiet=False, callback_ssh_timeout=None) -> [str]:
     """
     Creates a new process, runs commands (synchronously)
@@ -187,7 +189,8 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
     if not quiet:
         print(" ".join(cmd))
     try:
-        with subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8') as p:
+        with subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              encoding='utf-8') as p:
             stdout = []
 
             while True:
@@ -207,14 +210,16 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
                         break
 
                 if line == '':
-                    poll = p.poll()         # Popen return code (if it has returned) - timeout seems to be 255
-                    if poll is not None:    # Process terminated
+                    poll = p.poll()  # Popen return code (if it has returned) - timeout seems to be 255
+                    if poll is not None:  # Process terminated
                         if not quiet:
                             print("Process returned code: " + str(poll))
-                        if poll != 0:       # Error return status
+                        if poll != 0:  # Error return status
                             result.set_error(error_num=poll)
                             # Error - check for timeout
-                            if callback_ssh_timeout is not None:
+                            # if callback_ssh_timeout is not None:
+                            # Callback is either callable, None or False(disabled)
+                            if callback_ssh_timeout:
                                 if find_in_array(stdout, "timed out", -3) != -1:
                                     callback_ssh_timeout()
                         break

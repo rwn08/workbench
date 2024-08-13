@@ -17,15 +17,12 @@ class PropertyType(Enum):
 
 
 class IDescribableProperties:
+    """
+    An interface for classes to update a descriptor table with PropertyDescriptors appropriate for its attributes.
+    """
     @classmethod
     def describe_properties(cls, property_table: "PropertyDescriptorTable"):
         ...
-        # XXX: Delete me
-        props = [
-            PropertyDescriptor("call", style="highlight")
-            ]
-        property_table.add(cls, props)
-        property_table.update(cls, "prop", style="lowlight")
 
 
 class PropertyDescriptor:
