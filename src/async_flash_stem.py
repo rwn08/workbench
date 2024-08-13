@@ -69,8 +69,9 @@ class AsyncFlashStem(FlashWorker):
         # line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> && rm -f /data/<IMAGE_NAME>'
         line_flash_template = 'test -e /data/<IMAGE_NAME> && nohup StemApp -u /data/<IMAGE_NAME> && cat /data/logs/StemApp.log && rm -f /data/<IMAGE_NAME>'
 
-        line_download = line_download_template.replace("<IMAGE_NAME>", self.image_name)
-        line_download = line_download_template.replace("<IMAGE_DIR>", self.image_dir)
+        line_download = line_download_template
+        line_download = line_download.replace("<IMAGE_NAME>", self.image_name)
+        line_download = line_download.replace("<IMAGE_DIR>", self.image_dir)
         line_flash = line_flash_template.replace("<IMAGE_NAME>", self.image_name)
 
         script = []

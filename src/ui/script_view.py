@@ -8,6 +8,7 @@ import string_utils
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root
 from process_utils import Result
+from script_flash import ScriptFlash
 from script_reboot import ScriptReboot
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor
 from script_check_json_result import ScriptCheckJsonResult
@@ -503,7 +504,8 @@ class ScriptView(WbWindow):
             "SSH Command": partial(self.add_step, ScriptSshCommand),
             "Command Alias": partial(self.add_step, ScriptCommandAlias),
             "Check JSON": partial(self.add_step, ScriptCheckJsonResult),
-            "Reboot Device": partial(self.add_step, ScriptReboot)
+            "Reboot Device": partial(self.add_step, ScriptReboot),
+            "Flash Device": partial(self.add_step, ScriptFlash)
         }
         self.button_export_choices = ChoiceButton(fm, prompt="Add step...", entries=add_step_choices,
                                                   button_prompt="+")

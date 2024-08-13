@@ -1,0 +1,65 @@
+from time import sleep
+
+from async_reboot import AsyncReboot
+from flash_worker import WorkerTextIODelegate
+from script_step import ScriptStep
+from process_utils import Result
+from llama_device import LlamaDevice
+from ui.property_sheet import PropertyDescriptorTable, PropertyDescriptor
+
+
+class ScriptReboot(ScriptStep):
+    """
+    Reboots the Llama and waits for it to wake.
+    """
+
+    def __init__(self, device="glass", **kwargs):
+        """
+        @param kwargs:
+        """
+        super().__init__(**kwargs)
+        self.device = device
+
+    def play(self) -> Result:
+        """
+        Runs the command over SSH and returns the Result object.
+        """
+        llama: LlamaDevice = self.parent.llama
+
+        io_delegate = WorkerTextIODelegate()
+        script = AsyncReboot(llama=llama, device=self.device, io_delegate=io_delegate)
+        script.start()
+
+        while script.is_running():
+            print("Waiting...")
+            sleep(5)
+
+        self.result = script.result
+
+        return self.result
+
+    @staticmethod
+    def serialise_dict():
+        result = {"device": "glass"}
+        result.update(ScriptStep.serialise_dict())
+        return result
+
+    def is_valid(self):
+        if not self.device:
+            return False
+        return True
+
+    @classmethod
+    def get_device_generator(cls, prop_item):
+        aliases = ["glass", "live", "both"]
+        return aliases
+
+    @classmethod
+    def describe_properties(cls, property_table: PropertyDescriptorTable):
+        super().describe_properties(property_table)
+        props = [
+            PropertyDescriptor("device", force_type=list, style="highlight",
+                               options_generator=cls.get_device_generator, options_filter=True)
+        ]
+        property_table.add(cls, props)
+

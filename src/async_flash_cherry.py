@@ -18,17 +18,17 @@ class AsyncFlashCherry(FlashWorker):
         self.async_line_update("Live image upload:  " + self.image_name + "\n")
         self.async_line_update("This can take a few minutes, please wait...\n", 'highlight')
 
-        response = self.llama.ensure_adb_connected()
-        if response.is_error():
+        self.result = self.llama.ensure_adb_connected()
+        if self.result.is_error():
             self.progress_bar['value'] = 0
-            self.async_line_update("Error\n" + response.get_text(), "highlight")
+            self.async_line_update("Error\n" + self.result.get_text(), "highlight")
             return
 
         # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
-        result = process_command_neo(['adb', 'push', '-p', self.image_path, "/mnt/CDL/SKVC11LER_ota.bin"],
+        self.result = process_command_neo(['adb', 'push', '-p', self.image_path, "/mnt/CDL/SKVC11LER_ota.bin"],
                                      line_handler=self.async_line_update)
 
-        if result.is_error():
+        if self.result.is_error():
             self.progress_bar['value'] = 0
             self.async_line_update("Image upload failed.", "highlight")
             return
@@ -37,10 +37,10 @@ class AsyncFlashCherry(FlashWorker):
             return
 
         # 'adb shell "FlashApp"'
-        result = process_command_neo(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)
-        if result.get_text().find("Successfully updated the OTA Image") != -1:
+        self.result = process_command_neo(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)
+        if self.result.get_text().find("Successfully updated the OTA Image") != -1:
             self.progress_bar['value'] = 100
-            result = process_command_neo(['adb', 'reboot'], line_handler=self.async_line_update)
+            self.result = process_command_neo(['adb', 'reboot'], line_handler=self.async_line_update)
             self.async_line_update("OK\nCherry rebooting...", "highlight")
         else:
             self.progress_bar['value'] = 0
