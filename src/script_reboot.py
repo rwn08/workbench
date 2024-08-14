@@ -13,12 +13,13 @@ class ScriptReboot(ScriptStep):
     Reboots the Llama and waits for it to wake.
     """
 
-    def __init__(self, device="glass", **kwargs):
+    def __init__(self, device="glass", wait_for_device: str = "glass", **kwargs):
         """
         @param kwargs:
         """
         super().__init__(**kwargs)
         self.device = device
+        self.wait_for_device = wait_for_device
 
     def play(self) -> Result:
         """
@@ -27,7 +28,8 @@ class ScriptReboot(ScriptStep):
         llama: LlamaDevice = self.parent.llama
 
         io_delegate = WorkerTextIODelegate()
-        script = AsyncReboot(llama=llama, device=self.device, io_delegate=io_delegate)
+        script = AsyncReboot(llama=llama, device=self.device, wait_for_device=self.wait_for_device,
+                             io_delegate=io_delegate)
         script.start()
 
         while script.is_running():
@@ -40,7 +42,7 @@ class ScriptReboot(ScriptStep):
 
     @staticmethod
     def serialise_dict():
-        result = {"device": "glass"}
+        result = {"device": "glass", "wait_for_device": "glass"}
         result.update(ScriptStep.serialise_dict())
         return result
 
@@ -59,6 +61,8 @@ class ScriptReboot(ScriptStep):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("device", force_type=list, style="highlight",
+                               options_generator=cls.get_device_generator, options_filter=True),
+            PropertyDescriptor("wait_for_device", force_type=list, style="highlight",
                                options_generator=cls.get_device_generator, options_filter=True)
         ]
         property_table.add(cls, props)

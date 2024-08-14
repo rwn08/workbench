@@ -26,7 +26,7 @@ class AsyncFlashCherry(FlashWorker):
 
         # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
         self.result = process_command_neo(['adb', 'push', '-p', self.image_path, "/mnt/CDL/SKVC11LER_ota.bin"],
-                                     line_handler=self.async_line_update)
+                                          line_handler=self.async_line_update)
 
         if self.result.is_error():
             self.progress_bar['value'] = 0

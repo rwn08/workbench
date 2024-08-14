@@ -51,3 +51,5 @@ class Stopwatch:
         """
         return self.duration() + self.cumulative_duration
 
+    def __str__(self):
+        return str(self.duration())

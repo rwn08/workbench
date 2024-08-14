@@ -11,6 +11,7 @@ from dict_serialisable import DictSerialisable
 from state_observer import StateObserver
 from process_utils import Result
 from state_validator import StateValidator
+from stopwatch import Stopwatch
 from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor, PropertyItem
 from validator_result import ValidatorResult
 
@@ -42,10 +43,13 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.line_handler = line_handler
         self.parent = None
         self.result = None
-        self.start_time = None
+        self.start_time = None  # Includes pre-delay the start of _play (note underscore)
         self.time_taken = None
+        self.play_time = None  # Time the 'play' step starts - after any pre-delay
         self.monitor_label = monitor_label  # Ties the step to the monitor
         self.disabled = disabled  # Option to disable a step
+
+        self.stopwatch = Stopwatch()
 
         if type(timeout) is str:
             timeout = time_range.parse_duration(timeout)
@@ -93,6 +97,8 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.result = None
         self.start_time = None
         self.time_taken = None
+        self.play_time = None
+        self.stopwatch.reset()
 
     def _play(self) -> Result:
         """
@@ -101,12 +107,14 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         """
         self.result = None  # If we've looped we may have a previous result
         self.start_time = datetime.datetime.now()
+        self.stopwatch.start()
 
         if self.disabled:
             self.result = Result(0, text="Step disabled - skipped")
         else:
             if self.abandon_aware_pause(self.delay_ms):
                 return Result(error_num=-1, text="Run abandoned")
+            self.play_time = datetime.datetime.now()
             self.result = self.play()
             if self.abandon_aware_pause(self.wait_ms):
                 return Result(error_num=-1, text="Run abandoned")
@@ -124,6 +132,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
                         # TODO: Set timeout result state
                         self.set_state_done(ValidatorResult(timeout=True))
 
+        self.stopwatch.stop()
         time_now = datetime.datetime.now()
         self.time_taken = time_now - self.start_time
 

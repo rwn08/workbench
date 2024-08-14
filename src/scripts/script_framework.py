@@ -11,6 +11,7 @@ from async_script import AsyncScript
 from flash_worker import WorkerTextIODelegate
 from script_check_json_result import ScriptCheckJsonResult
 from script_command_alias import ScriptCommandAlias
+from script_flash import ScriptFlash
 from script_key import ScriptKey
 from script_label import ScriptLabel
 from script_launch_app import ScriptLaunchApp
@@ -26,6 +27,7 @@ from state_validator import StateValidator
 
 
 # XXX: Restart monitors on reboot
+# TODO: Script step that is a pop-up prompt
 
 
 # TODO: Map of state changes - (prop sheet entry for dict?)
@@ -34,9 +36,7 @@ from state_validator import StateValidator
 
 # XXX: Feedback on step
 
-# XXX: Time test log
-#  - Compare with system/log time
-#  - Merge + format output
+# XXX: Time test log - Merge + format output
 
 # TODO: Regex capture to monitor state
 
@@ -80,7 +80,9 @@ script_types = {
     "StateValidator": {"class": StateValidator,
                        "params": ["pass_key", "pass_value", "fail_key", "fail_value", "timeout"]},
     "ScriptReboot": {"class": ScriptReboot, "base": "ScriptStep",
-                       "params": ["device"]}
+                       "params": ["device", "wait_for_device"]},
+    "ScriptFlash": {"class": ScriptFlash, "base": "ScriptStep",
+                     "params": ["device", "folder_path", "filename"]}
 
 }
 

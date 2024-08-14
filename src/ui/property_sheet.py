@@ -221,7 +221,7 @@ class PropertyItem:
 
     def _on_changed_bubble_up_handler(self):
 
-        # Call local on_changed is supplied - if it returns True (consumed) don't call the generic in the parent.
+        # Call local on_changed if supplied - if it returns True (consumed) don't call the generic in the parent.
         result = False  # NOT consumed
 
         if self.on_changed:

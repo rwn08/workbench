@@ -108,7 +108,13 @@ class ScriptView(WbWindow):
                         fields.append((key, key))
                     adaptor_results = PropertyAdaptor(result, self.properties_results, fields, descriptor_table=self.props_table)
                     adaptor_results.bind()
+
+                    # Add stopwatch to results
+                    fields = [("stopwatch", "stopwatch")]
+                    adaptor_results = PropertyAdaptor(item, self.properties_results, fields, descriptor_table=self.props_table)
+                    adaptor_results.bind()
                     # self.properties_results.set_on_changed(partial(self.object_updated, grid=grid))
+
                     self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
 
     def object_updated(self, property_item: PropertyItem, grid=None):
