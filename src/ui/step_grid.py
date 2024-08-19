@@ -1,6 +1,7 @@
 import tkinter as tk
 
 from script_command_alias import ScriptCommandAlias
+from script_flash import ScriptFlash
 from script_key import ScriptKey
 from script_launch_app import ScriptLaunchApp
 from script_loop import ScriptLoop
@@ -56,6 +57,8 @@ class StepGrid(ObjectGrid):
             value = obj.appid
         elif type(obj) is ScriptReboot:
             value = obj.device
+        elif type(obj) is ScriptFlash:
+            value = obj.filename
 
         success = "-"
         if obj.result:

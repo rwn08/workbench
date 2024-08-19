@@ -11,6 +11,7 @@ Run from command line:
 """
 # https://stackoverflow.com/questions/714063/importing-modules-from-parent-folder/50194143#50194143
 import sys
+from functools import partial
 
 from script_key import ScriptKey
 from script_label import ScriptLabel
@@ -82,6 +83,9 @@ if __name__ == '__main__':
     # script.add_step(ScriptWorker(name="CH040", factory=partial(AsyncWorkerTest, image_name="Test1", io_delegate=io_delegate)))
 
     script.add_step(ScriptLoop(dest_label="start", count=2))  # Loops back to the step labelled 'start', 2 times.
+
+    text = script.to_json_data()
+    print(text)
 
     script.start()
 

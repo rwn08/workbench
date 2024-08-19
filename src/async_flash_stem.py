@@ -102,22 +102,22 @@ class AsyncFlashStem(FlashWorker):
         with io.open(script_file_path, "wt") as file:
             file.write(script_text)
 
-        result = self.llama.ensure_adb_connected()
+        self.result = self.llama.ensure_adb_connected()
 
-        if result.is_error():
+        if self.result.is_error():
             self.async_line_update("ADB connect failed. You could try menu Troubleshoot -> Cherry restart ADB", 'highlight')
             return
 
-        result = self.llama.post_local_command("adb push " + script_file_path + " /data", line_handler=self.async_line_update)
+        self.result = self.llama.post_local_command("adb push " + script_file_path + " /data", line_handler=self.async_line_update)
 
         self.progress_bar['value'] = 50
 
         if self.is_abandoned():
             return
 
-        commands = ["adb", "shell", 'cd /data & ls -l & chmod +x /data/' + script_file_name]
+        # commands = ["adb", "shell", 'cd /data & ls -l & chmod +x /data/' + script_file_name]
         commands = ["adb", "shell", 'cd /data && pwd && ls -l _* && chmod +x /data/' + script_file_name + ' && ls -l _* && . ./' + script_file_name]
-        result = process_command_neo(commands, line_handler=self.async_line_update)
+        self.result = process_command_neo(commands, line_handler=self.async_line_update)
 
         self.progress_bar['value'] = 100
         self.async_line_update("Please wait for Cherry to reboot before verifying STEM version.", 'highlight')

@@ -45,3 +45,6 @@ class AsyncFlashCherry(FlashWorker):
         else:
             self.progress_bar['value'] = 0
             self.async_line_update("Flash failed.", "highlight")
+
+        # If requested, wait for the device to wake before proceeding
+        self.wait_for_device_wakeup()

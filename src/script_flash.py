@@ -17,7 +17,7 @@ class ScriptFlash(ScriptStep):
     Reboots the Llama and waits for it to wake.
     """
 
-    def __init__(self, device="glass", folder_path="", filename="", **kwargs):
+    def __init__(self, device="glass", wait_for_device="", folder_path="", filename="", **kwargs):
         """
         @param kwargs:
         """
@@ -25,6 +25,7 @@ class ScriptFlash(ScriptStep):
         self.device = device
         self.folder_path = folder_path
         self.filename = filename
+        self.wait_for_device = wait_for_device
 
     def play(self) -> Result:
         """
@@ -46,6 +47,7 @@ class ScriptFlash(ScriptStep):
         elif self.device in ["stem"]:
             script = AsyncFlashStem(llama=llama, image_dir=self.folder_path, image_name=self.filename,
                                       io_delegate=io_delegate)
+        script.set_wait_for_wake_device(self.wait_for_device)
         script.start()
 
         while script.is_running():
@@ -58,7 +60,7 @@ class ScriptFlash(ScriptStep):
 
     @staticmethod
     def serialise_dict():
-        result = {"device": "glass", "folder_path": "", "filename": ""}
+        result = {"device": "glass", "wait_for_device": "", "folder_path": "", "filename": ""}
         result.update(ScriptStep.serialise_dict())
         return result
 
@@ -77,11 +79,18 @@ class ScriptFlash(ScriptStep):
         return aliases
 
     @classmethod
+    def get_wait_for_device_generator(cls, prop_item):
+        aliases = ["glass", "live", "both"]
+        return aliases
+
+    @classmethod
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("device", force_type=list, style="highlight",
                                options_generator=cls.get_flash_device_generator, options_filter=True),
+            PropertyDescriptor("wait_for_device", force_type=list, style="highlight",
+                               options_generator=cls.get_wait_for_device_generator, options_filter=True),
             PropertyDescriptor("folder_path", style="highlight"),
             PropertyDescriptor("filename", style="highlight")
         ]

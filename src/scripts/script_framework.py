@@ -82,7 +82,7 @@ script_types = {
     "ScriptReboot": {"class": ScriptReboot, "base": "ScriptStep",
                        "params": ["device", "wait_for_device"]},
     "ScriptFlash": {"class": ScriptFlash, "base": "ScriptStep",
-                     "params": ["device", "folder_path", "filename"]}
+                     "params": ["device", "wait_for_device", "folder_path", "filename"]}
 
 }
 
