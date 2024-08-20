@@ -21,6 +21,9 @@ class ScriptReboot(ScriptStep):
         self.device = device
         self.wait_for_device = wait_for_device
 
+    def to_value(self):
+        return f"{self.device}"
+
     def play(self) -> Result:
         """
         Runs the command over SSH and returns the Result object.

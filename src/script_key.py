@@ -22,6 +22,9 @@ class ScriptKey(ScriptStep, IDescribableProperties):
         if not self.name:
             self.name = "Key: " + key_name + " "
 
+    def to_value(self):
+        return f"{self.key_name}"
+
     def play(self) -> Result:
         """
         Sends the key via VNC and returns an appropriate Result object.

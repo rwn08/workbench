@@ -32,6 +32,11 @@ class Stopwatch:
         self.last_duration = datetime.timedelta()
         self.start_time = None
 
+    def is_running(self):
+        if self.start_time:
+            return True
+        return False
+
     def duration(self) -> datetime.timedelta:
         """
         The running (or last) duration.

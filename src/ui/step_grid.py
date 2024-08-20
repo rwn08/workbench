@@ -1,5 +1,6 @@
 import tkinter as tk
 
+from script_check_json_result import ScriptCheckJsonResult
 from script_command_alias import ScriptCommandAlias
 from script_flash import ScriptFlash
 from script_key import ScriptKey
@@ -11,6 +12,22 @@ from state_validator import StateValidator
 from ui.object_grid import ObjectGrid
 
 
+class TextAnimation:
+    animation_frames = [" ..", ". .", ".. "]
+
+    def __init__(self, frames=None):
+        self.ticker_frame = 0
+        self.frames = frames
+        if not self.frames:
+            self.frames = TextAnimation.animation_frames
+
+    def get_frame(self):
+        self.ticker_frame += 1
+        if self.ticker_frame >= len(self.frames):
+            self.ticker_frame = 0
+        return self.frames[self.ticker_frame]
+
+
 class StepGrid(ObjectGrid):
     """
     StepGrid is the table of test steps in the Script Editor - it is an app specific component.
@@ -19,6 +36,8 @@ class StepGrid(ObjectGrid):
         columns = ('#01', '#02', '#03', '#04', '#05', '#06')
         displaycolumns = ["#01", "#02", "#03", "#04", "#05", "#06"]
         super().__init__(*args, columns=columns, displaycolumns=displaycolumns, **kwargs)
+
+        self.animation = TextAnimation()
 
         grid = self
         grid.column('#0', stretch=True, minwidth=100, width=150, anchor='w')
@@ -45,20 +64,7 @@ class StepGrid(ObjectGrid):
         if not label:
             label = ''
 
-        # HACK: Need to refactor to some kind of generator fn
-        value = '-'
-        if type(obj) is ScriptLoop:
-            value = str(obj.count)
-        elif type(obj) is ScriptKey:
-            value = obj.key_name
-        elif type(obj) is ScriptCommandAlias:
-            value = obj.call
-        elif type(obj) is ScriptLaunchApp:
-            value = obj.appid
-        elif type(obj) is ScriptReboot:
-            value = obj.device
-        elif type(obj) is ScriptFlash:
-            value = obj.filename
+        value = obj.to_value()
 
         success = "-"
         if obj.result:
@@ -66,6 +72,8 @@ class StepGrid(ObjectGrid):
                 success = "✕"
             else:
                 success = "✓"
+        elif obj.is_running():
+            success = self.animation.get_frame() + "⬅︎"
 
         values = (value, label, obj.delay_ms, obj.wait_ms, valid, success)
         return values

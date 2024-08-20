@@ -1,9 +1,10 @@
 # Glass Workbench
-Glass Workbench is a utility, which has two main functions:
+Glass Workbench is a desktop utility, with functions to support various testing and engineering workflows, including:
 - Parse Sky Glass/Live log files and provide functions for common
   operations on these files.
 - Provide an interface to drive interactions with Glass/Live; AS,
   Device Bridge, Video debug...
+- NEW: Support for automation
 
 ## Getting Started (Ubuntu)
 ### Prerequisites

@@ -41,7 +41,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.confirm_fn = confirm_fn
         self.label = label
         self.line_handler = line_handler
-        self.parent = None
+        self.parent = None  # type "AsyncScript"
         self.result = None
         self.start_time = None  # Includes pre-delay the start of _play (note underscore)
         self.time_taken = None
@@ -100,6 +100,9 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.play_time = None
         self.stopwatch.reset()
 
+    def is_running(self):
+        return self.stopwatch.is_running()
+
     def _play(self) -> Result:
         """
         The internal/private play step (calls sub-class play() implementations)
@@ -108,6 +111,9 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.result = None  # If we've looped we may have a previous result
         self.start_time = datetime.datetime.now()
         self.stopwatch.start()
+
+        if self.parent:
+            self.parent.on_script_step(self)
 
         if self.disabled:
             self.result = Result(0, text="Step disabled - skipped")
@@ -158,6 +164,9 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         Friendly string version of the step
         """
         return self.name
+
+    def to_value(self):
+        return ""
 
     def on_state_change(self, key, value, context):
         """

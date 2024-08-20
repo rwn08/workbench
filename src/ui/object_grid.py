@@ -115,7 +115,7 @@ class ObjectGrid(WbTreeView):
 
 def create_modify_tags(orig_tags, tags):
     """
-    Take the existing tags and remove tags prefixed '-' and add tags NOT '-' prefixed.
+    Take the existing (tkinter) tags and remove tags prefixed '-' and add tags NOT '-' prefixed.
     To get orig_tags:
         orig_tags = self.item(iid, "tags")
     @param iid:

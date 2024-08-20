@@ -26,6 +26,9 @@ class ScriptCommandAlias(ScriptStep, IDescribableProperties):
         self.result = llama.run_glass_command_by_alias(self.call)
         return self.result
 
+    def to_value(self):
+        return f"{self.call}"
+
     @staticmethod
     def serialise_dict():
         result = {"call": None}

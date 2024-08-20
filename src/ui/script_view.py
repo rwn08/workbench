@@ -148,7 +148,6 @@ class ScriptView(WbWindow):
         framework = self.framework  # type: ScriptFramework
         for item in framework.monitors:  # type: LogMonitor
             a = self.grid_monitors.add_monitor(item, item.name)
-            # b = self.grid_monitors.insert(a, "end", text="Subitem1", open=True)
 
     def refresh_steps(self):
         self.grid_steps.empty()
@@ -156,6 +155,15 @@ class ScriptView(WbWindow):
         framework = self.framework  # type: ScriptFramework
         for item in framework.script.steps:  # type: ScriptStep
             a = self.grid_steps.add_step(item, item.name)
+
+    def soft_refresh_steps(self):
+        """
+        Forces each step to 'refresh' in-situ - it doesn't rebuild the steps - more like "repaint".
+        @return:
+        """
+        framework = self.framework  # type: ScriptFramework
+        for item in framework.script.steps:  # type: ScriptStep
+            self.grid_steps.update_object(item)
 
     def add_step(self, type_cls, *args, **kwargs):
         self.framework.script.add_step(type_cls(*args, **kwargs))
@@ -323,7 +331,10 @@ class ScriptView(WbWindow):
     def on_step_callback(self, step):
         print("View --> " + str(step))
         self.style_grid_step(self.grid_steps, step, modify_tags="current")
-        self.style_grid_step(self.grid_steps, self.last_step, modify_tags="-current")
+        self.grid_steps.update_object(step)
+        if self.last_step:
+            self.style_grid_step(self.grid_steps, self.last_step, modify_tags="-current")
+            self.grid_steps.update_object(self.last_step)
         self.last_step = step
 
     def on_step_result_callback(self, step, result):
@@ -339,6 +350,7 @@ class ScriptView(WbWindow):
         self.framework.script.on_finished = self.update_playback_thread_finished
         self.framework.set_on_hit_callback(self.on_hit_handler)
 
+
         state = self.framework.script.state
         if state == WorkerState.READY or state == WorkerState.FINISHED:
             self.framework.run()
@@ -346,7 +358,10 @@ class ScriptView(WbWindow):
             self.framework.script.pause()
         elif state == WorkerState.PAUSED:
             self.framework.script.resume()
-        sleep(0.1)  # Nasty hack to let thread wake-up
+        sleep(0.2)  # Nasty hack to let thread wake-up
+
+        self.soft_refresh_steps()
+
         self.update_play_state()
 
     def update_playback_thread_finished(self, worker):

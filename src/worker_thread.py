@@ -16,6 +16,9 @@ class WorkerState(Enum):
 
 
 class WorkerDriverThread(Thread):
+    """
+    This the 'host' thread for the Worker object.
+    """
     def __init__(self, worker, daemon=True, **kwargs):
         super().__init__(daemon=daemon, **kwargs)
         self.worker = worker
@@ -202,12 +205,14 @@ class ReusableWorker(IWorkable):
         IWorkable.__init__(self, daemon=daemon, on_progress=on_progress, on_finished=on_finished, name=name, **kwargs)
 
         self.name = self._name
+        self.count = 0
 
     def run(self):
         IWorkable.run(self)
 
     def prepare_thread(self):
-        print("prepare_thread: " + self._name)
+        print(f"prepare_thread: {self._name}{self.count}")
         if self.thread:
-            print("...Previous thread")
-        self.thread = WorkerDriverThread(self, name=self._name, daemon=self.daemon_setting, **self.kwargs)
+            print(f"...Previous thread {self.thread.name}")
+        self.count += 1
+        self.thread = WorkerDriverThread(self, name=self._name + str(self.count), daemon=self.daemon_setting, **self.kwargs)

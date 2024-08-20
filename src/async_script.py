@@ -109,11 +109,6 @@ class AsyncScript(FlashWorker):
 
             self.jump_to_step = AsyncScript.NO_JUMP
 
-            # Callback to script observer
-            if self.on_step_callback:
-                self.on_step_callback(step)
-                print("on_step_callback")
-
             # noinspection PyProtectedMember
             result = step._play()   # Call the base (wrapper) implementation of _play()
             if self.is_abandoned():
@@ -151,6 +146,12 @@ class AsyncScript(FlashWorker):
         self.progress_bar['value'] = 100
 
         return
+
+    def on_script_step(self, step):
+        # Callback to script observer
+        if self.on_step_callback:
+            self.on_step_callback(step)
+            print("on_step_callback")
 
     def is_json_AS_error_code(self, json):
         """

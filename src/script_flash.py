@@ -27,6 +27,9 @@ class ScriptFlash(ScriptStep):
         self.filename = filename
         self.wait_for_device = wait_for_device
 
+    def to_value(self):
+        return f"{self.filename}"
+
     def play(self) -> Result:
         """
         Runs the command over SSH and returns the Result object.

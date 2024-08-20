@@ -28,6 +28,9 @@ class ScriptCheckJsonResult(ScriptStep):
         self.value = value
         self.test = test
 
+    def to_value(self):
+        return f"{self.find_step_label}: {self.json_path} {self.test} {self.value}"
+
     def play(self) -> Result:
         """
         Runs the command over SSH and returns the Result object.

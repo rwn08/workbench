@@ -22,6 +22,9 @@ class ScriptLaunchApp(ScriptSshCommand, IDescribableProperties):
         kwargs["call"] = call
         super().__init__(**kwargs)
 
+    def to_value(self):
+        return f"{self.appid}"
+
     @staticmethod
     def serialise_dict():
         result = {"appid": None}

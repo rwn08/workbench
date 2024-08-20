@@ -22,6 +22,9 @@ class ScriptLoop(ScriptStep, IDescribableProperties):
         self.count = count          # The number of times to loop (doesn't change). Needed to reset the script.
         self.runtime_count = count  # The number of times left (on this run) to loop.
 
+    def to_value(self):
+        return f"{self.dest_label} [{self.count - self.runtime_count} / {self.count}]"
+
     def reset(self):
         super().reset()
         self.runtime_count = self.count
