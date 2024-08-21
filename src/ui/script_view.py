@@ -1,5 +1,6 @@
 import os.path
 import tkinter as tk
+from copy import copy
 from functools import partial
 from time import sleep
 from tkinter import ttk, filedialog, messagebox
@@ -10,6 +11,8 @@ from file_utils import get_project_root
 from process_utils import Result
 from script_flash import ScriptFlash
 from script_reboot import ScriptReboot
+from llama_device import LlamaDevice
+from ui.device_ip_selector import DeviceIpSelector
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor
 from script_check_json_result import ScriptCheckJsonResult
 from script_command_alias import ScriptCommandAlias
@@ -56,6 +59,8 @@ class ScriptView(WbWindow):
 
     @staticmethod
     def new_script_window(root, settings, llama):
+        # We now have our own device/ip/llama selector, so we'll copy the one we're given which makes our llama independent.
+        llama = copy(llama)
         new_script = ScriptFramework(llama)
         new_script.title = "New script"
         editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
@@ -67,6 +72,8 @@ class ScriptView(WbWindow):
                  ('All Files', '*.*')]
         file_path = tk.filedialog.askopenfilename(filetypes=files)
         if file_path:
+            # We now have our own device/ip/llama selector, so we'll copy the one we're given which makes our llama independent.
+            llama = copy(llama)
             new_script = ScriptFramework(llama, json_path=file_path)
             new_script.setup()
 
@@ -106,12 +113,14 @@ class ScriptView(WbWindow):
                     fields = []
                     for key, value in raw_fields.items():
                         fields.append((key, key))
-                    adaptor_results = PropertyAdaptor(result, self.properties_results, fields, descriptor_table=self.props_table)
+                    adaptor_results = PropertyAdaptor(result, self.properties_results, fields,
+                                                      descriptor_table=self.props_table)
                     adaptor_results.bind()
 
                     # Add stopwatch to results
                     fields = [("stopwatch", "stopwatch")]
-                    adaptor_results = PropertyAdaptor(item, self.properties_results, fields, descriptor_table=self.props_table)
+                    adaptor_results = PropertyAdaptor(item, self.properties_results, fields,
+                                                      descriptor_table=self.props_table)
                     adaptor_results.bind()
                     # self.properties_results.set_on_changed(partial(self.object_updated, grid=grid))
 
@@ -190,7 +199,6 @@ class ScriptView(WbWindow):
                 print("Delete not implemented for this type")
             self.grid_monitors.delete(iid)
 
-
     def sort_steps(self):
         i = 0
         for child_id in self.grid_steps.get_children():
@@ -238,7 +246,6 @@ class ScriptView(WbWindow):
             trigger = StateTrigger()
             monitor.add_state_trigger(trigger)
             self.grid_monitors.add_trigger(monitor_iid, monitor, trigger)
-
 
     def click_add_validator(self):
         iids = self.grid_steps.selection()
@@ -294,6 +301,7 @@ class ScriptView(WbWindow):
     def on_focus_handler(self, event):
         print("Focus" + str(event))
         self.paste_update_state()
+
     def paste_update_state(self):
         text = TkUtils.paste_from_clipboard()
         clip_contents_good = (text.find("ScriptKey") != -1)
@@ -350,8 +358,8 @@ class ScriptView(WbWindow):
         self.framework.script.on_finished = self.update_playback_thread_finished
         self.framework.set_on_hit_callback(self.on_hit_handler)
 
-
         state = self.framework.script.state
+        print(f"IP={self.llama.ip}")
         if state == WorkerState.READY or state == WorkerState.FINISHED:
             self.framework.run()
         elif state == WorkerState.RUNNING:
@@ -420,7 +428,6 @@ class ScriptView(WbWindow):
         print("Labels: " + str(result))
         return result
 
-
     def __init__(self, root, settings, llama, win_id, **kwargs):
         super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
 
@@ -479,17 +486,17 @@ class ScriptView(WbWindow):
 
         # Add monitor/trigger buttons ----------------------------------
         self.monitor_controls_frame = ttk.Frame(fm)
-        self.monitor_controls_frame.pack(side=tk.TOP, fill=tk.X, pady=(5,0))
+        self.monitor_controls_frame.pack(side=tk.TOP, fill=tk.X, pady=(5, 0))
         fm = self.monitor_controls_frame
 
-        bt_delete_monitor_item = ttk.Button(fm, text="Delete", command=self.click_delete_monitor_item, style=warning_style)
+        bt_delete_monitor_item = ttk.Button(fm, text="Delete", command=self.click_delete_monitor_item,
+                                            style=warning_style)
         bt_add_trigger = ttk.Button(fm, text="Add trigger", command=self.click_add_trigger)
         bt_add_monitor = ttk.Button(fm, text="Add log monitor", command=self.click_add_monitor)
 
         bt_delete_monitor_item.pack(side=tk.LEFT, padx=(0, 5))
         bt_add_trigger.pack(side=tk.RIGHT, padx=(0, 5))
         bt_add_monitor.pack(side=tk.RIGHT, padx=(0, 5))
-
 
         fm = frm_1
 
@@ -512,7 +519,8 @@ class ScriptView(WbWindow):
         self.bt_delete_step = ttk.Button(fm, text="Delete", style=warning_style, command=self.delete_selected_step)
         self.bt_delete_step.pack(side=tk.LEFT)
 
-        self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style, command=self.click_paste_key_recording)
+        self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style,
+                                        command=self.click_paste_key_recording)
         self.bt_paste_keys.pack(side=tk.LEFT, padx=(10, 5))
         self.paste_update_state()
 
@@ -532,7 +540,8 @@ class ScriptView(WbWindow):
                                                   button_prompt="+")
         self.button_export_choices.pack(side=tk.RIGHT)
 
-        self.bt_add_state_validator = ttk.Button(fm, text="Add validator", style=button_style, command=self.click_add_validator)
+        self.bt_add_state_validator = ttk.Button(fm, text="Add validator", style=button_style,
+                                                 command=self.click_add_validator)
         self.bt_add_state_validator.pack(side=tk.TOP, padx=(10, 5))
 
         # Right split view ====================================================================
@@ -547,6 +556,10 @@ class ScriptView(WbWindow):
         # s.pack(side=tk.LEFT, fill=tk.Y)
         s = tk.Frame(fm, bg="#202020", width=1, bd=0)
         s.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 6), pady=(60, 60))
+
+        # IP selector
+        ip_frame = DeviceIpSelector(fm, root, self.settings, self.llama)
+        ip_frame.pack(side=tk.TOP, padx=10, pady=10)
 
         # Tabbed view
         self.right_tabs = ttk.Notebook(fm, padding=10)
@@ -577,7 +590,6 @@ class ScriptView(WbWindow):
         fm = fm_results
         self.properties_results = PropertySheet(fm)
         self.properties_results.pack(side=tk.TOP, fill=tk.BOTH)
-
 
         # File buttons ----------------------------------
         self.file_frame = ttk.Frame(self, padding=10)

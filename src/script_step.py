@@ -114,6 +114,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
 
         if self.parent:
             self.parent.on_script_step(self)
+            # print(f"Script llama={self.parent.llama.ip}")
 
         if self.disabled:
             self.result = Result(0, text="Step disabled - skipped")
