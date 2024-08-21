@@ -1,12 +1,5 @@
 import tkinter as tk
 
-from script_check_json_result import ScriptCheckJsonResult
-from script_command_alias import ScriptCommandAlias
-from script_flash import ScriptFlash
-from script_key import ScriptKey
-from script_launch_app import ScriptLaunchApp
-from script_loop import ScriptLoop
-from script_reboot import ScriptReboot
 from script_step import ScriptStep
 from state_validator import StateValidator
 from ui.object_grid import ObjectGrid

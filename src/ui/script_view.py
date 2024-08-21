@@ -1,3 +1,4 @@
+import json
 import os.path
 import tkinter as tk
 from copy import copy
@@ -23,7 +24,7 @@ from script_loop import ScriptLoop
 from script_rdk_command import ScriptRdkCommand
 from script_ssh_command import ScriptSshCommand
 from script_step import ScriptStep
-from scripts.script_framework import ScriptFramework
+from scripts.script_framework import ScriptFramework, script_types
 from state_validator import StateValidator
 from ui import tk_utils
 from ui.choice_button import ChoiceButton
@@ -428,6 +429,28 @@ class ScriptView(WbWindow):
         print("Labels: " + str(result))
         return result
 
+    def click_steps_copy(self):
+        ...
+        selection = self.grid_steps.get_selected_objects()
+        for o in selection:  # type: ScriptStep
+            json_data = o.to_json_data()
+            text = json.dumps(json_data)
+
+            print(f"Obj text: {text}")
+            TkUtils.copy_to_clipboard(text)
+
+    def click_steps_paste(self):
+        text = TkUtils.paste_from_clipboard()
+        if text:
+            json_data = json.loads(text)
+            if json_data:
+                obj = ScriptFramework.json_factory(script_types, json_data)
+                if obj:
+                    # FIXME: This should be one function - see add_step(cls...)
+                    self.framework.script.add_step(obj)
+                    self.refresh_steps()
+
+
     def __init__(self, root, settings, llama, win_id, **kwargs):
         super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
 
@@ -511,6 +534,11 @@ class ScriptView(WbWindow):
         self.style_grid(grid)
         self.grid_steps.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 5))
         self.grid_steps.bind('<<TreeviewSelect>>', self.selection_changed)
+
+        # Add menu to steps grid
+        m = grid.get_menu()
+        m.add_command(label="Copy", command=self.click_steps_copy)
+        m.add_command(label="Paste", command=self.click_steps_paste)
 
         frm_exports = ttk.Frame(fm)
         frm_exports.pack(side=tk.TOP, fill=tk.X)

@@ -247,6 +247,12 @@ class ScriptFramework(DictSerialisable):
 
     @staticmethod
     def json_factory(factory_defs, json_def):
+        """
+        Creates an object from a JSON def, based on the parameters listed in factory defs.
+        @param factory_defs:
+        @param json_def:
+        @return:
+        """
         result = None
 
         cls_name = json_def.get("class")

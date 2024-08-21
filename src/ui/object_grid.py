@@ -1,5 +1,5 @@
 from tkinter import ttk
-
+import tkinter as tk
 from ui.wbtreeview import WbTreeView
 
 
@@ -24,6 +24,32 @@ class ObjectGrid(WbTreeView):
         self.bind("<ButtonPress-1>", self.bDown)
         self.bind("<ButtonRelease-1>", self.bUp, add='+')
         self.bind("<B1-Motion>", self.bMove, add='+')
+
+        self.menu = tk.Menu(self, tearoff=0)
+        self.bind("<Button-2>", self.do_popup)
+
+    def get_menu(self):
+        return self.menu
+
+    def do_popup(self, event, iid=1):
+        print("Do pop id=" + str(iid))
+
+        # if self.on_pre_open:
+        #     self.on_pre_open(self)
+
+        m = self.menu
+        widget: ttk.Widget = event.widget
+        x1 = widget.winfo_x()
+        y1 = widget.winfo_y()
+
+        print(f"Event root: {event.x_root}x{event.y_root}   - in root?")
+        print(f"Event x,y: {event.x}x{event.y}              - in widget")
+        print(f"Widget info x,y: {x1}x{y1}                  - widget in parent")
+
+        try:
+            m.tk_popup(event.x_root, event.y_root)
+        finally:
+            m.grab_release()
 
     def empty(self):
         self.delete(*self.get_children())
