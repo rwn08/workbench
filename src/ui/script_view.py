@@ -212,7 +212,7 @@ class ScriptView(WbWindow):
                     self.framework.script.steps.remove(obj)
                     self.framework.script.steps.insert(i, obj)
             except ValueError as err:
-                print("Resorting script steps failed! Suspect orphaned object in script steps: " + str(err))
+                print("Re-sorting script steps failed! Suspect orphaned object in script steps: " + str(err))
             i += 1
 
     # MENU ========================================
