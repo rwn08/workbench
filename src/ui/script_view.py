@@ -200,6 +200,13 @@ class ScriptView(WbWindow):
                 print("Delete not implemented for this type")
             self.grid_monitors.delete(iid)
 
+    def click_kill_monitor_item(self):
+        selected = self.grid_monitors.selection()
+        for iid in selected:
+            obj = self.grid_monitors.get_object(iid)
+            if type(obj) is LogMonitor:
+                obj.abandon()
+
     def sort_steps(self):
         i = 0
         for child_id in self.grid_steps.get_children():
@@ -514,10 +521,13 @@ class ScriptView(WbWindow):
 
         bt_delete_monitor_item = ttk.Button(fm, text="Delete", command=self.click_delete_monitor_item,
                                             style=warning_style)
+        bt_kill_monitor_item = ttk.Button(fm, text="Kill", command=self.click_kill_monitor_item,
+                                          style=warning_style)
         bt_add_trigger = ttk.Button(fm, text="Add trigger", command=self.click_add_trigger)
         bt_add_monitor = ttk.Button(fm, text="Add log monitor", command=self.click_add_monitor)
 
         bt_delete_monitor_item.pack(side=tk.LEFT, padx=(0, 5))
+        bt_kill_monitor_item.pack(side=tk.LEFT, padx=(0, 5))
         bt_add_trigger.pack(side=tk.RIGHT, padx=(0, 5))
         bt_add_monitor.pack(side=tk.RIGHT, padx=(0, 5))
 
