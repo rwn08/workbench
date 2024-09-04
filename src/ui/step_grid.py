@@ -6,7 +6,7 @@ from ui.object_grid import ObjectGrid
 
 
 class TextAnimation:
-    animation_frames = [" ..", ". .", ".. "]
+    animation_frames = ["  .", " ..", "...", ".. ", ".  "]
 
     def __init__(self, frames=None):
         self.ticker_frame = 0

@@ -11,7 +11,7 @@ class MonitorGrid(ObjectGrid):
 
     def __init__(self, *args, **kwargs):
         columns = ('#01', '#02', '#03', '#04', '#05')
-        displaycolumns = ["#01", "#02", "#03", "#04"]
+        displaycolumns = ["#01", "#02", "#03", "#04", '#05']
         super().__init__(*args, columns=columns, displaycolumns=displaycolumns, **kwargs)
 
         grid = self
@@ -19,18 +19,24 @@ class MonitorGrid(ObjectGrid):
         grid.column('#01', stretch=False, anchor=tk.W, width=190)
         grid.column('#02', stretch=False, anchor='n', width=90)
         grid.column('#03', stretch=False, anchor=tk.W, width=75)
-        grid.column('#04', stretch=False, anchor=tk.E, width=75)
+        grid.column('#04', stretch=False, anchor=tk.E, width=65)
+        grid.column('#05', stretch=False, anchor=tk.E, width=65)
         grid.heading('#0', text='Monitor', anchor=tk.W)
         grid.heading('#01', text='File', anchor=tk.CENTER)
         grid.heading('#02', text='Label', anchor=tk.CENTER)
         grid.heading('#03', text='Is Cherry', anchor=tk.CENTER)
         grid.heading('#04', text='Valid', anchor=tk.CENTER)
+        grid.heading('#05', text='Active', anchor=tk.CENTER)
 
-    def object_to_values(self, obj: LogMonitor):
+    def monitor_to_values(self, obj: LogMonitor):
         valid = "⚠️"
         if obj.is_valid():
             valid = "✓"
-        values = (obj.log_path, obj.label, str(obj.is_cherry), valid)
+        active = "-"
+        if obj.is_running(require_started=True):
+            active = "✓"
+
+        values = (obj.log_path, obj.label, str(obj.is_cherry), valid, active)
         return values
 
     def trigger_to_values(self, obj: StateTrigger):
@@ -41,7 +47,7 @@ class MonitorGrid(ObjectGrid):
         return values
 
     def add_monitor(self, obj: LogMonitor, text):
-        values = self.object_to_values(obj)
+        values = self.monitor_to_values(obj)
         iid = super().add_object(obj=obj, text=text, values=values)
         if len(obj.state_triggers):
             for sub_id, trigger in obj.state_triggers.items():
@@ -57,11 +63,10 @@ class MonitorGrid(ObjectGrid):
         entry_id = self.find_object_id(obj)
         name = "Unknown"
         if type(obj) is LogMonitor:
-            values = self.object_to_values(obj)
+            values = self.monitor_to_values(obj)
             name = obj.name
         else:
             # trigger
             values = self.trigger_to_values(obj)
             name = "Trigger"
         self.item(entry_id, text=name, values=values)  # Updates item in situ
-
