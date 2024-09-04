@@ -1,0 +1,21 @@
+{
+    "class": "ScriptFramework",
+    "title": "Test AS mute state.",
+    "description": "Tests that the AS mute state request succeeds. The JSON result from the first step is checked that the 'result' has a 'success' entry with a value of True.",
+    "steps": [
+        {
+            "class": "ScriptCommandAlias",
+            "call": "getMuteControl",
+            "name": "ScriptCommandAlias",
+            "label": "mute"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "mute",
+            "json_path": "result, success",
+            "value": "True",
+            "test": "=",
+            "name": "ScriptCheckJsonResult"
+        }
+    ]
+}

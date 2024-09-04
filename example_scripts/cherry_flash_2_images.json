@@ -1,0 +1,58 @@
+{
+    "class": "ScriptFramework",
+    "title": "Switch between two Cherry images",
+    "description": "You require 2 cherry images on your local computer (see path/filenames in ScriptFlash steps).\nAfter each flash operation the reported firmware version is checked.\nThe process is set to repeat 10 times. The script will stop on ANY failure.",
+    "steps": [
+        {
+            "class": "ScriptFlash",
+            "device": "live",
+            "wait_for_device": "both",
+            "folder_path": "/Users/rwn08/Downloads/cherry_images",
+            "filename": "SKVC11LER_000.043.0U-3291.bin",
+            "name": "ScriptFlash",
+            "label": "start"
+        },
+        {
+            "class": "ScriptCommandAlias",
+            "call": "firmwareVersion",
+            "name": "ScriptCommandAlias",
+            "label": "version"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "version",
+            "json_path": "result, firmwareVersion",
+            "value": "SKVC11LER_000.043.0U",
+            "test": "=",
+            "name": "ScriptCheckJsonResult"
+        },
+        {
+            "class": "ScriptFlash",
+            "device": "live",
+            "wait_for_device": "both",
+            "folder_path": "/Users/rwn08/Downloads/cherry_images",
+            "filename": "SKVC11LER_000.042.0U-3196.bin",
+            "name": "ScriptFlash"
+        },
+        {
+            "class": "ScriptCommandAlias",
+            "call": "firmwareVersion",
+            "name": "ScriptCommandAlias",
+            "label": "version"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "version",
+            "json_path": "result, firmwareVersion",
+            "value": "SKVC11LER_000.042.0U",
+            "test": "=",
+            "name": "ScriptCheckJsonResult"
+        },
+        {
+            "class": "ScriptLoop",
+            "count": 10,
+            "dest_label": "start",
+            "name": "Jump to: start"
+        }
+    ]
+}
