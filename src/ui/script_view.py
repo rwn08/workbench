@@ -585,10 +585,6 @@ class ScriptView(WbWindow):
         s = tk.Frame(fm, bg="#202020", width=1, bd=0)
         s.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 6), pady=(60, 60))
 
-        # IP selector
-        ip_frame = DeviceIpSelector(fm, root, self.settings, self.llama)
-        ip_frame.pack(side=tk.TOP, padx=10, pady=10)
-
         # Tabbed view
         self.right_tabs = ttk.Notebook(fm, padding=10)
         tabs = self.right_tabs
@@ -646,6 +642,11 @@ class ScriptView(WbWindow):
 
         self.bt_reset.pack(side=tk.LEFT, padx=(0, 5))
         self.bt_play.pack(side=tk.LEFT, padx=(0, 5))
+
+        fm = frm_2
+        # IP selector
+        ip_frame = DeviceIpSelector(fm, root, self.settings, self.llama)
+        ip_frame.pack(side=tk.BOTTOM, padx=10, pady=10)
 
         # Refresh 'paste' on focus (mouse hover)
         self.bind("<FocusIn>", self.on_focus_handler)
