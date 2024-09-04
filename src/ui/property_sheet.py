@@ -346,6 +346,7 @@ class PropertySheet(ttk.Frame):
         state = "normal"
         label_sticky = tk.W
         pad_y_trim = 0
+        pad_x_trim = 0
 
         if item.descriptor:
             foreground = item.descriptor.style.prompt_text_color
@@ -374,6 +375,7 @@ class PropertySheet(ttk.Frame):
                                          postcommand=item.call_on_opening)
             case PropertyType.CHECKBOX:
                 item.edit = ttk.Checkbutton(self, variable=item.int_value)
+                pad_x_trim = 2
             case PropertyType.LABEL:
                 item.edit = ttk.Label(self, textvariable=item.value)
             case _:
@@ -383,7 +385,7 @@ class PropertySheet(ttk.Frame):
         pad_y_edit = (v_space, 0)
 
         item.label.grid(column=0, row=i, sticky=label_sticky, padx=(2, 0), pady=pad_y_label)
-        item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(0, 2), pady=pad_y_edit)
+        item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(pad_x_trim, 2), pady=pad_y_edit)
 
         # Trace writes to BOTH string and int values (although only one will be changing)
         item.value.trace('w', item.on_changed_text_handler)

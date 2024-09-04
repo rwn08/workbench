@@ -76,7 +76,7 @@ class ScriptWait(ScriptStep):
         Use wait_ms= for the wait time.
     """
 
-    # FIXME: Create unit tests - could use a string internal descriptor to make a more readable time interval
+    # TODO: Create unit tests - could use a string internal descriptor to make a more readable time interval
     #   For now use the default constructor and wait_ms.
 
     # def __init__(self, wait_str=None, **kwargs):
