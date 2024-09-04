@@ -6,6 +6,7 @@ from time import sleep
 from typing import Type
 
 import json_utils
+from async_reboot_sentry import AsyncRebootSentry
 from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
 from flash_worker import WorkerTextIODelegate
@@ -116,6 +117,7 @@ class ScriptFramework(DictSerialisable):
         self.monitors: [LogMonitor] = []  # Log monitors
         self.json = None
 
+        self.sentry = None  # Sentry thread to monitor (and restart) the monitors
         self.io_delegate = WorkerTextIODelegate()  # To output to console
         self.script = AsyncScript(llama=self.llama, io_delegate=self.io_delegate)
 
@@ -124,6 +126,7 @@ class ScriptFramework(DictSerialisable):
         self.steps = self.script.steps  # Alias to help with serialization
 
         self.on_hit_callback = None
+        self.on_heartbeat_callback = None
 
     def is_empty(self):
         """
@@ -161,6 +164,9 @@ class ScriptFramework(DictSerialisable):
         for monitor in self.monitors:  # type: LogMonitor
             monitor.start()
 
+        self.sentry = AsyncRebootSentry(self)
+        self.sentry.start()
+
         # This runs the script - it runs in its own thread
         self.script.start()
 
@@ -171,8 +177,12 @@ class ScriptFramework(DictSerialisable):
         self.script.abandon()
         self.script.reset()
 
+    def heartbeat(self):
+        if self.on_heartbeat_callback:
+            self.on_heartbeat_callback()
+
     def monitor(self):
-        # Monitor the test and output to console every 10sec to show it's still alive
+        # Monitor the test and output to console every 2sec to show it's still alive
         while self.script.is_running():
             script_state = "Script: " + str(self.script)
 
@@ -185,6 +195,9 @@ class ScriptFramework(DictSerialisable):
 
     def set_on_hit_callback(self, on_hit_callback):
         self.on_hit_callback = on_hit_callback
+
+    def set_on_heartbeat_callback(self, on_heartbeat_callback):
+        self.on_heartbeat_callback = on_heartbeat_callback
 
     def on_hit(self, monitor, trigger):
         if self.on_hit_callback:

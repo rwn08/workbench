@@ -56,6 +56,10 @@ class FlashWorker(ReusableWorker, DictSerialisable):
         self.wait_for_device = device
 
     def wait_for_device_wakeup(self):
+        """
+        Waits (as determined by wait_for_device) for llama and then cherry wake-up.
+        @return:
+        """
         if self.wait_for_device in ["both", "glass", "llama", "live", "cherry"]:
             self.wait_for_llama_wakeup()
             if self.is_abandoned():
@@ -66,7 +70,50 @@ class FlashWorker(ReusableWorker, DictSerialisable):
             if self.is_abandoned():
                 return
 
-    def wait_for_llama_wakeup(self):
+    def test_is_cherry_awake(self, is_llama_awake=None) -> bool:
+        """
+        FIXME: UNTESTED - Tests if the Cherry is awake by calling ASBootstate.
+        Side-effect self.result is populated to the full text of any error can be bubbled-up.
+        @return: True if awake
+        """
+        result = False
+
+        if is_llama_awake is None:
+            is_llama_awake = self.test_is_llama_awake()
+
+        if is_llama_awake is not True:
+            return result
+
+        self.result = self.llama.run_glass_command_by_alias("deviceMAC", callback_ssh_timeout=False)
+        if self.result.is_error():
+            # The request failed (timeout OR AS didn't respond)
+            self.async_line_update("Timeout", 'highlight')
+        else:
+            # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
+            json_text = self.result.get_text()
+            result = self.is_deviceMac_populated(json_text)
+
+        return result
+
+
+    def test_is_llama_awake(self) -> bool:
+        """
+        Tests if the Llama is awake by calling ASBootstate.
+        Side-effect self.result is populated to the full text of any error can be bubbled-up.
+        @return: True if awake
+        """
+        result = False
+        self.result = self.llama.run_glass_command_by_alias("ASBootstate", callback_ssh_timeout=False)
+        if self.result.is_error():
+            # The request failed (timeout OR AS didn't respond)
+            self.async_line_update("Timeout", 'highlight')
+        else:
+            # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
+            json_text = self.result.get_text()
+            result = not self.is_AS_error_code(json_text)
+        return result
+
+    def wait_for_llama_wakeup_DEPRECATED(self):
         # Keep monitoring AS bootstate to check when the Glass comes back up.
         done = False
         while not done:
@@ -82,6 +129,16 @@ class FlashWorker(ReusableWorker, DictSerialisable):
                 json_text = self.result.get_text()
                 done = not self.is_AS_error_code(json_text)
                 sleep(1)
+
+    def wait_for_llama_wakeup(self):
+        # Keep monitoring AS bootstate to check when the Glass comes back up.
+        done = False
+        while not done:
+            done = self.test_is_llama_awake()
+            if self.is_abandoned():
+                return
+
+            sleep(1)
 
     def is_AS_error_code(self, json_text):
         """

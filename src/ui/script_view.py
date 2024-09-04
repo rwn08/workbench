@@ -307,7 +307,7 @@ class ScriptView(WbWindow):
         self.framework.reset()
 
     def on_focus_handler(self, event):
-        print("Focus" + str(event))
+        # print("Focus" + str(event))
         self.paste_update_state()
 
     def paste_update_state(self):
@@ -360,11 +360,20 @@ class ScriptView(WbWindow):
         print("on hit - view")
         self.style_grid_step(self.grid_monitors, trigger, modify_tags="fired")
 
+    def on_heartbeat_handler(self):
+        framework = self.framework  # type: ScriptFramework
+        for item in framework.monitors:  # type: LogMonitor
+            self.grid_monitors.update_object(item)
+
+        if self.last_step:
+            self.grid_steps.update_object(self.last_step)
+
     def click_play(self):
         self.framework.script.on_step_result_callback = self.on_step_result_callback
         self.framework.script.on_step_callback = self.on_step_callback
         self.framework.script.on_finished = self.update_playback_thread_finished
         self.framework.set_on_hit_callback(self.on_hit_handler)
+        self.framework.set_on_heartbeat_callback(self.on_heartbeat_handler)
 
         state = self.framework.script.state
         print(f"IP={self.llama.ip}")
@@ -449,6 +458,7 @@ class ScriptView(WbWindow):
     def click_steps_paste(self):
         text = TkUtils.paste_from_clipboard()
         if text:
+            # FIXME: Clipboard not having JSON data - throws.
             json_data = json.loads(text)
             if json_data:
                 obj = ScriptFramework.json_factory(script_types, json_data)
@@ -580,7 +590,7 @@ class ScriptView(WbWindow):
 
         self.bt_add_state_validator = ttk.Button(fm, text="Add validator", style=button_style,
                                                  command=self.click_add_validator)
-        self.bt_add_state_validator.pack(side=tk.TOP, padx=(10, 5))
+        self.bt_add_state_validator.pack(side=tk.BOTTOM, padx=(10, 5))
 
         # Right split view ====================================================================
         frm_2 = ttk.Frame(pane, relief="raised", borderwidth=0)
