@@ -19,6 +19,7 @@ class WorkerDriverThread(Thread):
     """
     This the 'host' thread for the Worker object.
     """
+
     def __init__(self, worker, daemon=True, **kwargs):
         super().__init__(daemon=daemon, **kwargs)
         self.worker = worker
@@ -62,6 +63,9 @@ class IWorkable(DictSerialisable):
     def start(self):
         print("start: " + self._name)
         self.prepare_thread()
+        self.state = WorkerState.READY
+        self.abandoned = False
+
         self.thread.start()
 
     def run(self):
@@ -93,7 +97,7 @@ class IWorkable(DictSerialisable):
     def hold_on_pause(self):
         # This doesn't seem reliable... More thread issues
         # Re-read: https://docs.python.org/3/library/threading.html#threading.Condition.wait
-        i=0
+        i = 0
         while self.is_not_paused() is False:
             print("Paused " + str(i))
             sleep(0.1)
@@ -108,7 +112,7 @@ class IWorkable(DictSerialisable):
         raise NotImplementedError("work() method needs implementing")
 
     def abandon(self, *, disable_progress: bool = False):
-        print("Thread abandoned")
+        print("Thread abandoned: " + str(self))
         self.abandoned = True
         # Side effect - we're finished
         self.state = WorkerState.FINISHED
@@ -118,11 +122,13 @@ class IWorkable(DictSerialisable):
     def is_abandoned(self) -> bool:
         return self.abandoned
 
-    def is_running(self) -> bool:
+    def is_running(self, require_started=False) -> bool:
         """
         Neither finished NOR abandoned (running OR paused)
         @return:
         """
+        if require_started and self.state == WorkerState.READY:
+            return False
         return not (self.is_abandoned() or self.state == WorkerState.FINISHED)
 
     def update_progress(self, percent: int):
@@ -215,4 +221,5 @@ class ReusableWorker(IWorkable):
         if self.thread:
             print(f"...Previous thread {self.thread.name}")
         self.count += 1
-        self.thread = WorkerDriverThread(self, name=self._name + str(self.count), daemon=self.daemon_setting, **self.kwargs)
+        self.thread = WorkerDriverThread(self, name=self._name + str(self.count), daemon=self.daemon_setting,
+                                         **self.kwargs)
