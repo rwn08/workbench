@@ -92,5 +92,8 @@ if __name__ == '__main__':
 
     script = TestScript(llama)
     script.setup()
+
+    # script.to_json()
+
     script.run()
     script.monitor()
