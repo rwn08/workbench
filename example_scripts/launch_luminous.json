@@ -1,0 +1,33 @@
+{
+    "class": "ScriptFramework",
+    "title": "Launches Luminous and presses SELECT to navigate the opening scenes",
+    "description": "Launches Luminous and (crudely) presses SELECT at 5 sec intervals to progress through the opening scenes.\nThis script requires that Luminous has already been installed and does not require an update.",
+    "steps": [
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "ScriptKey",
+            "label": ""
+        },
+        {
+            "class": "ScriptLaunchApp",
+            "appid": "pointer.cherry.team.nex.luminous",
+            "name": "ScriptLaunchApp",
+            "delay_ms": 1000
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "ScriptKey",
+            "delay_ms": 5000,
+            "label": "start"
+        },
+        {
+            "class": "ScriptLoop",
+            "count": 5,
+            "dest_label": "start",
+            "name": "Jump to: start",
+            "wait_ms": 2000
+        }
+    ]
+}
