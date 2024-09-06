@@ -22,7 +22,7 @@
             "class": "ScriptCheckJsonResult",
             "find_step_label": "version",
             "json_path": "result, firmwareVersion",
-            "value": "SKVC11LER_000.043.0U",
+            "value": "CH000.043.0U",
             "test": "=",
             "name": "ScriptCheckJsonResult"
         },
@@ -38,13 +38,13 @@
             "class": "ScriptCommandAlias",
             "call": "firmwareVersion",
             "name": "ScriptCommandAlias",
-            "label": "version"
+            "label": "version2"
         },
         {
             "class": "ScriptCheckJsonResult",
-            "find_step_label": "version",
+            "find_step_label": "version2",
             "json_path": "result, firmwareVersion",
-            "value": "SKVC11LER_000.042.0U",
+            "value": "CH000.042.0U",
             "test": "=",
             "name": "ScriptCheckJsonResult"
         },
