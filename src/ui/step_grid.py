@@ -85,12 +85,15 @@ class StepGrid(ObjectGrid):
         entry_id = self.find_object_id(obj)
         values = ("Unknown type", str(obj))
         disabled = False
+        name = ""
         if isinstance(obj, ScriptStep):
             values = self.object_to_values(obj)
             disabled = obj.disabled
+            name = obj.name
         elif isinstance(obj, StateValidator):
             values = self.validator_to_values(obj)
-        self.item(entry_id, text=obj.name, values=values)
+            name = "Validator"
+        self.item(entry_id, text=name, values=values)
 
         prefix = ""
         if not disabled:
