@@ -235,9 +235,9 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("log_path", force_type=list, style="highlight",
-                               options_generator=cls.get_log_paths_generator, options_filter=True),
+                               options_generator=cls.get_log_paths_generator, options_filter=True, tip_text="The path on the device of the log file."),
             PropertyDescriptor("state_triggers", hidden=True),
-            PropertyDescriptor("is_cherry", force_type=bool)
+            PropertyDescriptor("is_cherry", force_type=bool, tip_text="True = cherry log file. False = llama.")
         ]
         property_table.add(cls, props)
 

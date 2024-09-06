@@ -91,10 +91,12 @@ class ScriptFlash(ScriptStep):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("device", force_type=list, style="highlight",
-                               options_generator=cls.get_flash_device_generator, options_filter=True),
+                               options_generator=cls.get_flash_device_generator, options_filter=True,
+                               tip_text="The device to flash."),
             PropertyDescriptor("wait_for_device", force_type=list, style="highlight",
-                               options_generator=cls.get_wait_for_device_generator, options_filter=True),
-            PropertyDescriptor("folder_path", style="highlight"),
-            PropertyDescriptor("filename", style="highlight")
+                               options_generator=cls.get_wait_for_device_generator, options_filter=True,
+                               tip_text="The device to wait for reboot before proceeding to the next script step."),
+            PropertyDescriptor("folder_path", style="highlight", tip_text="The local folder in which to find the flash (bin) file."),
+            PropertyDescriptor("filename", style="highlight", tip_text="The filename of the flash (bin) file.")
         ]
         property_table.add(cls, props)

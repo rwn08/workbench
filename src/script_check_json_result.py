@@ -113,10 +113,10 @@ class ScriptCheckJsonResult(ScriptStep):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("find_step_label", style="highlight", force_type=list,
-                               options_generator=ScriptStep.generate_dest_labels, options_filter=True),
-            PropertyDescriptor("json_path", style="highlight"),
-            PropertyDescriptor("value", style="highlight", force_type=str),
+                               options_generator=ScriptStep.generate_dest_labels, options_filter=True, tip_text="The label of the step, whose result this will check."),
+            PropertyDescriptor("json_path", style="highlight", tip_text="The path from JSON root of the node to test, dot or comma separated e.g. result, success"),
+            PropertyDescriptor("value", style="highlight", force_type=str, tip_text="The value to test for."),
             PropertyDescriptor("test", style="highlight", force_type=list,
-                               options_generator=cls.generate_test_comparitors, options_filter=True)
+                               options_generator=cls.generate_test_comparitors, options_filter=True, tip_text="The type of test to apply to the node and value. Types 'any' and 'absent' do not require a value.")
         ]
         property_table.add(cls, props)

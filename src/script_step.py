@@ -225,12 +225,15 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
     @classmethod
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         props = [
-            PropertyDescriptor("delay_ms", style="lowlight"),
-            PropertyDescriptor("wait_ms", style="lowlight"),
-            PropertyDescriptor("retries", hidden=True, style="lowlight"),
-            PropertyDescriptor("monitor_label", force_type=list, options_generator=cls.generator_get_monitor_labels),
+            PropertyDescriptor("name", tip_text="Any descriptive name you wish to give this step."),
+            PropertyDescriptor("label", tip_text="Some script steps (loop, check JSON result) refer to other script steps. Use a label to identify this step."),
+            PropertyDescriptor("delay_ms", style="lowlight", tip_text="Millisecond delay BEFORE this command is executed."),
+            PropertyDescriptor("wait_ms", style="lowlight", tip_text="Millisecond wait AFTER this command is executed before the next."),
+            PropertyDescriptor("retries", hidden=True, style="lowlight", tip_text="*** NOT YET IN USE ***"),
+            PropertyDescriptor("monitor_label", force_type=list, options_generator=cls.generator_get_monitor_labels,
+                               tip_text="If you wish to validate this step, set this to the label of the 'Monitor' to use for validation."),
             PropertyDescriptor("validators", hidden=True),
-            PropertyDescriptor("disabled", force_type=bool, style="lowlight")
+            PropertyDescriptor("disabled", force_type=bool, style="lowlight", tip_text="Check this to DISABLE the step. This may help you test scripts with long running steps.")
         ]
         property_table.add(cls, props)
         # property_table.update(cls, "x", style="lowlight")

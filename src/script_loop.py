@@ -65,8 +65,10 @@ class ScriptLoop(ScriptStep, IDescribableProperties):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("dest_label", style="highlight", force_type=list,
-                               options_generator=ScriptStep.generate_dest_labels),
-            PropertyDescriptor("count", style="highlight")
+                               options_generator=ScriptStep.generate_dest_labels,
+                               tip_text="The label of the script step to loop back to."),
+            PropertyDescriptor("count", style="highlight",
+                               tip_text="The number of times to repeat the loop. -1 == Infinite.")
         ]
         property_table.add(cls, props)
 

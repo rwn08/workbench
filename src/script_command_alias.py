@@ -57,7 +57,8 @@ class ScriptCommandAlias(ScriptStep, IDescribableProperties):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("call", force_type=list, style="highlight",
-                               options_generator=cls.get_aliases_generator, options_filter=True)
+                               options_generator=cls.get_aliases_generator, options_filter=True,
+                               tip_text="The 'alias' for the Workbench command you wish to call. Aliases can be found in the Workbench main window command description.")
         ]
         property_table.add(cls, props)
 

@@ -3,6 +3,12 @@ import tkinter.ttk as ttk
 from functools import partial
 
 
+class ToolTipToggle:
+    """ Object to provide enabled/disabled toggle on a set of tooltips. """
+    def __init__(self, enabled=True):
+        self.enabled = enabled
+
+
 class Tooltip:
     # noinspection SpellCheckingInspection
     """
@@ -30,7 +36,7 @@ class Tooltip:
     """
 
     def __init__(self, widget, *, bg='#FFFFEA', fg='#404040', pad=(5, 3, 5, 3), text='widget info',
-                 wait_time=1000, wrap_length=250):
+                 wait_time=1000, wrap_length=250, toggle: ToolTipToggle = None):
 
         self.wait_time = wait_time  # in milliseconds
         self.wrap_length = wrap_length  # in pixels
@@ -46,8 +52,12 @@ class Tooltip:
         self.id = None
         self.tw = None
         self.leave_lock = False
+        self.toggle = toggle
 
     def on_enter(self, event=None):
+        if self.toggle:
+            if not self.toggle.enabled:
+                return
         self.schedule()
 
     def on_leave(self, event=None, text=""):

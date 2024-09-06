@@ -5,6 +5,7 @@ from tkinter import StringVar, IntVar, ttk, Label, Entry
 
 import string_utils
 from ui.int_spinbox import IntSpinbox
+from ui.tooltip import Tooltip
 from ui.wbscrolledtext import WbScrolledText
 
 
@@ -30,7 +31,7 @@ class PropertyDescriptor:
     A descriptor for a specific property sheet attribute.
     """
     def __init__(self, attribute, force_type=None, hidden=False, prompt_text=None,
-                 options_generator=None, options_filter=None, style=None, read_only=False, lines=1):
+                 options_generator=None, options_filter=None, style=None, read_only=False, lines=1, tip_text=None):
         self.attribute = attribute
         self.force_type = force_type
         self.hidden = hidden
@@ -39,6 +40,7 @@ class PropertyDescriptor:
         self.options_generator = options_generator
         self.options_filter = options_filter
         self.lines = lines
+        self.tool_tip_text = tip_text
 
         # If property style is str (uses template) it will be expanded by the PropertyDescriptorTable upon adding.
         if style is None:
@@ -347,13 +349,17 @@ class PropertySheet(ttk.Frame):
         label_sticky = tk.W
         pad_y_trim = 0
         pad_x_trim = 0
+        tip_text = None
 
         if item.descriptor:
             foreground = item.descriptor.style.prompt_text_color
             lines = item.descriptor.lines
+            tip_text = item.descriptor.tool_tip_text
             if item.descriptor.read_only:
                 state = "disabled"
         item.label = ttk.Label(self, text=item.name, foreground=foreground)
+        if tip_text:
+            Tooltip(item.label, text=tip_text)
 
         match item.type:
             case PropertyType.ENTRY:

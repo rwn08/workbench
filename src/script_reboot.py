@@ -64,9 +64,10 @@ class ScriptReboot(ScriptStep):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("device", force_type=list, style="highlight",
-                               options_generator=cls.get_device_generator, options_filter=True),
+                               options_generator=cls.get_device_generator, options_filter=True, tip_text="Which device to reboot."),
             PropertyDescriptor("wait_for_device", force_type=list, style="highlight",
-                               options_generator=cls.get_device_generator, options_filter=True)
+                               options_generator=cls.get_device_generator, options_filter=True,
+                               tip_text="The device to wait for reboot before moving onto the next script step.")
         ]
         property_table.add(cls, props)
 

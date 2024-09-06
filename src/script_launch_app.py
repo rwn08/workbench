@@ -73,6 +73,7 @@ class ScriptLaunchApp(ScriptSshCommand, IDescribableProperties):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("appid", force_type=list, style="highlight",
-                               options_generator=cls.get_apps_generator, options_filter=True)
+                               options_generator=cls.get_apps_generator, options_filter=True,
+                               tip_text="The app id to launch. The dropdown is pre-populated with known apps. You may enter ANY app id even if not listed.")
         ]
         property_table.add(cls, props)
