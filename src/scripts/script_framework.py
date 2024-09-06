@@ -27,7 +27,6 @@ from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from state_validator import StateValidator
 
 
-# XXX: Restart monitors on reboot
 # TODO: Script step that is a pop-up prompt
 
 # TODO: Map of state changes - (prop sheet entry for dict?)
@@ -36,8 +35,6 @@ from state_validator import StateValidator
 # XXX: Time test log - Merge + format output
 
 # TODO: Regex capture to monitor state
-
-# FIXME: Fix pause/reset
 
 # FIXME: Review use of times (1h etc)
 
@@ -55,9 +52,9 @@ from state_validator import StateValidator
 # Capture results from all steps - not just the last iteration (in the event of a script looping)
 # Option to keep running (currently testing stops on failure)
 # On failure
-# Grab logs
-# Screen grab
-# Summarize test steps (with timings)
+#   Grab logs
+#   Screen grab
+#   Summarize test steps (with timings)
 
 # General
 # Test to see how many devices can be driven by a Raspberry PI - whilst it is desirable to have fewer PIs to drive tests, there will be a limit to how many concurrent connections they can sustain to drive tests/monitor logs

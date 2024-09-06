@@ -82,6 +82,7 @@ class FlashWorker(ReusableWorker, DictSerialisable):
             is_llama_awake = self.test_is_llama_awake()
 
         if is_llama_awake is not True:
+            print(" is Cherry awake found Llama asleep - so quitting")
             return result
 
         self.result = self.llama.run_glass_command_by_alias("deviceMAC", callback_ssh_timeout=False)
@@ -92,6 +93,8 @@ class FlashWorker(ReusableWorker, DictSerialisable):
             # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
             json_text = self.result.get_text()
             result = self.is_deviceMac_populated(json_text)
+
+        print(" is Cherry awake = " + str(result))
 
         return result
 
@@ -111,6 +114,8 @@ class FlashWorker(ReusableWorker, DictSerialisable):
             # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
             json_text = self.result.get_text()
             result = not self.is_AS_error_code(json_text)
+
+        print(" is Llama awake = " + str(result))
         return result
 
     def wait_for_llama_wakeup_DEPRECATED(self):
