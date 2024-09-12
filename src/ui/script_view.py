@@ -502,7 +502,7 @@ class ScriptView(WbWindow):
         self.text_title = EditText(fm, height=1)
         self.text_title.bind("<<TextModified>>", self.on_title_changed)
         self.label_description_prompt = ttk.Label(fm, text="Description")
-        self.text_description = WbScrolledText(fm, height=3)
+        self.text_description = WbScrolledText(fm, height=5)
         self.text_description.bind("<<TextModified>>", self.on_description_changed)
 
         # Layout ---
@@ -560,17 +560,14 @@ class ScriptView(WbWindow):
         m.add_command(label="Copy", command=self.click_steps_copy)
         m.add_command(label="Paste", command=self.click_steps_paste)
 
-        frm_exports = ttk.Frame(fm)
-        frm_exports.pack(side=tk.TOP, fill=tk.X)
-        fm = frm_exports
+        # Steps controls frame ----------------------------------------------------------------
+        frm_steps_buttons = ttk.Frame(fm)
+        frm_steps_buttons.pack(side=tk.TOP, fill=tk.X)
+        fm = frm_steps_buttons
 
         self.bt_delete_step = ttk.Button(fm, text="Delete", style=warning_style, command=self.delete_selected_step)
         self.bt_delete_step.pack(side=tk.LEFT)
 
-        self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style,
-                                        command=self.click_paste_key_recording)
-        self.bt_paste_keys.pack(side=tk.LEFT, padx=(10, 5))
-        self.paste_update_state()
 
         add_step_choices = {
             "Key": partial(self.add_step, ScriptKey),
@@ -584,13 +581,22 @@ class ScriptView(WbWindow):
             "Reboot Device": partial(self.add_step, ScriptReboot),
             "Flash Device": partial(self.add_step, ScriptFlash)
         }
-        self.button_export_choices = ChoiceButton(fm, prompt="Add step...", entries=add_step_choices,
-                                                  button_prompt="+")
-        self.button_export_choices.pack(side=tk.RIGHT)
+        self.button_add_step_choices = ChoiceButton(fm, prompt="Add step...", entries=add_step_choices,
+                                                    button_prompt="+")
+        self.button_add_step_choices.pack(side=tk.RIGHT)
+
+        frm_steps_buttons2 = ttk.Frame(self.steps_frame)
+        frm_steps_buttons2.pack(side=tk.TOP, fill=tk.X, pady=(5, 0))
+        fm = frm_steps_buttons2
+
+        self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style,
+                                        command=self.click_paste_key_recording)
+        self.bt_paste_keys.pack(side=tk.RIGHT, padx=(10, 0))
+        self.paste_update_state()
 
         self.bt_add_state_validator = ttk.Button(fm, text="Add validator", style=button_style,
                                                  command=self.click_add_validator)
-        self.bt_add_state_validator.pack(side=tk.BOTTOM, padx=(10, 5))
+        self.bt_add_state_validator.pack(side=tk.RIGHT, padx=(10, 5))
 
         # Right split view ====================================================================
         frm_2 = ttk.Frame(pane, relief="raised", borderwidth=0)
