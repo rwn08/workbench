@@ -207,7 +207,7 @@ class DeviceFrame(ttk.Frame):
         self.settings.set(setting_entry, cmd_alias)
 
     def __init__(self, parent, llama, settings, copy_to_clipboard):
-        super().__init__(parent, borderwidth=1, padding=10)
+        super().__init__(parent, borderwidth=1, padding=(0, 10, 10, 0))
         self.llama = llama
         self.settings = settings
 
