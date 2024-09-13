@@ -242,6 +242,36 @@ class LlamaDevice:
         result.set_text(download_path)
         return result
 
+    def capture_live(self, folder_path=".", file_name=None, timeout_callback=None) -> Result:
+        """
+        Pulls a screenshot from the Cherry
+        @param folder_path: local path
+        @param file_name: the saved filename
+        @param timeout_callback: seconds
+        @return: Result
+        """
+        result = Result()
+
+        download_path = None
+        try:
+            download_path = os.path.join(folder_path, file_name)
+            result = self.post_local_command("adb exec-out screencap -p /opt/screen.png")
+            if result.is_success():
+                result = self.post_local_command("adb pull /opt/screen.png " + download_path)
+        except requests.exceptions.Timeout as err:
+            print(err)
+            result.set_error(text="Timeout")
+            if not timeout_callback:
+                timeout_callback = self.callback_ssh_timeout
+            if timeout_callback:
+                timeout_callback()
+        except BaseException as err:
+            print(err)
+            result.set_error(text=str(err))
+
+        result.set_text(download_path)
+        return result
+
     def post_ssh_command_DEPRECATE(self, command) -> [str]:
         # Discussion here:
         # https://stackoverflow.com/questions/4936807/how-to-set-ssh-timeout

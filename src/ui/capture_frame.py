@@ -80,6 +80,22 @@ class CaptureFrame(ttk.Frame):
         else:
             messagebox.showwarning("Error", "Failed to capture screen.\n\n" + result.get_error_text())
 
+    def click_capture_live(self):
+        """
+        Capture the screenshot
+        """
+        path = self.image_capture_folder.get_folder().replace('\n', '')
+        image_name = self.generate_image_name(path)
+        print("Image name: " + path + " > " + image_name)
+
+        result = self.llama.capture_live(path, image_name)
+        if result.is_success():
+            file_path = result.get_text()
+            if file_path:
+                self.click_refresh_screen_captures(image_name)
+        else:
+            messagebox.showwarning("Error", "Failed to capture live screen.\n\n" + result.get_error_text())
+
     def click_delete_selected(self):
         selection = self.list_files.get_selected()
         dir_path = self.image_capture_folder.get_folder().replace('\n', '')
@@ -244,6 +260,8 @@ class CaptureFrame(ttk.Frame):
         button_capture_screen = ttk.Button(frm_left, text="Capture Screen", command=self.click_capture_screen,
                                            default="active")
         button_capture_screen.pack(side=tk.RIGHT, pady=10)
+        button_capture_cherry = ttk.Button(frm_left, text="Capture Live", command=self.click_capture_live)
+        button_capture_cherry.pack(side=tk.RIGHT, padx=10, pady=10)
 
         frm_right = ttk.Frame(pane)
         frm_right.pack(side=tk.LEFT, padx=10)
