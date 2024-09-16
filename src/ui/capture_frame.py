@@ -9,6 +9,7 @@ from .style_utils import Palette, STYLE_WARNING_BUTTON
 from .object_listbox import ObjectListBox, ScrollingObjectListBox
 from .path_widget import PathWidget
 from .tk_utils import TkUtils
+from .tooltip import Tooltip
 
 
 class CaptureFrame(ttk.Frame):
@@ -55,12 +56,14 @@ class CaptureFrame(ttk.Frame):
 
         post = self.capture_postfix.get()
 
-        if post == 3:
+        if post == 4:
             return self.find_next_file_sequence_number(folder, image_name, ".png")
-        else:
-            if post == 2:
-                image_name += datetime.datetime.now().strftime("%Y%m%d_%H-%M-%S")
-            image_name += ".png"
+        elif post == 2:
+            image_name += datetime.datetime.now().strftime("%Y%m%d_%H-%M-%S")
+        elif post == 3:
+            image_name += datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H-%M-%S")
+
+        image_name += ".png"
 
         return image_name
 
@@ -83,18 +86,23 @@ class CaptureFrame(ttk.Frame):
     def click_capture_live(self):
         """
         Capture the screenshot
+        https://developer.android.com/tools/adb#screencap
         """
         path = self.image_capture_folder.get_folder().replace('\n', '')
         image_name = self.generate_image_name(path)
         print("Image name: " + path + " > " + image_name)
-
-        result = self.llama.capture_live(path, image_name)
+        result = self.llama.ensure_adb_connected()
         if result.is_success():
-            file_path = result.get_text()
-            if file_path:
-                self.click_refresh_screen_captures(image_name)
+            result = self.llama.capture_live(path, image_name)
+            if result.is_success():
+                file_path = result.get_text()
+                if file_path:
+                    self.click_refresh_screen_captures(image_name)
+            else:
+                messagebox.showwarning("Error", "Failed to capture live screen.\n\n" + result.get_error_text())
         else:
-            messagebox.showwarning("Error", "Failed to capture live screen.\n\n" + result.get_error_text())
+            messagebox.showwarning("Error",
+                                   "Failed to capture live screen. Adb could not connect.\n\n" + result.get_error_text())
 
     def click_delete_selected(self):
         selection = self.list_files.get_selected()
@@ -249,12 +257,16 @@ class CaptureFrame(ttk.Frame):
         lb_postfix.pack(side=tk.TOP, fill=tk.X)
         self.capture_postfix = tk.IntVar()
         rd_none = ttk.Radiobutton(lb_postfix, text="None", variable=self.capture_postfix, value=1)
-        # TODO: Date time with force GMT (log time) option
-        rd_date = ttk.Radiobutton(lb_postfix, text="Date Time YYYYMMDD_hh-mm-ss", variable=self.capture_postfix,
-                                  value=2)
-        rd_seq = ttk.Radiobutton(lb_postfix, text="Sequence", variable=self.capture_postfix, value=3)
+        rd_date_prompt = ttk.Label(lb_postfix, text="Date Time YYYYMMDD_hh-mm-ss")
+        rd_date_local = ttk.Radiobutton(lb_postfix, text="Local time", variable=self.capture_postfix,
+                                        value=2)
+        rd_date_utc = ttk.Radiobutton(lb_postfix, text="GMT/UTC 'log' time", variable=self.capture_postfix,
+                                      value=3)
+        rd_seq = ttk.Radiobutton(lb_postfix, text="Sequence", variable=self.capture_postfix, value=4)
         rd_none.pack(side=tk.TOP, fill=tk.X)
-        rd_date.pack(side=tk.TOP, fill=tk.X)
+        rd_date_prompt.pack(side=tk.TOP, padx=20, fill=tk.X)
+        rd_date_local.pack(side=tk.TOP, padx=20, fill=tk.X)
+        rd_date_utc.pack(side=tk.TOP, padx=20, fill=tk.X)
         rd_seq.pack(side=tk.TOP, fill=tk.X)
         self.capture_postfix.set(2)
         button_capture_screen = ttk.Button(frm_left, text="Capture Screen", command=self.click_capture_screen,
@@ -262,6 +274,8 @@ class CaptureFrame(ttk.Frame):
         button_capture_screen.pack(side=tk.RIGHT, pady=10)
         button_capture_cherry = ttk.Button(frm_left, text="Capture Live", command=self.click_capture_live)
         button_capture_cherry.pack(side=tk.RIGHT, padx=10, pady=10)
+        Tooltip(button_capture_cherry,
+                text="Captures the Live device screen. This is implemented via ADB as such it works regardless of Casting or whether Glass is watching HDMI input.")
 
         frm_right = ttk.Frame(pane)
         frm_right.pack(side=tk.LEFT, padx=10)
