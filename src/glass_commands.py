@@ -1404,6 +1404,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "A command that fails",
+        "alias": "Fail",
+        "cmd": "ls /opt/not_a_file",
+        "desc": "A command that returns a fail code.\nProvided to test script failures.",
+        "target": "ssh",
+        "group": "Test",
+        "format": "raw",
+    },
+    {
         "title": "TIP: Secret CAL/APP scene",
         "alias": "TIP:SecretCAL/APPscene",
         "cmd": 'none',
