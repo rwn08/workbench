@@ -1,4 +1,5 @@
 import tkinter as tk
+from datetime import datetime, timezone
 from functools import partial
 from tkinter import ttk
 
@@ -62,6 +63,10 @@ class DeviceFrame(ttk.Frame):
 
                 result.append("AppCat URI:  " + str(get_json_node(j_app_cat, ["appCatalogueURI"], default="")))
                 result.append("AS Version:  " + str(get_json_node(j_info, ["ASVersion"], default="")))
+
+                now = datetime.now(timezone.utc)
+                result.append("Time now (UTC):  " + str(now))
+
             except BaseException as e:
                 result.append(info_text)
                 result.append(str(e))
@@ -233,7 +238,6 @@ class DeviceFrame(ttk.Frame):
         bt1 = ttk.Button(links_frame, text="Glass Top", padding=5, command=self.click_glass_top)
         bt1.grid(column=3, row=0, sticky=tk.EW)
 
-        # TODO: Log time now (GMT)
         bt0 = ttk.Button(links_frame, text="Summary", padding=5, command=self.click_summary)
         bt0.grid(column=0, row=1, sticky=tk.EW)
         bt0 = ttk.Button(links_frame, text="AS Information", padding=5, command=self.click_as_info)
