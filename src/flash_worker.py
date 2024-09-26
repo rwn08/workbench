@@ -72,7 +72,7 @@ class FlashWorker(ReusableWorker, DictSerialisable):
 
     def test_is_cherry_awake(self, is_llama_awake=None) -> bool:
         """
-        FIXME: UNTESTED - Tests if the Cherry is awake by calling ASBootstate.
+        Tests if the Cherry is awake by calling ASBootstate.
         Side-effect self.result is populated to the full text of any error can be bubbled-up.
         @return: True if awake
         """

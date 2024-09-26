@@ -1,3 +1,4 @@
+import datetime
 import inspect
 import json
 import os.path
@@ -7,6 +8,8 @@ from typing import Type
 
 import json_utils
 from async_reboot_sentry import AsyncRebootSentry
+from datetime_utils import datetime_to_file_friendly
+from log_file_script import LogFileScript
 from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
 from flash_worker import WorkerTextIODelegate
@@ -24,20 +27,22 @@ from script_step import ScriptStep
 from scripts import dict_utils
 
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
+from llama_device import LlamaDevice
+from file_utils import make_tarfile
+from log_file_cherry import LogFileCherry
+from log_file import LogFile
+from log_file_llama import LogFileLlama
 from state_validator import StateValidator
-
+from ui.script_reporting_options import ReportingOptions
 
 # TODO: Script step that is a pop-up prompt
 
 # TODO: Map of state changes - (prop sheet entry for dict?)
 # FIXME: Timeout error - doesn't reset script
 
-# XXX: Time test log - Merge + format output
-
 # TODO: Regex capture to monitor state
 
 # FIXME: Review use of times (1h etc)
-
 
 
 # Review: Consider using treeview as a list - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
@@ -46,23 +51,12 @@ from state_validator import StateValidator
 # Review how to minimise the set-up overhead; Python, Git, VEnv... can it be scripted?
 # Start-up app with single script/command
 
-# Reporting
-# FIXME: Generate reports
-# Timestamp each step
-# Capture results from all steps - not just the last iteration (in the event of a script looping)
-# Option to keep running (currently testing stops on failure)
-# On failure
-#   Grab logs
-#   Screen grab
-#   Summarize test steps (with timings)
-
 # General
 # Test to see how many devices can be driven by a Raspberry PI - whilst it is desirable to have fewer PIs to drive tests, there will be a limit to how many concurrent connections they can sustain to drive tests/monitor logs
 # Can we interface with Xconf for images?
 # Run suits of tests - possibly "scripts of scripts".
 # Consider monitoring options... Google desktop, web-server dashboard, alerts via Slack/email?
 # Excel export of script steps/timings.
-
 
 
 # JSON name, class, constructor params...
@@ -83,9 +77,9 @@ script_types = {
     "ScriptSshCommand": {"class": ScriptSshCommand, "base": "ScriptStep",
                          "params": ["call"]},
     "ScriptCommandAlias": {"class": ScriptCommandAlias, "base": "ScriptStep",
-                         "params": ["call"]},
+                           "params": ["call"]},
     "ScriptCheckJsonResult": {"class": ScriptCheckJsonResult, "base": "ScriptStep",
-                         "params": ["find_step_label", "json_path", "value", "test"]},
+                              "params": ["find_step_label", "json_path", "value", "test"]},
     "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",
                    "params": ["log_path", "is_cherry", "name", "label"]},
     "StateTrigger": {"class": StateTrigger,
@@ -93,9 +87,9 @@ script_types = {
     "StateValidator": {"class": StateValidator,
                        "params": ["pass_key", "pass_value", "fail_key", "fail_value", "timeout"]},
     "ScriptReboot": {"class": ScriptReboot, "base": "ScriptStep",
-                       "params": ["device", "wait_for_device"]},
+                     "params": ["device", "wait_for_device"]},
     "ScriptFlash": {"class": ScriptFlash, "base": "ScriptStep",
-                     "params": ["device", "wait_for_device", "folder_path", "filename"]}
+                    "params": ["device", "wait_for_device", "folder_path", "filename"]}
 
 }
 
@@ -107,7 +101,7 @@ script_types = {
 
 class ScriptFramework(DictSerialisable):
     def __init__(self, llama, json_path=None):
-        self.llama = llama
+        self.llama = llama  # type: LlamaDevice
         self.script = None
         self.io_delegate = None
         self.json_path = json_path
@@ -122,8 +116,18 @@ class ScriptFramework(DictSerialisable):
         self.description = ""
         self.steps = self.script.steps  # Alias to help with serialization
 
+        # FIXME: Should we ensure the file doesn't exist?
+        self.log = LogFileScript("workbench_script.log")
+        self.report_options = None
+        self.on_report_line = None  # Optional line handler for report generation feedback
+
+        # Callbacks
         self.on_hit_callback = None
         self.on_heartbeat_callback = None
+
+        self.on_pre_step_callback = None
+        self.on_step_result_callback = None
+        self.on_finished_callback = None
 
     def is_empty(self):
         """
@@ -164,6 +168,11 @@ class ScriptFramework(DictSerialisable):
         self.sentry = AsyncRebootSentry(self)
         self.sentry.start()
 
+        # Wire-in script to local handlers
+        self.script.on_pre_step_callback = self.on_pre_step
+        self.script.on_step_result_callback = self.on_step_result
+        self.script.on_finished = self.on_finished
+
         # This runs the script - it runs in its own thread
         self.script.start()
 
@@ -196,9 +205,39 @@ class ScriptFramework(DictSerialisable):
     def set_on_heartbeat_callback(self, on_heartbeat_callback):
         self.on_heartbeat_callback = on_heartbeat_callback
 
+    def set_on_step_result_callback(self, callback):
+        self.on_step_result_callback = callback
+
+    def set_on_pre_step_callback(self, callback):
+        self.on_pre_step_callback = callback
+
+    def set_on_finished_callback(self, callback):
+        self.on_finished_callback = callback
+
     def on_hit(self, monitor, trigger):
         if self.on_hit_callback:
             self.on_hit_callback(monitor, trigger)
+
+
+
+    def on_step_result(self, step: ScriptStep, result):
+
+        # XXX: log here - add params
+        line = step.play_time
+        entry = self.log.create_entry(line=step.to_log_line(), full_parse=True)
+        print(f"{entry.datetime}")
+        self.log.append_entry(entry)
+
+        if self.on_step_result_callback:
+            self.on_step_result_callback(step, result)
+
+    def on_pre_step(self, step):
+        if self.on_pre_step_callback:
+            self.on_pre_step_callback(step)
+
+    def on_finished(self, worker):
+        if self.on_finished_callback:
+            self.on_finished_callback(worker)
 
     def set_json_path(self, path):
         self.json_path = path
@@ -207,14 +246,28 @@ class ScriptFramework(DictSerialisable):
         return self.json_path is not None
 
     def save(self):
+        """
+        Saves to current path (if present)
+        """
         self.save_as(self.json_path)
 
-    def save_as(self, path):
-        self.json_path = path
+    def save_as(self, path, save_as_copy=False):
+        """
+        Converts to JSON representation and saves to given path.
+        @param path:
+        @param save_as_copy: If True does NOT update the path
+        """
+        if not save_as_copy:
+            self.json_path = path
         json_data = self.to_json_data()
-        self._save(json.dumps(json_data, indent=4))
+        self._save_raw_text(json.dumps(json_data, indent=4))
 
-    def _save(self, text, path=None):
+    def _save_raw_text(self, text, path=None):
+        """
+        Saves the text to to path.
+        @param text:
+        @param path:
+        """
         if not path:
             # Default to the object's path
             path = self.json_path
@@ -353,13 +406,13 @@ class ScriptFramework(DictSerialisable):
         self.bind_steps_to_monitors()
 
     def find_monitor_with_label(self, label) -> LogMonitor or None:
-        for monitor in self.monitors:  #type: LogMonitor
+        for monitor in self.monitors:  # type: LogMonitor
             if monitor.label == label:
                 return monitor
         return None
 
     def bind_steps_to_monitors(self):
-        for step in self.steps:  #type: ScriptStep
+        for step in self.steps:  # type: ScriptStep
             if step.monitor_label:
                 monitor: LogMonitor or None = self.find_monitor_with_label(step.monitor_label)
                 if monitor:
@@ -374,3 +427,109 @@ class ScriptFramework(DictSerialisable):
 
     def to_json_data(self):
         return DictSerialisable.to_json(self)
+
+    def set_reporting_options(self, options):
+        self.report_options = options
+
+    @staticmethod
+    def to_folder_name(template, time_local: str, time_utc: str, test_name: str) -> str:
+        result = template
+        result = result.replace("%d", time_local)
+        result = result.replace("%u", time_utc)
+        result = result.replace("%n", test_name)
+        return result
+
+    def report_line(self, text, color="white"):
+        if self.on_report_line:
+            self.on_report_line(text, color)
+
+    def post_run_report(self, line_handler):
+        # Serialise results
+        # Triage
+
+        if not self.report_options:
+            print("No reporting options set")
+            return
+
+        self.on_report_line = line_handler
+
+        now_utc = datetime.datetime.now(datetime.timezone.utc)
+        now_local = datetime.datetime.now()
+
+        print(f"Now_local: {now_local}")
+        print(f"Now_utc: {now_utc}")
+        # Now_utc: 2024-09-20 10:56:59.845448+00:00
+        time_utc_str = datetime_to_file_friendly(now_utc)
+        time_local_str = datetime_to_file_friendly(now_utc)
+
+        options: ReportingOptions = self.report_options
+        report_parent_dir = options.report_path
+        dir_template = options.dir_template
+        dir_name = dir_template
+        if not dir_name:
+            dir_name = "report"
+        script_name = self.script.name.replace(" ", "_")
+        dir_name = ScriptFramework.to_folder_name(dir_template, time_local_str, time_utc_str, script_name)
+        report_dir = os.path.join(report_parent_dir, dir_name)
+        print(f"Report path: {report_dir}")
+        self.llama.ensure_folder_exists(report_dir)
+
+        llama_logs_dir = None
+        cherry_logs_dir = None
+
+        if options.capture_llama_screen:
+            self.report_line("Capture Glass screen")
+            llama_file = f"llama_screen_{time_utc_str}.png"
+            print(f"Llama: {llama_file}")
+            self.llama.capture_screenshot(report_dir, file_name=llama_file)
+        if options.capture_live_screen:
+            self.report_line("Capture Live screen")
+            cherry_file = f"cherry_screen_{time_utc_str}.png"
+            self.llama.capture_live(report_dir, file_name=cherry_file)
+        if options.copy_llama_logs:
+            self.report_line("Copying Glass logs")
+            llama_logs_dir = os.path.join(report_dir, "llama")
+            self.llama.logs_copy(local_target=llama_logs_dir)
+        if options.copy_live_logs:
+            self.report_line("Copying Live logs")
+            cherry_logs_dir = os.path.join(report_dir, "cherry")
+            self.llama.cherry_logs_copy(local_target=cherry_logs_dir)
+
+        self.report_line("Writing test_script")
+
+        script_path = os.path.join(report_dir, "test_script.json")
+        self.save_as(script_path, save_as_copy=True)
+
+        self.report_line("Writing test log")
+        script_log_path = os.path.join(report_dir, "workbench_script.log")
+        self.log.file_path = script_log_path
+        self.log.export_as_mw(script_log_path)
+
+        if options.merge_script_with_logs:
+            llama_logs = None
+            cherry_logs = None
+            if llama_logs_dir:
+                self.report_line("Merging Glass logs")
+                llama_logs = LogFile.combine_logs(folder_path=llama_logs_dir, log_class=LogFileLlama)
+            if cherry_logs_dir:
+                self.report_line("Merging Live logs")
+                cherry_logs = LogFile.combine_logs(folder_path=cherry_logs_dir, log_class=LogFileCherry)
+
+            self.report_line("Merging logs")
+            combined = self.log.create_new_merged(llama_logs)  # None safe
+            if cherry_logs:
+                combined = combined.merge(cherry_logs)
+
+            self.report_line("Exporting HTML report")
+            combined_log_path = os.path.join(report_dir, "combined.html")
+            combined.export_as_html(combined_log_path)
+
+        # Keep last - tgz ---------------------
+        if options.tar_reports:
+            self.report_line("Compressing to TGZ")
+            tgz_file = "reports_" + time_local_str + ".tgz"
+            tgz_full_path = os.path.join(report_dir, tgz_file)
+            # self.update_output("Writing: " + tgz_file + "\n")
+            result = make_tarfile(tgz_full_path, report_dir)
+
+        self.report_line("Done", color="grey")

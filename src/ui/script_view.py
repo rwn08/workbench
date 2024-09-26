@@ -31,6 +31,8 @@ from ui.choice_button import ChoiceButton
 from ui.edit_text import EditText
 from ui.monitor_grid import MonitorGrid
 from ui.object_grid import ObjectGrid
+from ui.script_reporting_options import ReportingOptions
+from ui.script_reporting_view import ScriptReportingView
 from ui.step_grid import StepGrid
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle, PropertyDescriptor
 from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON
@@ -344,7 +346,7 @@ class ScriptView(WbWindow):
     def style_grid_step(self, grid: ObjectGrid, obj, *, tags=None, modify_tags=None):
         grid.style_grid_item(obj, tags=tags, modify_tags=modify_tags)
 
-    def on_step_callback(self, step):
+    def on_step_handler(self, step):
         print("View --> " + str(step))
         self.style_grid_step(self.grid_steps, step, modify_tags="current")
         self.grid_steps.update_object(step)
@@ -353,7 +355,7 @@ class ScriptView(WbWindow):
             self.grid_steps.update_object(self.last_step)
         self.last_step = step
 
-    def on_step_result_callback(self, step, result):
+    def on_step_result_handler(self, step, result):
         self.grid_steps.update_object(step)
 
     def on_hit_handler(self, monitor, trigger):
@@ -369,9 +371,9 @@ class ScriptView(WbWindow):
             self.grid_steps.update_object(self.last_step)
 
     def click_play(self):
-        self.framework.script.on_step_result_callback = self.on_step_result_callback
-        self.framework.script.on_step_callback = self.on_step_callback
-        self.framework.script.on_finished = self.update_playback_thread_finished
+        self.framework.set_on_step_result_callback(self.on_step_result_handler)
+        self.framework.set_on_pre_step_callback(self.on_step_handler)
+        self.framework.set_on_finished_callback(self.update_playback_thread_finished)
         self.framework.set_on_hit_callback(self.on_hit_handler)
         self.framework.set_on_heartbeat_callback(self.on_heartbeat_handler)
 
@@ -391,6 +393,12 @@ class ScriptView(WbWindow):
 
     def update_playback_thread_finished(self, worker):
         self.update_play_state()
+        self.report_level_changed()  # Force update
+        self.framework.post_run_report(self.report_line_handler)
+
+    def report_line_handler(self, text, color="white"):
+        self.label_reporting_status.configure(foreground=color)
+        tk_set_text(self.label_reporting_status, text)
 
     def update_play_state(self):
         """
@@ -446,7 +454,6 @@ class ScriptView(WbWindow):
         return result
 
     def click_steps_copy(self):
-        ...
         selection = self.grid_steps.get_selected_objects()
         for o in selection:  # type: ScriptStep
             json_data = o.to_json_data()
@@ -458,14 +465,51 @@ class ScriptView(WbWindow):
     def click_steps_paste(self):
         text = TkUtils.paste_from_clipboard()
         if text:
-            # FIXME: Clipboard not having JSON data - throws.
-            json_data = json.loads(text)
-            if json_data:
-                obj = ScriptFramework.json_factory(script_types, json_data)
-                if obj:
-                    # FIXME: This should be one function - see add_step(cls...)
-                    self.framework.script.add_step(obj)
-                    self.refresh_steps()
+            try:
+                # Clipboard not having JSON data - throws.
+                json_data = json.loads(text)
+                if json_data:
+                    obj = ScriptFramework.json_factory(script_types, json_data)
+                    if obj:
+                        # FIXME: This should be one function - see add_step(cls...)
+                        self.framework.script.add_step(obj)
+                        self.refresh_steps()
+            except:
+                ...
+
+    def click_edit_reporting(self):
+        # Ensure single instance
+        win = WbWindow.find_window(self.root, ScriptReportingView.TAG_NAME)
+        if win:
+            # Bring to front
+            win.lift()
+        else:
+            self.edit_reporting_view = ScriptReportingView(self.root, llama=self.llama,
+                                                           win_id=ScriptReportingView.TAG_NAME,
+                                                           settings=self.settings,
+                                                           on_close_command=self.on_reporting_editor_close_handler,
+                                                           report_options=self.reporting_options_custom)
+
+    def on_reporting_editor_close_handler(self):
+        print("Report Editor Closed")
+        # Bit of a fudge - these items are 'per'-report, but we want them to be global, so just copy the custom
+        # options to the full.
+        self.reporting_options_full.report_path = self.reporting_options_custom.report_path
+        self.reporting_options_full.dir_template = self.reporting_options_custom.dir_template
+
+
+    def report_level_changed(self):
+        level = self.reporting_level.get()
+        print(f"Level {level}")
+
+        if level == 1:
+            self.framework.set_reporting_options(None)
+        elif level == 2:
+            # The 'custom' path holds the edited path, so patch the (otherwise fixed) full report object.
+            self.reporting_options_full.report_path = self.reporting_options_custom.report_path
+            self.framework.set_reporting_options(self.reporting_options_full)
+        elif level == 3:
+            self.framework.set_reporting_options(self.reporting_options_custom)
 
 
     def __init__(self, root, settings, llama, win_id, **kwargs):
@@ -476,6 +520,16 @@ class ScriptView(WbWindow):
 
         self.title("Script Editor")
         self.set_size(1200, 800)
+
+        # Create reporting options objects with saved output path (root)
+        self.edit_reporting_view = None
+        self.reporting_options_full = ReportingOptions()
+        self.reporting_options_custom = ReportingOptions()
+        report_path = ""
+        if settings:
+            report_path = settings.get(settings.REPORT_PATH, default="")
+            self.reporting_options_custom.report_path = report_path
+            self.reporting_options_full.report_path = report_path
 
         button_style = STYLE_TOGGLE_BUTTON
         warning_style = STYLE_WARNING_BUTTON
@@ -568,7 +622,6 @@ class ScriptView(WbWindow):
         self.bt_delete_step = ttk.Button(fm, text="Delete", style=warning_style, command=self.delete_selected_step)
         self.bt_delete_step.pack(side=tk.LEFT)
 
-
         add_step_choices = {
             "Key": partial(self.add_step, ScriptKey),
             "Launch App": partial(self.add_step, ScriptLaunchApp),
@@ -599,7 +652,7 @@ class ScriptView(WbWindow):
         self.bt_add_state_validator.pack(side=tk.RIGHT, padx=(10, 5))
 
         # Right split view ====================================================================
-        frm_2 = ttk.Frame(pane, relief="raised", borderwidth=0)
+        frm_2 = ttk.Frame(pane, relief="raised", borderwidth=0, padding=(0, 0, 10, 0))
         frm_2.pack(side=tk.TOP)
         pane.add(frm_2, weight=5)
 
@@ -609,7 +662,7 @@ class ScriptView(WbWindow):
         # s = ttk.Separator(fm, orient=tk.VERTICAL)
         # s.pack(side=tk.LEFT, fill=tk.Y)
         s = tk.Frame(fm, bg="#202020", width=1, bd=0)
-        s.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 6), pady=(60, 60))
+        s.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10), pady=(60, 60))
 
         # Tabbed view
         self.right_tabs = ttk.Notebook(fm, padding=10)
@@ -659,7 +712,7 @@ class ScriptView(WbWindow):
         # Playback buttons ----------------------------------
         fm = frm_2
 
-        self.playback_frame = ttk.Frame(fm, padding=10)
+        self.playback_frame = ttk.Frame(fm, padding=(0, 20, 0, 10))
         self.playback_frame.pack(side=tk.BOTTOM, fill=tk.X)
         fm = self.playback_frame
 
@@ -669,10 +722,34 @@ class ScriptView(WbWindow):
         self.bt_reset.pack(side=tk.LEFT, padx=(0, 5))
         self.bt_play.pack(side=tk.LEFT, padx=(0, 5))
 
+        # Reporting
         fm = frm_2
+
+        self.reporting_frame = ttk.LabelFrame(fm, text="Reporting", padding=10)
+        self.reporting_frame.pack(side=tk.BOTTOM, fill=tk.X)
+
+        fm = self.reporting_frame
+        self.reporting_level = tk.IntVar()
+        rd_none = ttk.Radiobutton(fm, text="None", variable=self.reporting_level, value=1, command=self.report_level_changed)
+        rd_full = ttk.Radiobutton(fm, text="Full", variable=self.reporting_level, value=2, command=self.report_level_changed)
+        rd_custom = ttk.Radiobutton(fm, text="Custom", variable=self.reporting_level, value=3, command=self.report_level_changed)
+        self.bt_reporting_edit = ttk.Button(fm, text="Edit...", command=self.click_edit_reporting, style=button_style)
+        rd_none.grid(column=0, row=0, sticky=tk.EW, pady=(0, 6))
+        rd_full.grid(column=0, row=1, sticky=tk.EW)
+        rd_custom.grid(column=0, row=2, sticky=tk.EW, pady=(6, 0))
+        self.bt_reporting_edit.grid(column=1, row=2, sticky=tk.E, padx=0)
+        self.reporting_frame.columnconfigure(index=1, weight=2)
+        self.reporting_level.set(2)
+
+        self.label_reporting_status = ttk.Label(fm, text="-", foreground="gray")
+        self.label_reporting_status.grid(column=0, row=3, columnspan=2, sticky=tk.W, pady=(8,0))
+
         # IP selector
+        fm = frm_2
+
         ip_frame = DeviceIpSelector(fm, root, self.settings, self.llama)
         ip_frame.pack(side=tk.BOTTOM, padx=10, pady=10)
 
         # Refresh 'paste' on focus (mouse hover)
         self.bind("<FocusIn>", self.on_focus_handler)
+

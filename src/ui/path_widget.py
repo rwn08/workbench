@@ -77,7 +77,7 @@ class PathWidget(ttk.Frame):
 
         self.path.trace("w", lambda name, index, mode,  sv=self.path: self.on_text_changed(sv))
 
-        self.text_path = tkinter.Entry(self, borderwidth=1, textvariable=self.path, width=60)
+        self.text_path = tkinter.Entry(self, borderwidth=1, textvariable=self.path, width=30)
         self.text_path.insert(0, path)
         self.text_path.pack(side=tk.LEFT, fill="x", expand=100)
         self.text_path.bind('<Return>', self.check_for_update)

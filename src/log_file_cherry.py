@@ -7,14 +7,9 @@
 """
 Sky Cherry log file
 """
-import datetime
-import json
-import traceback
-from pprint import pprint
 
-from log_file import LogFile, LogType, os
 from log_entry_cherry import LogEntryCherry
-import glob
+from log_file import LogFile, LogType
 
 
 class LogFileCherry(LogFile):

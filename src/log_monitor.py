@@ -1,8 +1,10 @@
+import datetime
 import re
 
 from dict_serialisable import DictSerialisable
 from flash_worker import FlashWorker
 from id_dict import IdDict
+from log_file_llama import LogFileLlama
 from state_observer import StateObserver, StateContext
 from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
 
@@ -111,6 +113,8 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
         self.on_hit_callback = None
 
+        self.log_file = None  # Handle to a log_file derived class to accumulate lines
+
     def add_state_trigger(self, trigger: StateTrigger):
         key = self.state_triggers.add_item(trigger)
         trigger.set_id(key)
@@ -142,6 +146,30 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     def handle_line(self, text):
         self.async_line_update(text)
 
+        # =================
+        # Test - check the time on the line
+        #  Refactor line consume should be in the log_file class
+        # Create item and add to list
+        item = self.log_file.append_line(text)
+
+        if item.is_canonical:
+            # Get any known UTC and update the file's running UTC (this assumes events are sequential)
+            print(">>>")
+            utc = item.datetime
+            print("Log: " + str(utc))
+            now = datetime.datetime.now(datetime.timezone.utc)
+            print("NowU: " + str(now))
+            print("<<<")
+
+            """
+            >>>
+            Log: 2024-09-10 13:48:34.523887
+            Now: 2024-09-10 14:48:35.658152
+            <<<
+            """
+        # END
+        # =================
+
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             found = trigger.is_match(text)
             if found:
@@ -162,6 +190,9 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         self.async_line_update("Monitoring: " + self.image_name + '\n')
 
         print("Monitoring..." + self.log_path)
+
+        # TODO: LLAMA ONLY (and this isn't really a 'file'), MAY have to deal with restart etc
+        self.log_file = LogFileLlama(file_path=self.log_path, full_parse=False)
 
         # This won't terminate!
         # tail -n0 -f  -> follows the file output only from new output -n0 is the count of 'back' lines to include.

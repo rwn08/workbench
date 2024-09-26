@@ -26,6 +26,8 @@ class GlassUiSettings(SimpleSettings):
 
     USER_CMD_PREFIX = "user_cmd_"
 
+    REPORT_PATH = "report_path"
+
     default = None
 
     @classmethod

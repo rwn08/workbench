@@ -29,8 +29,8 @@ class AsyncScript(FlashWorker):
         self.data = {}                  # common data/state
         self.step_count = 0  # Total steps executed (for stats)
 
-        self.on_step_callback = None
-        self.on_step_result_callback = None
+        self.on_pre_step_callback = None  # Called just before the step is processed - updates UI
+        self.on_step_result_callback = None  # Called at the end of the step when the result is known
 
     def add_step(self, step: ScriptStep) -> ScriptStep:
         """
@@ -124,7 +124,7 @@ class AsyncScript(FlashWorker):
 
             keep_running = False
             if result.is_error():
-                # FIXME: The request failed (timeout OR AS didn't respond)
+                # The request failed (timeout OR AS didn't respond)
                 self.async_line_update("Error: " + result.get_error_text(), 'highlight')
                 self.async_line_update("Step " + str(self.pc + 1) + ": " + str(step) + " - error")
             else:
@@ -147,10 +147,10 @@ class AsyncScript(FlashWorker):
 
         return
 
-    def on_script_step(self, step):
+    def on_script_pre_step(self, step):
         # Callback to script observer
-        if self.on_step_callback:
-            self.on_step_callback(step)
+        if self.on_pre_step_callback:
+            self.on_pre_step_callback(step)
             print("on_step_callback")
 
     def is_json_AS_error_code(self, json):

@@ -45,7 +45,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.result = None
         self.start_time = None  # Includes pre-delay the start of _play (note underscore)
         self.time_taken = None
-        self.play_time = None  # Time the 'play' step starts - after any pre-delay
+        self.play_time: datetime.datetime | None = None  # Time the 'play' step starts - after any pre-delay
         self.monitor_label = monitor_label  # Ties the step to the monitor
         self.disabled = disabled  # Option to disable a step
 
@@ -113,7 +113,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.stopwatch.start()
 
         if self.parent:
-            self.parent.on_script_step(self)
+            self.parent.on_script_pre_step(self)
             # print(f"Script llama={self.parent.llama.ip}")
 
         if self.disabled:
@@ -122,6 +122,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             if self.abandon_aware_pause(self.delay_ms):
                 return Result(error_num=-1, text="Run abandoned")
             self.play_time = datetime.datetime.now()
+            # This is the step ------------
             self.result = self.play()
             if self.abandon_aware_pause(self.wait_ms):
                 return Result(error_num=-1, text="Run abandoned")
@@ -197,6 +198,18 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         @return: True if the step is well-formed
         """
         return True
+
+    def to_log_line(self):
+        result = ""
+        utc_time = self.play_time.astimezone(datetime.timezone.utc)
+        time_str = str(utc_time).split('+', 2)[0]
+        success = self.result.get_friendly_result()
+        mod = "Script"
+        level = "STEP"
+        step_name = self.name
+        result = f"{time_str} [mod={mod},lvl={level}] {step_name}: {success}\n"
+        print(result)
+        return result
 
     # Generators =========================================
     destination_label_generator = None

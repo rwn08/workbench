@@ -1,6 +1,6 @@
 import datetime
 
-from log_file import LogEntry, EntrySource
+from log_entry import LogEntry, EntrySource
 from string_utils import extract_delimited, skip_whitespace
 from log_entry import EntryType
 

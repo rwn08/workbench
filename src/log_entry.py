@@ -23,6 +23,7 @@ class EntrySource(IntEnum):
     user = 3
     llama = 4
     cherry = 5
+    script = 6
 
 
 class EntryType(IntEnum):
@@ -44,6 +45,7 @@ class EntryType(IntEnum):
     debug = 12
     trace = 13
     priority = 14
+    step = 15
     # State changes in this list?
 
     @staticmethod
@@ -66,6 +68,8 @@ class EntryType(IntEnum):
             result = EntryType.trace
         elif level == "priority":
             result = EntryType.priority
+        elif level == "STEP":
+            result = EntryType.step
 
         return result
 
@@ -114,11 +118,15 @@ class LogEntry(object):
         self.masked = False  # True = hide
         self.highlight = 0  # As with masks, needs review, for now 0-10 diff highlight levels
 
-        self.parse_time()
+        # It IS possible to create an entry WITHOUT a log line (new 9/2024) this is for creating a log
+        # where the entry data is populated during run-time and the 'raw' populated afterwards.
+        # In short - the difference between reading a log and writing a new log.
+        if raw:
+            self.parse_time()
 
-        # Enable lazy full parsing
-        if full_parse:
-            self.parse_full()
+            # Enable lazy full parsing
+            if full_parse:
+                self.parse_full()
 
     def as_mw(self) -> str:
         """

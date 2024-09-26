@@ -6,9 +6,10 @@ import html
 
 
 class HtmlLink:
-    def __init__(self, link_id, text):
+    def __init__(self, link_id, text, item_class=""):
         self.id = link_id
         self.text = text
+        self.item_class = item_class
 
 class LogFileExportHtml:
     """
@@ -63,6 +64,24 @@ class LogFileExportHtml:
     p.green     {color: green;}
     p.blue     {color: blue;}
     p.grey     {color: grey;}
+
+    p.step {
+      -webkit-border-radius: 13;
+      -moz-border-radius: 13;
+      border-radius: 13px;
+      font-family: Arial;
+      color: #ffffff;
+      font-size: 20px;
+      background: #3498db;
+      padding: 8px 16px 8px 16px;
+      text-decoration: none;
+    }
+    
+    p.step:hover {
+      background: #3cb0fd;
+      text-decoration: none;
+    }
+        
     
     .index {
         
@@ -71,6 +90,18 @@ class LogFileExportHtml:
     li a {
       display:block;
       color: #b36a2e;
+    }
+
+    li a.step {
+      -webkit-border-radius: 5;
+      -moz-border-radius: 5;
+      border-radius: 5px;
+      font-family: Arial;
+      color: #ffffff;
+      font-size: 16px;
+      background: #3498db;
+      padding: 8px 10px 8px 10px;
+      text-decoration: none;
     }
 
     ul {
@@ -188,17 +219,19 @@ class LogFileExportHtml:
                 item_class += " orange"
             elif item.entry_type == EntryType.kern_notice:
                 item_class += " orange"
+            elif item.entry_type == EntryType.step:
+                item_class += " step"
 
             if item.highlight > 0:
                 item_class += " hi1"
 
             item_id = ''        # The id declaration (default to empty) 'id="xyz"'
             item_id_val = None  # The id value "xyz"
-            if item.entry_type == EntryType.error or item.highlight > 0:
+            if item.entry_type == EntryType.error or item.highlight > 0 or item.entry_type == EntryType.step:
                 item_id_val = 'e' + str(link_num)
                 link_num += 1
                 link_text = item.get_summary()
-                link = HtmlLink(item_id_val, link_text)
+                link = HtmlLink(item_id_val, link_text, item_class)
                 links.append(link)
 
             # Expand the text string
@@ -257,7 +290,9 @@ class LogFileExportHtml:
         """
 
         for link in links:  # type: HtmlLink
-            result += '<li><a href="#' + link.id + '">⚠️' + link.text + '</a></li>\n'
+
+            # result += '<li><a href="#' + link.id + '">⚠️' + link.text + '</a></li>\n'
+            result += f'<li><a class="{link.item_class}" href="#{link.id}">⚠️{link.text}</a></li>\n'
 
         result += "</ul></div>"
         return result

@@ -9,15 +9,13 @@ Base type for log files. This should be sub-classed to perform any custom parsin
 """
 
 import datetime
-import glob
-import json
 import os
 import traceback
 from enum import Enum
 from pprint import pprint
 
 from file_utils import create_file_path_list
-from log_entry import LogEntry, EntrySource, EntryType
+from log_entry import LogEntry
 from time_range import TimeRange
 
 
@@ -31,6 +29,7 @@ class LogType(Enum):
     pa = 2
     cherry = 3
     llama = 4
+    script = 5
 
 
 class LogFile:
@@ -54,9 +53,9 @@ class LogFile:
         self.earliest_time = None
         self.latest_time = None
 
-        self.masked_count = -1      # Unknown
+        self.masked_count = -1  # Unknown
 
-        self.flag_warning = False   # HACK: Provide a richer kind of flagging
+        self.flag_warning = False  # HACK: Provide a richer kind of flagging
 
         self.biggest_gap_start_idx = -1
         self.biggest_gap_interval = None
@@ -77,6 +76,9 @@ class LogFile:
 
         file_path = self.file_path
 
+        if not file_path:
+            return
+
         # Fail gracefully if the file doesn't exist
         if not os.path.exists(file_path):
             return
@@ -94,30 +96,53 @@ class LogFile:
                 count = 0
 
                 for line in lines:
-
-                    # Create item and add to list
-                    item = self.create_entry(line, self.full_parse)
-                    self.items.append(item)
-
-                    if item.is_canonical:
-                        # Get any known UTC and update the file's running UTC (this assumes events are sequential)
-                        utc = item.datetime
-                        # OR grab the last known UTC
-                        utc = self.update_utc_sequence(utc)
-
-                    else:
-                        if len(line) > 2:
-                            self.poor_formatted_items.append(item)
-
-                    item.datetime = utc
+                    _ = self.append_line(line)
 
                     count += 1
                     if count % 100000 == 0:
                         print("Line parse count " + str(count))
+
         except BaseException as err:
             print("File open error: " + file_path)
             print(err)
             traceback.print_tb(err.__traceback__)
+
+    def append_line(self, line):
+        """
+        Create a new item from the line and append (assumes chronological lines).
+        Lines with no datetime are assigned the last known datetime.
+        @param line:
+        @return: the entry created for this line
+        """
+        utc = None
+        # Create item and add to list
+        item = self.create_entry(line, self.full_parse)
+
+        has_content = False
+        if len(line) > 2:
+            has_content = True
+
+        self.append_entry(item, has_content)
+
+        return item
+
+    def append_entry(self, item, has_content=True):
+        """
+        Adds the entry to the list of items and ensures the item and last_known time are updated.
+        @param item:
+        @param has_content:
+        """
+        self.items.append(item)
+        if item.is_canonical:
+            # Get any known UTC and update the file's running UTC (this assumes events are sequential)
+            # OR grab the last known UTC
+            utc = self.update_utc_sequence(item.datetime)
+        else:
+            utc = self.update_utc_sequence(None)
+
+            if has_content:
+                self.poor_formatted_items.append(item)
+        item.datetime = utc
 
     def create_entry(self, line, full_parse):
         """
@@ -142,7 +167,7 @@ class LogFile:
         update the file's "last_known_utc". If it is None we return the last known - with the
         intention that calling-code will timestamp the event with the last known UTC.
         :param utc:
-        :return:
+        :return: utc or last known utc
         """
         if utc is None:
             utc = self.last_known_utc
@@ -301,7 +326,7 @@ class LogFile:
             # noinspection "This code is unreachable"
             if i_mid > 0:
                 if self.items[i_mid - 1].datetime > utc:
-                    print("Previous more than insert: (itter)" + str(i))
+                    print("Previous more than insert: (iter)" + str(i))
                     print(self.items[i_mid - 3].datetime)
                     print(self.items[i_mid - 2].datetime)
                     print(self.items[i_mid - 1].datetime)
@@ -329,7 +354,7 @@ class LogFile:
         Returns True if items were found to be sorted.
         Optionally (on by default) re-sorts in place.
         """
-        result = True   # Assume good/sorted
+        result = True  # Assume good/sorted
         current: datetime.datetime | None = None
         i = 0
         for item in self.items:
@@ -356,6 +381,7 @@ class LogFile:
             base = my_path
         else:
             base = os.path.dirname(my_path)
+        # TODO: Check - should this be their_path????
         if my_path.find(base) != -1:
             return base
         return None
@@ -423,21 +449,24 @@ class LogFile:
         if __name__ == "__main__":
             print("Merging...")
 
-        # Dummy name
-        name = self.common_folder_name(log)
+        name = None
+        if log:
+            # Dummy name
+            name = self.common_folder_name(log)
         if name is None:
             name = "Merge"
 
         # print("New: " + name)
         # Create a log of an appropriate type if they match
-        if type(self) == type(log):
+        if log and isinstance(self, type(log)):
             result = type(self)(name)
         else:
             result = LogFile(name)
 
         # Consistency check - sadly we get logs with entries out of order...
         self.check_items_ordered()
-        log.check_items_ordered()
+        if log:
+            log.check_items_ordered()
 
         result.merge(self)
         return result.merge(log)
@@ -453,6 +482,9 @@ class LogFile:
         # if not self.check_items_ordered(re_sort=False):
         #     print("UNSORTED log!!!")
         # log.check_items_ordered()
+
+        if not log:
+            return self
 
         insert_index = 0
 
@@ -934,7 +966,6 @@ class LogFile:
         print(indent + self.file_path)
         for log in self.child_logs:
             log.print_log_tree(indent + "  ")
-
 
     def export_as_html(self, path, interval=None):
         """

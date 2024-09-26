@@ -1,0 +1,6 @@
+# Mac run from project root
+
+. ./venv/bin/activate
+cd src
+python3 ./glass_ui.py
+cd ..

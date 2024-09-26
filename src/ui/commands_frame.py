@@ -29,7 +29,7 @@ class CommandsFrame(ttk.LabelFrame):
         if filter in self.group_list:
             self.pick_chosen_group(None)
         else:
-            cmds = self.glass_commands.get_cmd_name_list(['title', 'command', 'description'], filter_text,
+            cmds = self.glass_commands.get_cmd_name_list(['title', 'command', 'description', 'target'], filter_text,
                                                          exact_match=False)
             self.combo_cmd['values'] = cmds
 

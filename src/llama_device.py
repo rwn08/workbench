@@ -150,17 +150,29 @@ class LlamaDevice:
         return result
 
 
-    def cherry_logs_copy(self, local_target=".", line_handler=None) -> Result:
+    def cherry_logs_copy(self, local_target=".", line_handler=None, clean_folder=False) -> Result:
         """
         adb pull /opt/logs/ <target>
         """
+
         result = self.ensure_adb_connected()
         if result.is_success():
+            self.ensure_folder_exists(local_target, clean_folder)
+
             log_path = self._resolve_log_path()
+
             command_array = ['adb', 'pull', log_path, local_target]
             result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                          line_handler=line_handler)
         return result
+
+    def ensure_folder_exists(self, folder_path, clean_folder=False):
+        if os.path.exists(folder_path):
+            if clean_folder:
+                file_utils.delete_folder_contents(folder_path)
+        else:
+            # Create (recursively if needed)
+            os.makedirs(folder_path)
 
     def cherry_restart(self) -> Result:
         """
@@ -219,7 +231,7 @@ class LlamaDevice:
         """
         Pulls a screenshot from the Llama
         @param folder_path: local path
-        @param file_name: the saved filename
+        @param file_name: the saved filename - if None the filename from the source url is used.
         @param timeout_callback: seconds
         @return: Result
         """
@@ -242,7 +254,7 @@ class LlamaDevice:
         result.set_text(download_path)
         return result
 
-    def capture_live(self, folder_path=".", file_name=None, timeout_callback=None) -> Result:
+    def capture_live(self, folder_path=".", file_name="screen.png", timeout_callback=None) -> Result:
         """
         Pulls a screenshot from the Cherry
         @param folder_path: local path
@@ -312,10 +324,12 @@ class LlamaDevice:
         result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)
         return result
 
-    def logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None) -> Result:
+    def logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None, clean_folder=False) -> Result:
         """
         Copy the device logs to local folder.
         """
+        self.ensure_folder_exists(local_target, clean_folder)
+
         return self.scp_download(remote_source, local_target, line_handler)
 
     def scp_download(self, remote_source="/opt/logs/", local_target=".", line_handler=None) -> Result:
