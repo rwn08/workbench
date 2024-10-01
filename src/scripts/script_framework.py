@@ -9,6 +9,7 @@ from typing import Type
 import json_utils
 from async_reboot_sentry import AsyncRebootSentry
 from datetime_utils import datetime_to_file_friendly
+from log_entry_script import LogEntryScript
 from log_file_script import LogFileScript
 from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
@@ -32,6 +33,7 @@ from file_utils import make_tarfile
 from log_file_cherry import LogFileCherry
 from log_file import LogFile
 from log_file_llama import LogFileLlama
+from time_range import TimeRange
 from state_validator import StateValidator
 from ui.script_reporting_options import ReportingOptions
 
@@ -523,6 +525,15 @@ class ScriptFramework(DictSerialisable):
             self.report_line("Exporting HTML report")
             combined_log_path = os.path.join(report_dir, "combined.html")
             combined.export_as_html(combined_log_path)
+
+            if len(self.log.items) > 1:
+                start_log_entry: LogEntryScript = self.log.items[0]
+                end_log_entry: LogEntryScript = self.log.items[-1]
+                time_range = TimeRange(start_log_entry.datetime, end_time=end_log_entry.datetime + datetime.timedelta(seconds=5))
+                combined.mask_items_by_time(time_range)
+
+                combined_short_log_path = os.path.join(report_dir, "combined_short.html")
+                combined.export_as_html(combined_short_log_path)
 
         # Keep last - tgz ---------------------
         if options.tar_reports:

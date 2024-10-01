@@ -286,4 +286,4 @@ class LogEntry(object):
         if self.annotate:
             return self.short_time() + " " + self.annotate
         else:
-            return self.raw[:50]
+            return self.raw[:100]
