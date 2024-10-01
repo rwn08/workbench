@@ -125,6 +125,7 @@ class ScriptFramework(DictSerialisable):
 
         # Callbacks
         self.on_hit_callback = None
+        self.on_hit_reset_callback = None
         self.on_heartbeat_callback = None
 
         self.on_pre_step_callback = None
@@ -147,6 +148,7 @@ class ScriptFramework(DictSerialisable):
         self.monitors.append(monitor)
         # Wire-in the callback to bubble-up all monitor hits to our own callback
         monitor.set_on_hit_callback(self.on_hit)
+        monitor.set_on_hit_reset_callback(self.on_hit_reset)
 
     def setup(self):
         path = self.json_path
@@ -165,6 +167,7 @@ class ScriptFramework(DictSerialisable):
         self.script.reset()
 
         for monitor in self.monitors:  # type: LogMonitor
+            monitor.reset_states()
             monitor.start()
 
         self.sentry = AsyncRebootSentry(self)
@@ -204,6 +207,9 @@ class ScriptFramework(DictSerialisable):
     def set_on_hit_callback(self, on_hit_callback):
         self.on_hit_callback = on_hit_callback
 
+    def set_on_hit_reset_callback(self, on_hit_reset_callback):
+        self.on_hit_reset_callback = on_hit_reset_callback
+
     def set_on_heartbeat_callback(self, on_heartbeat_callback):
         self.on_heartbeat_callback = on_heartbeat_callback
 
@@ -219,6 +225,10 @@ class ScriptFramework(DictSerialisable):
     def on_hit(self, monitor, trigger):
         if self.on_hit_callback:
             self.on_hit_callback(monitor, trigger)
+
+    def on_hit_reset(self, monitor, trigger):
+        if self.on_hit_reset_callback:
+            self.on_hit_reset_callback(monitor, trigger)
 
 
 
@@ -529,7 +539,7 @@ class ScriptFramework(DictSerialisable):
             if len(self.log.items) > 1:
                 start_log_entry: LogEntryScript = self.log.items[0]
                 end_log_entry: LogEntryScript = self.log.items[-1]
-                time_range = TimeRange(start_log_entry.datetime, end_time=end_log_entry.datetime + datetime.timedelta(seconds=5))
+                time_range = TimeRange(start_log_entry.datetime, end_time=end_log_entry.datetime + datetime.timedelta(seconds=10))
                 combined.mask_items_by_time(time_range)
 
                 combined_short_log_path = os.path.join(report_dir, "combined_short.html")

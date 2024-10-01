@@ -112,6 +112,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         self.state_observers = IdDict(self)
 
         self.on_hit_callback = None
+        self.on_hit_reset_callback = None
 
         self.log_file = None  # Handle to a log_file derived class to accumulate lines
 
@@ -131,6 +132,13 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
                                                                   trigger_key=trigger_key,
                                                                   observer_dict=self.state_observers,
                                                                   observer_key=ob_key))
+    def reset_states(self):
+        self.states.clear()
+
+        for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
+            print("Trigger reset")
+            self.on_hit_reset(trigger)
+
 
     def add_state_observer(self, observer: StateObserver):
         key = self.state_observers.add_item(observer, no_dupes=True)
@@ -142,6 +150,13 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
     def set_on_hit_callback(self, on_hit_callback):
         self.on_hit_callback = on_hit_callback
+
+    def on_hit_reset(self, trigger):
+        if self.on_hit_reset_callback:
+            self.on_hit_reset_callback(self, trigger)
+
+    def set_on_hit_reset_callback(self, on_hit_reset_callback):
+        self.on_hit_reset_callback = on_hit_reset_callback
 
     def handle_line(self, text):
         self.async_line_update(text)

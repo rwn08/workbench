@@ -29,6 +29,7 @@ class IDescribableProperties:
 class PropertyDescriptor:
     """
     A descriptor for a specific property sheet attribute.
+    XXX: Add annotation option (separate greyed-out comment option below) - see state_key which may need to be regex capture - could show an example.
     """
     def __init__(self, attribute, force_type=None, hidden=False, prompt_text=None,
                  options_generator=None, options_filter=None, style=None, read_only=False, lines=1, tip_text=None):

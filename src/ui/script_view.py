@@ -362,6 +362,10 @@ class ScriptView(WbWindow):
         print("on hit - view")
         self.style_grid_step(self.grid_monitors, trigger, modify_tags="fired")
 
+    def on_reset_hit_handler(self, monitor, trigger):
+        print("on reset hit - view")
+        self.style_grid_step(self.grid_monitors, trigger, tags=())
+
     def on_heartbeat_handler(self):
         framework = self.framework  # type: ScriptFramework
         for item in framework.monitors:  # type: LogMonitor
@@ -375,6 +379,7 @@ class ScriptView(WbWindow):
         self.framework.set_on_pre_step_callback(self.on_step_handler)
         self.framework.set_on_finished_callback(self.update_playback_thread_finished)
         self.framework.set_on_hit_callback(self.on_hit_handler)
+        self.framework.set_on_hit_reset_callback(self.on_reset_hit_handler)
         self.framework.set_on_heartbeat_callback(self.on_heartbeat_handler)
 
         state = self.framework.script.state
