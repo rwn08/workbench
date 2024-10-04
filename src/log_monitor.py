@@ -40,6 +40,8 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
             found = re.search(self.find, text)
             if found:
                 result = True
+                # FIXME: found is Match[] - add the match to the dict
+                print(f"Regex is_match: {found[0]}")
         else:
             if text.find(self.find) != -1:
                 result = True
@@ -51,6 +53,9 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
             self.matched_text = None
 
         return result
+
+    def has_match(self):
+        return self.matched_text is not None
 
     def get_matched_text(self):
         """
@@ -85,7 +90,8 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
         props = [
             PropertyDescriptor("find", style="highlight"),
             PropertyDescriptor("state_key", style="highlight"),
-            PropertyDescriptor("state_value", style="highlight")
+            PropertyDescriptor("state_value", style="highlight"),
+            PropertyDescriptor("is_regex", force_type=bool)
         ]
         property_table.add(cls, props)
 
@@ -169,12 +175,12 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
         if item.is_canonical:
             # Get any known UTC and update the file's running UTC (this assumes events are sequential)
-            print(">>>")
+            # print(">>>")
             utc = item.datetime
-            print("Log: " + str(utc))
+            # print("Log: " + str(utc))
             now = datetime.datetime.now(datetime.timezone.utc)
-            print("NowU: " + str(now))
-            print("<<<")
+            # print("NowU: " + str(now))
+            # print("<<<")
 
             """
             >>>
@@ -184,6 +190,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
             """
         # END
         # =================
+        print(text)
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             found = trigger.is_match(text)

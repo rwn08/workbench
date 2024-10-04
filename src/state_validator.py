@@ -12,8 +12,6 @@ class StateValidator(DictSerialisable):
         self.fail_value = fail_value
         self.timeout = timeout
 
-    # def
-
     def validate(self, step: StateObserver, key, value):
         """
         Tests a state change (key, value) - if it resolves the 'state' (pass or fail)

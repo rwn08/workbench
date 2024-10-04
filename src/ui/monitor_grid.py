@@ -15,7 +15,7 @@ class MonitorGrid(ObjectGrid):
         super().__init__(*args, columns=columns, displaycolumns=displaycolumns, **kwargs)
 
         grid = self
-        grid.column('#0', stretch=False, minwidth=120, width=150, anchor='w')
+        grid.column('#0', stretch=True, minwidth=120, width=150, anchor='w')
         grid.column('#01', stretch=False, anchor=tk.W, width=190)
         grid.column('#02', stretch=False, anchor='n', width=90)
         grid.column('#03', stretch=False, anchor=tk.W, width=75)
@@ -43,7 +43,12 @@ class MonitorGrid(ObjectGrid):
         valid = "⚠️"
         if obj.is_valid():
             valid = "✓"
-        values = (obj.find, obj.state_key, obj.state_value, valid)
+
+        match_text = "-"
+        if obj.has_match():
+            match_text = "✓"
+
+        values = (obj.find, obj.state_key, obj.state_value, valid, match_text)
         return values
 
     def add_monitor(self, obj: LogMonitor, text):

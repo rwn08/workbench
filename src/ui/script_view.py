@@ -360,10 +360,12 @@ class ScriptView(WbWindow):
 
     def on_hit_handler(self, monitor, trigger):
         print("on hit - view")
+        self.grid_monitors.update_object(trigger)
         self.style_grid_step(self.grid_monitors, trigger, modify_tags="fired")
 
     def on_reset_hit_handler(self, monitor, trigger):
         print("on reset hit - view")
+        self.grid_monitors.update_object(trigger)
         self.style_grid_step(self.grid_monitors, trigger, tags=())
 
     def on_heartbeat_handler(self):
