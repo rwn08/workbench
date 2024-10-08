@@ -63,11 +63,20 @@ class TkUtils:
             default.configure_text_styles(tk_text)
 
     @classmethod
-    def get_default_palette(cls):
+    def get_default_palette(cls) -> Palette or None:
         default = TkUtils.get_default()
         if default:
             return default.palette
         return None
+
+    @classmethod
+    def default_palette_text_to_color(cls, text):
+        result = "blue"
+        pal = TkUtils.get_default_palette()
+        if pal:
+            result = pal.ui_text_to_color(text)
+        return result
+
 
     def __init__(self, tk_root):
         self.root = tk_root

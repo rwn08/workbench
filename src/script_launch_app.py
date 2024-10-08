@@ -1,4 +1,5 @@
 from script_ssh_command import ScriptSshCommand
+from process_utils import Result
 from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
 
 
@@ -17,10 +18,25 @@ class ScriptLaunchApp(ScriptSshCommand, IDescribableProperties):
         # Literal ssh shell call is:
         # 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'
 
-        template = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=<appid> 2>/dev/null'
-        call = template.replace("<appid>", appid)
-        kwargs["call"] = call
+        # template = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=<appid> 2>/dev/null'
+        # call = template.replace("<appid>", appid)
+        self.update_call()
+
+        kwargs["call"] = self.call
         super().__init__(**kwargs)
+
+    def update_call(self):
+        template = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=<appid> 2>/dev/null'
+        self.call = template.replace("<appid>", self.appid)
+
+    def play(self) -> Result:
+        """
+        Runs the command over SSH and returns the Result object.
+        """
+        self.update_call()
+
+        return super().play()
+
 
     def to_value(self):
         return f"{self.appid}"

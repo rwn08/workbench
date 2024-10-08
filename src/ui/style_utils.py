@@ -55,6 +55,22 @@ class Palette:
             self.text_accent1 = "#2d89ef"  # Accent1 in text box
             self.label_highlight = "orange"
 
+        self.text_colors = {
+            "text": self.control_text,
+            "disabled": self.disabled_control_text,
+            "warning": self.warning_text,
+            "highlight": self.text_highlight,
+            "lowlight": self.text_lowlight,
+
+        }
+
+    def ui_text_to_color(self, text):
+        result = self.text_colors.get(text)
+        if not result:
+            result = self.control_text
+        return result
+
+
 
 def configure_styles(style, palette):
     """

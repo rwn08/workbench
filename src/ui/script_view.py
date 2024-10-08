@@ -403,7 +403,8 @@ class ScriptView(WbWindow):
         self.report_level_changed()  # Force update
         self.framework.post_run_report(self.report_line_handler)
 
-    def report_line_handler(self, text, color="white"):
+    def report_line_handler(self, text, color_style="text"):
+        color = TkUtils.default_palette_text_to_color(color_style)
         self.label_reporting_status.configure(foreground=color)
         tk_set_text(self.label_reporting_status, text)
 

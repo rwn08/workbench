@@ -451,7 +451,7 @@ class ScriptFramework(DictSerialisable):
         result = result.replace("%n", test_name)
         return result
 
-    def report_line(self, text, color="white"):
+    def report_line(self, text, color="text"):
         if self.on_report_line:
             self.on_report_line(text, color)
 
@@ -553,4 +553,4 @@ class ScriptFramework(DictSerialisable):
             # self.update_output("Writing: " + tgz_file + "\n")
             result = make_tarfile(tgz_full_path, report_dir)
 
-        self.report_line("Done", color="grey")
+        self.report_line("Done", color="lowlight")
