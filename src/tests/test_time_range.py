@@ -17,6 +17,11 @@ class Test(TestCase):
         self.assertEqual(parse_duration("1m1s5ms"), timedelta(minutes=1, seconds=1, milliseconds=5))
         self.assertEqual(parse_duration("1m1s50us"), timedelta(minutes=1, seconds=1, microseconds=50))
 
+        self.assertEqual(parse_duration("00:01:02"), timedelta(minutes=1, seconds=2))
+        self.assertEqual(parse_duration("00:01:02.3"), timedelta(minutes=1, seconds=2, milliseconds=300))
+        self.assertEqual(parse_duration("01:02.3"), timedelta(minutes=1, seconds=2, milliseconds=300))
+        self.assertEqual(parse_duration("5:01:02.3"), timedelta(hours=5, minutes=1, seconds=2, milliseconds=300))
+
     def test_encode_duration(self):
 
         self.assertEqual(encode_duration(timedelta(seconds=1)), "1s")

@@ -94,6 +94,15 @@ def parse_duration(time_str) -> timedelta:
     :param time_str: A string identifying a duration.  (eg. 2h13m)
     :return datetime.timedelta: A datetime.timedelta object
     """
+    if time_str.find(":") != -1:
+        # Co-opt 'time' format into 'human' format
+        # 00:01:02.3 hh:mm:ss.sss
+        sections = time_str.split(":", 3)
+        if len(sections) == 3:
+            time_str = sections[0] + "h" + sections[1] + "m" + sections[2] + "s"
+        else:
+            time_str = sections[0] + "m" + sections[1] + "s"
+
     parts = regex.match(time_str)
     assert parts is not None, "Could not parse any time information from '{}'.  Examples of valid strings: '8h', '2d8h5m20s', '2m4s'".format(
         time_str)
