@@ -38,6 +38,7 @@ from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTab
 from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON
 from ui.tk_ui_utils import tk_set_text, bool_to_state, set_enabled_state
 from ui.tk_utils import TkUtils
+from ui.tooltip import Tooltip
 from ui.ui_components import WbWindow, WbPanedWindow
 from ui.wbscrolledtext import WbScrolledText
 from worker_thread import WorkerState
@@ -595,6 +596,8 @@ class ScriptView(WbWindow):
                                             style=warning_style)
         bt_kill_monitor_item = ttk.Button(fm, text="Kill", command=self.click_kill_monitor_item,
                                           style=warning_style)
+        Tooltip(bt_kill_monitor_item, text="Kills the selected monitor thread - used for debugging purposes.")
+
         bt_add_trigger = ttk.Button(fm, text="Add trigger", command=self.click_add_trigger)
         bt_add_monitor = ttk.Button(fm, text="Add log monitor", command=self.click_add_monitor)
 
