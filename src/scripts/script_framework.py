@@ -13,7 +13,7 @@ from log_entry_script import LogEntryScript
 from log_file_script import LogFileScript
 from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
-from flash_worker import WorkerTextIODelegate
+from flash_worker import WorkerTextIODelegate, FlashWorker
 from script_check_json_result import ScriptCheckJsonResult
 from script_command_alias import ScriptCommandAlias
 from script_flash import ScriptFlash
@@ -82,6 +82,8 @@ script_types = {
                            "params": ["call"]},
     "ScriptCheckJsonResult": {"class": ScriptCheckJsonResult, "base": "ScriptStep",
                               "params": ["find_step_label", "json_path", "value", "test"]},
+    "FlashWorker": {"class": FlashWorker,
+                   "params": []},
     "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",
                    "params": ["log_path", "is_cherry", "name", "label"]},
     "StateTrigger": {"class": StateTrigger,
@@ -225,6 +227,8 @@ class ScriptFramework(DictSerialisable):
     def on_hit(self, monitor, trigger):
         if self.on_hit_callback:
             self.on_hit_callback(monitor, trigger)
+        else:
+            print("Framework: no hit callback!")
 
     def on_hit_reset(self, monitor, trigger):
         if self.on_hit_reset_callback:
@@ -234,7 +238,6 @@ class ScriptFramework(DictSerialisable):
 
     def on_step_result(self, step: ScriptStep, result):
 
-        # XXX: log here - add params
         line = step.play_time
         entry = self.log.create_entry(line=step.to_log_line(), full_parse=True)
         print(f"{entry.datetime}")
@@ -424,6 +427,10 @@ class ScriptFramework(DictSerialisable):
         return None
 
     def bind_steps_to_monitors(self):
+        """
+        FIXME: Should be a pre-run step!!!!
+        @return:
+        """
         for step in self.steps:  # type: ScriptStep
             if step.monitor_label:
                 monitor: LogMonitor or None = self.find_monitor_with_label(step.monitor_label)

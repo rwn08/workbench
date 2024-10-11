@@ -34,7 +34,7 @@ class StepGrid(ObjectGrid):
 
         grid = self
         grid.column('#0', stretch=True, minwidth=100, width=150, anchor='w')
-        grid.column('#01', stretch=False, anchor='n', width=100)
+        grid.column('#01', stretch=False, anchor='n', width=200)
         grid.column('#02', stretch=False, anchor='n', width=80)
         grid.column('#03', stretch=False, anchor=tk.E, width=75)
         grid.column('#04', stretch=False, anchor=tk.E, width=75)

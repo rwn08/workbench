@@ -103,6 +103,8 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     Observers listen for state changes.
     """
 
+    # XXX: Stop monitor - feedback
+
     def __init__(self, log_path="/opt/logs/sky-messages.log", is_cherry=False, label=None, **kwargs):
         super().__init__(**kwargs)
         self.log_path = log_path
@@ -132,6 +134,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
     def set_state(self, key, value, trigger=None, trigger_key=0, notify=False):
         self.states[key] = value
+        print(f"Monitor: set_state {key} {value} {self.state_observers.items()}")
         if notify:
             for ob_key, observer in self.state_observers.items():  # type: int, StateObserver
                 observer.on_state_change(key, value, StateContext(trigger, trigger_dict=self.state_triggers,
@@ -153,7 +156,8 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     def on_hit(self, trigger):
         if self.on_hit_callback:
             self.on_hit_callback(self, trigger)
-
+        else:
+            print("No hit callback!!!")
     def set_on_hit_callback(self, on_hit_callback):
         self.on_hit_callback = on_hit_callback
 
@@ -190,12 +194,14 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
             """
         # END
         # =================
-        print(text)
+
+        # HACK: Dump text
+        # print(text)
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             found = trigger.is_match(text)
             if found:
-                print("Trigger HIT")
+                print("Monitor: Trigger HIT")
                 self.set_state(trigger.state_key, trigger.state_value, trigger=trigger, trigger_key=key, notify=True)
                 self.on_hit(trigger)
                 if trigger.force_quit:

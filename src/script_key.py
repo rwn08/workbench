@@ -73,4 +73,3 @@ class ScriptKey(ScriptStep, IDescribableProperties):
                                tip_text="The name of the key press (SELECT, BECK etc) to send to the device.")
         ]
         property_table.add(cls, props)
-        # property_table.update(cls, "x", style="lowlight")

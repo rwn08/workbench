@@ -45,7 +45,7 @@ class AsyncRebootSentry(FlashWorker):
                         if cherry_up is None:
                             cherry_up = self.test_is_cherry_awake(is_llama_awake=llama_up)
                         if cherry_up:
-                            monitor.start()
+                            monitor.start()  # XXX register on hit?
                     else:
                         print("Look for llama")
                         if llama_up is None:
