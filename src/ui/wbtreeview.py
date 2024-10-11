@@ -14,3 +14,12 @@ class WbTreeView(ttk.Treeview):
         self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
         self.configure(yscrollcommand=self.scrollbar.set)
+
+    def open_children(self, iid):
+        """
+        Opens tree children recursively
+        @param iid:
+        """
+        self.item(iid, open=True)
+        for child in self.get_children(iid):
+            self.open_children(child)

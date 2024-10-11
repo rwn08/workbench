@@ -109,5 +109,6 @@ class StepGrid(ObjectGrid):
 
     def add_validator(self, parent_iid, obj: ScriptStep, validator):
         sub_values = self.validator_to_values(validator)
-        iid = super().add_object(parent_iid, obj=validator, text="Validator", values=sub_values)
-        validator.iid = iid
+        child_iid = super().add_object(parent_iid, obj=validator, text="Validator", values=sub_values)
+        validator.iid = child_iid
+        self.open_children(parent_iid)
