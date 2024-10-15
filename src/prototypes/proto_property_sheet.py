@@ -20,6 +20,7 @@ class Test(IDescribableProperties):
     def describe_properties(cls, property_table: "PropertyDescriptorTable"):
         props = [
             PropertyDescriptor("name", style="highlight"),
+            PropertyDescriptor("other", style="highlight", annotation="An annotation", annotation_color="grey"),
             PropertyDescriptor("text", style="highlight", lines=5, read_only=True)
         ]
         property_table.add(cls, props)
@@ -32,6 +33,7 @@ class Test(IDescribableProperties):
         self.value_options = ["Yes", "No", "Maybe"]
         self.enabled = True
         self.text = "Some longer,\nmultiline text that could go on and on..."
+        self.other = "Some other text"
 
     def __setattr__(self, key, value):
         print(key + " = " + str(value))
@@ -55,7 +57,7 @@ def on_combo(dummy):
 if __name__ == '__main__':
     root = tk.Tk()
     root.title("Property sheet test")
-    root.geometry("250x600")
+    root.geometry("250x700")
 
     prop = PropertySheet(root, ["Abc", "Def", "Def2", "A longer one"])
     prop.pack(side=tk.TOP, fill=tk.BOTH)
@@ -91,14 +93,14 @@ if __name__ == '__main__':
 
     props_table = PropertyDescriptorTable()
     props_table.add_style_template("highlight", PropertyStyle(prompt_text_color="yellow"))
-    props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray"))
+    props_table.add_style_template("lowlight", PropertyStyle(prompt_text_color="gray", item_text_color="gray"))
     props_table.populate_for_class(Test)
     props_table.add(Test, PropertyDescriptor("x", read_only=True))
     test = Test()
     adaptor = PropertyAdaptor(test, prop,
                               [("X", "x"), ("Name", "name", builtins.str),
                                ("Value", "value", builtins.list), ("Enabled", "enabled", builtins.bool),
-                               ("Text", "text")],
+                               ("Text", "text"), ("Other", "other")],
                               descriptor_table=props_table)
     adaptor.bind()
 

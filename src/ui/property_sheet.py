@@ -32,16 +32,19 @@ class PropertyDescriptor:
     XXX: Add annotation option (separate greyed-out comment option below) - see state_key which may need to be regex capture - could show an example.
     """
     def __init__(self, attribute, force_type=None, hidden=False, prompt_text=None,
-                 options_generator=None, options_filter=None, style=None, read_only=False, lines=1, tip_text=None):
-        self.attribute = attribute
-        self.force_type = force_type
-        self.hidden = hidden
+                 options_generator=None, options_filter=None, style=None, read_only=False, lines=1, tip_text=None,
+                 annotation=None, annotation_color=None):
+        self.attribute = attribute    # Name of object attribute we're describing
+        self.force_type = force_type  # Force the control to be a particular type (e.g. bool). Useful for nullables.
+        self.hidden = hidden          # Hide this attribute
         self.read_only = read_only
         self.prompt_text = prompt_text
         self.options_generator = options_generator
         self.options_filter = options_filter
         self.lines = lines
         self.tool_tip_text = tip_text
+        self.annotation = annotation
+        self.annotation_color = annotation_color
 
         # If property style is str (uses template) it will be expanded by the PropertyDescriptorTable upon adding.
         if style is None:
@@ -53,11 +56,12 @@ class PropertyStyle:
     """
     A style for a property sheet entry (could be applied to any attribute)
     """
-    def __init__(self, prompt_text_color=None):
+    def __init__(self, prompt_text_color=None, item_text_color=None):
         self.prompt_text_color = prompt_text_color
+        self.item_text_color = item_text_color
 
     def update_style(self, new_style):
-        attributes = ["prompt_text_color"]
+        attributes = ["prompt_text_color", "item_text_color"]
         for a in attributes:
             self.smart_update_attribute(a, new_style)
 
@@ -105,7 +109,7 @@ class PropertyDescriptorTable:
 
         cls_dict = self.get_or_create_class_descriptor(cls)
 
-        for prop in prop_descriptors: # type: PropertyDescriptor
+        for prop in prop_descriptors:  # type: PropertyDescriptor
             # add
             key = prop.attribute
             if key:
@@ -154,7 +158,6 @@ class PropertyItem:
     The model for an item in a property sheet.
 
     TODO: Add fonts
-    TODO: Add description (for tool tip)
     TODO: Add validator (fn)
     TODO: Add icons?
     """
@@ -345,17 +348,23 @@ class PropertySheet(ttk.Frame):
         i = len(self.entries) - 1
 
         foreground = None
+        item_foreground = None
         lines = 1
         state = "normal"
         label_sticky = tk.W
         pad_y_trim = 0
         pad_x_trim = 0
         tip_text = None
+        annotation = None
+        annotation_color = None
 
         if item.descriptor:
             foreground = item.descriptor.style.prompt_text_color
+            item_foreground = item.descriptor.style.item_text_color
             lines = item.descriptor.lines
             tip_text = item.descriptor.tool_tip_text
+            annotation = item.descriptor.annotation
+            annotation_color = item.descriptor.annotation_color
             if item.descriptor.read_only:
                 state = "disabled"
         item.label = ttk.Label(self, text=item.name, foreground=foreground)
@@ -384,7 +393,7 @@ class PropertySheet(ttk.Frame):
                 item.edit = ttk.Checkbutton(self, variable=item.int_value)
                 pad_x_trim = 2
             case PropertyType.LABEL:
-                item.edit = ttk.Label(self, textvariable=item.value)
+                item.edit = ttk.Label(self, textvariable=item.value, foreground=item_foreground)
             case _:
                 item.edit = IntSpinbox(self, textvariable=item.int_value, from_=item.min_val, to=item.max_val)
 
@@ -397,6 +406,18 @@ class PropertySheet(ttk.Frame):
         # Trace writes to BOTH string and int values (although only one will be changing)
         item.value.trace('w', item.on_changed_text_handler)
         item.int_value.trace('w', item.on_changed_int_handler)
+
+        if annotation:
+            # Wire-in Description annotation_color
+            # TODO: This is NOT nice
+            #  - We fudge a temp descriptor outside of the table
+            #  - We lose the ref to this item - so we can't use it to give validation feedback
+            #  - The color needs to be explicit - what about light/dark modes?
+            # We *could* add:
+            #   Parent table to descriptor
+            #   Look-up if we have attr_annotate Descriptor in table
+            descriptor = PropertyDescriptor(attribute="annotate", style=PropertyStyle(item_text_color=annotation_color))
+            self.add_label("", annotation, v_space=0, descriptor=descriptor)
 
         return item
 

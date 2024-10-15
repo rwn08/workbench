@@ -1,5 +1,7 @@
 import builtins
+import datetime
 
+import time_range
 from ui.property_sheet import PropertyItem, PropertyDescriptorTable
 
 
@@ -8,6 +10,7 @@ class PropertyAdaptorEntry:
         self.obj = obj
         self.attr_name = attr_name
         self.property_item: PropertyItem or None = None
+        self.type_converter = None
 
     def bind_entry(self, property_item: PropertyItem):
         self.property_item = property_item
@@ -15,7 +18,18 @@ class PropertyAdaptorEntry:
         property_item.tag = self  # Add self to the property item's tag (will be visible in the callback)
 
     def on_changed(self, property_item: PropertyItem):
-        setattr(self.obj, self.attr_name, property_item.get_value())
+        """
+        TODO: Add property for 'valid' and flag if the conversion failed.
+        @param property_item:
+        @return:
+        """
+        val = property_item.get_value()
+        try:
+            if self.type_converter:
+                val = self.type_converter(val)
+            setattr(self.obj, self.attr_name, val)
+        except (AssertionError, ValueError) as err:
+            print("Conversion error: " + str(err))
         return False
 
 
@@ -86,6 +100,10 @@ class PropertyAdaptor:
                         entry = property_sheet.add_combo(name, attr_val, choices=["Empty"], editable=True, descriptor=descriptor)
                     case builtins.bool:
                         entry = property_sheet.add_check(name, attr_val, descriptor=descriptor)
+                    case datetime.timedelta:
+                        # On changed uses a converter function
+                        entry = property_sheet.add_entry(name, attr_val, descriptor=descriptor)
+                        adaptor_entry.type_converter = time_range.parse_duration
                     case _:
                         print("Unknown type for prop sheet: " + name + " type: " + str(attr_type))
                         # Review - fall back to text
