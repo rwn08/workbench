@@ -44,9 +44,6 @@ from ui.script_reporting_options import ReportingOptions
 
 # TODO: Regex capture to monitor state
 
-# FIXME: Review use of times (1h etc)
-
-
 # Review: Consider using treeview as a list - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
 
 # Installing/start-up
@@ -190,6 +187,10 @@ class ScriptFramework(DictSerialisable):
         self.script.abandon()
         self.script.reset()
 
+        self.sentry.abandon()
+        for monitor in self.monitors:  # type: LogMonitor
+            monitor.abandon()
+
     def heartbeat(self):
         if self.on_heartbeat_callback:
             self.on_heartbeat_callback()
@@ -251,6 +252,11 @@ class ScriptFramework(DictSerialisable):
             self.on_pre_step_callback(step)
 
     def on_finished(self, worker):
+        # XXX: Refactor: common code with reset()
+        self.sentry.abandon()
+        for monitor in self.monitors:  # type: LogMonitor
+            monitor.abandon()
+
         if self.on_finished_callback:
             self.on_finished_callback(worker)
 

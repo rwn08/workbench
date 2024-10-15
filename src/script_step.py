@@ -99,6 +99,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.time_taken = None
         self.play_time = None
         self.stopwatch.reset()
+        self.reset_state_done()
 
     def is_running(self):
         return self.stopwatch.is_running()
@@ -134,17 +135,33 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             if self.validators:
                 self.reset_state_done()
                 while not self.done:
-                    time_now = datetime.datetime.now()
-                    step_time_interval = time_now - self.start_time
+                    if self.parent.is_abandoned():
+                        self.result = Result(error_num=-2, text="Thread abandoned: This is often a user initiated stop.")
+                        break
+                    step_time_interval = self.calc_time_interval_from_start()
                     if step_time_interval > self.timeout:
-                        # TODO: Set timeout result state
                         self.set_state_done(ValidatorResult(timeout=True))
+                        self.result = Result(error_num=-1, text="Validator timeout")
 
         self.stopwatch.stop()
-        time_now = datetime.datetime.now()
-        self.time_taken = time_now - self.start_time
+        self.time_taken = self.calc_time_interval_from_start()
 
         return self.result
+
+    def calc_time_interval_from_start(self):
+        """
+        A 'safe' way of calculating the time since step start.
+        It *IS* possible that the start_time gets reset - UI abandoning on other thread, so this is the 'safe' bit.
+        @return: The time interval from start (if no start time, a 0s interval is given).
+        """
+        interval = None
+        if self.start_time:
+            time_now = datetime.datetime.now()
+            interval = time_now - self.start_time
+        else:
+            print("Step: time interval calc with None start_time - possible reset from UI")
+            interval = datetime.timedelta(seconds=0)
+        return interval
 
     @abstractmethod
     def play(self) -> Result:
@@ -201,13 +218,19 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
 
     def to_log_line(self):
         result = ""
-        utc_time = self.play_time.astimezone(datetime.timezone.utc)
+        disabled_warning = ""
+        if self.disabled:
+            disabled_warning = "*** STEP DISABLED ***"
+        utc_time = ""
+        if self.play_time:
+            utc_time = self.play_time.astimezone(datetime.timezone.utc)
         time_str = str(utc_time).split('+', 2)[0]
         success = self.result.get_friendly_result()
         mod = "Script"
         level = "STEP"
         step_name = self.name
-        result = f"{time_str} [mod={mod},lvl={level}] {step_name}: {success}\n"
+        value = self.to_value()
+        result = f"{time_str} [mod={mod},lvl={level}] {disabled_warning} {step_name}: {value}: {success}\n"
         print(result)
         return result
 
@@ -239,10 +262,11 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         props = [
             PropertyDescriptor("name", tip_text="Any descriptive name you wish to give this step."),
-            PropertyDescriptor("label", tip_text="Some script steps (loop, check JSON result) refer to other script steps. Use a label to identify this step."),
+            PropertyDescriptor("label", force_type=str, tip_text="Some script steps (loop, check JSON result) refer to other script steps. Use a label to identify this step."),
             PropertyDescriptor("delay_ms", style="lowlight", tip_text="Millisecond delay BEFORE this command is executed."),
             PropertyDescriptor("wait_ms", style="lowlight", tip_text="Millisecond wait AFTER this command is executed before the next."),
             PropertyDescriptor("retries", hidden=True, style="lowlight", tip_text="*** NOT YET IN USE ***"),
+            PropertyDescriptor("timeout", tip_text="Timeout for any validator value to be detected in the (log) monitor.", annotation="e.g. 5s, 1m 30s or h:mm:ss", force_type=datetime.timedelta),
             PropertyDescriptor("monitor_label", force_type=list, options_generator=cls.generator_get_monitor_labels,
                                tip_text="If you wish to validate this step, set this to the label of the 'Monitor' to use for validation."),
             PropertyDescriptor("validators", hidden=True),

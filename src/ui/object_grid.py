@@ -1,3 +1,4 @@
+import _tkinter
 from tkinter import ttk
 import tkinter as tk
 from ui.wbtreeview import WbTreeView
@@ -134,10 +135,15 @@ class ObjectGrid(WbTreeView):
         iid = self.find_object_id(obj)
         # Items can be removed from grid - so check
         if iid:
-            if modify_tags:
-                tags = self.item(iid, "tags")
-                tags = create_modify_tags(tags, modify_tags)
-            self.item(iid, tags=tags)
+            try:
+                if modify_tags:
+                    tags = self.item(iid, "tags")
+                    tags = create_modify_tags(tags, modify_tags)
+                self.item(iid, tags=tags)
+            except _tkinter.TclError:
+                # Results when iid is NOT found - the item *could* have been deleted as the update kicked-in.
+                print(f"Exception TclError in style_grid_item - often iid not found {iid}")
+                ...
 
 def create_modify_tags(orig_tags, tags):
     """

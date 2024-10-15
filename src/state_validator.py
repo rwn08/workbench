@@ -1,9 +1,12 @@
+import datetime
+
 from dict_serialisable import DictSerialisable
 from state_observer import StateObserver
+from ui.property_sheet import PropertyDescriptorTable, PropertyDescriptor, IDescribableProperties
 from validator_result import ValidatorResult
 
 
-class StateValidator(DictSerialisable):
+class StateValidator(DictSerialisable, IDescribableProperties):
 
     def __init__(self, *, pass_key=None, pass_value=None, fail_key=None, fail_value=None, timeout=None):
         self.pass_key = pass_key
@@ -49,3 +52,16 @@ class StateValidator(DictSerialisable):
         if self.fail_key and self.fail_value:
             return True
         return False
+
+    @classmethod
+    def describe_properties(cls, property_table: PropertyDescriptorTable):
+        props = [
+            PropertyDescriptor("pass_key", style="highlight", force_type=str,
+                               tip_text="The Trigger key to observe."),
+            PropertyDescriptor("pass_value", style="highlight", force_type=str,
+                               tip_text="The value of the Trigger key needed for the validator to pass."),
+            PropertyDescriptor("fail_key", force_type=str),
+            PropertyDescriptor("fail_value", force_type=str),
+            PropertyDescriptor("timeout", force_type=datetime.timedelta)
+        ]
+        property_table.add(cls, props)
