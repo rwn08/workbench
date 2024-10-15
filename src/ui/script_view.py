@@ -750,7 +750,7 @@ class ScriptView(WbWindow):
         rd_custom.grid(column=0, row=2, sticky=tk.EW, pady=(6, 0))
         self.bt_reporting_edit.grid(column=1, row=2, sticky=tk.E, padx=0)
         self.reporting_frame.columnconfigure(index=1, weight=2)
-        self.reporting_level.set(2)
+        self.reporting_level.set(1)
 
         self.label_reporting_status = ttk.Label(fm, text="-", foreground="gray")
         self.label_reporting_status.grid(column=0, row=3, columnspan=2, sticky=tk.W, pady=(8,0))
