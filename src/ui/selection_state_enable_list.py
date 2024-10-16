@@ -15,7 +15,7 @@ class SelectionStateEntry:
         self.num = 0
         if len(rule) > 1:
             self.num = int(rule[1:])
-            print("Enable value " + str(self.num))
+            # print("Enable value " + str(self.num))
 
     def passes(self, count):
         result = False

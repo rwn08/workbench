@@ -37,8 +37,6 @@ Command format:
 """
 Check:
 curl -X POST -s -d '{"jsonrpc":"2.0","id":23,"method":"org.rdk.System.2.getPlatformConfiguration","params":{}}' http://127.0.0.1:9998/jsonrpc
-
-
 """
 
 glass_cmds = [
@@ -652,6 +650,123 @@ glass_cmds = [
         "alias": "AppServicecompositortilesOFF",
         "cmd": 'appsservicectl set-test-preference compositordebugmode false',
         "desc": "Turns off the video compositor tiles mode.",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump (All)",
+        "alias": "AppServiceDumpAll",
+        "cmd": 'appsservicectl dumpsys',
+        "desc": "Dump of all AppService service/components. Comprehensive, but long.",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Dial Service",
+        "alias": "AppServiceDumpDialService",
+        "cmd": 'appsservicectl dumpsys DialService',
+        "desc": "Dump of DialService",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Forwarded Launch Manager",
+        "alias": "AppServiceDumpForwardedLaunchManager",
+        "cmd": 'appsservicectl dumpsys ForwardedLaunchManager',
+        "desc": "Dump of ForwardedLaunchManager",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Input Handler",
+        "alias": "AppServiceDumpInputHandler",
+        "cmd": 'appsservicectl dumpsys InputHandler',
+        "desc": "Dump of InputHandler including keymappers.",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Package Manager",
+        "alias": "AppServiceDumpPackageManager",
+        "cmd": 'appsservicectl dumpsys PackageManager',
+        "desc": "Dump of PackageManager including; installer activity, apps, versions and UserIDs.",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Platform",
+        "alias": "AppServiceDumpPlatform",
+        "cmd": 'appsservicectl dumpsys Platform',
+        "desc": "Dump of Platform SystemInfo including s/w version, build time and country code.",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Power State Manager",
+        "alias": "AppServiceDumpPowerStateManager",
+        "cmd": 'appsservicectl dumpsys PowerStateManager',
+        "desc": "Dump of PowerStateManager, current and previous state.",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Runtime Manager",
+        "alias": "AppServiceDumpRuntimeManager",
+        "cmd": 'appsservicectl dumpsys RuntimeManager',
+        "desc": "Dump of RuntimeManager; GUIAppManager and FireboltLifecycle... \nTODO: more detail needed.",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump SoftCat",
+        "alias": "AppServiceDumpSoftCat",
+        "cmd": 'appsservicectl dumpsys SoftCat',
+        "desc": "Dump of SoftCat including; location, refresh time, apps, their state (UpToDate)",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Startup App Launcher",
+        "alias": "AppServiceDumpStartupAppLauncher",
+        "cmd": 'appsservicectl dumpsys StartupAppLauncher',
+        "desc": "Dump of StartupAppLauncher, including apps launched inactive and last used apps.",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump System Apps Manager",
+        "alias": "AppServiceDumpSystemAppsManager",
+        "cmd": 'appsservicectl dumpsys SystemAppsManager',
+        "desc": "Dump of SystemAppsManager",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump Thunder Service Manager",
+        "alias": "AppServiceDumpThunderServiceManager",
+        "cmd": 'appsservicectl dumpsys ThunderServiceManager',
+        "desc": "Dump of ThunderServiceManager",
+        "target": "ssh",
+        "group": "AppService",
+        "format": "raw",
+    },
+    {
+        "title": "AppService dump window manager",
+        "alias": "AppServiceDumpWindowManager",
+        "cmd": 'appsservicectl dumpsys WindowManager',
+        "desc": "Dump of WindowManager state. Window; location, size, z-order. OpenGl surfaces. VNC status...",
         "target": "ssh",
         "group": "AppService",
         "format": "raw",
@@ -1709,7 +1824,7 @@ class GlassCommands:
                 title = cmd.get_title()
                 if len(title) > 0:
                     cmd_list.append(title)
-        print("Total commands: " + str(count))
+        # print("Total commands: " + str(count))
         return cmd_list
 
     def get_cmd_attribute_set(self, name):

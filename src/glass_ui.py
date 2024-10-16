@@ -141,12 +141,17 @@ class GlassUI:
                 json_resp = json.loads(response.get_text())
                 requests_node = json_resp.get("requests")
                 self.set_output_text(
-                    "AS HTTP methods (as reported by /as/methods) which have no build-in Workbench support:")
+                    "AS HTTP methods (as reported by /as/methods) which have no built-in Workbench support:")
                 count = 0
+                found_urls = []
                 for request in requests_node:
                     url = request.get("url")
                     method = request.get("method")
                     if url and method != "WS":
+                        if url in found_urls:
+                            continue
+                        else:
+                            found_urls.append(url)
                         found = get_default_commands().get_cmd_name_list(attribute="command", value=url,
                                                                          exact_match=False)
                         if not found:
