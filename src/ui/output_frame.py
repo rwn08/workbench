@@ -117,6 +117,20 @@ class OutputFrame(ttk.LabelFrame):
         self.update_output_panel(self.format_output(val))
         return
 
+    def changed_output_font(self, var):
+        val = var.get()
+        # TODO: Consider using settings
+        # self.settings.set(self.settings.OUTPUT_FORMAT, val)
+
+        size = int(val)
+
+        mono_font = tk.font.nametofont("TkFixedFont").copy()
+        mono_font.configure(size=size)
+
+        # Font param can be a tuple: font=('Arial', 16, 'bold')
+        self.text_output.configure(font=mono_font)
+        return
+
     def click_copy(self):
         if self.copy_to_clipboard:
             self.copy_to_clipboard(self.text_output.get(1.0, tk.END))
@@ -135,11 +149,24 @@ class OutputFrame(ttk.LabelFrame):
         self.text_output = WbScrolledText(self, wrap="word", height=5)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
+        self.label_title = ttk.Label(self, text="Format")
+        self.label_title.pack(side=tk.LEFT)
+
         self.output_format_var = tkinter.StringVar()
         self.output_format_var.set(settings.get(settings.OUTPUT_FORMAT))
-        combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var, values=('raw', 'pretty', 'pretty2'), state='readonly')
+        combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var, values=('raw', 'pretty', 'pretty2'), state='readonly', width=10)
         combo_output_format.pack(side=tk.LEFT, anchor=tk.W)
         self.output_format_var.trace("w", lambda name, index, mode, var=self.output_format_var: self.changed_output_format(var))
+
+        self.label_title = ttk.Label(self, text="Font size")
+        self.label_title.pack(side=tk.LEFT, padx=(10, 0))
+
+        self.output_font_var = tkinter.StringVar()
+        self.output_font_var.set('11')
+        # self.output_font_var.set(settings.get(settings.OUTPUT_FORMAT))
+        combo_output_font = ttk.Combobox(self, textvariable=self.output_font_var, values=('9', '10', '11', '12', '14', '16'), state='readonly', width=5)
+        combo_output_font.pack(side=tk.LEFT, anchor=tk.W, padx=(0, 0))
+        self.output_font_var.trace("w", lambda name, index, mode, var=self.output_font_var: self.changed_output_font(var))
 
         button_copy = ttk.Button(self, text="Copy", command=self.click_copy)
         button_copy.pack(side=tk.RIGHT)
