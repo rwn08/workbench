@@ -32,7 +32,7 @@ class AsyncRebootSentry(FlashWorker):
 
         # Monitor the test and output to console every 2sec to show it's still alive
         while self.framework.script.is_running():
-            script_state = "Script: " + str(self.framework.script)
+            script_state = "\n Script: " + str(self.framework.script)
 
             summary = ""
             llama_up = None   # None=Unknown, False=Disconnected, True=Connected
@@ -45,7 +45,7 @@ class AsyncRebootSentry(FlashWorker):
                         if cherry_up is None:
                             cherry_up = self.test_is_cherry_awake(is_llama_awake=llama_up)
                         if cherry_up:
-                            monitor.start()  # XXX register on hit?
+                            monitor.start()
                     else:
                         print("Look for llama")
                         if llama_up is None:
@@ -53,7 +53,7 @@ class AsyncRebootSentry(FlashWorker):
                         if llama_up:
                             monitor.start()
 
-            print("Sentry waiting... " + script_state + summary + "\n")
+            print("Sentry waiting..." + script_state + summary + "\n")
 
             if self.is_abandoned():
                 return

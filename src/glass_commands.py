@@ -972,7 +972,7 @@ glass_cmds = [
         "title": "getFirmwareUpdateState",
         "alias": "getFirmwareUpdateState",
         "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.DeviceBridge.1.getFirmwareUpdateState", "params":{}}',
-        "desc": "DeviceBridge - gets the firmware update state",
+        "desc": "DeviceBridge - gets the firmware update state of the Live/Cherry.",
         "target": "rdk",
         "group": "Bridge",
         "format": "json",

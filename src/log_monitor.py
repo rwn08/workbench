@@ -103,8 +103,6 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     Observers listen for state changes.
     """
 
-    # XXX: Stop monitor - feedback
-
     def __init__(self, log_path="/opt/logs/sky-messages.log", is_cherry=False, label=None, **kwargs):
         super().__init__(**kwargs)
         self.log_path = log_path

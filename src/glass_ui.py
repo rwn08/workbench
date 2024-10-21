@@ -24,6 +24,8 @@ from ui.tk_utils import TkUtils
 
 class GlassUI:
     """
+    # CL:     UK Beyond TV Software – Camera
+
     FEATURE: Realtime monitor of logs (tail -f feeding a non-terminating process)
     FEATURE: tail -f -n +1 {filename} - reads the while file then follows
     Like WS above - maybe in its own tab allowing you real-time monitoring os certain/selected?
@@ -357,7 +359,8 @@ class Program:
         """
         Utility to convert the commands back to Python source (where you may need to add a parameter)
         """
-        text = glass.cmds_reserialise()
+        import glass_commands
+        text = glass_commands.cmds_reserialise()
         self.root.clipboard_clear()
         self.root.clipboard_append(text)
         print(text)
