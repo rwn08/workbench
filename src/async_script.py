@@ -32,6 +32,9 @@ class AsyncScript(FlashWorker):
         self.on_pre_step_callback = None  # Called just before the step is processed - updates UI
         self.on_step_result_callback = None  # Called at the end of the step when the result is known
 
+        self.on_validator_callback = None
+        self.on_validator_reset_callback = None
+
     def add_step(self, step: ScriptStep) -> ScriptStep:
         """
         Adds a step to the script. The step is returned.
@@ -152,6 +155,29 @@ class AsyncScript(FlashWorker):
         if self.on_pre_step_callback:
             self.on_pre_step_callback(step)
             print("on_step_callback")
+
+    def on_validator(self, validator):
+        """
+        @param validator:
+        """
+        if self.on_validator_callback:
+            self.on_validator_callback(validator)
+        else:
+            print("Script: on_validator - No callback!")
+
+    def set_on_validator_callback(self, callback):
+        self.on_validator_callback = callback
+
+    def on_validator_reset(self, validator):
+        if self.on_validator_reset_callback:
+            self.on_validator_reset_callback(validator)
+        else:
+            print("Script: on_validator_reset - No callback!")
+
+    def set_on_validator_reset_callback(self, callback):
+        self.on_validator_reset_callback = callback
+
+
 
     def is_json_AS_error_code(self, json):
         """
