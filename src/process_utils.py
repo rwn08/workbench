@@ -190,7 +190,7 @@ def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh
         print(" ".join(cmd))
     try:
         with subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              encoding='utf-8') as p:
+                              encoding='utf-8', errors="ignore") as p:
             stdout = []
 
             while True:
