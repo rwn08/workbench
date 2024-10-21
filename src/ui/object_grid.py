@@ -145,6 +145,7 @@ class ObjectGrid(WbTreeView):
                 print(f"Exception TclError in style_grid_item - often iid not found {iid}")
                 ...
 
+
 def create_modify_tags(orig_tags, tags):
     """
     Take the existing (tkinter) tags and remove tags prefixed '-' and add tags NOT '-' prefixed.
@@ -161,7 +162,7 @@ def create_modify_tags(orig_tags, tags):
 
     result = []
     for tag in orig_tags:
-        if '-'+tag not in tags:
+        if '-' + tag not in tags:
             result.append(tag)
 
     for tag in tags:
@@ -169,4 +170,4 @@ def create_modify_tags(orig_tags, tags):
             if tag not in result:
                 result.append(tag)
 
-    return result
+    return tuple(result)

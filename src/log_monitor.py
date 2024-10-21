@@ -139,13 +139,13 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
                                                                   trigger_key=trigger_key,
                                                                   observer_dict=self.state_observers,
                                                                   observer_key=ob_key))
+
     def reset_states(self):
         self.states.clear()
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             print("Trigger reset")
             self.on_hit_reset(trigger)
-
 
     def add_state_observer(self, observer: StateObserver):
         key = self.state_observers.add_item(observer, no_dupes=True)
@@ -156,6 +156,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
             self.on_hit_callback(self, trigger)
         else:
             print("No hit callback!!!")
+
     def set_on_hit_callback(self, on_hit_callback):
         self.on_hit_callback = on_hit_callback
 
@@ -166,7 +167,16 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     def set_on_hit_reset_callback(self, on_hit_reset_callback):
         self.on_hit_reset_callback = on_hit_reset_callback
 
+
+
+
+
     def handle_line(self, text):
+        """
+
+        @param text:
+        @return: non-None = force thread to quit
+        """
         self.async_line_update(text)
 
         # =================
