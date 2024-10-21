@@ -3,6 +3,7 @@ import tkinter as tk
 from script_step import ScriptStep
 from state_validator import StateValidator
 from ui.object_grid import ObjectGrid
+from validator_result import ValidatorResult
 
 
 class TextAnimation:
@@ -49,7 +50,7 @@ class StepGrid(ObjectGrid):
         grid.heading('#06', text='Pass', anchor='center')
 
 
-    def object_to_values(self, obj: ScriptStep):
+    def step_to_values(self, obj: ScriptStep):
         valid = "⚠️"
         if obj.is_valid():
             valid = "✓"
@@ -64,15 +65,23 @@ class StepGrid(ObjectGrid):
             if obj.result.is_error():
                 success = "✕"
             else:
-                success = "✓"
+                if obj.get_pending_state_resolution():
+                    success = "?"
+                else:
+                    success = "✓"
         elif obj.is_running():
             success = self.animation.get_frame() + "⬅︎"
+        elif obj.validator_result:
+            result: ValidatorResult = obj.validator_result
+            success = "v"
+            if result.timeout:
+                success += "T"
 
         values = (value, label, obj.delay_ms, obj.wait_ms, valid, success)
         return values
 
     def add_step(self, obj: ScriptStep, text):
-        values = self.object_to_values(obj)
+        values = self.step_to_values(obj)
         iid = super().add_object(obj=obj, text=text, values=values)
         self.update_object(obj)  # Re-styles item (includes disabled)
         if len(obj.validators):
@@ -87,7 +96,7 @@ class StepGrid(ObjectGrid):
         disabled = False
         name = ""
         if isinstance(obj, ScriptStep):
-            values = self.object_to_values(obj)
+            values = self.step_to_values(obj)
             disabled = obj.disabled
             name = obj.name
         elif isinstance(obj, StateValidator):
@@ -104,7 +113,18 @@ class StepGrid(ObjectGrid):
         valid = "⚠️"
         if obj.is_valid():
             valid = "✓"
-        values = (obj.pass_key, obj.pass_value, obj.fail_key, obj.fail_value, valid)
+        hit = "-"
+
+        validator_result: ValidatorResult or None = obj.validator_result
+        if validator_result:
+            if validator_result.success:
+                hit = "✓"
+            if validator_result.fail:
+                hit = "✕"
+            if validator_result.timeout:
+                hit = "⏱️"
+
+        values = (obj.pass_key, obj.pass_value, obj.fail_key, obj.fail_value, valid, hit)
         return values
 
     def add_validator(self, parent_iid, obj: ScriptStep, validator):

@@ -13,7 +13,7 @@ from log_entry_script import LogEntryScript
 from log_file_script import LogFileScript
 from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
-from flash_worker import WorkerTextIODelegate, FlashWorker
+from flash_worker import WorkerTextIODelegate, FlashWorker, WorkerNullIODelegate
 from script_check_json_result import ScriptCheckJsonResult
 from script_command_alias import ScriptCommandAlias
 from script_flash import ScriptFlash
@@ -110,8 +110,8 @@ class ScriptFramework(DictSerialisable):
         self.json = None
 
         self.sentry = None  # Sentry thread to monitor (and restart) the monitors
-        self.io_delegate = WorkerTextIODelegate()  # To output to console
-        self.script = AsyncScript(llama=self.llama, io_delegate=self.io_delegate)
+        self.io_delegate = WorkerNullIODelegate()  # To output to console
+        self.script = AsyncScript(llama=self.llama, io_delegate=self.io_delegate, name="Test script")
 
         self.title = ""
         self.description = ""
@@ -125,6 +125,9 @@ class ScriptFramework(DictSerialisable):
         # Callbacks
         self.on_hit_callback = None
         self.on_hit_reset_callback = None
+        self.on_validator_callback = None
+        self.on_validator_reset_callback = None
+
         self.on_heartbeat_callback = None
 
         self.on_pre_step_callback = None
@@ -175,6 +178,9 @@ class ScriptFramework(DictSerialisable):
         # Wire-in script to local handlers
         self.script.on_pre_step_callback = self.on_pre_step
         self.script.on_step_result_callback = self.on_step_result
+        self.script.on_validator_callback = self.on_validator
+        self.script.on_validator_reset_callback = self.on_validator_reset
+
         self.script.on_finished = self.on_finished
 
         # This runs the script - it runs in its own thread
@@ -212,6 +218,12 @@ class ScriptFramework(DictSerialisable):
 
     def set_on_hit_reset_callback(self, on_hit_reset_callback):
         self.on_hit_reset_callback = on_hit_reset_callback
+
+    def set_on_validator_callback(self, callback):
+        self.on_validator_callback = callback
+
+    def set_on_validator_reset_callback(self, callback):
+        self.on_validator_reset_callback = callback
 
     def set_on_heartbeat_callback(self, on_heartbeat_callback):
         self.on_heartbeat_callback = on_heartbeat_callback
@@ -251,7 +263,21 @@ class ScriptFramework(DictSerialisable):
         if self.on_pre_step_callback:
             self.on_pre_step_callback(step)
 
+    def on_validator(self, validator):
+        if self.on_validator_callback:
+            self.on_validator_callback(validator)
+        else:
+            print("Framework: No on_validator callback.")
+
+    def on_validator_reset(self, validator):
+        if self.on_validator_reset_callback:
+            self.on_validator_reset_callback(validator)
+        else:
+            print("Framework: No on_validator_reset callback.")
+
+
     def on_finished(self, worker):
+        print("Framework: OnFinished")
         # XXX: Refactor: common code with reset()
         self.sentry.abandon()
         for monitor in self.monitors:  # type: LogMonitor

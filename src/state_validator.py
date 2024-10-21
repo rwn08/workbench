@@ -1,7 +1,6 @@
 import datetime
 
 from dict_serialisable import DictSerialisable
-from state_observer import StateObserver
 from ui.property_sheet import PropertyDescriptorTable, PropertyDescriptor, IDescribableProperties
 from validator_result import ValidatorResult
 
@@ -15,13 +14,15 @@ class StateValidator(DictSerialisable, IDescribableProperties):
         self.fail_value = fail_value
         self.timeout = timeout
 
-    def validate(self, step: StateObserver, key, value):
+        self.validator_result = None
+
+    def validate(self, key, value):
         """
         Tests a state change (key, value) - if it resolves the 'state' (pass or fail)
         @param step:
         @param key:
         @param value:
-        @return:
+        @return: ValidatorResult or None (unresolved)
         """
         valid_pass = False
         valid_fail = False
@@ -36,7 +37,12 @@ class StateValidator(DictSerialisable, IDescribableProperties):
                 valid_fail = True
 
         if valid_pass or valid_fail:
-            step.set_state_done(ValidatorResult(success=valid_pass, fail=valid_fail))
+            self.validator_result = ValidatorResult(success=valid_pass, fail=valid_fail, validator=self)
+
+        return self.validator_result
+
+    def reset(self):
+        self.validator_result = None
 
     @staticmethod
     def serialise_dict():

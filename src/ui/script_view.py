@@ -129,6 +129,20 @@ class ScriptView(WbWindow):
                     # self.properties_results.set_on_changed(partial(self.object_updated, grid=grid))
 
                     self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
+            elif isinstance(item, StateValidator):
+                print("Validator selected")
+                result = item.validator_result
+                self.properties_results.empty()
+                if result:
+                    raw_fields = {"success": "", "fail": "", "timeout": ""}
+                    fields = []
+                    for key, value in raw_fields.items():
+                        fields.append((key, key))
+                    adaptor_results = PropertyAdaptor(result, self.properties_results, fields,
+                                                      descriptor_table=self.props_table)
+                    adaptor_results.bind()
+
+                ...
 
     def object_updated(self, property_item: PropertyItem, grid=None):
         print("Updated... " + str(property_item))
@@ -369,6 +383,17 @@ class ScriptView(WbWindow):
         self.grid_monitors.update_object(trigger)
         self.style_grid_step(self.grid_monitors, trigger, tags=())
 
+    def on_validator_handler(self, validator):
+        print("View: on_validator_handler")
+        self.grid_steps.update_object(validator)
+        self.style_grid_step(self.grid_monitors, validator, modify_tags="fired")
+
+    def on_reset_validator_handler(self, validator):
+        print("View: on_reset_validator_handler")
+        self.grid_steps.update_object(validator)
+        self.style_grid_step(self.grid_monitors, validator, tags=())
+
+
     def on_heartbeat_handler(self):
         framework = self.framework  # type: ScriptFramework
         for item in framework.monitors:  # type: LogMonitor
@@ -383,6 +408,8 @@ class ScriptView(WbWindow):
         self.framework.set_on_finished_callback(self.update_playback_thread_finished)
         self.framework.set_on_hit_callback(self.on_hit_handler)
         self.framework.set_on_hit_reset_callback(self.on_reset_hit_handler)
+        self.framework.set_on_validator_callback(self.on_validator_handler)
+        self.framework.set_on_validator_reset_callback(self.on_reset_validator_handler)
         self.framework.set_on_heartbeat_callback(self.on_heartbeat_handler)
 
         state = self.framework.script.state

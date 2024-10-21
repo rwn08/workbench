@@ -130,7 +130,16 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     def delete_state_trigger(self, trigger: StateTrigger):
         self.state_triggers.delete_matching_value(trigger)
 
-    def set_state(self, key, value, trigger=None, trigger_key=0, notify=False):
+    def set_state_entry(self, key, value, trigger=None, trigger_key=0, notify=False):
+        """
+        Sets an entry in the states (dict).
+        This is NOT the 'observable state' from the inherited IObservable.
+        @param key:
+        @param value:
+        @param trigger:
+        @param trigger_key:
+        @param notify:
+        """
         self.states[key] = value
         print(f"Monitor: set_state {key} {value} {self.state_observers.items()}")
         if notify:
@@ -203,18 +212,24 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         # END
         # =================
 
-        # HACK: Dump text
+        # Debug: Dump text
         # print(text)
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             found = trigger.is_match(text)
             if found:
                 print("Monitor: Trigger HIT")
-                self.set_state(trigger.state_key, trigger.state_value, trigger=trigger, trigger_key=key, notify=True)
+                self.set_state_entry(trigger.state_key, trigger.state_value, trigger=trigger, trigger_key=key, notify=True)
                 self.on_hit(trigger)
                 if trigger.force_quit:
                     self.abandon()
+            else:
+                print("Monitor: Trigger MISS: " + text)
 
+        if self.is_abandoned():
+            # Force the Process to kill the thread - return non-None
+            print("Abandoned - returning thread kill code")
+            return 1
         return
 
     def work(self):

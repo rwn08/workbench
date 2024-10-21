@@ -66,9 +66,39 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
     def add_validator(self, validator: StateValidator):
         self.validators.append(validator)
 
+    def reset_validators(self):
+        for validator in self.validators:  # type: StateValidator
+            validator.reset()
+            if self.parent:
+                self.parent.on_validator_reset(validator)
+
+
+
+    def on_validator(self, validator):
+        """
+        We're going to hard-wire into the Parent script's callback - which will in turn bubble-up to the framework's
+        handler.
+        We *could* add a handler here, but it's a bit too fine-grained - each step would need to be wired-in to the
+        parent/framework. At present this is more than is required.
+        @param validator:
+        @return:
+        """
+        # if self.on_validator_callback:
+        #     self.on_validator_callback(self, validator)
+        # else:
+        #     print("Step: on_validator - No validator callback!!!")
+
+        if self.parent:
+            from async_script import AsyncScript
+            parent: AsyncScript = self.parent
+            parent.on_validator(validator)
+        else:
+            print("Step: with no parent")
+
+
     def abandon_aware_pause(self, ms_pause) -> bool:
         """
-
+        Pauses the step (blocking thread), but monitors the abandon state to allow other threads to stop it.
         @param ms_pause:
         @return: True IF parent was abandoned
         """
@@ -99,7 +129,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.time_taken = None
         self.play_time = None
         self.stopwatch.reset()
-        self.reset_state_done()
+        self.reset_state_done(pending_state_resolution=False)
 
     def is_running(self):
         return self.stopwatch.is_running()
@@ -134,14 +164,19 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             # Empty list is 'false'
             if self.validators:
                 self.reset_state_done()
-                while not self.done:
+                self.reset_validators()
+                while not self.get_state_done():
                     if self.parent.is_abandoned():
                         self.result = Result(error_num=-2, text="Thread abandoned: This is often a user initiated stop.")
                         break
                     step_time_interval = self.calc_time_interval_from_start()
-                    if step_time_interval > self.timeout:
-                        self.set_state_done(ValidatorResult(timeout=True))
-                        self.result = Result(error_num=-1, text="Validator timeout")
+
+                    for validator in self.validators:
+                        if step_time_interval > self.timeout:
+                            self.set_state_done(ValidatorResult(timeout=True))
+                            self.result = Result(error_num=-1, text="Validator timeout")
+            else:
+                self.set_state_done(validator_result=None)
 
         self.stopwatch.stop()
         self.time_taken = self.calc_time_interval_from_start()
@@ -187,6 +222,8 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
     def to_value(self):
         return ""
 
+    # XXX: Disabled step NOT populating checkbox correctly
+
     def on_state_change(self, key, value, context):
         """
         This will be invoked from the monitor thread
@@ -198,7 +235,10 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         print("State: " + key + " " + value)
         if self.validators:
             for validator in self.validators:  # type: StateValidator
-                validator.validate(self, key, value)
+                validator_result = validator.validate(key, value)
+                if validator_result:
+                    self.on_validator(validator)
+                    self.set_state_done(validator_result)
 
     @staticmethod
     def serialise_dict():

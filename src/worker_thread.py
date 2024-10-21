@@ -1,4 +1,3 @@
-from abc import ABC
 from enum import Enum
 from threading import Thread
 from time import sleep
@@ -6,6 +5,7 @@ from typing import Callable
 
 from dict_serialisable import DictSerialisable
 from process_utils import Result
+from ui.iobserve import IObservable
 
 
 class WorkerState(Enum):
@@ -17,7 +17,7 @@ class WorkerState(Enum):
 
 class WorkerDriverThread(Thread):
     """
-    This the 'host' thread for the Worker object.
+    This the 'host' thread for the Worker object. When this thread runs it calls the 'run' in the
     """
 
     def __init__(self, worker, daemon=True, **kwargs):
@@ -28,7 +28,7 @@ class WorkerDriverThread(Thread):
         self.worker.run()
 
 
-class IWorkable(DictSerialisable):
+class IWorkable(IObservable, DictSerialisable):
     """
     Provides thread-like behaviour, but adding the option to 'abandon'. This is a 'cooperative' way of asking the
     thread to stop.
@@ -37,11 +37,9 @@ class IWorkable(DictSerialisable):
     Subclasses MUST implement work()
     """
 
-    def __init__(self, daemon=True,
-                 on_progress: Callable[["IWorkable", int], None] = None,
-                 on_finished: Callable[["IWorkable"], None] = None,
-                 name=None,
-                 **kwargs):
+    def __init__(self, daemon=True, on_progress: Callable[["IWorkable", int], None] = None,
+                 on_finished: Callable[["IWorkable"], None] = None, name=None, **kwargs):
+        super().__init__()
         print("Workable")
         if name is None:
             name = "No name"
@@ -63,7 +61,7 @@ class IWorkable(DictSerialisable):
     def start(self):
         print("start: " + self._name)
         self.prepare_thread()
-        self.state = WorkerState.READY
+        self.set_state(WorkerState.READY)
         self.abandoned = False
 
         self.thread.start()
@@ -78,18 +76,18 @@ class IWorkable(DictSerialisable):
 
         print("Run: " + self._name)
         if not self.abandoned:
-            self.state = WorkerState.RUNNING
+            self.set_state(WorkerState.RUNNING)
             self.work()
-            self.state = WorkerState.FINISHED
+            self.set_state(WorkerState.FINISHED)
             self._update_finished()
 
     def pause(self):
         if self.is_running():
-            self.state = WorkerState.PAUSED
+            self.set_state(WorkerState.PAUSED)
 
     def resume(self):
         if self.is_running():
-            self.state = WorkerState.RUNNING
+            self.set_state(WorkerState.RUNNING)
 
     def is_not_paused(self):
         return self.state is not WorkerState.PAUSED
@@ -115,7 +113,7 @@ class IWorkable(DictSerialisable):
         print("Thread abandoned: " + str(self))
         self.abandoned = True
         # Side effect - we're finished
-        self.state = WorkerState.FINISHED
+        self.set_state(WorkerState.FINISHED)
         if disable_progress:
             self.on_progress = None
 
@@ -165,6 +163,10 @@ class IWorkable(DictSerialisable):
     def get_thread(self):
         print("get_thread")
         return self.thread
+
+    def set_state(self, state: WorkerState):
+        self.state = state
+        self.notify_observers()
 
 
 class WorkerThread(Thread, IWorkable):

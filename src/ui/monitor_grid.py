@@ -1,10 +1,11 @@
 import tkinter as tk
 
 from log_monitor import LogMonitor, StateTrigger
+from ui.iobserve import IObserver, IObservable
 from ui.object_grid import ObjectGrid
 
 
-class MonitorGrid(ObjectGrid):
+class MonitorGrid(ObjectGrid, IObserver):
     """
     MonitorGrid is the table of test monitors in the Script Editor - it is an app specific component.
     """
@@ -12,7 +13,9 @@ class MonitorGrid(ObjectGrid):
     def __init__(self, *args, **kwargs):
         columns = ('#01', '#02', '#03', '#04', '#05')
         displaycolumns = ["#01", "#02", "#03", "#04", '#05']
+
         super().__init__(*args, columns=columns, displaycolumns=displaycolumns, **kwargs)
+        IObserver.__init__(self)
 
         grid = self
         grid.column('#0', stretch=True, minwidth=120, width=150, anchor='w')
@@ -27,6 +30,7 @@ class MonitorGrid(ObjectGrid):
         grid.heading('#03', text='Is Cherry', anchor=tk.CENTER)
         grid.heading('#04', text='Valid', anchor=tk.CENTER)
         grid.heading('#05', text='Active', anchor=tk.CENTER)
+
 
     def monitor_to_values(self, obj: LogMonitor):
         valid = "⚠️"
@@ -57,7 +61,11 @@ class MonitorGrid(ObjectGrid):
         if len(obj.state_triggers):
             for sub_id, trigger in obj.state_triggers.items():
                 self.add_trigger(iid, obj, trigger)
+        obj.add_observer(self)
         return iid
+
+    def on_observable_notify(self, observable: IObservable, state=None):
+        self.update_object(observable)
 
     def add_trigger(self, iid, obj: LogMonitor, trigger):
         sub_values = self.trigger_to_values(trigger)
