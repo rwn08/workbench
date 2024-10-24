@@ -29,18 +29,17 @@ def create_treeview(parent):
     # Create Treeview
     Cols = ('#01', '#02', '#03', '#04', '#05', '#06')
     tv = WbTreeView(parent, columns=Cols, height=2,
-                    displaycolumn=['#05', '#06', '#01',
-                                     '#02', '#03', '#04'],
+                    displaycolumn=['#05', '#06', '#01', '#02', '#03', '#04'],
                     style='my.Treeview',
                     selectmode='extended', takefocus=True)
     # Setup column & it's headings
-    tv.column('#0', stretch=0, minwidth=100, width=100, anchor='w')
-    tv.column('#01', stretch=0, anchor='n', width=70)
-    tv.column('#02', stretch=0, anchor='n', width=80)
-    tv.column('#03', stretch=0, anchor='n', width=75)
-    tv.column('#04', stretch=0, anchor='w')
-    tv.column('#05', stretch=0, anchor='e', width=80)
-    tv.column('#06', stretch=0, anchor='n', width=70)
+    tv.column('#0', stretch=False, minwidth=100, width=100, anchor='w')
+    tv.column('#01', stretch=False, anchor='n', width=70)
+    tv.column('#02', stretch=False, anchor='n', width=80)
+    tv.column('#03', stretch=False, anchor='n', width=75)
+    tv.column('#04', stretch=False, anchor='w')
+    tv.column('#05', stretch=False, anchor='e', width=80)
+    tv.column('#06', stretch=False, anchor='n', width=70)
     tv.heading('#0', text=' Directory ', anchor='w')
     tv.heading('#01', text='#01', anchor='center')
     tv.heading('#02', text='#02', anchor='center')

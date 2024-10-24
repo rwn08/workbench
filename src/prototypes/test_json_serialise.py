@@ -12,14 +12,14 @@ class Blob:
         self.better = better
         self.nasty = nasty
         self.alias = alias
-        self.complex = [ {"name": "thing1"}, {"name": "thing2"} ]
+        self.complex = [{"name": "thing1"}, {"name": "thing2"}]
 
     @staticmethod
     def serialise_dict():
         return {"good": "Ha", "better": "wonderful"}
 
     def serialise(self, encoder):
-        result = { "class": self.__class__.__name__ }
+        result = {"class": self.__class__.__name__}
         pairs = self.serialise_dict()
         for key, value in pairs.items():
             result[key] = getattr(self, key)
@@ -30,6 +30,7 @@ class Blob:
 class BlobContainer:
     def __init__(self):
         self.blobs = []
+
 
 class ExtendedEncoder(json.JSONEncoder):
     def default(self, obj):
@@ -42,6 +43,8 @@ class ExtendedEncoder(json.JSONEncoder):
             encoded = encoder(obj)
             encoded["__extended_json_type__"] = name
             return encoded
+
+
 class CustomEncoder(JSONEncoder):
     """
     JSON encode classes which implement:
@@ -50,6 +53,7 @@ class CustomEncoder(JSONEncoder):
     Use with:
         text = json.dumps(step, cls=SerialiseDictEncoder)
     """
+
     def default(self, o):
         cls = type(o)
         cls_name = type(o).__name__
@@ -75,12 +79,8 @@ if __name__ == "__main__":
 
     test2 = inspect.getattr_static(BlobContainer, "serialise_dict", None)
 
-
-
     if isinstance(inspect.getattr_static(obj1, "serialise_dict"), staticmethod):
         ...
-
-
 
     out1 = obj1.__dict__
 

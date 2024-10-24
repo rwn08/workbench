@@ -35,7 +35,7 @@ class AsyncRebootSentry(FlashWorker):
             script_state = "\n Script: " + str(self.framework.script)
 
             summary = ""
-            llama_up = None   # None=Unknown, False=Disconnected, True=Connected
+            llama_up = None  # None=Unknown, False=Disconnected, True=Connected
             cherry_up = None  # None=Unknown, False=Disconnected, True=Connected
             for monitor in self.framework.monitors:  # LogMonitors
                 summary += "\n  " + str(monitor)
@@ -63,7 +63,6 @@ class AsyncRebootSentry(FlashWorker):
 
             sleep(1)
 
-
         # Check each monitor to see if it is running...
         # If not note which device it was attached to - poll for bring-up...
         # Once back up - kick the monitors.
@@ -72,7 +71,6 @@ class AsyncRebootSentry(FlashWorker):
 
         # If requested, wait for the device to wake before proceeding
         # self.wait_for_device_wakeup()
-
 
     def poll_monitor(self, monitor: LogMonitor):
         if not monitor.is_running():

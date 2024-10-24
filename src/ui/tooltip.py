@@ -5,6 +5,7 @@ from functools import partial
 
 class ToolTipToggle:
     """ Object to provide enabled/disabled toggle on a set of tooltips. """
+
     def __init__(self, enabled=True):
         self.enabled = enabled
 

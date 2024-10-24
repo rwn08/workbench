@@ -21,10 +21,10 @@ class DictSerialisable(abc.ABC):
         pass
 
     primitives = (bool, str, int, float, type(None))
+
     @staticmethod
     def is_primative(obj):
         return isinstance(obj, DictSerialisable.primitives)
-
 
     def serialise_use_class_name(self):
         return True
@@ -50,14 +50,12 @@ class DictSerialisable(abc.ABC):
                 result.append(DictSerialisable.to_json(value))
             return result
 
-
         cls = type(obj)
         cls_name = type(obj).__name__
         result = {"class": cls_name}
 
         if isinstance(obj, builtins.object):
             print("Object: " + cls_name)
-
 
         try:
             if isinstance(inspect.getattr_static(obj, "serialise_dict"), staticmethod):
@@ -90,6 +88,7 @@ class SerialiseDictEncoder(JSONEncoder):
         text = json.dumps(step, cls=SerialiseDictEncoder)
         SerialiseDictEncoder().encode(f)
     """
+
     def default(self, o):
         cls = type(o)
         cls_name = type(o).__name__

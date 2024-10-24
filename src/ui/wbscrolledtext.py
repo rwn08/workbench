@@ -56,8 +56,8 @@ class WbScrolledText(EditText):
 
 class TestWbScrolledText:
     def on_test_text_changed(self, event):
-            text = event.widget.get_text()
-            print(text)
+        text = event.widget.get_text()
+        print(text)
 
     def run(self):
         from tkinter.constants import END

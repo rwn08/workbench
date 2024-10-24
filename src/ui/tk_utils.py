@@ -77,11 +77,10 @@ class TkUtils:
             result = pal.ui_text_to_color(text)
         return result
 
-
     def __init__(self, tk_root):
         self.root = tk_root
         if not TkUtils.default:
-            TkUtils.default = self    # Class member - service locator in the Swift style
+            TkUtils.default = self  # Class member - service locator in the Swift style
 
         style = ttk.Style()
         self.style = style

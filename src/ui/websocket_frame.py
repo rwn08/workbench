@@ -9,6 +9,7 @@ class WebsocketFrame(ttk.Frame):
     """
     Select and monitor as ws
     """
+
     def reset_output(self):
         self.output_frame.set_text("")
 
@@ -45,7 +46,6 @@ class WebsocketFrame(ttk.Frame):
         self.ws.start()
         self.status_text.set("Monitoring: " + api)
         set_buttons_enable(self.ws_enabled_buttons, True)
-
 
     def click_ws_start_apps_status(self):
         print("click_ws_start_apps_status")

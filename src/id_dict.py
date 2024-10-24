@@ -7,11 +7,11 @@ class IdDict(dict, DictSerialisable):
     A dict which acts as a list (auto generating a unique ID for new entries). Adding returns the ID of the obj
     allowing the dict to be manipulated (e.g. remove obj)
     """
+
     def __init__(self, parent):
         super().__init__()
         self.id_count = 0
         self.parent = parent
-
 
     def add_item(self, obj, no_dupes=False) -> int:
         if no_dupes:

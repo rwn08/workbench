@@ -41,24 +41,29 @@ def label_set_text(wgt: Label, text: str | None):
         text = ""
     wgt.configure(text=text)
 
+
 @tk_set_text.register(Button)
 def button_set_text(wgt: Button, text: str | None):
     if text is None:
         text = ""
     wgt.configure(text=text)
 
+
 @tk_set_text.register(OutputFrame)
 def outputframe_set_text(wgt: OutputFrame, text: str | None):
     wgt.set_text(text)
+
 
 @tk_set_text.register(WbScrolledText)
 def wbscrolledtext_set_text(wgt: WbScrolledText, text: str | None):
     wgt.set_text(text)
 
+
 def bool_to_state(enabled: bool):
     if enabled:
         return tk.ACTIVE
     return tk.DISABLED
+
 
 def set_enabled_state(widgets, enable: bool = True):
     if widgets is None:

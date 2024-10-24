@@ -46,6 +46,10 @@ class Test(Frame):
 
     def __init__(self, master=None):
         Frame.__init__(self, master)
+        self.starty = None
+        self.startx = None
+        self.canvasObject = None
+        self.QUIT = None
         Pack.config(self)
         self.createWidgets()
 

@@ -39,7 +39,6 @@ class DevicePresetsView(WbWindow):
 
         self.button_enable_list.auto_update_states()
 
-
     def set_presets(self, presets):
         self.presets = presets
         self.refresh_presets()
@@ -117,6 +116,7 @@ class DevicePresetsView(WbWindow):
 
     def click_move_down(self):
         self.selection_move(1)
+
     def click_move_up(self):
         self.selection_move(-1)
 
@@ -157,7 +157,8 @@ class DevicePresetsView(WbWindow):
         frm_left.pack(side=tk.LEFT, fill=tk.BOTH)
         pane.add(frm_left)
 
-        self.list_devices = ScrollingObjectListBox(frm_left, width=30, height=6, exportselection=False, selectmode=tk.EXTENDED)
+        self.list_devices = ScrollingObjectListBox(frm_left, width=30, height=6, exportselection=False,
+                                                   selectmode=tk.EXTENDED)
         self.list_devices.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10)
         self.list_devices.bind('<<ListboxSelect>>', self.selection_changed)
 

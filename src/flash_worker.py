@@ -24,7 +24,7 @@ class FlashWorker(ReusableWorker, DictSerialisable):
         self.llama: LlamaDevice = llama
         self.image_dir = image_dir
         self.image_name = image_name
-        self.wait_for_device = ""   # To flag functions that need will wait for "glass" or "live" or "both" to wake/reboot
+        self.wait_for_device = ""  # To flag functions that need will wait for "glass" or "live" or "both" to wake/reboot
 
         # Wire-in the io_delegate, mapping local attributes to the delegate.
         self.io_delegate = io_delegate
@@ -97,7 +97,6 @@ class FlashWorker(ReusableWorker, DictSerialisable):
         print(" is Cherry awake = " + str(result))
 
         return result
-
 
     def test_is_llama_awake(self) -> bool:
         """

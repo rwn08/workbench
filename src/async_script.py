@@ -3,6 +3,7 @@ from time import sleep
 
 # https://stackoverflow.com/questions/714063/importing-modules-from-parent-folder/50194143#50194143
 import sys
+
 sys.path.insert(0, '..')
 sys.path.insert(0, '../..')
 
@@ -24,9 +25,9 @@ class AsyncScript(FlashWorker):
         self.steps: [ScriptStep] = []
 
         # The 'script' is a program, steps have access to the program and can affect data and flow.
-        self.pc = 0        # index of current step (program_counter)
-        self.jump_to_step = AsyncScript.NO_JUMP     # index of next step (if you wish to force a jump). -1 == no jump.
-        self.data = {}                  # common data/state
+        self.pc = 0  # index of current step (program_counter)
+        self.jump_to_step = AsyncScript.NO_JUMP  # index of next step (if you wish to force a jump). -1 == no jump.
+        self.data = {}  # common data/state
         self.step_count = 0  # Total steps executed (for stats)
 
         self.on_pre_step_callback = None  # Called just before the step is processed - updates UI
@@ -113,7 +114,7 @@ class AsyncScript(FlashWorker):
             self.jump_to_step = AsyncScript.NO_JUMP
 
             # noinspection PyProtectedMember
-            result = step._play()   # Call the base (wrapper) implementation of _play()
+            result = step._play()  # Call the base (wrapper) implementation of _play()
             if self.is_abandoned():
                 return
 
@@ -177,8 +178,6 @@ class AsyncScript(FlashWorker):
     def set_on_validator_reset_callback(self, callback):
         self.on_validator_reset_callback = callback
 
-
-
     def is_json_AS_error_code(self, json):
         """
         {
@@ -201,6 +200,7 @@ class AsyncScript(FlashWorker):
             return str(step)
         else:
             return "<No step>"
+
 
 """
 DeviceMac (bridge call for Cherry) 

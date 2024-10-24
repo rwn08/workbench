@@ -65,6 +65,7 @@ class WbWindow(tk.Toplevel):
         """
         self.geometry('{}x{}'.format(width, height))
 
+
 # ONLY enable one of these classes - when I fix the Mac splitter visibility issue I'll decide which to use.
 
 class WbPanedWindow_DISABLED(tk.PanedWindow):
@@ -82,6 +83,7 @@ class WbPanedWindow_DISABLED(tk.PanedWindow):
     def add(self, fm, weight=1, **kwargs):
         super().add(fm, stretch="middle", **kwargs)
 
+
 class WbPanedWindow(ttk.Panedwindow):
     """
     Workbench PanedWindow - with the intent of making the splitter visible.
@@ -96,7 +98,6 @@ class WbPanedWindow(ttk.Panedwindow):
 
     def add(self, fm, weight=1, **kwargs):
         super().add(fm, weight=weight, **kwargs)
-
 
 
 class WbCollapseFrame_GRID_DOESNT_WORK(ttk.LabelFrame):
@@ -146,7 +147,6 @@ class WbCollapseFrame_GRID_DOESNT_WORK(ttk.LabelFrame):
         self.content.update()
         self.update()
         self.master.update()
-
 
 
 class WbCollapseFrame(ttk.LabelFrame):

@@ -7,6 +7,7 @@ https://stackoverflow.com/questions/4140437/interactively-validating-entry-widge
 Interactive app to show available tk Entry validation syntax
 """
 
+
 # import Tkinter as tk # python 2.x
 
 class Example(tk.Frame):
