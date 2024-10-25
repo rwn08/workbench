@@ -190,9 +190,10 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         @return: The time interval from start (if no start time, a 0s interval is given).
         """
         interval = None
-        if self.start_time:
+        start_time = self.start_time
+        if start_time:
             time_now = datetime.datetime.now()
-            interval = time_now - self.start_time
+            interval = time_now - start_time
         else:
             print("Step: time interval calc with None start_time - possible reset from UI")
             interval = datetime.timedelta(seconds=0)
@@ -221,8 +222,6 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
 
     def to_value(self):
         return ""
-
-    # XXX: Disabled step NOT populating checkbox correctly
 
     def on_state_change(self, key, value, context):
         """
