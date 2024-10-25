@@ -14,6 +14,7 @@ import pprint
 import datetime
 import sys
 from threading import Thread
+from websockets import exceptions
 
 
 async def monitor_ws(url, ws):
@@ -32,7 +33,7 @@ def print_response(response):
     print(datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S.%f"))
     try:
         print(json.dumps(json.loads(response), indent=4))
-    except:
+    except (json.JSONDecodeError, ValueError):
         pprint.pprint(response)
     sys.stdout.flush()
 
@@ -59,6 +60,7 @@ class MonitorWebsocket(Thread):
 
     def work(self):
         """
+        The Thread's main function.
         """
         print("Thread working")
         loop = asyncio.new_event_loop()
@@ -74,7 +76,7 @@ class MonitorWebsocket(Thread):
         except websockets.exceptions.ConnectionClosedError as err:
             print(" - ConnectionClosed, exiting.")
             self.callback("Websocket ConnectionClosedError exception.\n" + str(err))
-        except TimeoutError as err:
+        except TimeoutError:
             print(" - Timeout, exiting.")
             self.callback("Websocket Timeout exception")
         except websockets.exceptions.InvalidMessage as err:
