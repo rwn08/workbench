@@ -15,6 +15,7 @@ import datetime
 import sys
 from threading import Thread
 
+
 async def monitor_ws(url, ws):
     if not ws.callback:
         ws.callback = print_response
@@ -70,11 +71,15 @@ class MonitorWebsocket(Thread):
             print(" - Keyboard interrupt, exiting.")
         except asyncio.exceptions.CancelledError:
             print(" - Cancelled interrupt, exiting.")
-        except websockets.exceptions.ConnectionClosedError:
+        except websockets.exceptions.ConnectionClosedError as err:
             print(" - ConnectionClosed, exiting.")
+            self.callback("Websocket ConnectionClosedError exception.\n" + str(err))
         except TimeoutError as err:
             print(" - Timeout, exiting.")
-            self.callback("Timeout - exit")
+            self.callback("Websocket Timeout exception")
+        except websockets.exceptions.InvalidMessage as err:
+            print(" - Invalid, exiting.")
+            self.callback("Websocket InvalidMessage exception.\n" + str(err))
 
     def kill(self):
         print("Thread killing")
