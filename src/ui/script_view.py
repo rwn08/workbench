@@ -246,7 +246,7 @@ class ScriptView(WbWindow):
 
     def click_add_monitor(self):
         item = LogMonitor()
-        self.framework.monitors.append(item)
+        self.framework.add_monitor(item)
         a = self.grid_monitors.add_monitor(item, item.name)
 
     def click_add_trigger(self):
@@ -393,7 +393,6 @@ class ScriptView(WbWindow):
         self.grid_steps.update_object(validator)
         self.style_grid_step(self.grid_monitors, validator, tags=())
 
-
     def on_heartbeat_handler(self):
         framework = self.framework  # type: ScriptFramework
         for item in framework.monitors:  # type: LogMonitor
@@ -533,7 +532,6 @@ class ScriptView(WbWindow):
         self.reporting_options_full.report_path = self.reporting_options_custom.report_path
         self.reporting_options_full.dir_template = self.reporting_options_custom.dir_template
 
-
     def report_level_changed(self):
         level = self.reporting_level.get()
         print(f"Level {level}")
@@ -546,7 +544,6 @@ class ScriptView(WbWindow):
             self.framework.set_reporting_options(self.reporting_options_full)
         elif level == 3:
             self.framework.set_reporting_options(self.reporting_options_custom)
-
 
     def __init__(self, root, settings, llama, win_id, **kwargs):
         super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
@@ -768,9 +765,12 @@ class ScriptView(WbWindow):
 
         fm = self.reporting_frame
         self.reporting_level = tk.IntVar()
-        rd_none = ttk.Radiobutton(fm, text="None", variable=self.reporting_level, value=1, command=self.report_level_changed)
-        rd_full = ttk.Radiobutton(fm, text="Full", variable=self.reporting_level, value=2, command=self.report_level_changed)
-        rd_custom = ttk.Radiobutton(fm, text="Custom", variable=self.reporting_level, value=3, command=self.report_level_changed)
+        rd_none = ttk.Radiobutton(fm, text="None", variable=self.reporting_level, value=1,
+                                  command=self.report_level_changed)
+        rd_full = ttk.Radiobutton(fm, text="Full", variable=self.reporting_level, value=2,
+                                  command=self.report_level_changed)
+        rd_custom = ttk.Radiobutton(fm, text="Custom", variable=self.reporting_level, value=3,
+                                    command=self.report_level_changed)
         self.bt_reporting_edit = ttk.Button(fm, text="Edit...", command=self.click_edit_reporting, style=button_style)
         rd_none.grid(column=0, row=0, sticky=tk.EW, pady=(0, 6))
         rd_full.grid(column=0, row=1, sticky=tk.EW)
@@ -780,7 +780,7 @@ class ScriptView(WbWindow):
         self.reporting_level.set(1)
 
         self.label_reporting_status = ttk.Label(fm, text="-", foreground="gray")
-        self.label_reporting_status.grid(column=0, row=3, columnspan=2, sticky=tk.W, pady=(8,0))
+        self.label_reporting_status.grid(column=0, row=3, columnspan=2, sticky=tk.W, pady=(8, 0))
 
         # IP selector
         fm = frm_2
@@ -790,4 +790,3 @@ class ScriptView(WbWindow):
 
         # Refresh 'paste' on focus (mouse hover)
         self.bind("<FocusIn>", self.on_focus_handler)
-

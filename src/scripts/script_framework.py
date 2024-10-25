@@ -42,8 +42,6 @@ from ui.script_reporting_options import ReportingOptions
 # TODO: Map of state changes - (prop sheet entry for dict?)
 # FIXME: Timeout error - doesn't reset script
 
-# TODO: Regex capture to monitor state
-
 # Review: Consider using treeview as a list - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
 
 # Installing/start-up
@@ -80,7 +78,7 @@ script_types = {
     "ScriptCheckJsonResult": {"class": ScriptCheckJsonResult, "base": "ScriptStep",
                               "params": ["find_step_label", "json_path", "value", "test"]},
     "FlashWorker": {"class": FlashWorker,
-                   "params": []},
+                    "params": []},
     "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",
                    "params": ["log_path", "is_cherry", "name", "label"]},
     "StateTrigger": {"class": StateTrigger,
@@ -168,6 +166,8 @@ class ScriptFramework(DictSerialisable):
     def run(self):
         self.script.reset()
 
+        self.bind_steps_to_monitors()
+
         for monitor in self.monitors:  # type: LogMonitor
             monitor.reset_states()
             monitor.start()
@@ -247,8 +247,6 @@ class ScriptFramework(DictSerialisable):
         if self.on_hit_reset_callback:
             self.on_hit_reset_callback(monitor, trigger)
 
-
-
     def on_step_result(self, step: ScriptStep, result):
 
         line = step.play_time
@@ -274,7 +272,6 @@ class ScriptFramework(DictSerialisable):
             self.on_validator_reset_callback(validator)
         else:
             print("Framework: No on_validator_reset callback.")
-
 
     def on_finished(self, worker):
         print("Framework: OnFinished")
@@ -450,8 +447,6 @@ class ScriptFramework(DictSerialisable):
                             if validator:
                                 obj.add_validator(validator)
 
-        self.bind_steps_to_monitors()
-
     def find_monitor_with_label(self, label) -> LogMonitor or None:
         for monitor in self.monitors:  # type: LogMonitor
             if monitor.label == label:
@@ -460,7 +455,8 @@ class ScriptFramework(DictSerialisable):
 
     def bind_steps_to_monitors(self):
         """
-        FIXME: Should be a pre-run step!!!!
+        Binds the steps to any monitors that they reference (as observers).
+        This is needed before the script (validators) will run correctly.
         @return:
         """
         for step in self.steps:  # type: ScriptStep
@@ -578,7 +574,8 @@ class ScriptFramework(DictSerialisable):
             if len(self.log.items) > 1:
                 start_log_entry: LogEntryScript = self.log.items[0]
                 end_log_entry: LogEntryScript = self.log.items[-1]
-                time_range = TimeRange(start_log_entry.datetime, end_time=end_log_entry.datetime + datetime.timedelta(seconds=10))
+                time_range = TimeRange(start_log_entry.datetime,
+                                       end_time=end_log_entry.datetime + datetime.timedelta(seconds=10))
                 combined.mask_items_by_time(time_range)
 
                 combined_short_log_path = os.path.join(report_dir, "combined_short.html")

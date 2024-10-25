@@ -25,6 +25,7 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
         self.matched_text = None
 
         self.iid = None  # Tag for ui (treeentry)
+        self.found_regex_group_dict = None
 
     def set_id(self, id_val):
         """is is the id in the monitor's dict"""
@@ -34,14 +35,27 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
         """ iid is the id in tree """
         self.iid = iid_val
 
-    def is_match(self, text):
+    def is_match(self, text) -> bool:
+        """
+        Returns bool, True if the find term matches the text.
+        If the find term is a regex, the self.found_regex_group_dict is populated with the match dict
+        @param text:
+        @return: True if there is a match
+        """
         result = False
+        self.found_regex_group_dict = None  # Clear any previous regex match.
+
         if self.is_regex:
             found = re.search(self.find, text)
             if found:
                 result = True
-                # FIXME: found is Match[] - add the match to the dict
+                # found is Match[] - store the match to the dict
                 print(f"Regex is_match: {found[0]}")
+
+                self.found_regex_group_dict = found.groupdict()
+                for k, v in self.found_regex_group_dict.items():
+                    print(f"Regex match: {k} = {v}")
+
         else:
             if text.find(self.find) != -1:
                 result = True
@@ -56,6 +70,9 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
 
     def has_match(self):
         return self.matched_text is not None
+
+    def get_matched_regex_dict(self):
+        return self.found_regex_group_dict
 
     def get_matched_text(self):
         """
@@ -88,7 +105,8 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         super().describe_properties(property_table)
         props = [
-            PropertyDescriptor("find", style="highlight"),
+            PropertyDescriptor("find", style="highlight", annotation="Use regex capture: (?P<app>[\S]*)",
+                               tip_text="A named capture group provides key (name) and value.\ne.g.\nGoing to set FOREGROUND for (?P<app>[\S]*)"),
             PropertyDescriptor("state_key", style="highlight"),
             PropertyDescriptor("state_value", style="highlight"),
             PropertyDescriptor("is_regex", force_type=bool)
@@ -176,13 +194,9 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     def set_on_hit_reset_callback(self, on_hit_reset_callback):
         self.on_hit_reset_callback = on_hit_reset_callback
 
-
-
-
-
     def handle_line(self, text):
         """
-
+        As the monitor receives each line we need to check if it fires a Trigger.
         @param text:
         @return: non-None = force thread to quit
         """
@@ -219,12 +233,29 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
             found = trigger.is_match(text)
             if found:
                 print("Monitor: Trigger HIT")
-                self.set_state_entry(trigger.state_key, trigger.state_value, trigger=trigger, trigger_key=key, notify=True)
+
+                # If there is a state key (there normally will be) write the value. This is True even if we have a
+                # regex capture,
+                if trigger.state_key:
+                    self.set_state_entry(trigger.state_key, trigger.state_value, trigger=trigger, trigger_key=key,
+                                         notify=True)
+
+                # If we have a regex match we *may* have capture groups - both their var (names) and values also go
+                # into the state dict
+                if trigger.is_regex:
+                    group_dict = trigger.get_matched_regex_dict()
+                    if group_dict:
+                        for group_key, group_value in group_dict.items():
+                            # TODO: Review should trigger_key param be key or group_key?
+                            self.set_state_entry(group_key, group_value, trigger=trigger, trigger_key=key, notify=True)
+
                 self.on_hit(trigger)
+
                 if trigger.force_quit:
                     self.abandon()
             else:
-                print("Monitor: Trigger MISS: " + text)
+                # print("Monitor: Trigger MISS: " + text)
+                ...
 
         if self.is_abandoned():
             # Force the Process to kill the thread - return non-None
@@ -249,10 +280,10 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         # tail -n0 -f  -> follows the file output only from new output -n0 is the count of 'back' lines to include.
         if self.is_cherry:
             result = self.llama.post_local_command("adb shell tail -n0 -f " + self.log_path,
-                                                   line_handler=self.handle_line)
+                                                   line_handler=self.handle_line, quiet=True)
         else:
             result = self.llama.post_ssh_command_line_callback("tail -n0 -f " + self.log_path,
-                                                               line_handler=self.handle_line)
+                                                               line_handler=self.handle_line, quiet=True)
 
         self.progress_bar['value'] = 100
 
@@ -286,6 +317,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
             return True
         return False
 
+    # noinspection SpellCheckingInspection
     @classmethod
     def get_log_paths_generator(cls, prop_item):
         result = []
@@ -399,6 +431,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
                                tip_text="The path on the device of the log file."),
             PropertyDescriptor("state_triggers", hidden=True),
             PropertyDescriptor("is_cherry", force_type=bool, tip_text="True = cherry log file. False = llama."),
+            PropertyDescriptor("states", force_type=dict, tip_text="XXX - test debug.")
         ]
         property_table.add(cls, props)
 

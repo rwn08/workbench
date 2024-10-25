@@ -149,7 +149,6 @@ class LlamaDevice:
             result = self.post_local_command("adb shell rm -rf " + log_path + "*")
         return result
 
-
     def cherry_logs_copy(self, local_target=".", line_handler=None, clean_folder=False) -> Result:
         """
         adb pull /opt/logs/ <target>
@@ -299,7 +298,7 @@ class LlamaDevice:
         return process_command_array_DEPRECATE(command_array, callback_ssh_timeout=self.callback_ssh_timeout)
 
     def post_ssh_command_line_callback(self, command, line_handler=None, callback_ssh_timeout=None,
-                                       switches=None) -> Result:
+                                       switches=None, quiet=False) -> Result:
         """
         Slight variation allowing use of a callback for real-time line processing
 
@@ -317,11 +316,12 @@ class LlamaDevice:
         command_array.append(self.ssh_address())
         command_array.append(command)
         return process_command_neo(command_array, callback_ssh_timeout=callback_ssh_timeout,
-                                   line_handler=line_handler)
+                                   line_handler=line_handler, quiet=quiet)
 
-    def post_local_command(self, command, line_handler=None) -> Result:
+    def post_local_command(self, command, line_handler=None, quiet=False) -> Result:
         command_array = command.split(' ')
-        result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout, line_handler=line_handler)
+        result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+                                     line_handler=line_handler, quiet=quiet)
         return result
 
     def logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None, clean_folder=False) -> Result:
