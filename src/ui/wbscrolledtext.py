@@ -41,7 +41,7 @@ class WbScrolledText(EditText):
         self.vbar['command'] = self.yview
 
         # Copy geometry methods of self.frame without overriding Text
-        # methods -- hack!
+        # methods -- hacky technique!
         text_meths = vars(Text).keys()
         methods = vars(Pack).keys() | vars(Grid).keys() | vars(Place).keys()
         methods = methods.difference(text_meths)

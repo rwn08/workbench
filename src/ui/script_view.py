@@ -44,11 +44,6 @@ from ui.wbscrolledtext import WbScrolledText
 from worker_thread import WorkerState
 
 
-# ----------------
-# TODO: Disable steps???
-
-# ----------------
-
 # Default script folder for dialogs
 # Script list?
 
