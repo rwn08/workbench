@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from PIL import ImageTk, Image
 
+import file_utils
 from .selection_state_enable_list import SelectionStateEnableList
 from .style_utils import Palette, STYLE_WARNING_BUTTON
 from .object_listbox import ObjectListBox, ScrollingObjectListBox
@@ -72,6 +73,8 @@ class CaptureFrame(ttk.Frame):
         Capture the screenshot
         """
         path = self.image_capture_folder.get_folder().replace('\n', '')
+        os.makedirs(path, exist_ok=True)
+
         image_name = self.generate_image_name(path)
         print("Image name: " + path + " > " + image_name)
 
@@ -89,6 +92,8 @@ class CaptureFrame(ttk.Frame):
         https://developer.android.com/tools/adb#screencap
         """
         path = self.image_capture_folder.get_folder().replace('\n', '')
+        os.makedirs(path, exist_ok=True)
+
         image_name = self.generate_image_name(path)
         print("Image name: " + path + " > " + image_name)
         result = self.llama.ensure_adb_connected()
