@@ -120,7 +120,6 @@ class GlassUI:
 
     def set_output_text(self, text, is_json=False, append=True):
         overwrite = not append
-        # TODO: rename
         if self.output_frame_delegate:
             self.output_frame_delegate.add_text(text, is_json, overwrite)
 

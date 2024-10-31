@@ -375,13 +375,19 @@ class LogFile:
         return result
 
     def common_folder_name(self, log):
+        """
+        REVIEW: 'base' is a folder path NOT name. It looks like this will do the job:
+            https://docs.python.org/3/library/os.path.html#os.path.commonpath
+        @param log:
+        @return:
+        """
         my_path = self.file_path
         their_path = log.file_path
         if os.path.isdir(my_path):
             base = my_path
         else:
             base = os.path.dirname(my_path)
-        # TODO: Check - should this be their_path????
+        # TODO: Check - should this be their_path???? Looks like this will ALWAYS pass.
         if my_path.find(base) != -1:
             return base
         return None

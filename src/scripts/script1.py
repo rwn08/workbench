@@ -1,8 +1,5 @@
 """
 Test script - this script currently contains junk/experiments
-
-    # Todo: Time script
-
 """
 # https://stackoverflow.com/questions/714063/importing-modules-from-parent-folder/50194143#50194143
 import sys
