@@ -396,7 +396,7 @@ class ProcessLogsFrame(ttk.Frame):
         self.frm_import_folder = ttk.LabelFrame(self.frm_imports, text="Import Folder", padding=10)
         self.text_path = PathWidget(self.frm_import_folder, "Logs path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
-        self.text_path.pack(side=tk.TOP, pady=(0, 10))
+        self.text_path.pack(side=tk.TOP, pady=(0, 10), fill=tk.X, expand=True)
 
         glass_import_logs = ttk.Button(self.frm_import_folder, text="Import as Glass", command=self.click_glass_import)
         glass_import_logs.pack(side=tk.LEFT)
