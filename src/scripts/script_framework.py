@@ -192,7 +192,9 @@ class ScriptFramework(DictSerialisable):
         """
         self.script.abandon()
         self.script.reset()
+        self.stop_monitors()
 
+    def stop_monitors(self):
         self.sentry.abandon()
         for monitor in self.monitors:  # type: LogMonitor
             monitor.abandon()
@@ -275,10 +277,7 @@ class ScriptFramework(DictSerialisable):
 
     def on_finished(self, worker):
         print("Framework: OnFinished")
-        # XXX: Refactor: common code with reset()
-        self.sentry.abandon()
-        for monitor in self.monitors:  # type: LogMonitor
-            monitor.abandon()
+        self.stop_monitors()
 
         if self.on_finished_callback:
             self.on_finished_callback(worker)
