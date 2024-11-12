@@ -1,7 +1,7 @@
 import tkinter as tk
 from datetime import datetime, timezone
 from functools import partial
-from tkinter import ttk
+from tkinter import ttk, messagebox
 
 import glass_commands as glass
 import string_utils
@@ -11,6 +11,7 @@ from .commands_frame import CommandsFrame
 # from glass_ui import llama
 # from ui.commands_frame import CommandsFrame
 from .output_frame import OutputFrame
+from .tooltip import Tooltip
 from .video_frame import VideoFrame
 
 
@@ -72,7 +73,6 @@ class DeviceFrame(ttk.Frame):
                 result.append(str(e))
         self.output_frame.set_text("\n".join(result), is_json=False)
 
-
     def click_whoami(self):
         print("Who am i")
         result = []
@@ -101,7 +101,8 @@ class DeviceFrame(ttk.Frame):
 
                 result.append("Glass MAC:   " + str(get_json_node(j_info, ['MACAddress'], default="")))
                 result.append("")
-                result.append("https://etwiki.sys.comcast.net/display/RDKAR/WhoAmI+configuration+-+List+of+EntOs+devices")
+                result.append(
+                    "https://etwiki.sys.comcast.net/display/RDKAR/WhoAmI+configuration+-+List+of+EntOs+devices")
             except BaseException as e:
                 result.append(info_text)
                 result.append(str(e))
@@ -223,29 +224,126 @@ class DeviceFrame(ttk.Frame):
         vdb_frame.grid(column=0, row=1, columnspan=3, sticky=tk.EW)  # Pad is outer
         vdb_frame.columnconfigure(0, weight=2)
 
+        tab_commands = ttk.Notebook(left_frame, padding=(0, 15, 0, 10))
+        tab_commands.grid(column=0, row=2, columnspan=3, sticky=tk.EW)
+        # tab_commands.bind("<<NotebookTabChanged>>", self.tab_changed)
+
         # Info =====
-        links_frame = ttk.Frame(left_frame)
-        links_frame.grid(column=0, row=3, columnspan=4, pady=10)
+        links_tab = ttk.Frame(tab_commands)
+        links_tab.pack(side=tk.TOP, pady=0)
+        tab_commands.add(links_tab, text="Common")
 
-        # Quick buttons
-        info = ttk.Button(links_frame, text="System info", padding=5,
-                          command=partial(self.run_glass_cmd_alias, "SystemInfo"))
-        info.grid(column=0, row=0, sticky=tk.EW)
-        adb_fix = ttk.Button(links_frame, text="Glass Version", padding=5, command=self.click_glass_version)
-        adb_fix.grid(column=1, row=0, sticky=tk.EW)
-        adb_fix = ttk.Button(links_frame, text="Who am i", padding=5, command=self.click_whoami)
-        adb_fix.grid(column=2, row=0, sticky=tk.EW)
-        bt1 = ttk.Button(links_frame, text="Glass Top", padding=5, command=self.click_glass_top)
-        bt1.grid(column=3, row=0, sticky=tk.EW)
+        hdmi_tab = ttk.Frame(tab_commands)
+        hdmi_tab.pack(side=tk.TOP, pady=0)
+        tab_commands.add(hdmi_tab, text="HDMI")
 
-        bt0 = ttk.Button(links_frame, text="Summary", padding=5, command=self.click_summary)
-        bt0.grid(column=0, row=1, sticky=tk.EW)
-        bt0 = ttk.Button(links_frame, text="AS Information", padding=5, command=self.click_as_info)
-        bt0.grid(column=1, row=1, sticky=tk.EW)
-        bt0 = ttk.Button(links_frame, text="Entitlements", padding=5, command=self.click_entitlements)
-        bt0.grid(column=2, row=1, sticky=tk.EW)
-        bt2 = ttk.Button(links_frame, text="Live Top", padding=5, command=self.click_live_top)
-        bt2.grid(column=3, row=1, sticky=tk.EW)
+        service_tab = ttk.Frame(tab_commands)
+        service_tab.pack(side=tk.TOP, pady=0)
+        tab_commands.add(service_tab, text="App Service Dumps")
+
+        links_frame = ttk.Frame(links_tab)
+        links_frame.pack(side=tk.TOP, pady=0)
+
+        hdmi_frame = ttk.Frame(hdmi_tab)
+        hdmi_frame.pack(side=tk.TOP, pady=0)
+
+        service_frame = ttk.Frame(service_tab)
+        service_frame.pack(side=tk.TOP, pady=0)
+
+        fm = links_frame
+
+        # Common quick buttons
+        bt00 = ttk.Button(fm, text="System info", padding=5, command=partial(self.run_glass_cmd_alias, "SystemInfo"))
+        bt00.grid(column=0, row=0, sticky=tk.EW)
+        bt10 = ttk.Button(fm, text="Glass Version", padding=5, command=self.click_glass_version)
+        bt10.grid(column=1, row=0, sticky=tk.EW)
+        bt20 = ttk.Button(fm, text="Who am i", padding=5, command=self.click_whoami)
+        bt20.grid(column=2, row=0, sticky=tk.EW)
+        bt30 = ttk.Button(fm, text="Glass Process Tree", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "LlamaTree"))
+        bt30.grid(column=3, row=0, sticky=tk.EW)
+        bt40 = ttk.Button(fm, text="Glass Top", padding=5, command=self.click_glass_top)
+        bt40.grid(column=4, row=0, sticky=tk.EW)
+
+        bt01 = ttk.Button(fm, text="Summary", padding=5, command=self.click_summary)
+        bt01.grid(column=0, row=1, sticky=tk.EW)
+        bt11 = ttk.Button(fm, text="AS Information", padding=5, command=self.click_as_info)
+        bt11.grid(column=1, row=1, sticky=tk.EW)
+        bt21 = ttk.Button(fm, text="Entitlements", padding=5, command=self.click_entitlements)
+        bt21.grid(column=2, row=1, sticky=tk.EW)
+        bt31 = ttk.Button(fm, text="Live Top", padding=5, command=self.click_live_top)
+        bt31.grid(column=3, row=1, sticky=tk.EW)
+        bt41 = ttk.Button(fm, text="Live Top", padding=5, command=self.click_live_top)
+        bt41.grid(column=4, row=1, sticky=tk.EW)
+
+        fm = hdmi_frame
+
+        # HDMI buttons
+        bt00 = ttk.Button(fm, text="Player 1 Stop", padding=5,
+                          command=partial(self.run_glass_cmd_alias, "ASPlayer1Stop"))
+        bt00.grid(column=0, row=0, sticky=tk.EW)
+        bt10 = ttk.Button(fm, text="Player 1 HDMI1", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "ASPlayer1WatchHdmi1"))
+        bt10.grid(column=1, row=0, sticky=tk.EW)
+        bt20 = ttk.Button(fm, text="Player 1 HDMI2", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "ASPlayer1WatchHdmi2"))
+        bt20.grid(column=2, row=0, sticky=tk.EW)
+        bt30 = ttk.Button(fm, text="Player 1 HDMI3", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "ASPlayer1WatchHdmi3"))
+        bt30.grid(column=3, row=0, sticky=tk.EW)
+        bt40 = ttk.Button(fm, text="HDMI CEC Devices", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "HdmiCecSink.getDeviceList"))
+        bt40.grid(column=4, row=0, sticky=tk.EW)
+
+        bt01 = ttk.Button(fm, text="Player 2 Stop", padding=5,
+                          command=partial(self.run_glass_cmd_alias, "ASPlayer2Stop"))
+        bt01.grid(column=0, row=1, sticky=tk.EW)
+        bt11 = ttk.Button(fm, text="Player 2 HDMI1", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "ASPlayer2WatchHdmi1"))
+        bt11.grid(column=1, row=1, sticky=tk.EW)
+        bt21 = ttk.Button(fm, text="Player 2 HDMI2", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "ASPlayer2WatchHdmi2"))
+        bt21.grid(column=2, row=1, sticky=tk.EW)
+        bt31 = ttk.Button(fm, text="Player 2 HDMI3", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "ASPlayer2WatchHdmi3"))
+        bt31.grid(column=3, row=1, sticky=tk.EW)
+        bt41 = ttk.Button(fm, text="AS Inputs", padding=0, command=partial(self.run_glass_cmd_alias, "ASInputs"))
+        bt41.grid(column=4, row=1, sticky=tk.EW)
+
+        fm = service_frame
+
+        # Service buttons
+        bt00 = ttk.Button(fm, text="All", padding=5,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpAll"))
+        bt00.grid(column=0, row=0, sticky=tk.EW)
+        bt10 = ttk.Button(fm, text="Package Manager", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpPackageManager"))
+        bt10.grid(column=1, row=0, sticky=tk.EW)
+        bt20 = ttk.Button(fm, text="SoftCat", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpSoftCat"))
+        bt20.grid(column=2, row=0, sticky=tk.EW)
+        bt30 = ttk.Button(fm, text="Apps Manager", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpSystemAppsManager"))
+        bt30.grid(column=3, row=0, sticky=tk.EW)
+        bt40 = ttk.Button(fm, text="Thunder Services", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpThunderServiceManager"))
+        bt40.grid(column=4, row=0, sticky=tk.EW)
+
+        bt01 = ttk.Button(fm, text="Window Manager", padding=5,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpWindowManager"))
+        bt01.grid(column=0, row=1, sticky=tk.EW)
+        bt11 = ttk.Button(fm, text="Runtime Manager", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpRuntimeManager"))
+        bt11.grid(column=1, row=1, sticky=tk.EW)
+        bt21 = ttk.Button(fm, text="Platform", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpPlatform"))
+        bt21.grid(column=2, row=1, sticky=tk.EW)
+        bt31 = ttk.Button(fm, text="Power State Mgr", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpPowerStateManager"))
+        bt31.grid(column=3, row=1, sticky=tk.EW)
+        bt41 = ttk.Button(fm, text="Input Handler", padding=0,
+                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpInputHandler"))
+        bt41.grid(column=4, row=1, sticky=tk.EW)
 
         # Cmds =====
         self.commands_frame = CommandsFrame(left_frame, llama=llama)
@@ -272,6 +370,12 @@ class DeviceFrame(ttk.Frame):
         self.bt_user6 = ttk.Button(buttons_frame, text="User 6", padding=5, command=partial(self.click_user, "6"))
         self.bt_user6.grid(column=2, row=1, sticky=tk.EW)
         buttons_frame.pack(side=tk.TOP, pady=10, padx=10)
+        Tooltip(self.bt_user1, text="User button 1")
+        Tooltip(self.bt_user2, text="User button 2")
+        Tooltip(self.bt_user3, text="User button 3")
+        Tooltip(self.bt_user4, text="User button 4")
+        Tooltip(self.bt_user5, text="User button 5")
+        Tooltip(self.bt_user6, text="User button 6")
 
         assign_frm = ttk.Frame(user_frame)
         lb = ttk.Label(assign_frm, text="Save current command to button...")

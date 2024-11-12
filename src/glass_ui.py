@@ -57,6 +57,10 @@ class GlassUI:
     # TODO: Search in response pane
     # TODO: Summary panel along-side Glass IP (refresh button)
 
+    # XXX: Folder widget
+    # XXX: Grep terms
+    #   File, regex, Glass/Live
+
     @staticmethod
     def ssh_timeout():
         """
@@ -216,13 +220,13 @@ class GlassUI:
         menu.add_command(label="Light sleep", command=self.glass_light_sleep)
         menu.add_command(label="On", command=self.glass_on)
         # FIXME: llama_menu.add_command(label="Wake on LAN (experimental)", command=self.glass_wake_on_lan)
-        device_menu.add_cascade(label="Llama", menu=llama_menu)
+        device_menu.add_cascade(label="Glass (Llama)", menu=llama_menu)
 
         cherry_menu = Menu(menubar)
         menu = cherry_menu
         menu.add_command(label="Wipe for pairing", command=self.wipe_cherry)
 
-        device_menu.add_cascade(label="Cherry", menu=cherry_menu)
+        device_menu.add_cascade(label="Live (Cherry)", menu=cherry_menu)
         menubar.add_cascade(label="Device", menu=device_menu)
 
         view_menu = Menu(menubar, tearoff=0)

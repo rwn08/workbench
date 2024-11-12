@@ -23,9 +23,12 @@ def line_count_project(verbose=False):
     if verbose:
         print("Working dir: " + os.getcwd())
     line_count = 0
+    file_count = 0
     for file in glob.glob("*.py", recursive=True):
         line_count += file_line_count(file)
+        file_count += 1
 
+    print("Total files " + str(file_count))
     print("Total lines " + str(line_count))
 
 

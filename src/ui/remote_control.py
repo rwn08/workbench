@@ -11,6 +11,11 @@ from ui.tooltip import Tooltip
 from ui.ui_components import WbWindow, get_resource_path
 from ui.tk_utils import TkUtils
 
+"""
+NOTE: For ANDROID/Adb shell events (not yet needed) this is a good reference:
+    https://stackoverflow.com/questions/7789826/adb-shell-input-events
+"""
+
 
 class KeyEntry:
     def __init__(self, key, time):
@@ -90,7 +95,8 @@ class RemoteControl(WbWindow):
         extras_button = DropMenuButton(self, pre_open_command=self.on_devices_pre_open, direction="U")
         extras_button.place(relx=0.99, rely=0.99, anchor=tk.SE)
 
-        Tooltip(extras_button, wait_time=1000, text="Experimental new feature to record key presses and create automation script events. See /src/scripts for examples")
+        Tooltip(extras_button, wait_time=1000,
+                text="Experimental new feature to record key presses and create automation script events. See /src/scripts for examples")
 
         self.bind("<KeyRelease>", self.key_up)
         lbl.bind("<Button-1>", self.remote_clicked)

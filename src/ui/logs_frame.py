@@ -130,7 +130,6 @@ class LogsFrame(ttk.Frame):
         self.update_output("Restarting Cherry... ")
         self.async_line_update(str(result.get_friendly_result()))
 
-
     def click_glass_zip(self):
         print("click_glass_zip  ")
         import gzip
@@ -180,7 +179,7 @@ class LogsFrame(ttk.Frame):
         logs_folder_glass = settings.get(settings.LOGS_FOLDER_NAME_LLAMA, default="llama")
         logs_folder_live = settings.get(settings.LOGS_FOLDER_NAME_CHERRY, default="cherry")
 
-        self.text_path = PathWidget(self, "Logs path", path=logs_path)
+        self.text_path = PathWidget(self, "Logs download path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
         self.text_path.pack(side=tk.TOP, pady=(0, 10), fill=tk.X)
 
@@ -217,7 +216,8 @@ class LogsFrame(ttk.Frame):
 
 class LogOpsFrame(ttk.LabelFrame):
 
-    def __init__(self, master, settings, fn_list, fn_delete, fn_download, fn_restart, fn_zip, setting_key_folder_name, padding=10, **kwargs):
+    def __init__(self, master, settings, fn_list, fn_delete, fn_download, fn_restart, fn_zip, setting_key_folder_name,
+                 padding=10, **kwargs):
         super().__init__(master, padding=padding, **kwargs)
         self.settings = settings
 
@@ -237,7 +237,7 @@ class LogOpsFrame(ttk.LabelFrame):
         lb_folder_name.grid(column=0, row=2)
         text_folder_name = ttk.Entry(self, textvariable=self.folder_name)
         text_folder_name.grid(column=1, row=2, columnspan=2)
-        self.folder_name.trace("w", lambda name, index, mode,  sv=self.folder_name: self.on_text_changed(sv))
+        self.folder_name.trace("w", lambda name, index, mode, sv=self.folder_name: self.on_text_changed(sv))
 
         delete_logs = ttk.Button(self, text="Delete", command=self.fn_delete, style=warning_style)
         Tooltip(delete_logs, text="Deletes logs from the device. Afterwards a restart device is recommended.")

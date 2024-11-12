@@ -2,7 +2,8 @@ import glob
 import os
 
 from lml import Lml
-from log_file import LogType, EntryType
+from log_file import LogType
+from log_entry import EntryType
 
 html_table_format = {"name": "Search", "group": "Group", "file": "File", "regex": "Regex"}
 master_rules = ["SearchRule"]
