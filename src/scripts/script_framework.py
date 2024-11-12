@@ -15,6 +15,7 @@ from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
 from flash_worker import WorkerTextIODelegate, FlashWorker, WorkerNullIODelegate
 from script_check_json_result import ScriptCheckJsonResult
+from script_check_raw_result import ScriptCheckRawResult
 from script_command_alias import ScriptCommandAlias
 from script_flash import ScriptFlash
 from script_key import ScriptKey
@@ -77,6 +78,8 @@ script_types = {
                            "params": ["call"]},
     "ScriptCheckJsonResult": {"class": ScriptCheckJsonResult, "base": "ScriptStep",
                               "params": ["find_step_label", "json_path", "value", "test"]},
+    "ScriptCheckRawResult": {"class": ScriptCheckRawResult, "base": "ScriptStep",
+                             "params": ["find_step_label", "value", "test"]},
     "FlashWorker": {"class": FlashWorker,
                     "params": []},
     "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",

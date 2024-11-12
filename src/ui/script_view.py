@@ -16,6 +16,7 @@ from llama_device import LlamaDevice
 from ui.device_ip_selector import DeviceIpSelector
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor
 from script_check_json_result import ScriptCheckJsonResult
+from script_check_raw_result import ScriptCheckRawResult
 from script_command_alias import ScriptCommandAlias
 from script_key import ScriptKey
 from script_label import ScriptLabel
@@ -661,6 +662,7 @@ class ScriptView(WbWindow):
             "SSH Command": partial(self.add_step, ScriptSshCommand),
             "Command Alias": partial(self.add_step, ScriptCommandAlias),
             "Check JSON": partial(self.add_step, ScriptCheckJsonResult),
+            "Check Raw": partial(self.add_step, ScriptCheckRawResult),
             "Reboot Device": partial(self.add_step, ScriptReboot),
             "Flash Device": partial(self.add_step, ScriptFlash)
         }

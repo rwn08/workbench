@@ -1,0 +1,26 @@
+{
+    "class": "ScriptFramework",
+    "title": "Color info",
+    "steps": [
+        {
+            "class": "ScriptSshCommand",
+            "call": "cat /sys/class/hdmirx/hdmirx0/info | grep Color",
+            "name": "ScriptSshCommand",
+            "label": "color"
+        },
+        {
+            "class": "ScriptCheckRawResult",
+            "find_step_label": "color",
+            "value": "0-RGB",
+            "test": "find",
+            "name": "ScriptCheckRawResult"
+        },
+        {
+            "class": "ScriptCheckRawResult",
+            "find_step_label": "color",
+            "value": "Color Depth: 8",
+            "test": "find",
+            "name": "ScriptCheckRawResult"
+        }
+    ]
+}
