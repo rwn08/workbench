@@ -959,7 +959,7 @@ glass_cmds = [
         "target": "rdk",
         "group": "Bridge",
         "format": "json",
-    },    {
+    }, {
         "title": "getMuteControl",
         "alias": "getMuteControl",
         "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.DeviceBridge.1.getMuteControl", "params":{}}',
@@ -1518,6 +1518,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Check enforce mode",
+        "alias": "EnforceMode",
+        "cmd": "adb shell getenforce",
+        "desc": "This prints the global SELinux mode: either Enforcing or Permissive.",
+        "target": "adb",
+        "group": "Cherry",
+        "format": "raw",
+    },
+    {
         "title": "Test ssh connection",
         "alias": "TestSsh",
         "cmd": "ls /",
@@ -1765,6 +1774,7 @@ class GlassCommands:
     """
     The collection of Glass commands
     """
+
     def __init__(self):
         self.commands = []
         for cmd in glass_cmds:
@@ -1843,6 +1853,7 @@ class Command:
     """
     A command that can be used addressing Glass/Cherry features.
     """
+
     def __init__(self, title, command, description, target, group):
         self.title = title
         self.command = command
@@ -2016,5 +2027,3 @@ def json_format_cmd_array():
     # magic happens here to make it pretty-printed
     file.write(json.dumps(formatted, indent=4))
     file.close()
-
-

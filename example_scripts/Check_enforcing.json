@@ -1,0 +1,20 @@
+{
+    "class": "ScriptFramework",
+    "title": "Check enforcing",
+    "steps": [
+        {
+            "class": "ScriptCommandAlias",
+            "call": "EnforceMode",
+            "name": "ScriptCommandAlias",
+            "label": "enforce"
+        },
+        {
+            "class": "ScriptCheckRawResult",
+            "find_step_label": "enforce",
+            "value": "Enforcing",
+            "test": "=",
+            "name": "ScriptCheckRawResult",
+            "wait_ms": 0
+        }
+    ]
+}

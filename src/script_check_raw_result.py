@@ -41,7 +41,7 @@ class ScriptCheckRawResult(ScriptStep):
                     value = self.value  # This is likely to be a string from the UI, but could be JSON int or bool
 
                     if self.test == "=":
-                        if text != value:
+                        if text.rstrip() != value.rstrip():
                             self.result.set_error(
                                 text="Text not expected value. Expected: " + str(value) + ", actual: " + str(text))
 
