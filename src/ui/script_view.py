@@ -24,6 +24,7 @@ from script_launch_app import ScriptLaunchApp
 from script_loop import ScriptLoop
 from script_rdk_command import ScriptRdkCommand
 from script_ssh_command import ScriptSshCommand
+from script_adb_command import ScriptAdbCommand
 from script_step import ScriptStep
 from scripts.script_framework import ScriptFramework, script_types
 from state_validator import StateValidator
@@ -660,6 +661,7 @@ class ScriptView(WbWindow):
             "Label": partial(self.add_step, ScriptLabel),
             "RDK Command": partial(self.add_step, ScriptRdkCommand),
             "SSH Command": partial(self.add_step, ScriptSshCommand),
+            "ADB Command": partial(self.add_step, ScriptAdbCommand),
             "Command Alias": partial(self.add_step, ScriptCommandAlias),
             "Check JSON": partial(self.add_step, ScriptCheckJsonResult),
             "Check Raw": partial(self.add_step, ScriptCheckRawResult),

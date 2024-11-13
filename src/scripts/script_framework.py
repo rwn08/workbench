@@ -25,6 +25,7 @@ from script_loop import ScriptLoop
 from script_rdk_command import ScriptRdkCommand
 from script_reboot import ScriptReboot
 from script_ssh_command import ScriptSshCommand
+from script_adb_command import ScriptAdbCommand
 from script_step import ScriptStep
 from scripts import dict_utils
 
@@ -73,6 +74,8 @@ script_types = {
     "ScriptRdkCommand": {"class": ScriptRdkCommand, "base": "ScriptStep",
                          "params": ["call"]},
     "ScriptSshCommand": {"class": ScriptSshCommand, "base": "ScriptStep",
+                         "params": ["call"]},
+    "ScriptAdbCommand": {"class": ScriptAdbCommand, "base": "ScriptStep",
                          "params": ["call"]},
     "ScriptCommandAlias": {"class": ScriptCommandAlias, "base": "ScriptStep",
                            "params": ["call"]},

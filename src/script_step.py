@@ -16,14 +16,14 @@ from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, P
 from validator_result import ValidatorResult
 
 
-
 class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
     """
     Abstract base class for a single step of a script
     """
 
     def __init__(self, *, name=None, delay_ms=0, wait_ms=200, retries=0, confirm_fn=None, label=None, line_handler=None,
-                 timeout: datetime.timedelta or str = None, validator: StateValidator = None, monitor_label=None, disabled=False):
+                 timeout: datetime.timedelta or str = None, validator: StateValidator = None, monitor_label=None,
+                 disabled=False):
         """
         @param delay_ms: Pre-delay before the command
         @param wait_ms: Post-delay after the command
@@ -34,7 +34,8 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
 
         self.name = name
         if not name:
-            self.name = str(self.__class__.__name__)
+            # Default name is class (removing 'Script')
+            self.name = str(self.__class__.__name__).replace("Script", "")
         self.delay_ms = delay_ms
         self.wait_ms = wait_ms
         self.retries = retries
@@ -72,8 +73,6 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             if self.parent:
                 self.parent.on_validator_reset(validator)
 
-
-
     def on_validator(self, validator):
         """
         We're going to hard-wire into the Parent script's callback - which will in turn bubble-up to the framework's
@@ -94,7 +93,6 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             parent.on_validator(validator)
         else:
             print("Step: with no parent")
-
 
     def abandon_aware_pause(self, ms_pause) -> bool:
         """
@@ -167,7 +165,8 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
                 self.reset_validators()
                 while not self.get_state_done():
                     if self.parent.is_abandoned():
-                        self.result = Result(error_num=-2, text="Thread abandoned: This is often a user initiated stop.")
+                        self.result = Result(error_num=-2,
+                                             text="Thread abandoned: This is often a user initiated stop.")
                         break
                     step_time_interval = self.calc_time_interval_from_start()
 
@@ -296,21 +295,25 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
 
         return result
 
-
     @classmethod
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         props = [
             PropertyDescriptor("name", tip_text="Any descriptive name you wish to give this step."),
-            PropertyDescriptor("label", force_type=str, tip_text="Some script steps (loop, check JSON result) refer to other script steps. Use a label to identify this step."),
-            PropertyDescriptor("delay_ms", style="lowlight", tip_text="Millisecond delay BEFORE this command is executed."),
-            PropertyDescriptor("wait_ms", style="lowlight", tip_text="Millisecond wait AFTER this command is executed before the next."),
+            PropertyDescriptor("label", force_type=str,
+                               tip_text="Some script steps (loop, check JSON result) refer to other script steps. Use a label to identify this step."),
+            PropertyDescriptor("delay_ms", style="lowlight",
+                               tip_text="Millisecond delay BEFORE this command is executed."),
+            PropertyDescriptor("wait_ms", style="lowlight",
+                               tip_text="Millisecond wait AFTER this command is executed before the next."),
             PropertyDescriptor("retries", hidden=True, style="lowlight", tip_text="*** NOT YET IN USE ***"),
-            PropertyDescriptor("timeout", tip_text="Timeout for any validator value to be detected in the (log) monitor.", annotation="e.g. 5s, 1m 30s or h:mm:ss", force_type=datetime.timedelta),
+            PropertyDescriptor("timeout",
+                               tip_text="Timeout for any validator value to be detected in the (log) monitor.",
+                               annotation="e.g. 5s, 1m 30s or h:mm:ss", force_type=datetime.timedelta),
             PropertyDescriptor("monitor_label", force_type=list, options_generator=cls.generator_get_monitor_labels,
                                tip_text="If you wish to validate this step, set this to the label of the 'Monitor' to use for validation."),
             PropertyDescriptor("validators", hidden=True),
-            PropertyDescriptor("disabled", force_type=bool, style="lowlight", tip_text="Check this to DISABLE the step. This may help you test scripts with long running steps.")
+            PropertyDescriptor("disabled", force_type=bool, style="lowlight",
+                               tip_text="Check this to DISABLE the step. This may help you test scripts with long running steps.")
         ]
         property_table.add(cls, props)
         # property_table.update(cls, "x", style="lowlight")
-

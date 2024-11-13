@@ -318,9 +318,11 @@ class LlamaDevice:
         return process_command_neo(command_array, callback_ssh_timeout=callback_ssh_timeout,
                                    line_handler=line_handler, quiet=quiet)
 
-    def post_local_command(self, command, line_handler=None, quiet=False) -> Result:
+    def post_local_command(self, command, line_handler=None, callback_ssh_timeout=None, quiet=False) -> Result:
         command_array = command.split(' ')
-        result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
+        if not callback_ssh_timeout:
+            callback_ssh_timeout = self.callback_ssh_timeout
+        result = process_command_neo(command_array, callback_ssh_timeout=callback_ssh_timeout,
                                      line_handler=line_handler, quiet=quiet)
         return result
 
@@ -410,12 +412,14 @@ class LlamaDevice:
         if cmd_type == "adb":
             result = self.ensure_adb_connected()
             if result.is_success():
-                result = self.post_local_command(cmd_line)
+                result = self.post_local_command(cmd_line, line_handler=line_handler, quiet=quiet,
+                                                 callback_ssh_timeout=callback_ssh_timeout)
         else:
             if cmd_type == "raw":
                 cmd_line = cmd_line.replace('\n', '')
                 cmd_line = cmd_line.replace('$LLAMA_IP', self.ip)
-                result = self.post_local_command(cmd_line)
+                result = self.post_local_command(cmd_line, line_handler=line_handler, quiet=quiet,
+                                                 callback_ssh_timeout=callback_ssh_timeout)
             else:
                 if cmd_type == "url":
                     result = Result(text='See browser')
