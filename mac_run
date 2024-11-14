@@ -1,5 +1,6 @@
 # Mac run from project root
-
+# This changes directory to be the location of this script - so the script could be run from anywhere.
+cd "$(dirname "$0")"
 . ./venv/bin/activate
 cd src
 python3 ./glass_ui.py
