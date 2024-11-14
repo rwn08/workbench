@@ -177,10 +177,10 @@ class WebsocketFrame(ttk.Frame):
         self.status_text = tkinter.StringVar()
         self.status_text.set("Stopped")
         self.lb_status = ttk.Label(self, textvariable=self.status_text)
-        self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10)
+        self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10, pady=(0, 5))
 
         from ui.output_frame import OutputFrame
-        self.output_frame = OutputFrame(self, settings=settings)
+        self.output_frame = OutputFrame(self, text="Output", settings=settings)
         self.output_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=10)
         self.output_frame.copy_to_clipboard = copy_to_clipboard
 

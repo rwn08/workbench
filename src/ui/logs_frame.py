@@ -234,7 +234,7 @@ class LogOpsFrame(ttk.LabelFrame):
 
         self.folder_name = tk.StringVar(value=logs_folder_name)
         lb_folder_name = ttk.Label(self, text="Download folder name")
-        lb_folder_name.grid(column=0, row=2)
+        lb_folder_name.grid(column=0, row=2, padx=(0, 5))
         text_folder_name = ttk.Entry(self, textvariable=self.folder_name)
         text_folder_name.grid(column=1, row=2, columnspan=2)
         self.folder_name.trace("w", lambda name, index, mode, sv=self.folder_name: self.on_text_changed(sv))
@@ -250,7 +250,7 @@ class LogOpsFrame(ttk.LabelFrame):
         bt_restart.grid(column=0, row=1, columnspan=3, sticky=tk.EW, pady=10)
 
         download_logs = ttk.Button(self, text="Download", command=self.fn_download)
-        download_logs.grid(column=3, row=2, padx=(10, 0), ipady=5)
+        download_logs.grid(column=3, row=2, padx=(10, 0), ipady=5, pady=5)
 
         zip_logs = ttk.Button(self, text="Archive folder to .tgz", command=self.fn_zip)
         zip_logs.grid(column=1, row=3, columnspan=3, sticky=tk.EW, ipady=5)

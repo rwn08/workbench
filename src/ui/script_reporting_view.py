@@ -64,7 +64,7 @@ class ScriptReportingView(WbWindow):
         self.report_folder.pack(side=tk.TOP, fill='x')
 
         self.frm_folder = ttk.LabelFrame(fm, text="Report Folder Name")
-        self.frm_folder.pack(side=tk.LEFT, pady=10, fill=tk.Y, expand=True)
+        self.frm_folder.pack(side=tk.LEFT, padx=(0, 5), pady=10, fill=tk.Y, expand=True)
 
         fm = self.frm_folder
 
@@ -82,7 +82,8 @@ class ScriptReportingView(WbWindow):
 
         l4 = ttk.Label(fm, text="Example")
         l4.pack(side=tk.TOP, pady=10, padx=20, fill=tk.X)
-        example = ScriptFramework.to_folder_name(self.template.get(), time_local="2024-09-27_11-22", time_utc="2024-09-27_11-22", test_name="test_name")
+        example = ScriptFramework.to_folder_name(self.template.get(), time_local="2024-09-27_11-22",
+                                                 time_utc="2024-09-27_11-22", test_name="test_name")
         self.label_example = ttk.Label(fm, text=example)
         self.label_example.pack(side=tk.TOP, pady=5, padx=25, fill=tk.X)
 
@@ -107,7 +108,8 @@ class ScriptReportingView(WbWindow):
                                       ("Capture Live screen", "capture_live_screen", builtins.bool),
                                       ("Copy Llama logs", "copy_llama_logs", builtins.bool),
                                       ("Copy Live logs", "copy_live_logs", builtins.bool),
-                                      ("    Generate merged results with logs", "merge_script_with_logs", builtins.bool),
+                                      (
+                                      "    Generate merged results with logs", "merge_script_with_logs", builtins.bool),
                                       ("Generate TAR file of reports", "tar_reports", builtins.bool)
                                   ],
                                   descriptor_table=props_table)

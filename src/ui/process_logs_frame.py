@@ -433,7 +433,7 @@ class ProcessLogsFrame(ttk.Frame):
         self.text_modules.pack(fill=tk.BOTH, expand=True)
 
         # frm TIMES -------------
-        self.frame_time = ttk.LabelFrame(self.frm_imports, text="Times", borderwidth=1, relief="solid", padding=10)
+        self.frame_time = ttk.LabelFrame(self.frm_imports, text="Times", padding=10)
         self.frame_time.pack(side=tk.TOP, pady=(10, 0))
         frm_time = self.frame_time
 
@@ -613,7 +613,7 @@ class ProcessLogsFrame(ttk.Frame):
             self.summary_delegate.show_summary(log)
 
         def __init__(self, parent, settings, text_path, summary_delegate):
-            super().__init__(parent, text="Logs", borderwidth=1, relief="solid", padding=10)
+            super().__init__(parent, text="Logs", padding=10)
 
             self.export_html_path = None
 

@@ -11,6 +11,7 @@ class CommandsFrame(ttk.LabelFrame):
     """
     The UI frame for the commands list.
     """
+
     def pick_chosen_group(self, dummy):
         print("Pick combo group: " + self.group_combo.get())
 
@@ -85,7 +86,7 @@ class CommandsFrame(ttk.LabelFrame):
             self.run_glass_command(cmd, cmd_type, output_is_json, cmd_switches)
 
     def __init__(self, parent, llama):
-        super().__init__(parent, text="Commands", borderwidth=1, relief="solid", padding=10)
+        super().__init__(parent, text="Commands", padding=10)
         self.llama = llama
 
         # Delegate
@@ -127,7 +128,7 @@ class CommandsFrame(ttk.LabelFrame):
         self.text_command.pack(fill="x", expand=True, pady=(0, 10))
 
         target_label = ttk.Label(self, text="Target")
-        target_label.pack(side=tk.LEFT)
+        target_label.pack(side=tk.LEFT, padx=(0, 5))
         combo_command_types_list = list(self.glass_commands.get_cmd_attribute_set("target"))
         self.combo_cmd_types = ttk.Combobox(self, width=10, values=combo_command_types_list, state="readonly")
         self.combo_cmd_types.pack(side=tk.LEFT)

@@ -291,7 +291,7 @@ class GlassUI:
         # IP ========================================================================
         ip_frame = DeviceIpSelector(frm_main, root, self.settings, self.llama)
 
-        ip_frame.pack(side=tk.TOP, padx=10, pady=10)
+        ip_frame.pack(side=tk.TOP, padx=10, pady=5)
 
         # PAGES =======
 

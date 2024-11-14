@@ -17,13 +17,14 @@ class OutputEntry:
     valid json.
     We need to format each lump separately. We'll also cache the json to streamline performance.
     """
+
     def __init__(self, raw_text, is_json=False):
         if raw_text is None:
             raw_text = ""
-        self.raw_text = raw_text      # Never None
+        self.raw_text = raw_text  # Never None
         self.json_pretty1 = None
         self.json_pretty2 = None
-        self.is_json = is_json        # Whether the initial raw 'source' is intended to be json.
+        self.is_json = is_json  # Whether the initial raw 'source' is intended to be json.
         self.force_raw = not is_json  # Only true if known not to be json *OR* json formatting has already failed
 
     def get_formatted(self, format_type: str, json_failed_text: str = ""):
@@ -57,6 +58,7 @@ class OutputEntry:
             result = json_failed_text + self.raw_text
 
         return result
+
 
 def json_pretty_format(raw_text, output_format: str):
     result = None
@@ -139,7 +141,7 @@ class OutputFrame(ttk.LabelFrame):
             TkUtils.copy_to_clipboard(self.text_output.get(1.0, tk.END))
 
     def __init__(self, parent, settings: GlassUiSettings, **kwargs):
-        super().__init__(parent, borderwidth=1, relief="solid", padding=10, **kwargs)
+        super().__init__(parent, padding=10, **kwargs)
         self.settings = settings
 
         self.text_entries = []
@@ -147,29 +149,31 @@ class OutputFrame(ttk.LabelFrame):
         self.copy_to_clipboard = None
 
         self.text_output = WbScrolledText(self, wrap="word", height=5)
-        self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 5))
 
         self.label_title = ttk.Label(self, text="JSON format")
-        self.label_title.pack(side=tk.LEFT)
+        self.label_title.pack(side=tk.LEFT, padx=(0, 5))
 
         self.output_format_var = tkinter.StringVar()
         self.output_format_var.set(settings.get(settings.OUTPUT_FORMAT))
-        combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var, values=('raw', 'pretty', 'pretty2'), state='readonly', width=10)
+        combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var,
+                                           values=('raw', 'pretty', 'pretty2'), state='readonly', width=10)
         combo_output_format.pack(side=tk.LEFT, anchor=tk.W)
-        self.output_format_var.trace("w", lambda name, index, mode, var=self.output_format_var: self.changed_output_format(var))
+        self.output_format_var.trace("w",
+                                     lambda name, index, mode, var=self.output_format_var: self.changed_output_format(
+                                         var))
 
         self.label_title = ttk.Label(self, text="Font size")
-        self.label_title.pack(side=tk.LEFT, padx=(16, 0))
+        self.label_title.pack(side=tk.LEFT, padx=(16, 5))
 
         self.output_font_var = tkinter.StringVar()
         self.output_font_var.set('11')
         # self.output_font_var.set(settings.get(settings.OUTPUT_FORMAT))
-        combo_output_font = ttk.Combobox(self, textvariable=self.output_font_var, values=('9', '10', '11', '12', '14', '16'), state='readonly', width=4)
+        combo_output_font = ttk.Combobox(self, textvariable=self.output_font_var,
+                                         values=('9', '10', '11', '12', '14', '16'), state='readonly', width=4)
         combo_output_font.pack(side=tk.LEFT, anchor=tk.W, padx=(0, 0))
-        self.output_font_var.trace("w", lambda name, index, mode, var=self.output_font_var: self.changed_output_font(var))
+        self.output_font_var.trace("w",
+                                   lambda name, index, mode, var=self.output_font_var: self.changed_output_font(var))
 
         button_copy = ttk.Button(self, text="Copy", command=self.click_copy)
         button_copy.pack(side=tk.RIGHT)
-
-
-
