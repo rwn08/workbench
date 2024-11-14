@@ -1,0 +1,14 @@
+# Raspberry PI run from project root
+# This changes directory to be the location of this script - so the script could be run from anywhere.
+#   source: https://stackoverflow.com/questions/3349105/how-can-i-set-the-current-working-directory-to-the-directory-of-the-script-in-ba
+cd "$(dirname "$0")"
+
+. ./venv/bin/activate
+
+# On PI we have an odd situation (described in link) where web requests default to TTY, requiring a BROWSER env var to fix:
+#   source: https://stackoverflow.com/a/2634309/3193623
+export BROWSER="w3m"
+
+cd src
+python3 ./glass_ui.py
+cd ..
