@@ -242,13 +242,13 @@ class DeviceFrame(ttk.Frame):
         tab_commands.add(service_tab, text="App Service Dumps")
 
         links_frame = ttk.Frame(links_tab)
-        links_frame.pack(side=tk.TOP, pady=0)
+        links_frame.pack(side=tk.TOP, pady=5)
 
         hdmi_frame = ttk.Frame(hdmi_tab)
-        hdmi_frame.pack(side=tk.TOP, pady=0)
+        hdmi_frame.pack(side=tk.TOP, pady=5)
 
         service_frame = ttk.Frame(service_tab)
-        service_frame.pack(side=tk.TOP, pady=0)
+        service_frame.pack(side=tk.TOP, pady=5)
 
         fm = links_frame
 
@@ -273,7 +273,7 @@ class DeviceFrame(ttk.Frame):
         bt11.grid(column=1, row=1, sticky=tk.EW)
         bt21 = ttk.Button(fm, text="Entitlements", padding=pad, command=self.click_entitlements)
         bt21.grid(column=2, row=1, sticky=tk.EW)
-        bt31 = ttk.Button(fm, text="Live Top", padding=pad, command=self.click_live_top)
+        bt31 = ttk.Button(fm, text="AS Inputs", padding=pad, command=partial(self.run_glass_cmd_alias, "ASInputs"))
         bt31.grid(column=3, row=1, sticky=tk.EW)
         bt41 = ttk.Button(fm, text="Live Top", padding=pad, command=self.click_live_top)
         bt41.grid(column=4, row=1, sticky=tk.EW)
