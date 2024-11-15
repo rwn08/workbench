@@ -1,4 +1,5 @@
-# Mac run from project root
+# Run Workbench (starting venv) for Mac
+
 # This changes directory to be the location of this script - so the script could be run from anywhere.
 #   source: https://stackoverflow.com/questions/3349105/how-can-i-set-the-current-working-directory-to-the-directory-of-the-script-in-ba
 cd "$(dirname "$0")"
