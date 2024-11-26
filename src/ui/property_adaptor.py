@@ -6,11 +6,16 @@ from ui.property_sheet import PropertyItem, PropertyDescriptorTable
 
 
 class PropertyAdaptorEntry:
+    """
+    Binds a property sheet entry (UI) to an object's attribute.
+    """
+
     def __init__(self, obj, attr_name):
         self.obj = obj
         self.attr_name = attr_name
         self.property_item: PropertyItem or None = None
         self.type_converter = None
+        self.valid = True  # Property to flag if the conversion failed
 
     def bind_entry(self, property_item: PropertyItem):
         self.property_item = property_item
@@ -19,17 +24,18 @@ class PropertyAdaptorEntry:
 
     def on_changed(self, property_item: PropertyItem):
         """
-        TODO: Add property for 'valid' and flag if the conversion failed.
-        @param property_item:
-        @return:
+        Handles the conversion and assignment of the new value to the object's attribute.
+        Flags 'valid' as False if the conversion failed.
         """
         val = property_item.get_value()
         try:
             if self.type_converter:
                 val = self.type_converter(val)
             setattr(self.obj, self.attr_name, val)
+            self.valid = True  # Conversion succeeded
         except (AssertionError, ValueError) as err:
             print("Conversion error: " + str(err))
+            self.valid = False  # Conversion failed
         return False
 
 
@@ -38,15 +44,17 @@ class PropertyAdaptor:
     Populates a property sheet with fields from an object and bind changing values in property sheet to the
     bound object.
     """
+
     def __init__(self, obj, property_sheet, named_fields, descriptor_table: PropertyDescriptorTable = None):
         """
 
         @param obj:
         @param property_sheet:
-        @param named_fields: Tuple of ("Field property name", "field", [optional] type)
+        @param named_fields: Array of Tuples of ("Field property name", "field", [optional] type)
         """
         self.obj = obj
         self.property_sheet = property_sheet
+        # TODO: Introduce a named field class and eliminate the tuple, which is messy.
         self.named_fields = named_fields
         self.entries: [PropertyAdaptorEntry] = []
         self.descriptor_table = descriptor_table
@@ -78,7 +86,6 @@ class PropertyAdaptor:
                 if descriptor.read_only is True:
                     read_only = True
 
-
             # If the attribute type isn't specified in the tuple
             if not attr_type:
                 attr_type = type(attr_val)
@@ -97,7 +104,8 @@ class PropertyAdaptor:
                     case builtins.int:
                         entry = property_sheet.add_spinbox(name, attr_val, max_val=9999999, descriptor=descriptor)
                     case builtins.list:
-                        entry = property_sheet.add_combo(name, attr_val, choices=["Empty"], editable=True, descriptor=descriptor)
+                        entry = property_sheet.add_combo(name, attr_val, choices=["Empty"], editable=True,
+                                                         descriptor=descriptor)
                     case builtins.bool:
                         entry = property_sheet.add_check(name, attr_val, descriptor=descriptor)
                     case datetime.timedelta:
