@@ -156,7 +156,9 @@ def create_modify_tags(orig_tags, tags):
     @return: [tags]
     """
     if not tags:
-        return orig_tags
+        if orig_tags is None:
+            return None
+        return tuple(orig_tags)
     if type(tags) is str:
         tags = [tags]
 
