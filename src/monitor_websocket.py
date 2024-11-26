@@ -22,11 +22,17 @@ async def monitor_ws(url, ws):
         ws.callback = print_response
     async with websockets.connect(url, ping_timeout=None) as websocket:
         while ws.running:
-            response = await websocket.recv()
-            # We could have been waiting, if we were stopped (not running) don't send the callback.
-            if ws.running:
-                ws.callback(response)
-                # asyncio.sleep(0.1)
+            try:
+                # This can throw a ConnectionClosedError if the server closes the connection.
+                response = await websocket.recv()
+                # We could have been waiting, if we were stopped (not running) don't send the callback.
+                if ws.running:
+                    ws.callback(response)
+                    # asyncio.sleep(0.1)
+            except exceptions.ConnectionClosedError as err:
+                print("ConnectionClosedError exception.\n" + str(err))
+                ws.callback("ConnectionClosedError exception.\n" + str(err))
+                break
 
 
 def print_response(response):
