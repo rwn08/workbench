@@ -113,7 +113,7 @@ class PropertyAdaptor:
                                                                                          attr_name)
             if descriptor:
                 # Only update the type if it's not already set
-                if attr_type is not None and descriptor.force_type is not None:
+                if attr_type is None and descriptor.force_type is not None:
                     attr_type = descriptor.force_type
                 if descriptor.hidden is True:
                     continue
