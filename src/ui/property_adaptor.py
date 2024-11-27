@@ -2,7 +2,7 @@ import builtins
 import datetime
 
 import time_range
-from ui.property_sheet import PropertyItem, PropertyDescriptorTable
+from ui.property_sheet import PropertyItem, PropertyDescriptorTable, PropertyDescriptor
 
 
 class PropertyAdaptorEntry:
@@ -39,27 +39,47 @@ class PropertyAdaptorEntry:
         return False
 
 
+class FieldDescriptor:
+    """
+    Describes a field in a property sheet.
+    """
+
+    def __init__(self, *, name=None, attr_name=None, read_only=False, force_type=None):
+        self.name = name  # Name to display in the property sheet
+        self.attr_name = attr_name
+        self.read_only = read_only
+        self.force_type = force_type
+
+        if not self.name:
+            self.name = self.attr_name
+
+
 class PropertyAdaptor:
     """
     Populates a property sheet with fields from an object and bind changing values in property sheet to the
     bound object.
     """
 
-    def __init__(self, obj, property_sheet, named_fields, descriptor_table: PropertyDescriptorTable = None):
+    def __init__(self, obj, property_sheet, named_fields: [tuple or FieldDescriptor],
+                 descriptor_table: PropertyDescriptorTable = None):
         """
 
         @param obj:
         @param property_sheet:
-        @param named_fields: Array of Tuples of ("Field property name", "field", [optional] type)
+        @param named_fields: Array of either:
+            Tuples of ("Field property name", "attr name", [optional] type) - awkward to use, but legacy.
+            FieldDescriptor - describes the field.
         """
         self.obj = obj
         self.property_sheet = property_sheet
-        # TODO: Introduce a named field class and eliminate the tuple, which is messy.
         self.named_fields = named_fields
         self.entries: [PropertyAdaptorEntry] = []
         self.descriptor_table = descriptor_table
 
     def bind(self):
+        """
+        For each field in the named_fields, create a property sheet entry and bind it to the object's attribute.
+        """
         property_sheet = self.property_sheet
 
         obj_cls = type(self.obj)
@@ -67,24 +87,40 @@ class PropertyAdaptor:
         if self.descriptor_table:
             self.descriptor_table.populate_for_class(obj_cls)
 
-        for name, attr_name, *extras in self.named_fields:
-            attr_val = getattr(self.obj, attr_name)
+        for field in self.named_fields:
 
+            name = None
+            attr_name = None
             attr_type = None
-            if len(extras) > 0:
-                attr_type = extras[0]
 
             read_only = False
 
+            if isinstance(field, tuple):
+                name, attr_name, *extras = field
+
+                if len(extras) > 0:
+                    attr_type = extras[0]
+            elif isinstance(field, FieldDescriptor):
+                name = field.name
+                attr_name = field.attr_name
+                attr_type = field.force_type
+                read_only = field.read_only
+
+            attr_val = getattr(self.obj, attr_name)
+
             # See if there's a descriptor table entry for it
-            descriptor = PropertyDescriptorTable.safe_get_descriptor(self.descriptor_table, obj_cls, attr_name)
+            descriptor: PropertyDescriptor = PropertyDescriptorTable.safe_get_descriptor(self.descriptor_table, obj_cls,
+                                                                                         attr_name)
             if descriptor:
-                if descriptor.force_type is not None:
+                # Only update the type if it's not already set
+                if attr_type is not None and descriptor.force_type is not None:
                     attr_type = descriptor.force_type
                 if descriptor.hidden is True:
                     continue
                 if descriptor.read_only is True:
                     read_only = True
+                if not name and descriptor.prompt_text:
+                    name = descriptor.prompt_text
 
             # If the attribute type isn't specified in the tuple
             if not attr_type:

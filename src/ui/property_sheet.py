@@ -21,6 +21,7 @@ class IDescribableProperties:
     """
     An interface for classes to update a descriptor table with PropertyDescriptors appropriate for its attributes.
     """
+
     @classmethod
     def describe_properties(cls, property_table: "PropertyDescriptorTable"):
         ...
@@ -31,14 +32,15 @@ class PropertyDescriptor:
     A descriptor for a specific property sheet attribute.
     XXX: Add annotation option (separate greyed-out comment option below) - see state_key which may need to be regex capture - could show an example.
     """
+
     def __init__(self, attribute, force_type=None, hidden=False, prompt_text=None,
                  options_generator=None, options_filter=None, style=None, read_only=False, lines=1, tip_text=None,
                  annotation=None, annotation_color=None):
-        self.attribute = attribute    # Name of object attribute we're describing
+        self.attribute = attribute  # Name of object attribute we're describing
         self.force_type = force_type  # Force the control to be a particular type (e.g. bool). Useful for nullables.
-        self.hidden = hidden          # Hide this attribute
+        self.hidden = hidden  # Hide this attribute
         self.read_only = read_only
-        self.prompt_text = prompt_text
+        self.prompt_text = prompt_text  # Prompt text for the attribute
         self.options_generator = options_generator
         self.options_filter = options_filter
         self.lines = lines
@@ -56,6 +58,7 @@ class PropertyStyle:
     """
     A style for a property sheet entry (could be applied to any attribute)
     """
+
     def __init__(self, prompt_text_color=None, item_text_color=None):
         self.prompt_text_color = prompt_text_color
         self.item_text_color = item_text_color
@@ -278,7 +281,7 @@ class PropertyItem:
                 if self.descriptor.options_filter is True:
                     text = self.get_value().strip()
                     print(str(options))
-                    print('['+text+"]")
+                    print('[' + text + "]")
                     if text:
                         if text not in options:
                             options = [item for item in options if string_utils.is_match(item, text)]
@@ -316,16 +319,19 @@ class PropertySheet(ttk.Frame):
 
     def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False,
                   v_space=2, descriptor=None):
-        item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO, descriptor=descriptor)
+        item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO,
+                            descriptor=descriptor)
         item.choices = choices
         item.combo_editable = editable
         return self.add_item(item, v_space=v_space)
 
     def add_check(self, name, value: int = 0, on_changed=None, v_space=2, descriptor=None):
-        item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.CHECKBOX, descriptor=descriptor)
+        item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.CHECKBOX,
+                            descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 
-    def add_spinbox(self, name, value: int = 0, on_changed=None, min_val: int = 0, max_val: int = 100, v_space=2, descriptor=None):
+    def add_spinbox(self, name, value: int = 0, on_changed=None, min_val: int = 0, max_val: int = 100, v_space=2,
+                    descriptor=None):
         item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.SPINBOX,
                             min_val=min_val, max_val=max_val, descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
@@ -411,7 +417,7 @@ class PropertySheet(ttk.Frame):
             # Wire-in Description annotation_color
             # TODO: This is NOT nice
             #  - We fudge a temp descriptor outside of the table
-            #  - We lose the ref to this item - so we can't use it to give validation feedback
+            #  - We lose the ref to this item - so we can't use it to give validation feedback (we COULD add a ref to the item in the PropertyItem)
             #  - The color needs to be explicit - what about light/dark modes?
             # We *could* add:
             #   Parent table to descriptor

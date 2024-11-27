@@ -19,9 +19,9 @@ class ValidatorResult(IDescribableProperties):
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         props = [
             PropertyDescriptor("success", style="highlight", force_type=bool,
-                               tip_text="Did the validator pass."),
+                               tip_text="Did the validator pass.", read_only=True),
             PropertyDescriptor("fail", style="highlight", force_type=bool,
-                               tip_text="Did the validator fail."),
-            PropertyDescriptor("timeout", force_type=datetime.timedelta)
+                               tip_text="Did the validator fail.", read_only=True),
+            PropertyDescriptor("timeout", force_type=datetime.timedelta, read_only=True)
         ]
         property_table.add(cls, props)

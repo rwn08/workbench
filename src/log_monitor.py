@@ -5,6 +5,7 @@ from dict_serialisable import DictSerialisable
 from flash_worker import FlashWorker
 from id_dict import IdDict
 from log_file_llama import LogFileLlama
+from process_utils import Result
 from state_observer import StateObserver, StateContext
 from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
 
@@ -63,13 +64,14 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
         # If we have a match - store it
         if result:
             self.matched_text = text
-        else:
-            self.matched_text = None
 
         return result
 
     def has_match(self):
         return self.matched_text is not None
+
+    def reset_match(self):
+        self.matched_text = None
 
     def get_matched_regex_dict(self):
         return self.found_regex_group_dict
@@ -172,6 +174,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             print("Trigger reset")
+            trigger.reset_match()
             self.on_hit_reset(trigger)
 
     def add_state_observer(self, observer: StateObserver):
@@ -278,15 +281,16 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
         # This won't terminate!
         # tail -n0 -f  -> follows the file output only from new output -n0 is the count of 'back' lines to include.
+        self.result = Result(text="Monitor started")
         if self.is_cherry:
-            result = self.llama.post_local_command("adb shell tail -n0 -f " + self.log_path,
-                                                   line_handler=self.handle_line, quiet=True)
+            # The android tail implementation is different - it doesn't respect -n0, we have to make do with -n1
+            self.result = self.llama.post_local_command("adb shell tail -n1 -f " + self.log_path,
+                                                        line_handler=self.handle_line, quiet=True)
         else:
-            result = self.llama.post_ssh_command_line_callback("tail -n0 -f " + self.log_path,
-                                                               line_handler=self.handle_line, quiet=True)
-
+            self.result = self.llama.post_ssh_command_line_callback("tail -n0 -f " + self.log_path,
+                                                                    line_handler=self.handle_line, quiet=True)
+        self.result.set_text("Monitor finished")
         self.progress_bar['value'] = 100
-
         return
 
     def to_json_data(self):
@@ -436,9 +440,11 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         property_table.add(cls, props)
 
 
+# noinspection SpellCheckingInspection
+
 """
 [Use: https://arraythis.com/ to convert raw ls list to array]
-Lllama logs
+Llama logs
 
 
 CapDebug.txt

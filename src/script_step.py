@@ -128,6 +128,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.play_time = None
         self.stopwatch.reset()
         self.reset_state_done(pending_state_resolution=False)
+        self.reset_validators()
 
     def is_running(self):
         return self.stopwatch.is_running()

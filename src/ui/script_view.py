@@ -7,6 +7,7 @@ from time import sleep
 from tkinter import ttk, filedialog, messagebox
 
 import string_utils
+from dict_serialisable import DictSerialisable
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root
 from process_utils import Result
@@ -14,7 +15,7 @@ from script_flash import ScriptFlash
 from script_reboot import ScriptReboot
 from llama_device import LlamaDevice
 from ui.device_ip_selector import DeviceIpSelector
-from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor
+from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor, FieldDescriptor
 from script_check_json_result import ScriptCheckJsonResult
 from script_check_raw_result import ScriptCheckRawResult
 from script_command_alias import ScriptCommandAlias
@@ -88,13 +89,17 @@ class ScriptView(WbWindow):
                 editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
             editor.set_script(new_script)
 
-    def selection_changed(self, event):
+    def selection_changed(self, event: tk.Event):
+        """
+        Called when the selection changes in the either step or monitor grids.
+        @param event:
+        """
         grid: ObjectGrid = event.widget
         # print("rpc selection changed: " + str(event))
         selection = grid.get_selected_objects()
 
         if len(selection) == 1:
-            item: ScriptStep = selection[0]
+            item: DictSerialisable = selection[0]
 
             raw_fields = item.serialise_dict()
             fields = []
@@ -106,37 +111,48 @@ class ScriptView(WbWindow):
             self.properties.set_on_changed(partial(self.object_updated, grid=grid))
             self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
 
-            if isinstance(item, ScriptStep):
-                result = item.result
-                self.properties_results.empty()
-                if result:
-                    fields = [("error_num", "error_num"), ("error_text", "error_text"), ("text", "text"),
-                              ("format", "format")]
-                    adaptor_results = PropertyAdaptor(result, self.properties_results, fields,
-                                                      descriptor_table=self.props_table)
-                    adaptor_results.bind()
+            self.properties_results.empty()
 
-                    # Add stopwatch to results
-                    fields = [("stopwatch", "stopwatch")]
+            if isinstance(item, ScriptStep):
+                print("Step selected")
+                result = item.result
+                if result:
+                    self.populate_results_property_sheet(result)
+
+                    # Add stopwatch to results - the stopwatch is a property of the step.
+                    fields = [FieldDescriptor(attr_name="stopwatch", read_only=True)]
                     adaptor_results = PropertyAdaptor(item, self.properties_results, fields,
                                                       descriptor_table=self.props_table)
                     adaptor_results.bind()
-                    # self.properties_results.set_on_changed(partial(self.object_updated, grid=grid))
 
                     self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
             elif isinstance(item, StateValidator):
                 print("Validator selected")
                 result = item.validator_result
-                self.properties_results.empty()
                 if result:
                     fields = [("success", "success"), ("fail", "fail"), ("timeout", "timeout")]
                     adaptor_results = PropertyAdaptor(result, self.properties_results, fields,
                                                       descriptor_table=self.props_table)
                     adaptor_results.bind()
             elif isinstance(item, LogMonitor):
-                ...
+                print("LogMonitor selected")
+                result = item.result
+                if result:
+                    self.populate_results_property_sheet(result)
             elif isinstance(item, StateTrigger):
-                ...
+                print("StateTrigger selected")
+
+                fields = [FieldDescriptor(attr_name="matched_text", read_only=True)]
+                adaptor_results = PropertyAdaptor(item, self.properties_results, fields,
+                                                  descriptor_table=self.props_table)
+                adaptor_results.bind()
+
+    def populate_results_property_sheet(self, result):
+        fields = [("error_num", "error_num"), ("error_text", "error_text"), ("text", "text"),
+                  ("format", "format")]
+        adaptor_results = PropertyAdaptor(result, self.properties_results, fields,
+                                          descriptor_table=self.props_table)
+        adaptor_results.bind()
 
     def object_updated(self, property_item: PropertyItem, grid=None):
         print("Updated... " + str(property_item))
