@@ -110,10 +110,8 @@ class ScriptView(WbWindow):
                 result = item.result
                 self.properties_results.empty()
                 if result:
-                    raw_fields = {"error_num": "", "error_text": "", "text": "", "format": ""}
-                    fields = []
-                    for key, value in raw_fields.items():
-                        fields.append((key, key))
+                    fields = [("error_num", "error_num"), ("error_text", "error_text"), ("text", "text"),
+                              ("format", "format")]
                     adaptor_results = PropertyAdaptor(result, self.properties_results, fields,
                                                       descriptor_table=self.props_table)
                     adaptor_results.bind()
@@ -131,14 +129,13 @@ class ScriptView(WbWindow):
                 result = item.validator_result
                 self.properties_results.empty()
                 if result:
-                    raw_fields = {"success": "", "fail": "", "timeout": ""}
-                    fields = []
-                    for key, value in raw_fields.items():
-                        fields.append((key, key))
+                    fields = [("success", "success"), ("fail", "fail"), ("timeout", "timeout")]
                     adaptor_results = PropertyAdaptor(result, self.properties_results, fields,
                                                       descriptor_table=self.props_table)
                     adaptor_results.bind()
-
+            elif isinstance(item, LogMonitor):
+                ...
+            elif isinstance(item, StateTrigger):
                 ...
 
     def object_updated(self, property_item: PropertyItem, grid=None):
@@ -725,7 +722,7 @@ class ScriptView(WbWindow):
         props_table.add(Result, PropertyDescriptor("format", read_only=True))
 
         fm = fm_results
-        self.properties_results = PropertySheet(fm)
+        self.properties_results = PropertySheet(fm)  # The PropertySheet showing the results of the selected item
         self.properties_results.pack(side=tk.TOP, fill=tk.BOTH)
 
         # File buttons ----------------------------------
