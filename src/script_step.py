@@ -164,6 +164,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             if self.validators:
                 self.reset_state_done()
                 self.reset_validators()
+                # Validators may change the state of the step from the monitor thread.
                 while not self.get_state_done():
                     if self.parent.is_abandoned():
                         self.result = Result(error_num=-2,
@@ -171,10 +172,11 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
                         break
                     step_time_interval = self.calc_time_interval_from_start()
 
-                    for validator in self.validators:
-                        if step_time_interval > self.timeout:
-                            self.set_state_done(ValidatorResult(timeout=True))
-                            self.result = Result(error_num=-1, text="Validator timeout")
+                    # for validator in self.validators:
+                    # This doesn't vary by validator... We need to think about disabling the validator timeout.
+                    if step_time_interval > self.timeout:
+                        self.set_state_done(ValidatorResult(timeout=True))
+                        self.result = Result(error_num=-1, text="Validator timeout")
             else:
                 self.set_state_done(validator_result=None)
 
