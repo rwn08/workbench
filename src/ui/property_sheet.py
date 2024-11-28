@@ -187,6 +187,8 @@ class PropertyItem:
         self.label = None  # The label (prompt)
         self.edit = None  # The control (once instantiated)
 
+        self.annotation_item: PropertyItem or None = None  # Annotation item (PropertyItem) (if any)
+
     def on_changed_int_handler(self, idx, val, op):
         """
         Calls the supplied "on_changed" member (if used).
@@ -348,7 +350,13 @@ class PropertySheet(ttk.Frame):
         item = PropertyItem(self, name, value=value, property_type=PropertyType.LABEL, descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 
-    def add_item(self, item, v_space=2):
+    def add_item(self, item: PropertyItem, v_space=2) -> PropertyItem:
+        """
+        Adds an item (model) to the property sheet UI.
+        @param item:
+        @param v_space:
+        @return: PropertyItem
+        """
         self.entries.append(item)
 
         i = len(self.entries) - 1
@@ -417,18 +425,20 @@ class PropertySheet(ttk.Frame):
             # Wire-in Description annotation_color
             # TODO: This is NOT nice
             #  - We fudge a temp descriptor outside of the table
-            #  - We lose the ref to this item - so we can't use it to give validation feedback (we COULD add a ref to the item in the PropertyItem)
             #  - The color needs to be explicit - what about light/dark modes?
             # We *could* add:
             #   Parent table to descriptor
             #   Look-up if we have attr_annotate Descriptor in table
             descriptor = PropertyDescriptor(attribute="annotate", style=PropertyStyle(item_text_color=annotation_color))
-            self.add_label("", annotation, v_space=0, descriptor=descriptor)
+            item.annotation_item = self.add_label("", annotation, v_space=0, descriptor=descriptor)
 
         return item
 
     def remove_item(self, item):
         try:
+            if item.annotation_item:
+                self.remove_item(item.annotation_item)
+                item.annotation_item = None
             self.entries.remove(item)
             item.label.destroy()
             item.edit.destroy()

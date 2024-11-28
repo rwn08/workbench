@@ -12,7 +12,8 @@ import tkinter as tk
 
 from ui.property_adaptor import PropertyAdaptor
 from ui.property_sheet import PropertySheet, PropertyDescriptorTable, IDescribableProperties, \
-    PropertyDescriptor, PropertyStyle
+    PropertyDescriptor, PropertyStyle, PropertyItem
+from ui.tk_ui_utils import tk_set_text
 
 
 class Test(IDescribableProperties):
@@ -103,5 +104,10 @@ if __name__ == '__main__':
                                ("Text", "text"), ("Other", "other")],
                               descriptor_table=props_table)
     adaptor.bind()
+
+    # Hard coded!!!
+    other = adaptor.get_entry_by_attribute_name("other")
+    other.property_item.set_value("Updated property")
+    other.property_item.annotation_item.set_value("Updated annotation")
 
     root.mainloop()

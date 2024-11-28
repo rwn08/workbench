@@ -162,3 +162,9 @@ class PropertyAdaptor:
         property_sheet = self.property_sheet
         for entry in self.entries:  # type: PropertyAdaptorEntry
             property_sheet.remove_item(entry.property_item)
+
+    def get_entry_by_attribute_name(self, param):
+        for entry in self.entries:
+            if entry.attr_name == param:
+                return entry
+        return None
