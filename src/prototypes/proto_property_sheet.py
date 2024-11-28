@@ -110,4 +110,8 @@ if __name__ == '__main__':
     other.property_item.set_value("Updated property")
     other.property_item.annotation_item.set_value("Updated annotation")
 
+    dict = {"item1": "value1", "item2": "value2", "item3": "value3"}
+    adaptor2 = PropertyAdaptor(dict, prop, dict.keys())
+    adaptor2.bind()
+
     root.mainloop()

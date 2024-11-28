@@ -31,7 +31,10 @@ class PropertyAdaptorEntry:
         try:
             if self.type_converter:
                 val = self.type_converter(val)
-            setattr(self.obj, self.attr_name, val)
+            if type(self.obj) is dict:
+                self.obj[self.attr_name] = val
+            else:
+                setattr(self.obj, self.attr_name, val)
             self.valid = True  # Conversion succeeded
         except (AssertionError, ValueError) as err:
             print("Conversion error: " + str(err))
@@ -60,7 +63,7 @@ class PropertyAdaptor:
     bound object.
     """
 
-    def __init__(self, obj, property_sheet, named_fields: [tuple or FieldDescriptor],
+    def __init__(self, obj, property_sheet, named_fields: [str or tuple or FieldDescriptor],
                  descriptor_table: PropertyDescriptorTable = None):
         """
 
@@ -92,7 +95,7 @@ class PropertyAdaptor:
             name = None
             attr_name = None
             attr_type = None
-
+            attr_val = None  # Will always be set
             read_only = False
 
             if isinstance(field, tuple):
@@ -105,8 +108,16 @@ class PropertyAdaptor:
                 attr_name = field.attr_name
                 attr_type = field.force_type
                 read_only = field.read_only
+            elif isinstance(field, str):
+                attr_name = field
+                name = field
+                attr_type = str
 
-            attr_val = getattr(self.obj, attr_name)
+            # Get the attribute value
+            if obj_cls is dict:
+                attr_val = self.obj[attr_name]
+            else:
+                attr_val = getattr(self.obj, attr_name)
 
             # See if there's a descriptor table entry for it
             descriptor: PropertyDescriptor = PropertyDescriptorTable.safe_get_descriptor(self.descriptor_table, obj_cls,

@@ -40,9 +40,7 @@ from state_validator import StateValidator
 from ui.script_reporting_options import ReportingOptions
 
 # TODO: Script step that is a pop-up prompt
-
 # TODO: Map of state changes - (prop sheet entry for dict?)
-# FIXME: Timeout error - doesn't reset script
 
 # Review: Consider using treeview as a list - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
 
