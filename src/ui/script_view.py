@@ -139,6 +139,11 @@ class ScriptView(WbWindow):
                 result = item.result
                 if result:
                     self.populate_results_property_sheet(result)
+                if item.states:
+                    self.properties_results.add_label("Trigger States")
+                    fields = item.states.keys()
+                    adaptor_results = PropertyAdaptor(item.states, self.properties_results, fields, None)
+                    adaptor_results.bind()
             elif isinstance(item, StateTrigger):
                 print("StateTrigger selected")
 
