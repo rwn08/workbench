@@ -53,7 +53,6 @@ class GlassUI:
     # TODO: Add some kind of flagging on the log's name for detected fatals, active masks, filters etc - so you know what's been done to it
     # FEATURE: Consider other tools that could be exposed...'strace'...?
 
-    # TODO: Tab groups of popular commands
     # TODO: Search in response pane
     # TODO: Summary panel along-side Glass IP (refresh button)
 

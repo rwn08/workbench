@@ -40,18 +40,13 @@ from state_validator import StateValidator
 from ui.script_reporting_options import ReportingOptions
 
 # TODO: Script step that is a pop-up prompt
-# TODO: Map of state changes - (prop sheet entry for dict?)
 
 # Review: Consider using treeview as a list - https://stackoverflow.com/questions/75542474/is-there-list-box-in-ttk-like-in-tkinter
-
-# Installing/start-up
-# Review how to minimise the set-up overhead; Python, Git, VEnv... can it be scripted?
-# Start-up app with single script/command
 
 # General
 # Test to see how many devices can be driven by a Raspberry PI - whilst it is desirable to have fewer PIs to drive tests, there will be a limit to how many concurrent connections they can sustain to drive tests/monitor logs
 # Can we interface with Xconf for images?
-# Run suits of tests - possibly "scripts of scripts".
+# XXX: Run suits of tests - possibly "scripts of scripts".
 # Consider monitoring options... Google desktop, web-server dashboard, alerts via Slack/email?
 # Excel export of script steps/timings.
 
