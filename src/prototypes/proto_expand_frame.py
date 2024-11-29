@@ -11,15 +11,16 @@ class ToggledFrame(ttk.Frame):
         self.show.set(0)
 
         self.title_frame = ttk.Frame(self)
-        self.title_frame.pack(fill="x", expand=1)
+        self.title_frame.pack(side=tk.TOP, fill="x", expand=1)
 
         ttk.Label(self.title_frame, text=text).pack(side="left", fill="x", expand=1)
 
         self.toggle_button = ttk.Checkbutton(self.title_frame, width=2, text='+', command=self.toggle,
-                                            variable=self.show, style='Toolbutton')
+                                             variable=self.show, style='Toolbutton')
         self.toggle_button.pack(side="left")
 
-        self.sub_frame = tk.Frame(self, relief="sunken", borderwidth=1)
+        # self.sub_frame = tk.Frame(self, relief="sunken", borderwidth=0)
+        self.sub_frame = ttk.Frame(self, relief="sunken", borderwidth=0)
 
     def toggle(self):
         if bool(self.show.get()):
@@ -33,20 +34,20 @@ class ToggledFrame(ttk.Frame):
 if __name__ == "__main__":
     root = tk.Tk()
 
-    t = ToggledFrame(root, text='Rotate', relief="raised", borderwidth=1)
-    t.pack(fill="x", expand=1, pady=2, padx=2, anchor="n")
+    t = ToggledFrame(root, text='Rotate', relief="raised", borderwidth=0)
+    t.pack(side=tk.TOP, fill="x", pady=2, padx=2, anchor="n")
 
     ttk.Label(t.sub_frame, text='Rotation [deg]:').pack(side="left", fill="x", expand=1)
     ttk.Entry(t.sub_frame).pack(side="left")
 
-    t2 = ToggledFrame(root, text='Resize', relief="raised", borderwidth=1)
-    t2.pack(fill="x", expand=1, pady=2, padx=2, anchor="n")
+    t2 = ToggledFrame(root, text='Resize', relief="solid", borderwidth=1)
+    t2.pack(side=tk.TOP, fill="x", pady=2, padx=2, anchor="n")
 
     for i in range(10):
         ttk.Label(t2.sub_frame, text='Test' + str(i)).pack()
 
-    t3 = ToggledFrame(root, text='Fooo', relief="raised", borderwidth=1)
-    t3.pack(fill="x", expand=1, pady=2, padx=2, anchor="n")
+    t3 = ToggledFrame(root, text='Fooo', relief="solid", borderwidth=1)
+    t3.pack(side=tk.TOP, fill="x", pady=2, padx=2, anchor="n")
 
     for i in range(10):
         ttk.Label(t3.sub_frame, text='Bar' + str(i)).pack()
