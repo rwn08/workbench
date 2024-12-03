@@ -167,6 +167,11 @@ class ScriptView(WbWindow):
         grid.update_object(obj)
 
     def set_script(self, script: ScriptFramework):
+        """
+        Set the script to be edited, rebuilding the UI.
+        @param script:
+        @return:
+        """
         self.framework = script
         tk_set_text(self.text_title, script.title)
         tk_set_text(self.text_description, script.description)
@@ -587,7 +592,7 @@ class ScriptView(WbWindow):
         self.pane = pane
 
         # LEFT
-        frm_1 = tk.Frame(pane)
+        frm_1 = ttk.Frame(pane)
         frm_1.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
         pane.add(frm_1, weight=2)
 

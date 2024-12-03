@@ -2,12 +2,14 @@ import math
 import tkinter as tk
 from tkinter import ttk
 
+import oo_utils
+
 
 class VerticalScrollFrame(ttk.Frame):
     def __init__(self, parent, **kwargs):
         ttk.Frame.__init__(self, parent, **kwargs)
         self.canvas = tk.Canvas(self, borderwidth=0)
-        self.content_frame = ttk.Frame(self.canvas)
+        self.content_frame = ttk.Frame(self.canvas, borderwidth=0)
         self.vsb = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=self.vsb.set)
 
@@ -57,3 +59,65 @@ class VerticalScrollFrame(ttk.Frame):
 
     def get_content_frame(self):
         return self.content_frame
+
+
+class ObjectCheckbox(ttk.Checkbutton):
+    def __init__(self, parent, obj=None, on_toggle=None, **kwargs):
+        super().__init__(parent, **kwargs, command=self._on_toggle)
+        self.obj = obj
+        self.int_var = kwargs.get('variable')
+        self.on_toggle = on_toggle
+
+    def __str__(self):
+        return f"Checkbox, obj: {str(self.obj)} - checked {self.int_var.get()}"
+
+    def _on_toggle(self):
+        if self.on_toggle:
+            self.on_toggle(self)
+
+        # We wish to invoke the _on_checkbox_toggle method of the CheckboxList that contains this checkbox.
+        # That is self.master.master.master - however, we allow arbitrary nesting to the first object that
+        # implements _on_checkbox_toggle
+        next_master = self.master
+        while next_master and not oo_utils.has_method(next_master, "_on_checkbox_toggle"):
+            next_master = next_master.master
+
+        if next_master:
+            next_master._on_checkbox_toggle(self)
+
+
+class CheckboxList(VerticalScrollFrame):
+    def __init__(self, parent, *, on_checkbox_toggle=None, **kwargs):
+        super().__init__(parent, **kwargs)
+        self.check_boxes = []
+        self.on_checkbox_toggle = on_checkbox_toggle
+
+    def add_checkbox(self, text, obj=None, **options):
+        var = tk.IntVar()
+        if not text:
+            text = str(obj)
+
+        checkbox = ObjectCheckbox(self.content_frame, text=text, variable=var, **options)
+        checkbox.pack(side=tk.TOP, padx=2, pady=2, anchor=tk.W)
+        checkbox.obj = obj
+
+        self.check_boxes.append(checkbox)
+
+        return checkbox
+
+    def remove_checkbox(self, checkbox):
+        idx = self.children
+        checkbox.destroy()
+
+    def get_checked(self):
+        return [cb.obj for cb in self.check_boxes if cb.int_var.get() == 1]
+
+    def count_checked(self):
+        return len(self.get_checked())
+
+    def _on_checkbox_toggle(self, checkbox):
+        print("Toggled: " + str(checkbox))
+        print("  Checked: " + str(self.count_checked()))
+
+        if self.on_checkbox_toggle:
+            self.on_checkbox_toggle(checkbox)

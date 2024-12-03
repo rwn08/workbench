@@ -114,7 +114,7 @@ class ScriptFramework(DictSerialisable):
         self.description = ""
         self.steps = self.script.steps  # Alias to help with serialization
 
-        # FIXME: Should we ensure the file doesn't exist?
+        # This is a temp file to log the script's progress
         self.log = LogFileScript("workbench_script.log")
         self.report_options = None
         self.on_report_line = None  # Optional line handler for report generation feedback
@@ -150,6 +150,10 @@ class ScriptFramework(DictSerialisable):
         monitor.set_on_hit_reset_callback(self.on_hit_reset)
 
     def setup(self):
+        """
+        Loads the JSON file (if present) and sets up the script ready to run.
+        @return:
+        """
         path = self.json_path
         if path:
             try:
@@ -157,8 +161,8 @@ class ScriptFramework(DictSerialisable):
                     self.json = json.load(f)
                     self.from_json(self.json)
             except IOError as error:
-                dir = os.path.curdir
-                full_path = os.path.join(dir, path)
+                current_dir = os.path.curdir
+                full_path = os.path.join(current_dir, path)
                 print("Failed to open file: " + path + "\n" + str(error))
                 print("Abspath: " + os.path.abspath(full_path) + "\n")
 

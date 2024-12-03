@@ -11,6 +11,27 @@ import requests
 import shutil
 
 
+class FileSystemObject:
+    """
+    File system object
+    """
+
+    def __init__(self, path):
+        self.path = path
+        self.name = os.path.basename(path)
+        self.is_file = os.path.isfile(path)
+        self.is_folder = os.path.isdir(path)
+        self.size = os.path.getsize(path)
+        self.extension = os.path.splitext(path)[1]
+        self.is_hidden = self.name.startswith(".")
+
+    def __str__(self):
+        return self.path
+
+    def __repr__(self):
+        return self.path
+
+
 def get_project_root() -> str:
     """
     Project root path
