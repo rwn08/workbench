@@ -21,6 +21,11 @@ class ScriptReportingView(WbWindow):
     def on_changed_property(self, prop: PropertyItem):
         ...
 
+    def on_template_changed_handler(self, *args):
+        example = ScriptFramework.to_folder_name(self.template.get(), time_local="2024-09-27_11-22",
+                                                 time_utc="2024-09-27_11-22", test_name="test_name")
+        self.label_example.config(text=example)
+
     def click_close(self):
         self.on_close()
 
@@ -64,15 +69,15 @@ class ScriptReportingView(WbWindow):
         self.report_folder.pack(side=tk.TOP, fill='x')
 
         self.frm_folder = ttk.LabelFrame(fm, text="Report Folder Name")
-        self.frm_folder.pack(side=tk.LEFT, padx=(0, 5), pady=10, fill=tk.Y, expand=True)
+        self.frm_folder.pack(side=tk.LEFT, padx=(0, 5), pady=10, fill=tk.BOTH, expand=True)
 
         fm = self.frm_folder
-
-        # FIXME: Wire-in report name - updates change the example
 
         self.template = tk.StringVar(value="%d_%n")
         self.text_template = ttk.Entry(fm, textvariable=self.template)
         self.text_template.pack(side=tk.TOP, pady=10)
+        self.template.trace('w', self.on_template_changed_handler)
+
         l1 = ttk.Label(fm, text="%d = Local time")
         l1.pack(side=tk.TOP, padx=20, fill=tk.X)
         l2 = ttk.Label(fm, text="%u = UTC time")
@@ -82,10 +87,12 @@ class ScriptReportingView(WbWindow):
 
         l4 = ttk.Label(fm, text="Example")
         l4.pack(side=tk.TOP, pady=10, padx=20, fill=tk.X)
-        example = ScriptFramework.to_folder_name(self.template.get(), time_local="2024-09-27_11-22",
-                                                 time_utc="2024-09-27_11-22", test_name="test_name")
-        self.label_example = ttk.Label(fm, text=example)
+
+        self.label_example = ttk.Label(fm, text="example")
         self.label_example.pack(side=tk.TOP, pady=5, padx=25, fill=tk.X)
+
+        # Force refresh of example
+        self.on_template_changed_handler()
 
         fm = self
 
@@ -116,9 +123,9 @@ class ScriptReportingView(WbWindow):
                                   descriptor_table=props_table)
         adaptor.bind()
 
-        self.properties.pack(side=tk.LEFT, padx=10, pady=10, expand=True, fill=tk.X)
+        self.properties.pack(side=tk.LEFT, padx=10, pady=10, expand=True, fill=tk.X, anchor=tk.N)
 
         self.button_close = ttk.Button(self, text="OK", command=self.click_close)
-        self.button_close.pack(side=tk.RIGHT, padx=10, pady=10)
+        self.button_close.pack(side=tk.BOTTOM, padx=10, pady=10)
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
