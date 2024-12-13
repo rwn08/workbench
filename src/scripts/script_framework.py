@@ -112,6 +112,8 @@ class ScriptFramework(DictSerialisable):
 
         self.title = ""
         self.description = ""
+        self.test_case_code = ""  # Test case number - optional test case code for TestRail integration (form of C4042073 - leading 'C' is optional)
+
         self.steps = self.script.steps  # Alias to help with serialization
 
         # This is a temp file to log the script's progress
@@ -386,6 +388,7 @@ class ScriptFramework(DictSerialisable):
         result = {
             "title": self.title,
             "description": self.description,
+            "test_case_code": self.test_case_code,
             "monitors": [],
             "steps": []
         }
@@ -419,6 +422,7 @@ class ScriptFramework(DictSerialisable):
 
         self.title = json_utils.get_json_node(json_data, ["title"], "")
         self.description = json_utils.get_json_node(json_data, ["description"], "")
+        self.test_case_code = json_utils.get_json_node(json_data, ["test_case_code"], "")
 
         monitors: list = json_utils.get_json_node(json_data, ["monitors"])
         if monitors:
@@ -469,7 +473,7 @@ class ScriptFramework(DictSerialisable):
 
     @staticmethod
     def serialise_dict():
-        return {"title": "", "description": "", "monitors": [], "steps": []}
+        return {"title": "", "description": "", "test_case_code": "", "monitors": [], "steps": []}
 
     def serialise_use_class_name(self):
         return True
@@ -592,3 +596,20 @@ class ScriptFramework(DictSerialisable):
             result = make_tarfile(tgz_full_path, report_dir)
 
         self.report_line("Done", color="lowlight")
+
+    def get_test_case_id(self) -> int:
+        """
+        Extracts the test case id (int) from the test script code ('C' prefixed).
+        @return:
+        """
+        result = -1
+        code = self.test_case_code
+        if code:
+            if code[0].lower() == "c":
+                code = code[1:]
+            try:
+                result = int(code)
+            except ValueError:
+                print("Invalid test case code: " + code)
+
+        return result
