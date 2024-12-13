@@ -166,7 +166,7 @@ class PropertyItem:
 
     def __init__(self, parent: "PropertySheet", name: str, *, value: str = "", int_value: int = 0, on_changed=None,
                  property_type: PropertyType = PropertyType.ENTRY, min_val: int = 0, max_val: int = 100, tag=None,
-                 descriptor: PropertyDescriptor = None):
+                 descriptor: PropertyDescriptor = None, mask=False):
         self.parent = parent
         self.name = name
         self.on_changed = on_changed  # fn(self) -> bool: True=Consumed (don't propagate to global handler)
@@ -182,6 +182,8 @@ class PropertyItem:
         self.min_val = min_val
         self.tag = tag  # Can be used for an ID or arbitrary object
         self.descriptor = descriptor
+        self.mask = mask  # Entry mask (passwords etc)
+        self.mask_char = "\u2022"  # bullet, "\u25CF"  # Black Circle
 
         self.label = None  # The label (prompt)
         self.edit = None  # The control (once instantiated)
@@ -314,8 +316,8 @@ class PropertySheet(ttk.Frame):
         if self.on_changed:
             self.on_changed(property_item)
 
-    def add_entry(self, name, value: str = "", on_changed=None, tag=None, v_space=2, descriptor=None):
-        item = PropertyItem(self, name, value=value, on_changed=on_changed, tag=tag, descriptor=descriptor)
+    def add_entry(self, name, value: str = "", on_changed=None, tag=None, v_space=2, descriptor=None, mask=False):
+        item = PropertyItem(self, name, value=value, on_changed=on_changed, tag=tag, descriptor=descriptor, mask=mask)
         return self.add_item(item, v_space=v_space)
 
     def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False,
@@ -389,6 +391,8 @@ class PropertySheet(ttk.Frame):
                 if lines == 1:
                     # TODO: Review read_only -> disabled state - that means no copy and greyed-out text
                     item.edit = ttk.Entry(self, textvariable=item.value, width=5, state=state)
+                    if item.mask:
+                        item.edit.config(show=item.mask_char)
                 else:
                     label_sticky = tk.NW
                     pad_y_trim = 4
