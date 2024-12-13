@@ -11,6 +11,9 @@ from ui.ui_components import WbWindow
 
 
 class DeviceIpSelector(ttk.Frame):
+    """
+    This is that "Glass IP: xx.xx.x.x" widget with the edit field and the drop-down menu for presets.
+    """
 
     def __init__(self, fm, root, settings, llama, **kwargs):
         from llama_device import LlamaDevice
@@ -75,7 +78,6 @@ class DeviceIpSelector(ttk.Frame):
         tk_set_text(self.ip_name_label, name)
         self.update_ip(ip)
 
-
     def get_device_presets(self):
         presets = self.settings.get(GlassUiSettings.PRESET_DEVICES, default=[])
         return presets
@@ -94,7 +96,6 @@ class DeviceIpSelector(ttk.Frame):
                                                          on_close_command=self.on_device_presets_close_handler,
                                                          import_ip=import_ip)
             self.device_presets_view.set_presets(presets)
-
 
     def focus_out_ip(self, val):
         """

@@ -8,7 +8,9 @@ import oo_utils
 class VerticalScrollFrame(ttk.Frame):
     def __init__(self, parent, **kwargs):
         ttk.Frame.__init__(self, parent, **kwargs)
-        self.canvas = tk.Canvas(self, borderwidth=0)
+        # The highlightthikness and relief="flat" are to remove the border around the canvas
+        self.canvas = tk.Canvas(self, borderwidth=0,
+                                highlightthickness=0, relief="flat")
         self.content_frame = ttk.Frame(self.canvas, borderwidth=0)
         self.vsb = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=self.vsb.set)
@@ -60,6 +62,9 @@ class VerticalScrollFrame(ttk.Frame):
     def get_content_frame(self):
         return self.content_frame
 
+    def get_content_frame_children(self):
+        return self.content_frame.winfo_children()
+
 
 class ObjectCheckbox(ttk.Checkbutton):
     def __init__(self, parent, obj=None, on_toggle=None, **kwargs):
@@ -105,15 +110,34 @@ class CheckboxList(VerticalScrollFrame):
 
         return checkbox
 
+    def add_label(self, text, obj=None, **options):
+        # FIXME: Doesn't toggle state on click
+        # var = tk.IntVar()
+        if not text:
+            text = str(obj)
+
+        label = tk.Label(self.content_frame, text=text, **options)
+        label.pack(side=tk.TOP, padx=2, pady=2, anchor=tk.W)
+        label.obj = obj
+
+        label.bind("<Button-1>", lambda e: self._on_label_toggle(label))
+
+        # self.check_boxes.append(checkbox)
+
+        return label
+
     def remove_checkbox(self, checkbox):
-        idx = self.children
+        self.check_boxes.remove(checkbox)
         checkbox.destroy()
 
-    def get_checked(self):
+    def get_checked_boxes(self):
+        return [cb for cb in self.check_boxes if cb.int_var.get() == 1]
+
+    def get_checked_objects(self):
         return [cb.obj for cb in self.check_boxes if cb.int_var.get() == 1]
 
     def count_checked(self):
-        return len(self.get_checked())
+        return len(self.get_checked_boxes())
 
     def _on_checkbox_toggle(self, checkbox):
         print("Toggled: " + str(checkbox))
@@ -121,3 +145,20 @@ class CheckboxList(VerticalScrollFrame):
 
         if self.on_checkbox_toggle:
             self.on_checkbox_toggle(checkbox)
+
+    def _on_label_toggle(self, label):
+        # FIXME: Doesn't toggle state on click
+        print("Toggled: " + str(label))
+        print("  Checked: " + str(self.count_checked()))
+
+        ink = label.cget("foreground")
+        print(ink)
+        if ink == "black":
+            ink = "red"
+        else:
+            ink = "black"
+
+        label.configure(foreground=ink)
+
+        if self.on_checkbox_toggle:
+            self.on_checkbox_toggle(label)

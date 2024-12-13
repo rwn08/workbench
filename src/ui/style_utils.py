@@ -4,6 +4,7 @@ Utility functions for TKInter styles
 
 STYLE_WARNING_BUTTON = "Warning.TButton"
 STYLE_TOGGLE_BUTTON = "Toggle.TButton"
+STYLE_DEBUG_FRAME = "Debug.TFrame"
 
 
 def set_buttons_enable(buttons, enable: bool = True):
@@ -41,10 +42,10 @@ class Palette:
         self.control_text = "#222"
         self.disabled_control_text = "#bbb"
         self.warning_text = "#C22"
-        self.text_highlight = "red"             # Highlight in text box
-        self.text_lowlight = "#888"             # Lowlight in text box
-        self.text_accent1 = "#2d89ef"             # Accent1 in text box
-        self.label_highlight = "darkorange"     # Highlight for forms text (labels)
+        self.text_highlight = "red"  # Highlight in text box
+        self.text_lowlight = "#888"  # Lowlight in text box
+        self.text_accent1 = "#2d89ef"  # Accent1 in text box
+        self.label_highlight = "darkorange"  # Highlight for forms text (labels)
 
         if is_dark_mode:
             self.control_text = "#eee"
@@ -71,7 +72,6 @@ class Palette:
         return result
 
 
-
 def configure_styles(style, palette):
     """
     Provides a standard set of styles to a tkInter style.
@@ -79,7 +79,9 @@ def configure_styles(style, palette):
     @param palette:
     """
     style.configure(STYLE_WARNING_BUTTON, foreground=palette.warning_text)
-    style.configure(STYLE_TOGGLE_BUTTON, foreground=palette.control_text)  # This is the 'normal' state (which isn't in the map), "#ddd" dark mode
+    style.configure(STYLE_TOGGLE_BUTTON,
+                    foreground=palette.control_text)  # This is the 'normal' state (which isn't in the map), "#ddd" dark mode
+    style.configure(STYLE_DEBUG_FRAME, background="red", foreground="blue", bordercolor="green")
 
     # Button colors - don't play well with Mac, button backgrounds doesn't work although foreground does.
 
