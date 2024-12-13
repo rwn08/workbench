@@ -68,7 +68,7 @@ class ScriptReportingView(WbWindow):
 
         fm = self.frm_folder
 
-        # FIXME: Wire-in report name
+        # FIXME: Wire-in report name - updates change the example
 
         self.template = tk.StringVar(value="%d_%n")
         self.text_template = ttk.Entry(fm, textvariable=self.template)
@@ -109,7 +109,8 @@ class ScriptReportingView(WbWindow):
                                       ("Copy Llama logs", "copy_llama_logs", builtins.bool),
                                       ("Copy Live logs", "copy_live_logs", builtins.bool),
                                       (
-                                      "    Generate merged results with logs", "merge_script_with_logs", builtins.bool),
+                                          "    Generate merged results with logs", "merge_script_with_logs",
+                                          builtins.bool),
                                       ("Generate TAR file of reports", "tar_reports", builtins.bool)
                                   ],
                                   descriptor_table=props_table)
