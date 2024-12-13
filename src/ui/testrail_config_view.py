@@ -14,6 +14,20 @@ from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow
 
 
+def get_testrail_config_from_settings(settings: GlassUiSettings):
+    """
+    Utility to get the TestRail configuration from the settings.
+    @param settings:
+    @return: tuple of url, user, key
+    """
+    url = settings.get(GlassUiSettings.TESTRAIL_URL, "https://testrail.slb.sky/")
+    user = settings.get(GlassUiSettings.TESTRAIL_USER, "")
+    key = settings.get(GlassUiSettings.TESTRAIL_KEY, "")
+    if key:
+        key = base64.b64decode(key).decode("utf-8", errors="ignore")
+    return url, user, key
+
+
 class TestRailConfigView(WbWindow):
     TAG_NAME = "TestRailConfig"
 
@@ -89,17 +103,17 @@ class TestRailConfigView(WbWindow):
         self.properties = PropertySheet(fm, padding=10, on_changed=self.on_changed_property)
         self.prop_url = self.properties.add_entry("Url", value="", tag="url")
         self.prop_user = self.properties.add_entry("User name", value="", tag="user")
-        self.prop_key = self.properties.add_entry("Key", value="", tag="key", mask=True, descriptor=
-        PropertyDescriptor(attribute="",
-                           annotation="You are advised to use a TestRail API Key rather than your password.\nTo create a key, visit your TestRails website -> My Settings -> API Key.",
-                           annotation_color=warning_color))
+        descriptor = PropertyDescriptor(attribute="",
+                                        annotation="You are advised to use a TestRail API Key rather than your password.\nTo create a key, visit your TestRails website -> My Settings -> API Key.",
+                                        annotation_color=warning_color)
+        self.prop_key = self.properties.add_entry("Key", value="", tag="key", mask=True, descriptor=descriptor)
 
         self.properties.pack(side=tk.TOP, padx=10, expand=True, fill=tk.X)
 
-        self.prop_url.set_value(self.settings.get(GlassUiSettings.TESTRAIL_URL, "https://testrail.slb.sky/"))
-        self.prop_user.set_value(self.settings.get(GlassUiSettings.TESTRAIL_USER, ""))
-        key = self.settings.get(GlassUiSettings.TESTRAIL_KEY, "")
-        key = base64.b64decode(key).decode("utf-8", errors="ignore")
+        url, user, key = get_testrail_config_from_settings(self.settings)
+
+        self.prop_url.set_value(url)
+        self.prop_user.set_value(user)
         self.prop_key.set_value(key)
 
         test_button = ttk.Button(fm, text="Test connection", command=self.click_test)
