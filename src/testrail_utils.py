@@ -1,0 +1,154 @@
+from enum import IntEnum
+
+import requests.exceptions
+
+import json_utils
+import testrail
+from testrail import APIClient
+
+
+class TestRailStatus(IntEnum):
+    """
+    TestRail status codes
+    NOTE: Untested is not a valid status code for updates
+    """
+    Passed = 1
+    Blocked = 2
+    Untested = 3
+    Retest = 4
+    Failed = 5
+
+
+def find_project_by_name(projects, name):
+    """
+    @param projects:
+    @param name: Case insensitive match
+    @return:
+    """
+    lower_name = name.lower()
+    for project in projects:
+        proj_name = project.get('name')
+        if proj_name.lower() == lower_name:
+            return project
+    return None
+
+
+def find_run_by_name(runs, name, exact=False):
+    """
+    @param runs:
+    @param name:
+    @param exact: if false, will return the first run that contains the name
+    @return:
+    """
+    for run in runs:
+        if exact:
+            if run['name'] == name:
+                return run
+        else:
+            if name in run['name']:
+                return run
+    return None
+
+
+class TestRailApis(APIClient):
+    def __init__(self, url, user, password):
+        super().__init__(url)
+        self.user = user
+        self.password = password
+
+        self.access_error = None
+
+    def get_projects(self):
+        """
+        [{'id': 5, 'name': 'Home Comms_RDKB', 'announcement': 'This project is for tracking all RDKB development', 'show_announcement': False, 'is_completed': False, 'completed_on': None, 'suite_mode': 1, 'url': 'https://testrail.slb.sky/index.php?/projects/overview/5'},
+        {'id': 12, 'name': 'Cherry', 'announcement': 'To be be used for Cherry v1 and later Chuck ', 'show_announcement': True, 'is_completed': False, 'completed_on': None, 'suite_mode': 1, 'url': 'https://testrail.slb.sky/index.php?/projects/overview/12'},
+        {'id': 14, 'name': 'Bootloader', 'announcement': None, 'show_announcement': False, 'is_completed': False, 'completed_on': None, 'suite_mode': 1, 'url': 'https://testrail.slb.sky/index.php?/projects/overview/14'}]
+        @return:
+        """
+        return self.send_get('get_projects')
+
+    def get_runs(self, project_id):
+        """
+        [{'id': 18720, 'suite_id': 3118, 'name': 'Rich automation experiments 09/12/2024', 'description': None, 'milestone_id': None, 'assignedto_id': None, 'include_all': False, 'is_completed': False, 'completed_on': None, 'config': None, 'config_ids': [], 'passed_count': 2, 'blocked_count': 1, 'untested_count': 1, 'retest_count': 0, 'failed_count': 1, 'custom_status1_count': 0, 'custom_status2_count': 0, 'custom_status3_count': 0, 'custom_status4_count': 0, 'custom_status5_count': 0, 'custom_status6_count': 0, 'custom_status7_count': 0, 'project_id': 12, 'plan_id': None, 'created_on': 1733744294, 'updated_on': 1733821843, 'refs': None, 'created_by': 182, 'url': 'https://testrail.slb.sky/index.php?/runs/view/18720'}]
+
+        @param project_id:
+        @return:
+        """
+        # get_runs/{project_id}
+        return self.send_get('get_runs/' + str(project_id))
+
+    def get_run(self, run_id):
+        """
+        {'id': 18720, 'suite_id': 3118, 'name': 'Rich automation experiments 09/12/2024', 'description': None, 'milestone_id': None, 'assignedto_id': None, 'include_all': False, 'is_completed': False, 'completed_on': None, 'config': None, 'config_ids': [], 'passed_count': 2, 'blocked_count': 1, 'untested_count': 1, 'retest_count': 0, 'failed_count': 1, 'custom_status1_count': 0, 'custom_status2_count': 0, 'custom_status3_count': 0, 'custom_status4_count': 0, 'custom_status5_count': 0, 'custom_status6_count': 0, 'custom_status7_count': 0, 'project_id': 12, 'plan_id': None, 'created_on': 1733744294, 'updated_on': 1733821843, 'refs': None, 'created_by': 182, 'url': 'https://testrail.slb.sky/index.php?/runs/view/18720'}
+        @param run_id:
+        @return:
+        """
+        return self.send_get('get_run/' + str(run_id))
+
+    def get_variables(self, project_id):
+        """
+        FIXME: Not working - not the right end-point?
+        @param project_id:
+        @return:
+        """
+        return self.send_get('get_variables/' + str(project_id))
+
+    def get_cases(self, project_id, suite_id):
+        """
+        [{'id': 4042073, 'title': 'Apps shall have access audio in the device', 'section_id': 407884, 'template_id': 1, 'type_id': 7, 'priority_id': 3, 'milestone_id': None, 'refs': 'Manual', 'created_by': 148, 'created_on': 1687432986, 'updated_by': 182, 'updated_on': 1722596087, 'estimate': None, 'estimate_forecast': None, 'suite_id': 3118, 'display_order': 1, 'is_deleted': 0, 'custom_test_status': 0, 'custom_last_reviewed': None, 'custom_review_assign': None, 'custom_sdk': None, 'custom_qa_testers': None, 'custom_automation_id': None, 'custom_purpose': 'Apps shall have access audio in the device', 'custom_preconds': '1. Cherry is connected with Llama and paired\r\n2. On-boarding is done', 'custom_steps': '3. All Cherry apps should be able to generate the audio.\r\nUser should be able to hear proper audio without the below issues :\r\n\r\na) Clear audio\r\nb) Echo\r\nc) Latency/Delay', 'custom_expected': 'All the mentioned functionalities should work fine.. Audio should be clear without the mentioned issues.', 'custom_steps_separated': None, 'custom_mission': None, 'custom_goals': None, 'custom_observed_issues': None, 'custom_hw_platform': [], 'custom_country_code': [1]}
+        @param project_id:
+        @param suite_id:
+        @return:
+        """
+        return self.send_get('get_cases/' + str(project_id) + '&suite_id=' + str(suite_id))
+
+    def get_statuses(self):
+        """
+        [{'id': 1, 'name': 'Passed', 'label': 'Passed', 'color_dark': 30, 'color_medium': 60, 'color_bright': 120, 'is_system': True, 'is_untested': False, 'is_final': True, 'is_complete': True, 'is_active': False},
+        {'id': 2, 'name': 'Blocked', 'label': 'Blocked', 'color_dark': 0, 'color_medium': 0, 'color_bright': 0, 'is_system': True, 'is_untested': False, 'is_final': True, 'is_complete': True, 'is_active': False},
+        {'id': 3, 'name': 'Untested', 'label': 'Untested', 'color_dark': 120, 'color_medium': 180, 'color_bright': 240, 'is_system': True, 'is_untested': True, 'is_final': False, 'is_complete': False, 'is_active': False},
+        {'id': 4, 'name': 'Retest', 'label': 'Retest', 'color_dark': 255, 'color_medium': 255, 'color_bright': 255, 'is_system': True, 'is_untested': False, 'is_final': False, 'is_complete': False, 'is_active': False},
+        {'id': 5, 'name': 'Failed', 'label': 'Failed', 'color_dark': 255, 'color_medium': 0, 'color_bright': 0, 'is_system': True, 'is_untested': False, 'is_final': True, 'is_complete': True, 'is_active': False}]
+        @return:
+        """
+        return self.send_get('get_statuses')
+
+    def is_accessible(self):
+        """
+        Make a minimal call to see if we can access the server.
+        @return:
+        """
+        result = False
+        self.access_error = None
+        try:
+            result = self.send_get('get_statuses') is not None
+        except (requests.exceptions.ConnectionError, testrail.APIError) as e:
+            #  Side effect - store the error in the object in case we want to provide helpful UI about the error.
+            self.access_error = e
+        return result
+
+    def get_access_error(self):
+        return self.access_error
+
+    def get_attachments_for_case(self, case_id):
+        """
+        [{'case_id': 4061796, 'created_on': 1733831139, 'id': 1536343, 'name': 'as_mute_state.json', 'project_id': 12, 'result_id': None, 'size': 689, 'user_id': 182}]
+        @param case_id:
+        @return:
+        """
+        return self.send_get('get_attachments_for_case/' + str(case_id))
+
+    def add_attachment_for_case(self, case_id, file_path):
+        """
+        @param case_id:
+        @param file_path:
+        @return:
+        """
+        return self.send_post('add_attachment_to_case/' + str(case_id), file_path)
+
+    def delete_attachment(self, attachment_id):
+        """
+        @param attachment_id:
+        @return:
+        """
+        return self.send_post('delete_attachment/' + str(attachment_id), None)
