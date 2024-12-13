@@ -28,6 +28,10 @@ class GlassUiSettings(SimpleSettings):
 
     REPORT_PATH = "report_path"
 
+    TESTRAIL_URL = "testrail_url"
+    TESTRAIL_USER = "testrail_user"
+    TESTRAIL_KEY = "testrail_key"
+
     default = None
 
     @classmethod
@@ -44,4 +48,3 @@ class GlassUiSettings(SimpleSettings):
 
         if not GlassUiSettings.default:
             GlassUiSettings.default = self
-
