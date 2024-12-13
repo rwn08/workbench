@@ -25,11 +25,25 @@ class FileSystemObject:
         self.extension = os.path.splitext(path)[1]
         self.is_hidden = self.name.startswith(".")
 
+        self.is_present_flag = True  # User flag to temporarily flag if the file is present (used to regenerate the list)
+
     def __str__(self):
         return self.path
 
     def __repr__(self):
         return self.path
+
+    def flag_missing(self):
+        self.set_present_flag(False)
+
+    def is_missing(self):
+        return not self.is_present()
+
+    def set_present_flag(self, present):
+        self.is_present_flag = present
+
+    def is_present(self):
+        return self.is_present_flag
 
 
 def get_project_root() -> str:
