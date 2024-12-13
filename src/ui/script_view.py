@@ -3,6 +3,7 @@ import os.path
 import tkinter as tk
 from copy import copy
 from functools import partial
+from pprint import pprint
 from time import sleep
 from tkinter import ttk, filedialog, messagebox
 
@@ -14,6 +15,7 @@ from process_utils import Result
 from script_flash import ScriptFlash
 from script_reboot import ScriptReboot
 from llama_device import LlamaDevice
+from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
 from ui.device_ip_selector import DeviceIpSelector
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor, FieldDescriptor
 from script_check_json_result import ScriptCheckJsonResult
@@ -175,6 +177,7 @@ class ScriptView(WbWindow):
         self.framework = script
         tk_set_text(self.text_title, script.title)
         tk_set_text(self.text_description, script.description)
+        tk_set_text(self.text_case_num, script.test_case_code)
         self.refresh_monitors()
         self.refresh_steps()
 
@@ -340,6 +343,66 @@ class ScriptView(WbWindow):
         self.bt_save.config(state=bool_to_state(self.framework.has_path()))
         self.update_title()
 
+
+    def click_upload_script(self):
+        script_path = self.framework.json_path
+
+        test_case_id = self.framework.get_test_case_id()
+
+        if test_case_id == -1:
+            messagebox.showerror("TestRail error", "No valid test case ID set.")
+            return
+
+        # We need to save the file first to ensure the file is current.
+        # FIXME: Should we save to a tmp file (enforcing filename)?
+        self.click_save()
+
+        from ui.testrail_config_view import get_testrail_config_from_settings
+        url, user, key = get_testrail_config_from_settings(self.settings)
+
+        client = TestRailApis(url, user, key)
+
+        accessible = client.is_accessible()
+        print(f"Accessible: {accessible}")
+        access_error = client.access_error
+
+        if not accessible:
+            messagebox.showerror("TestRail access error",
+                                 "Can't reach Testrail. You may need to confirm network/VPN access.\n\n" + str(
+                                     access_error))
+            return
+
+        # Get attachments for test case
+        attachments = client.get_attachments_for_case(test_case_id)
+        attachment_id = None
+
+        if attachments:
+            # Find .json file
+            for attachment in attachments:
+                file_name = attachment.get('name')
+                if file_name == os.path.basename(script_path):
+                    attachment_id = attachment.get('id')
+                    print(f"Found attachment: {attachment_id}")
+                    found = True
+                    break
+
+        if attachment_id:
+            answer = messagebox.askokcancel("Script already uploaded",
+                                            "Script already uploaded to TestRail.\nDo you want to update it?")
+            if not answer:
+                return
+
+        # Upload script
+        result = client.add_attachment_for_case(test_case_id, script_path)
+        print(f"Uploaded: {result}")
+
+        if attachment_id:
+            # Delete the legacy script
+            result = client.delete_attachment(attachment_id)
+            print(f"Updated: {result}")
+
+        messagebox.showinfo("Script uploaded", "Script uploaded to TestRail.")
+
     def click_reset(self):
         self.framework.reset()
 
@@ -490,6 +553,11 @@ class ScriptView(WbWindow):
         self.framework.description = text
         print(text)
 
+    def on_test_case_code_changed(self, event):
+        text = event.widget.get_text()
+        self.framework.test_case_code = text
+        print(text)
+
     def generate_monitor_labels(self):
         result = []
         for monitor in self.framework.monitors:  # type: LogMonitor
@@ -612,11 +680,18 @@ class ScriptView(WbWindow):
         self.text_description = WbScrolledText(fm, height=5)
         self.text_description.bind("<<TextModified>>", self.on_description_changed)
 
+        self.label_case_num_prompt = ttk.Label(fm, text="Test case #")
+        self.text_case_num = WbScrolledText(fm, height=1)
+        self.text_case_num.bind("<<TextModified>>", self.on_test_case_code_changed)
+        Tooltip(self.text_case_num, text="Optional to support TestRails test results uploads, e.g. C4042073")
+
         # Layout ---
         self.label_title_prompt.grid(column=0, row=0, sticky=tk.W)
         self.text_title.grid(column=1, row=0, sticky=tk.NSEW)
         self.label_description_prompt.grid(column=0, row=1, sticky=tk.NW)
         self.text_description.grid(column=1, row=1, sticky=tk.NSEW)
+        self.label_case_num_prompt.grid(column=0, row=2, sticky=tk.NW)
+        self.text_case_num.grid(column=1, row=2, sticky=tk.NSEW)
 
         # Monitor pane -----------------------------------------
 
@@ -761,10 +836,13 @@ class ScriptView(WbWindow):
         bt_open = ttk.Button(fm, text="Open...", command=self.click_open)
         bt_new = ttk.Button(fm, text="New", command=self.click_new)
 
+        bt_upload_script = ttk.Button(fm, text="Upload script", command=self.click_upload_script)
+
         bt_new.pack(side=tk.LEFT, padx=(0, 5))
         bt_open.pack(side=tk.LEFT, padx=(0, 5))
         self.bt_save.pack(side=tk.LEFT, padx=(0, 5))
         bt_save_as.pack(side=tk.LEFT)
+        bt_upload_script.pack(side=tk.LEFT, padx=(10, 0))
 
         # Playback buttons ----------------------------------
         fm = frm_2
