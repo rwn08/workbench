@@ -18,6 +18,7 @@ from ui.logs_frame import LogsFrame
 from ui.process_logs_frame import ProcessLogsFrame
 from ui.remote_control import RemoteControl
 from ui.script_view import ScriptView
+from ui.testrail_config_view import TestRailConfigView
 from ui.websocket_frame import WebsocketFrame
 from ui.tk_utils import TkUtils
 
@@ -56,9 +57,11 @@ class GlassUI:
     # TODO: Search in response pane
     # TODO: Summary panel along-side Glass IP (refresh button)
 
-    # XXX: Folder widget
+    # XXX: Path - File select, folder navigate widget
     # XXX: Grep terms
     #   File, regex, Glass/Live
+
+    # XXX: Log/test summary report
 
     @staticmethod
     def ssh_timeout():
@@ -91,6 +94,16 @@ class GlassUI:
 
     def show_open_script_editor(self):
         ScriptView.open_script_window(self.root, self.settings, self.llama)
+
+    def show_testrails_config(self):
+        # Ensure single instance
+        win = TestRailConfigView.find_window(self.root, TestRailConfigView.TAG_NAME)
+        if win:
+            # Bring to front
+            win.lift()
+        else:
+            self.testrail_config_view = TestRailConfigView(self.root, llama=self.llama, settings=self.settings,
+                                                           win_id=TestRailConfigView.TAG_NAME)
 
     @staticmethod
     def dialog_about():
@@ -238,6 +251,8 @@ class GlassUI:
         menu = scripting_menu
         menu.add_command(label="New script...", command=self.show_new_script_editor)
         menu.add_command(label="Open script...", command=self.show_open_script_editor)
+        menu.add_separator()
+        menu.add_command(label="Configure TestRails...", command=self.show_testrails_config)
         menu.add_separator()
         menubar.add_cascade(label="Scripting", menu=scripting_menu)
 
