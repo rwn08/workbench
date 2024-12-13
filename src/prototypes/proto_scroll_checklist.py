@@ -29,12 +29,21 @@ def populate3(frame):
         check = example.add_checkbox(path, obj=file_utils.FileSystemObject(path))
 
 
+def populate4(frame):
+    """Put in some fake data"""
+    script_path = os.path.join(file_utils.get_project_root(), "test_scripts")
+    paths = file_utils.create_file_path_list(script_path, pattern="*.json", exclusion_list=[".git", ".idea", "venv"])
+    paths.sort()
+    for path in paths:
+        check = example.add_label(path, obj=file_utils.FileSystemObject(path))
+
+
 if __name__ == "__main__":
     root = tk.Tk()
-    example = CheckboxList(root, relief="solid", borderwidth=0)
+    example = CheckboxList(root, relief="flat", borderwidth=0)
     example.pack(side="top", fill="both", expand=True)
     example.on_checkbox_toggle = lambda x: print(x)
     fm = example.get_content_frame()
-    populate3(fm)
+    populate4(fm)
 
     root.mainloop()

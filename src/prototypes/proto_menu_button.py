@@ -23,6 +23,7 @@ def choice1():
 def choice2():
     print("Choice 2")
 
+
 def choiceN(n):
     print("Choice " + str(n))
 
@@ -66,5 +67,19 @@ if __name__ == '__main__':
     menu.add_separator()
     menu.add_command(label="Save...", command=partial(choiceN, 3))
 
+    # ------
+
+    m3 = DropMenuButton(root, text="≡", style='Toolbutton', direction="U")
+    m3.pack(side=tk.BOTTOM)
+
+    style = ttk.Style(m3)
+    style.configure('Toolbutton', font=('Helvetica', 20))
+
+    menu = m3.get_menu()
+
+    menu.add_command(label="New", command=choice1)
+    menu.add_command(label="Clear", command=choice2)
+    menu.add_separator()
+    menu.add_command(label="Save...", command=partial(choiceN, 3))
 
     root.mainloop()
