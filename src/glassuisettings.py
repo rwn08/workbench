@@ -32,6 +32,11 @@ class GlassUiSettings(SimpleSettings):
     TESTRAIL_USER = "testrail_user"
     TESTRAIL_KEY = "testrail_key"
 
+    TESTRAIL_PROJECT = "testrail_project"
+    TESTRAIL_PROJECT_ID = "testrail_project_id"
+    TESTRAIL_RUN = "testrail_run"
+    TESTRAIL_RUN_ID = "testrail_run_id"
+
     default = None
 
     @classmethod

@@ -6,8 +6,11 @@ import os
 import tkinter as tk
 from tkinter import ttk, messagebox
 
+import requests
+
+import testrail
 from glassuisettings import GlassUiSettings
-from testrail_utils import TestRailApis
+from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, Palette
 from ui.tk_utils import TkUtils
@@ -39,11 +42,22 @@ class TestRailConfigView(WbWindow):
         if prop.tag == "key":
             prop_key = prop.get_value()
 
-    def click_test(self):
-        print("Test connection")
+        # If anything changes we need to invalidate the projects_cache list
+        self.projects_cache = []
+
+    def get_testrail_config_from_edits(self):
+        """
+        Utility to get the TestRail configuration from the edit controls (does NOT require that the settings are saved).
+        @return: tuple of url, user, key
+        """
         url = self.prop_url.get_value()
         user = self.prop_user.get_value()
         key = self.prop_key.get_value()
+        return url, user, key
+
+    def click_test(self):
+        print("Test connection")
+        url, user, key = self.get_testrail_config_from_edits()
 
         print("Test connection to: " + url)
         print("User: " + user)
@@ -60,8 +74,114 @@ class TestRailConfigView(WbWindow):
             error = client.get_access_error()
             messagebox.showerror("Test connection", "Test connection - Failed\n\n" + copy + str(error))
 
+    def generate_projects(self, prop_item: PropertyItem):
+        """
+        Populate the project list.
+        """
+        if len(self.projects_cache) > 0:
+            return self.projects_cache
+
+        url, user, key = self.get_testrail_config_from_edits()
+        client = TestRailApis(url, user, key)
+
+        try:
+            self.raw_projects = client.get_projects()
+            if self.raw_projects:
+                for project in self.raw_projects:
+                    self.projects_cache.append(project["name"])
+            return self.projects_cache
+
+        except (requests.exceptions.ConnectionError, testrail.APIError) as e:
+            print("Error: " + str(e))
+            messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
+        return []
+
+    def generate_runs(self, prop_item: PropertyItem):
+        """
+        Populate the runs list.
+        """
+        if len(self.runs_cache) > 0:
+            return self.runs_cache
+
+        url, user, key = self.get_testrail_config_from_edits()
+        client = TestRailApis(url, user, key)
+
+        try:
+            project_id = self.selected_project_id
+            if project_id != -1:
+                self.raw_runs = client.get_runs(project_id)
+                if self.raw_runs:
+                    self.runs_cache = []
+                    for run in self.raw_runs:
+                        self.runs_cache.append(run["name"])
+                    return self.runs_cache
+        except (requests.exceptions.ConnectionError, testrail.APIError) as e:
+            print("Error: " + str(e))
+            messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
+        return []
+
+    def on_changed_project(self, prop: PropertyItem):
+        """
+        When the project changes, we need to update the runs list.
+        """
+        print("Project changed: " + prop.get_value())
+
+        # Do we want to refresh the runs list - here or in the generate_runs?
+
+        project_name = prop.get_value()
+        if project_name != self.selected_project:
+            self.selected_project = project_name
+
+            # Clear the run list
+            self.runs_cache = []
+            self.raw_runs = None
+            self.prop_runs.set_value("")
+            self.prop_run_id.set_value(-1)
+
+        project = find_project_by_name(self.raw_projects, project_name)
+        if project:
+            project_id = project.get("id")
+            if project_id:
+                self.selected_project_id = project_id
+            else:
+                self.selected_project_id = -1
+
+            self.prop_project_id.set_value(self.selected_project_id)
+
+            # runs = client.get_runs(project_id)
+            # print("Runs: " + str(runs))
+
+    def on_changed_runs(self, prop: PropertyItem):
+        """
+        When the runs change, we need to update the runs list.
+        """
+        run_name = prop.get_value()
+
+        print("Runs changed: " + run_name)
+
+        if run_name != self.selected_run:
+            self.selected_run = run_name
+
+            # Clear the run id
+            self.selected_run_id = -1
+
+            run = find_run_by_name(self.raw_runs, run_name)
+            if run:
+                run_id = run.get("id")
+                if run_id:
+                    self.selected_run_id = run_id
+
+            self.prop_run_id.set_value(self.selected_run_id)
+
     def click_ok(self):
         self.on_ok()
+
+        # Save settings
+        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT, self.selected_project)
+        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT_ID, self.selected_project_id)
+        self.settings.set(GlassUiSettings.TESTRAIL_RUN, self.selected_run)
+        self.settings.set(GlassUiSettings.TESTRAIL_RUN_ID, self.selected_run_id)
+        self.settings.save()
 
     def click_cancel(self):
         self.destroy()
@@ -87,6 +207,17 @@ class TestRailConfigView(WbWindow):
 
         self.on_close_command = on_close_command
 
+        # raw variables are json responses from TestRails
+        self.raw_projects = None  # Full response to the projects REST call
+        self.raw_runs = None  # Full response to the runs REST call
+        self.projects_cache = []  # List of project names
+        self.runs_cache = []  # List of run names
+
+        self.selected_project = None
+        self.selected_run = None
+        self.selected_project_id = -1
+        self.selected_run_id = -1
+
         warning_style = STYLE_WARNING_BUTTON
         toggle_style = STYLE_TOGGLE_BUTTON
         pal: Palette = TkUtils.get_default_palette()
@@ -97,12 +228,15 @@ class TestRailConfigView(WbWindow):
 
         frm_left = ttk.Frame(pane)
         frm_left.pack(side=tk.TOP, fill=tk.BOTH)
+
+        # General pane =================================================================================================
+
         pane.add(frm_left, text="General")
 
         fm = frm_left
         self.properties = PropertySheet(fm, padding=10, on_changed=self.on_changed_property)
         self.prop_url = self.properties.add_entry("Url", value="", tag="url")
-        self.prop_user = self.properties.add_entry("User name", value="", tag="user")
+        self.prop_user = self.properties.add_entry("User name", value="", tag="user", v_space=15)
         descriptor = PropertyDescriptor(attribute="",
                                         annotation="You are advised to use a TestRail API Key rather than your password.\nTo create a key, visit your TestRails website -> My Settings -> API Key.",
                                         annotation_color=warning_color)
@@ -119,11 +253,51 @@ class TestRailConfigView(WbWindow):
         test_button = ttk.Button(fm, text="Test connection", command=self.click_test)
         test_button.pack(side=tk.TOP, padx=10, pady=10, anchor=tk.E)
 
+        # Project/run pane =============================================================================================
+
         frm_right = ttk.Frame(pane)
         frm_right.pack(side=tk.TOP, fill=tk.X, expand=True)
         pane.add(frm_right, text="Project/Run")
 
-        # Footer
+        fm = frm_right
+
+        self.proj_properties = PropertySheet(fm, padding=10, on_changed=self.on_changed_property)
+        self.proj_properties.left_column_pad = (0, 10)
+        projects_descriptor = PropertyDescriptor("", force_type=list,
+                                                 options_generator=self.generate_projects, options_filter=True,
+                                                 tip_text="The list of TestRails projects.")
+        self.prop_project = self.proj_properties.add_combo("Project", value="", editable=True,
+                                                           descriptor=projects_descriptor,
+                                                           on_changed=self.on_changed_project)
+
+        project_id_descriptor = PropertyDescriptor("", read_only=True, force_type=int, style="gray",
+                                                   tip_text="The id of the selected project.")
+        self.prop_project_id = self.proj_properties.add_label("Project id", value="", descriptor=project_id_descriptor)
+
+        runs_descriptor = PropertyDescriptor("", force_type=list,
+                                             options_generator=self.generate_runs, options_filter=True,
+                                             tip_text="The list of TestRails runs for this project.")
+        self.prop_runs = self.proj_properties.add_combo("Runs", value="", editable=True, descriptor=runs_descriptor,
+                                                        on_changed=self.on_changed_runs, v_space=10)
+
+        run_id_descriptor = PropertyDescriptor("", read_only=True, force_type=int,
+                                               tip_text="The id of the selected run.", style="gray")
+        self.prop_run_id = self.proj_properties.add_label("Run id", value="", descriptor=run_id_descriptor)
+
+        self.proj_properties.pack(side=tk.TOP, padx=10, expand=True, fill=tk.X, anchor=tk.N)
+
+        # Populate the combos with any saved settings ------------------------------------------------------------------
+        self.selected_project = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT, "")
+        self.selected_project_id = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT_ID, "")
+        self.selected_run = self.settings.get(GlassUiSettings.TESTRAIL_RUN, "")
+        self.selected_run_id = self.settings.get(GlassUiSettings.TESTRAIL_RUN_ID, "")
+
+        self.prop_project.set_value(self.selected_project)
+        self.prop_project_id.set_value(self.selected_project_id)
+        self.prop_runs.set_value(self.selected_run)
+        self.prop_run_id.set_value(self.selected_run_id)
+
+        # Footer =======================================================================================================
         self.button_ok = ttk.Button(self, text="OK", command=self.click_ok, default="active")
         self.button_ok.pack(side=tk.RIGHT, padx=10, pady=10)
         self.button_cancel = ttk.Button(self, text="Cancel", command=self.click_cancel)

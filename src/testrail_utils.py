@@ -21,14 +21,34 @@ class TestRailStatus(IntEnum):
 
 def find_project_by_name(projects, name):
     """
+    Search the raw projects list for a project with the given name.
     @param projects:
     @param name: Case insensitive match
     @return:
     """
+    if not projects:
+        return None
+
     lower_name = name.lower()
     for project in projects:
         proj_name = project.get('name')
         if proj_name.lower() == lower_name:
+            return project
+    return None
+
+
+def find_project_by_id(projects, id):
+    """
+    Search the raw projects list for a project with the given id.
+    @param projects:
+    @param id:
+    @return:
+    """
+    if not projects:
+        return None
+
+    for project in projects:
+        if project.get('id') == id:
             return project
     return None
 
@@ -40,6 +60,9 @@ def find_run_by_name(runs, name, exact=False):
     @param exact: if false, will return the first run that contains the name
     @return:
     """
+    if not runs:
+        return None
+
     for run in runs:
         if exact:
             if run['name'] == name:
@@ -47,6 +70,22 @@ def find_run_by_name(runs, name, exact=False):
         else:
             if name in run['name']:
                 return run
+    return None
+
+
+def find_run_by_id(runs, id):
+    """
+    Search the raw runs list for a run with the given id.
+    @param runs:
+    @param id:
+    @return:
+    """
+    if not runs:
+        return None
+
+    for run in runs:
+        if run.get('id') == id:
+            return run
     return None
 
 

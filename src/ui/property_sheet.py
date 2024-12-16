@@ -306,6 +306,7 @@ class PropertySheet(ttk.Frame):
 
         # This forces the right column to expand
         self.grid_columnconfigure(1, weight=1)
+        self.left_column_pad = (0, 2)
 
         if entries:
             for item in entries:
@@ -374,6 +375,11 @@ class PropertySheet(ttk.Frame):
         annotation_color = None
 
         if item.descriptor:
+            if isinstance(item.descriptor.style, str):
+                # Expand the style where we have a string - this has bypassed the PropertyDescriptorTable/templates
+                print("Expanding style from string: " + item.descriptor.style)
+                item.descriptor.style = PropertyStyle(prompt_text_color=item.descriptor.style,
+                                                      item_text_color=item.descriptor.style)
             foreground = item.descriptor.style.prompt_text_color
             item_foreground = item.descriptor.style.item_text_color
             lines = item.descriptor.lines
@@ -417,7 +423,7 @@ class PropertySheet(ttk.Frame):
         pad_y_label = (v_space + pad_y_trim, 0)
         pad_y_edit = (v_space, 0)
 
-        item.label.grid(column=0, row=i, sticky=label_sticky, padx=(2, 0), pady=pad_y_label)
+        item.label.grid(column=0, row=i, sticky=label_sticky, padx=self.left_column_pad, pady=pad_y_label)
         item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(pad_x_trim, 2), pady=pad_y_edit)
 
         # Trace writes to BOTH string and int values (although only one will be changing)

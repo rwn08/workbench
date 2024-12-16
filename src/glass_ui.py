@@ -57,11 +57,11 @@ class GlassUI:
     # TODO: Search in response pane
     # TODO: Summary panel along-side Glass IP (refresh button)
 
-    # XXX: Path - File select, folder navigate widget
-    # XXX: Grep terms
+    # TODO: Path - File select, folder navigate widget
+    # TODO: Grep terms
     #   File, regex, Glass/Live
 
-    # XXX: Log/test summary report
+    # FIXME: Log/test summary report
 
     @staticmethod
     def ssh_timeout():
