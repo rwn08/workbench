@@ -62,20 +62,26 @@ class PathWidget(ttk.Frame):
         """
         return self.text_path.get()
 
+    def set_folder(self, path):
+        """
+        Sets the selected text (path). The path does NOT have to exist at this point.
+        """
+        self.path.set(path)
+
     def __init__(self, parent, text="", path="", on_changed=None):
         super().__init__(parent)
         if path is None:
             path = ""
         self.path = StringVar()
         self.on_changed = on_changed
-        self.last_updated_path = None       # The last path we've sent an update for
-        self.after_id = None                # The last timer ID (used to cancel/refresh idle timeout)
-        self.idle_refresh_ms_timer = 2000   # Auto refresh after manual typing after 'idle' ms. None == disable.
+        self.last_updated_path = None  # The last path we've sent an update for
+        self.after_id = None  # The last timer ID (used to cancel/refresh idle timeout)
+        self.idle_refresh_ms_timer = 2000  # Auto refresh after manual typing after 'idle' ms. None == disable.
 
         label_path = ttk.Label(self, text=text)
-        label_path.pack(side=tk.LEFT, padx=(0,10))
+        label_path.pack(side=tk.LEFT, padx=(0, 10))
 
-        self.path.trace("w", lambda name, index, mode,  sv=self.path: self.on_text_changed(sv))
+        self.path.trace("w", lambda name, index, mode, sv=self.path: self.on_text_changed(sv))
 
         self.text_path = tkinter.Entry(self, borderwidth=1, textvariable=self.path, width=30)
         self.text_path.insert(0, path)
@@ -83,4 +89,4 @@ class PathWidget(ttk.Frame):
         self.text_path.bind('<Return>', self.check_for_update)
 
         button_dir = ttk.Button(self, text="...", command=self.click_select_dir, width=0, padding=0)
-        button_dir.pack(side=tk.RIGHT, padx=(10,0))
+        button_dir.pack(side=tk.RIGHT, padx=(10, 0))

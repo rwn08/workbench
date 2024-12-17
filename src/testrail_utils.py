@@ -217,6 +217,7 @@ class TestRailApis(APIClient):
 
     def add_result_for_case(self, run_id, case_id, status_id, comment, version, elapsed):
         """
+        XXX: The data needs structuring.
         @param run_id:
         @param case_id:
         @param status_id:

@@ -242,6 +242,13 @@ class TestRailConfigView(WbWindow):
             print("Error: " + str(e))
             messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
 
+    def click_open_download_folder(self):
+        path = self.download_path_widget.get_folder()
+        if not os.path.exists(path):
+            messagebox.showerror("Folder not found", f"Folder not found: {path}")
+            return
+        os.system("open " + path)
+
     def click_ok(self):
         self.on_ok()
 
@@ -366,18 +373,22 @@ class TestRailConfigView(WbWindow):
         self.download_path_widget = PathWidget(fm, text="Download Path", path="C:/temp")
         self.download_path_widget.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
         download_button = ttk.Button(fm, text="Download Test Cases", command=self.click_download_test_cases)
-        download_button.pack(side=tk.TOP, padx=10, pady=10, anchor=tk.E)
+        download_button.pack(side=tk.RIGHT, padx=10, pady=10, anchor=tk.E)
+        open_folder_button = ttk.Button(fm, text="Open download folder...", command=self.click_open_download_folder)
+        open_folder_button.pack(side=tk.RIGHT, padx=10, pady=10, anchor=tk.E)
 
         # Populate the combos with any saved settings ------------------------------------------------------------------
         self.selected_project = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT, "")
         self.selected_project_id = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT_ID, "")
         self.selected_run = self.settings.get(GlassUiSettings.TESTRAIL_RUN, "")
         self.selected_run_id = self.settings.get(GlassUiSettings.TESTRAIL_RUN_ID, "")
+        self.selected_download_path = self.settings.get(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, "")
 
         self.prop_project.set_value(self.selected_project)
         self.prop_project_id.set_value(self.selected_project_id)
         self.prop_runs.set_value(self.selected_run)
         self.prop_run_id.set_value(self.selected_run_id)
+        self.download_path_widget.set_folder(self.selected_download_path)
 
         # Footer =======================================================================================================
         self.button_ok = ttk.Button(self, text="OK", command=self.click_ok, default="active")
