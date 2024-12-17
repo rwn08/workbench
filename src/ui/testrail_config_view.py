@@ -11,7 +11,7 @@ import requests
 
 import testrail
 from glassuisettings import GlassUiSettings
-from file_utils import is_folder_empty
+from file_utils import is_folder_empty, delete_folder_contents
 from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
@@ -194,23 +194,22 @@ class TestRailConfigView(WbWindow):
     def click_download_test_cases(self):
         path = self.download_path_widget.get_folder()
 
-        # Folder not exist?
+        # Folder not exist
         if not os.path.exists(path):
             os.makedirs(path)
         else:
-            # Folder not empty?
-            # XXX: Test folder not empty
+            # Folder not empty
             if not is_folder_empty(path):
                 # reply == True if user clicks Yes
-                reply = messagebox.askyesno("Folder not empty", "The folder is not empty. Do you want to continue?")
+                reply = messagebox.askyesno("Folder not empty",
+                                            "The folder is not empty. The download folder will be emptied.\n\nDo you want to continue?")
                 print("Reply: " + str(reply))
                 if not reply:
                     return
+                delete_folder_contents(path)
 
         path = self.download_path_widget.get_folder()
         self.settings.set(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, path)
-
-        # XXX: Progress bar?
 
         # Download test cases
         url, user, key = self.get_testrail_config_from_edits()
@@ -219,9 +218,16 @@ class TestRailConfigView(WbWindow):
             tests_raw = client.get_tests(self.selected_run_id)
             print(f"Tests -------> {len(tests_raw)}")
             pprint(tests_raw)
+            test_count = len(tests_raw)
+            i = 0
             for test in tests_raw:
                 print(f"Test: {test['title']}")
                 case_id = test.get('case_id')
+                i += 1
+                self.download_progress['value'] = i / test_count * 100
+                self.update_idletasks()
+                self.update()
+
                 if case_id:
                     print(f"Case: {case_id}")
                     # HACK: Cases prob not needed
@@ -236,11 +242,13 @@ class TestRailConfigView(WbWindow):
                             filename = attachment['name']
                             print(f"Attachment: {filename}")
                             download_path = os.path.join(path, filename)
-                            attachment_data = client.get_attachment(attachment_id, download_path)
-                            ...
+                            attachment_path = client.get_attachment(attachment_id, download_path)
+
         except (requests.exceptions.ConnectionError, testrail.APIError) as e:
             print("Error: " + str(e))
             messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
+
+        self.download_progress['value'] = 0
 
     def click_open_download_folder(self):
         path = self.download_path_widget.get_folder()
@@ -372,6 +380,9 @@ class TestRailConfigView(WbWindow):
         # Get default path from settings (or case)
         self.download_path_widget = PathWidget(fm, text="Download Path", path="C:/temp")
         self.download_path_widget.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
+        self.download_progress = ttk.Progressbar(fm, orient=tk.HORIZONTAL, length=100, mode='determinate')
+        self.download_progress.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
+
         download_button = ttk.Button(fm, text="Download Test Cases", command=self.click_download_test_cases)
         download_button.pack(side=tk.RIGHT, padx=10, pady=10, anchor=tk.E)
         open_folder_button = ttk.Button(fm, text="Open download folder...", command=self.click_open_download_folder)
