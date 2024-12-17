@@ -289,8 +289,8 @@ class TestRailConfigView(WbWindow):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
         self.title("TestRails Configuration")
-        self.set_size(700, 440)
-        self.minsize(680, 420)
+        self.set_size(700, 450)
+        self.minsize(640, 430)
 
         self.on_close_command = on_close_command
 
@@ -381,7 +381,7 @@ class TestRailConfigView(WbWindow):
         self.download_path_widget = PathWidget(fm, text="Download Path", path="C:/temp")
         self.download_path_widget.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
         self.download_progress = ttk.Progressbar(fm, orient=tk.HORIZONTAL, length=100, mode='determinate')
-        self.download_progress.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
+        self.download_progress.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=(0, 10))
 
         download_button = ttk.Button(fm, text="Download Test Cases", command=self.click_download_test_cases)
         download_button.pack(side=tk.RIGHT, padx=10, pady=10, anchor=tk.E)
