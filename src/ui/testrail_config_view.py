@@ -4,13 +4,16 @@ A form to allow preset devices (name + ip) to be managed.
 import base64
 import os
 import tkinter as tk
+from pprint import pprint
 from tkinter import ttk, messagebox
 
 import requests
 
 import testrail
 from glassuisettings import GlassUiSettings
+from file_utils import is_folder_empty
 from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
+from ui.path_widget import PathWidget
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, Palette
 from ui.tk_utils import TkUtils
@@ -167,11 +170,77 @@ class TestRailConfigView(WbWindow):
 
             run = find_run_by_name(self.raw_runs, run_name)
             if run:
+                pprint(run)
                 run_id = run.get("id")
                 if run_id:
                     self.selected_run_id = run_id
 
+                    suite_id = run.get("suite_id")
+
+                    # Test the run id
+                    url, user, key = self.get_testrail_config_from_edits()
+                    client = TestRailApis(url, user, key)
+                    try:
+                        tests_raw = client.get_tests(self.selected_run_id)
+                        print(f"Tests -------> {len(tests_raw)}")
+                        pprint(tests_raw)
+
+                    except (requests.exceptions.ConnectionError, testrail.APIError) as e:
+                        print("Error: " + str(e))
+                        messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
+
             self.prop_run_id.set_value(self.selected_run_id)
+
+    def click_download_test_cases(self):
+        path = self.download_path_widget.get_folder()
+
+        # Folder not exist?
+        if not os.path.exists(path):
+            os.makedirs(path)
+        else:
+            # Folder not empty?
+            # XXX: Test folder not empty
+            if not is_folder_empty(path):
+                # reply == True if user clicks Yes
+                reply = messagebox.askyesno("Folder not empty", "The folder is not empty. Do you want to continue?")
+                print("Reply: " + str(reply))
+                if not reply:
+                    return
+
+        path = self.download_path_widget.get_folder()
+        self.settings.set(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, path)
+
+        # XXX: Progress bar?
+
+        # Download test cases
+        url, user, key = self.get_testrail_config_from_edits()
+        client = TestRailApis(url, user, key)
+        try:
+            tests_raw = client.get_tests(self.selected_run_id)
+            print(f"Tests -------> {len(tests_raw)}")
+            pprint(tests_raw)
+            for test in tests_raw:
+                print(f"Test: {test['title']}")
+                case_id = test.get('case_id')
+                if case_id:
+                    print(f"Case: {case_id}")
+                    # HACK: Cases prob not needed
+                    case = client.get_case(case_id)
+                    pprint(case)
+                    attachments = client.get_attachments_for_case(case_id)
+                    if len(attachments) > 0:
+                        for attachment in attachments:
+                            attachment_id = attachment['id']
+                            print(f"===> Attachment: {attachment_id}")
+                            pprint(attachment)
+                            filename = attachment['name']
+                            print(f"Attachment: {filename}")
+                            download_path = os.path.join(path, filename)
+                            attachment_data = client.get_attachment(attachment_id, download_path)
+                            ...
+        except (requests.exceptions.ConnectionError, testrail.APIError) as e:
+            print("Error: " + str(e))
+            messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
 
     def click_ok(self):
         self.on_ok()
@@ -194,6 +263,9 @@ class TestRailConfigView(WbWindow):
         self.settings.set(GlassUiSettings.TESTRAIL_USER, self.prop_user.get_value())
         self.settings.set(GlassUiSettings.TESTRAIL_KEY, encoded_key)
 
+        path = self.download_path_widget.get_folder()
+        self.settings.set(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, path)
+
         if self.on_close_command:
             self.on_close_command()
         self.destroy()
@@ -202,8 +274,8 @@ class TestRailConfigView(WbWindow):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
         self.title("TestRails Configuration")
-        self.set_size(680, 360)
-        self.minsize(650, 330)
+        self.set_size(700, 440)
+        self.minsize(680, 420)
 
         self.on_close_command = on_close_command
 
@@ -285,6 +357,16 @@ class TestRailConfigView(WbWindow):
         self.prop_run_id = self.proj_properties.add_label("Run id", value="", descriptor=run_id_descriptor)
 
         self.proj_properties.pack(side=tk.TOP, padx=10, expand=True, fill=tk.X, anchor=tk.N)
+
+        download_frame = ttk.LabelFrame(fm, text="Download Test Cases")
+        download_frame.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=True)
+        fm = download_frame
+
+        # Get default path from settings (or case)
+        self.download_path_widget = PathWidget(fm, text="Download Path", path="C:/temp")
+        self.download_path_widget.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
+        download_button = ttk.Button(fm, text="Download Test Cases", command=self.click_download_test_cases)
+        download_button.pack(side=tk.TOP, padx=10, pady=10, anchor=tk.E)
 
         # Populate the combos with any saved settings ------------------------------------------------------------------
         self.selected_project = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT, "")

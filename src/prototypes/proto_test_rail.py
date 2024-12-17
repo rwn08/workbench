@@ -87,7 +87,9 @@ if __name__ == '__main__':
         filepath="/Users/rwn08/dev/python_logtools/example_scripts/downloaded___as_mute_state.json"
     )
 
-    vars = client.get_variables(12)
+    # NOT working - 404
+    # vars = client.get_variables(12)
+    # print(f"Vars: {vars}")
 
     l = Label(root, text="Hello: ")
     l.pack()

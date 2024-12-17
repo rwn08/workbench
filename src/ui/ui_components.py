@@ -50,12 +50,23 @@ class WbWindow(tk.Toplevel):
                 return top_obj
         return None
 
+    def on_size_changed(self, event):
+        """
+        Called when the window size changes
+        @param event:
+        """
+        size = (event.width, event.height)
+        print(f"Size changed {size}")
+
     def __init__(self, root, *, settings=None, llama=None, win_id=None, **kwargs):
         super().__init__(root, **kwargs)
         self.root = root  # Looks like the parent doesn't store this
         self.settings = settings
         self.llama = llama
         self.tag = win_id  # Add a tag to the window, so it can be identified later (ensure single instance)
+
+        # On size changed
+        self.bind("<Configure>", self.on_size_changed)
 
     def set_size(self, width, height):
         """

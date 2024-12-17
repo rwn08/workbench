@@ -37,6 +37,8 @@ class GlassUiSettings(SimpleSettings):
     TESTRAIL_RUN = "testrail_run"
     TESTRAIL_RUN_ID = "testrail_run_id"
 
+    TESTRAIL_SCRIPTS_DOWNLOAD_PATH = "testrail_scripts_download_path"
+
     default = None
 
     @classmethod

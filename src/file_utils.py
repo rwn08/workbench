@@ -22,7 +22,7 @@ class FileSystemObject:
         self.is_file = os.path.isfile(path)
         self.is_folder = os.path.isdir(path)
         self.size = os.path.getsize(path)
-        self.extension = os.path.splitext(path)[1]
+        self.extension = os.path.splitext(path)[1]  # Returns tuple (root, ext) where no ext is '', so no len check.
         self.is_hidden = self.name.startswith(".")
 
         self.is_present_flag = True  # User flag to temporarily flag if the file is present (used to regenerate the list)
@@ -53,6 +53,22 @@ def get_project_root() -> str:
     """
     dir_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     return dir_path
+
+
+def get_user_home() -> str:
+    """
+    User home path
+    @return: str full path of user home folder
+    """
+    return os.path.expanduser("~")
+
+
+def is_folder_empty(path):
+    """
+    Check if folder is empty
+    This can throw an exception if the path is not a folder.
+    """
+    return len(os.listdir(path)) == 0
 
 
 def create_file_path_list(path, pattern="*", exclusion_list=None):

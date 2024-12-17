@@ -126,7 +126,7 @@ class TestRailApis(APIClient):
 
     def get_variables(self, project_id):
         """
-        FIXME: Not working - not the right end-point?
+        TODO: Not working - not the right end-point? I think it may be a user permission or TestRails configuration issue.
         @param project_id:
         @return:
         """
@@ -140,6 +140,14 @@ class TestRailApis(APIClient):
         @return:
         """
         return self.send_get('get_cases/' + str(project_id) + '&suite_id=' + str(suite_id))
+
+    def get_tests(self, run_id):
+        """
+        [{'id': 4061796, 'case_id': 4042073, 'status_id': 5, 'assignedto_id': None, 'run_id': 18720, 'title': 'Apps shall have access audio in the device', 'type_id': 7, 'priority_id': 3, 'estimate': None, 'estimate_forecast': None, 'refs': 'Manual', 'milestone_id': None, 'custom_test_status': 0, 'custom_last_reviewed': None, 'custom_review_assign': None, 'custom_sdk': None, 'custom_qa_testers': None, 'custom_automation_id': None, 'custom_purpose': 'Apps shall have access audio in the device', 'custom_preconds': '1. Cherry is connected with Llama and paired\r\n2. On-boarding is done', 'custom_steps': '3. All Cherry apps should be able to generate the audio.\r\nUser should be able to hear proper audio without the below issues :\r\n\r\na) Clear audio\r\nb) Echo\r\nc) Latency/Delay', 'custom_expected': 'All the mentioned functionalities should work fine.. Audio should be clear without the mentioned issues.', 'custom_steps_separated': None, 'custom_mission': None, 'custom_goals': None, 'custom_observed_issues': None, 'custom_hw_platform': [], 'custom_country_code': [1]}]
+        @param run_id:
+        @return:
+        """
+        return self.send_get('get_tests/' + str(run_id))
 
     def get_statuses(self):
         """
@@ -177,6 +185,13 @@ class TestRailApis(APIClient):
         """
         return self.send_get('get_attachments_for_case/' + str(case_id))
 
+    def get_attachment(self, attachment_id, file_path):
+        """
+        @param attachment_id:
+        @return: str: file_path
+        """
+        return self.send_get('get_attachment/' + str(attachment_id), file_path)
+
     def add_attachment_for_case(self, case_id, file_path):
         """
         @param case_id:
@@ -191,3 +206,26 @@ class TestRailApis(APIClient):
         @return:
         """
         return self.send_post('delete_attachment/' + str(attachment_id), None)
+
+    def get_case(self, case_id):
+        """
+        {'id': 4042073, 'title': 'Apps shall have access audio in the device', 'section_id': 407884, 'template_id': 1, 'type_id': 7, 'priority_id': 3, 'milestone_id': None, 'refs': 'Manual', 'created_by': 148, 'created_on': 1687432986, 'updated_by': 182, 'updated_on': 1722596087, 'estimate': None, 'estimate_forecast': None, 'suite_id': 3118, 'display_order': 1, 'is_deleted': 0, 'custom_test_status': 0, 'custom_last_reviewed': None, 'custom_review_assign': None, 'custom_sdk': None, 'custom_qa_testers': None, 'custom_automation_id': None, 'custom_purpose': 'Apps shall have access audio in the device', 'custom_preconds': '1. Cherry is connected with Llama and paired\r\n2. On-boarding is done', 'custom_steps': '3. All Cherry apps should be able to generate the audio.\r\nUser should be able to hear proper audio without the below issues :\r\n\r\na) Clear audio\r\nb) Echo\r\nc) Latency/Delay', 'custom_expected': 'All the mentioned functionalities should work fine.. Audio should be clear without the mentioned issues.', 'custom_steps_separated': None, 'custom_mission': None, 'custom_goals': None, 'custom_observed_issues': None, 'custom_hw_platform': [], 'custom_country_code': [1]}
+        @param case_id:
+        @return:
+        """
+        return self.send_get('get_case/' + str(case_id))
+
+    def add_result_for_case(self, run_id, case_id, status_id, comment, version, elapsed):
+        """
+        @param run_id:
+        @param case_id:
+        @param status_id:
+        @param comment:
+        @param version:
+        @param elapsed:
+        @return:
+        """
+        return self.send_post(
+            'add_result_for_case/' + str(run_id) + '/' + str(case_id),
+            {'status_id': status_id, 'comment': comment, 'version': version, 'elapsed': elapsed}
+        )

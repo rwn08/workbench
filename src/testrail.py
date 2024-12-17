@@ -17,7 +17,7 @@ import json
 
 import requests
 
-# RW: This is a HACK to get us up-n-running quickly
+# RW: This is a fudge to get us up-n-running quickly
 ssl_verify = False
 
 
