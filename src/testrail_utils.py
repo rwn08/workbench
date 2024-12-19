@@ -89,6 +89,46 @@ def find_run_by_id(runs, id):
     return None
 
 
+class TestRailResult:
+    def __init__(self, status_id, comment=None, version=None, elapsed=None):
+        self.data = {}
+        self.data['status_id'] = status_id
+        if comment:
+            self.data['comment'] = comment
+        if version:
+            self.data['version'] = version
+        if elapsed:
+            self.data['elapsed'] = elapsed
+
+    def __str__(self):
+        return self.data.__str__()
+
+    def __repr__(self):
+        return self.__str__()
+
+    def set_comment(self, comment):
+        self.data['comment'] = comment
+
+    def set_version(self, version):
+        self.data['version'] = version
+
+    def set_elapsed(self, elapsed):
+        self.data['elapsed'] = elapsed
+
+    def set_defects(self, defects):
+        self.data['defects'] = defects
+
+    def set_assignedto_id(self, assignedto_id):
+        self.data['assignedto_id'] = assignedto_id
+
+    def set_custom_step_results(self, custom_step_results):
+        self.data['custom_step_results'] = custom_step_results
+
+    @staticmethod
+    def create_success():
+        return TestRailResult(TestRailStatus.Passed)
+
+
 class TestRailApis(APIClient):
     def __init__(self, url, user, password):
         super().__init__(url)
@@ -215,18 +255,15 @@ class TestRailApis(APIClient):
         """
         return self.send_get('get_case/' + str(case_id))
 
-    def add_result_for_case(self, run_id, case_id, status_id, comment, version, elapsed):
+    def add_result_for_case(self, run_id, case_id, test_result: TestRailResult):
         """
-        XXX: The data needs structuring.
+        XXX: The data needs populating.
+        @param test_result:
         @param run_id:
         @param case_id:
-        @param status_id:
-        @param comment:
-        @param version:
-        @param elapsed:
         @return:
         """
         return self.send_post(
             'add_result_for_case/' + str(run_id) + '/' + str(case_id),
-            {'status_id': status_id, 'comment': comment, 'version': version, 'elapsed': elapsed}
+            test_result.data
         )

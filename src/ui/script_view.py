@@ -10,11 +10,10 @@ from tkinter import ttk, filedialog, messagebox
 import string_utils
 from dict_serialisable import DictSerialisable
 from log_monitor import LogMonitor, StateTrigger
-from file_utils import get_project_root
+from file_utils import get_project_root, FileSystemObject
 from process_utils import Result
 from script_flash import ScriptFlash
 from script_reboot import ScriptReboot
-from llama_device import LlamaDevice
 from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
 from ui.device_ip_selector import DeviceIpSelector
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor, FieldDescriptor
@@ -31,7 +30,6 @@ from script_adb_command import ScriptAdbCommand
 from script_step import ScriptStep
 from scripts.script_framework import ScriptFramework, script_types
 from state_validator import StateValidator
-from ui import tk_utils
 from ui.choice_button import ChoiceButton
 from ui.edit_text import EditText
 from ui.monitor_grid import MonitorGrid
@@ -41,6 +39,8 @@ from ui.script_reporting_view import ScriptReportingView
 from ui.step_grid import StepGrid
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle, PropertyDescriptor
 from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON
+from test_run import TestRun
+from ui.test_run_view import TestRunView
 from ui.tk_ui_utils import tk_set_text, bool_to_state, set_enabled_state
 from ui.tk_utils import TkUtils
 from ui.tooltip import Tooltip
@@ -343,6 +343,30 @@ class ScriptView(WbWindow):
         self.bt_save.config(state=bool_to_state(self.framework.has_path()))
         self.update_title()
 
+    def click_open_run(self):
+        """
+        Open the test run dialog to select scripts to run. (Where a 'run' is a group of scripts)
+        @return:
+        """
+        self.test_run_form = TestRunView(self.root, settings=self.settings, win_id=TestRunView.TAG_NAME,
+                                         on_apply_command=self.on_run_selected)
+
+    def click_dummy(self):
+        # FIXME: This is a test function - remove ============
+        from ui.testrail_config_view import get_testrail_config_from_settings
+        url, user, key = get_testrail_config_from_settings(self.settings)
+
+        client = TestRailApis(url, user, key)
+
+        # Everything hard coded; project, run
+        projects = client.get_projects()
+        cherry_project = find_project_by_name(projects, "Cherry")
+        cherry_project_id = cherry_project['id']
+
+        runs = client.get_runs(cherry_project_id)
+        automation_run = find_run_by_name(runs, "Rich automation experiments 09/12/2024")
+        pprint(automation_run)
+        automation_run_id = automation_run['id']
 
     def click_upload_script(self):
         script_path = self.framework.json_path
@@ -402,6 +426,31 @@ class ScriptView(WbWindow):
             print(f"Updated: {result}")
 
         messagebox.showinfo("Script uploaded", "Script uploaded to TestRail.")
+
+    def on_run_selected(self):
+        print("Apply")
+        file_objs: [FileSystemObject] = self.test_run_form.get_checked_files()
+
+        if self.test_run is None:
+            self.test_run = TestRun()
+
+        self.test_run.refresh_files(file_objs)
+
+        for file_obj in file_objs:
+            print(f"Script: {file_obj}")
+
+        if len(file_objs) > 0:
+            tk_set_text(self.run_label, "Run: " + str(len(file_objs)) + " scripts")
+            file_obj = file_objs[0]
+            print(file_obj)
+
+            # Open the first script and refresh the UI
+            new_script = ScriptFramework(self.llama, json_path=file_obj.path)
+            new_script.setup()
+            self.set_script(new_script)
+
+    def click_next_run(self):
+        self.framework.set_json_path()
 
     def click_reset(self):
         self.framework.reset()
@@ -502,7 +551,7 @@ class ScriptView(WbWindow):
             self.framework.script.pause()
         elif state == WorkerState.PAUSED:
             self.framework.script.resume()
-        sleep(0.2)  # Nasty hack to let thread wake-up
+        sleep(0.2)  # Nasty fudge to let thread wake-up
 
         self.soft_refresh_steps()
 
@@ -641,6 +690,9 @@ class ScriptView(WbWindow):
 
         self.title("Script Editor")
         self.set_size(1200, 800)
+
+        self.test_run_form = None
+        self.test_run = None  # type: TestRun or None
 
         # Create reporting options objects with saved output path (root)
         self.edit_reporting_view = None
@@ -836,13 +888,28 @@ class ScriptView(WbWindow):
         bt_open = ttk.Button(fm, text="Open...", command=self.click_open)
         bt_new = ttk.Button(fm, text="New", command=self.click_new)
 
-        bt_upload_script = ttk.Button(fm, text="Upload script", command=self.click_upload_script)
+        bt_upload_script = ttk.Button(fm, text="Upload script to TestRails", command=self.click_upload_script)
 
         bt_new.pack(side=tk.LEFT, padx=(0, 5))
         bt_open.pack(side=tk.LEFT, padx=(0, 5))
         self.bt_save.pack(side=tk.LEFT, padx=(0, 5))
         bt_save_as.pack(side=tk.LEFT)
         bt_upload_script.pack(side=tk.LEFT, padx=(10, 0))
+
+        # Run buttons ----------------------------------
+        self.run_frame = ttk.Frame(self, padding=10, style="TFrame")
+        self.run_frame.pack(side=tk.TOP, fill=tk.X)
+        fm = self.run_frame
+
+        self.run_label = ttk.Label(fm, text="A group of scripts can be selected to form a 'run'. NOT YET IMPLEMENTED.")
+        bt_open_run = ttk.Button(fm, text="Open run...", command=self.click_open_run)
+        Tooltip(bt_open_run, text="Select a group of scripts to run together.")
+        bt_open_run.pack(side=tk.LEFT, padx=(0, 0), anchor=tk.W)
+        self.run_label.pack(side=tk.LEFT, padx=(10, 5))
+        self.run_prev_button = ttk.Button(fm, text="❮", command=self.dummy, state=tk.DISABLED, style=button_style)
+        self.run_next_button = ttk.Button(fm, text="❯", command=self.dummy, state=tk.DISABLED, style=button_style)
+        self.run_next_button.pack(side=tk.RIGHT, padx=(0, 0))
+        self.run_prev_button.pack(side=tk.RIGHT, padx=(0, 5))
 
         # Playback buttons ----------------------------------
         fm = frm_2
