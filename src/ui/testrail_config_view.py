@@ -291,6 +291,7 @@ class TestRailConfigView(WbWindow):
         self.title("TestRails Configuration")
         self.set_size(700, 450)
         self.minsize(640, 430)
+        self.maxsize(800, 500)
 
         self.on_close_command = on_close_command
 
@@ -371,10 +372,10 @@ class TestRailConfigView(WbWindow):
                                                tip_text="The id of the selected run.", style="gray")
         self.prop_run_id = self.proj_properties.add_label("Run id", value="", descriptor=run_id_descriptor)
 
-        self.proj_properties.pack(side=tk.TOP, padx=10, expand=True, fill=tk.X, anchor=tk.N)
+        self.proj_properties.pack(side=tk.TOP, padx=10, expand=False, fill=tk.X, anchor=tk.N)
 
         download_frame = ttk.LabelFrame(fm, text="Download Test Cases from Run")
-        download_frame.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=True)
+        download_frame.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False)
         fm = download_frame
 
         # Get default path from settings (or case)
@@ -382,6 +383,7 @@ class TestRailConfigView(WbWindow):
         self.download_path_widget.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
         self.download_progress = ttk.Progressbar(fm, orient=tk.HORIZONTAL, length=100, mode='determinate')
         self.download_progress.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=(0, 10))
+        # XXX: Link the downloaded path to a run.
 
         download_button = ttk.Button(fm, text="Download Test Cases", command=self.click_download_test_cases)
         download_button.pack(side=tk.RIGHT, padx=10, pady=10, anchor=tk.E)
