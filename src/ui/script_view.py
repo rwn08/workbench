@@ -707,6 +707,25 @@ class ScriptView(WbWindow):
         button_style = STYLE_TOGGLE_BUTTON
         warning_style = STYLE_WARNING_BUTTON
 
+        # Run frame ----------------------------------
+        self.run_frame = ttk.Frame(self, padding=(10, 5, 10, 5), style="TFrame")
+        self.run_frame.pack(side=tk.TOP, fill=tk.X)
+        fm = self.run_frame
+
+        self.run_label = ttk.Label(fm, text="A group of scripts can be selected to form a 'run'. NOT YET IMPLEMENTED.")
+        bt_open_run = ttk.Button(fm, text="Open run...", command=self.click_open_run)
+        Tooltip(bt_open_run, text="Select a group of scripts to run together.")
+        bt_open_run.pack(side=tk.LEFT, padx=(0, 0), anchor=tk.W)
+        self.run_label.pack(side=tk.LEFT, padx=(10, 5))
+        self.run_prev_button = ttk.Button(fm, text="❮", command=self.dummy, state=tk.DISABLED, style=button_style)
+        self.run_next_button = ttk.Button(fm, text="❯", command=self.dummy, state=tk.DISABLED, style=button_style)
+        self.run_next_button.pack(side=tk.RIGHT, padx=(0, 0))
+        self.run_prev_button.pack(side=tk.RIGHT, padx=(0, 5))
+
+        run_div = ttk.Separator(self, orient=tk.HORIZONTAL)
+        run_div.pack(side=tk.TOP, fill=tk.X, pady=(0, 10))
+
+        # Paned window ----------------------------------
         pane = WbPanedWindow(self, orient=tk.HORIZONTAL)
         pane.pack(fill=tk.BOTH, expand=True)
         self.pane = pane
@@ -895,21 +914,6 @@ class ScriptView(WbWindow):
         self.bt_save.pack(side=tk.LEFT, padx=(0, 5))
         bt_save_as.pack(side=tk.LEFT)
         bt_upload_script.pack(side=tk.LEFT, padx=(10, 0))
-
-        # Run buttons ----------------------------------
-        self.run_frame = ttk.Frame(self, padding=10, style="TFrame")
-        self.run_frame.pack(side=tk.TOP, fill=tk.X)
-        fm = self.run_frame
-
-        self.run_label = ttk.Label(fm, text="A group of scripts can be selected to form a 'run'. NOT YET IMPLEMENTED.")
-        bt_open_run = ttk.Button(fm, text="Open run...", command=self.click_open_run)
-        Tooltip(bt_open_run, text="Select a group of scripts to run together.")
-        bt_open_run.pack(side=tk.LEFT, padx=(0, 0), anchor=tk.W)
-        self.run_label.pack(side=tk.LEFT, padx=(10, 5))
-        self.run_prev_button = ttk.Button(fm, text="❮", command=self.dummy, state=tk.DISABLED, style=button_style)
-        self.run_next_button = ttk.Button(fm, text="❯", command=self.dummy, state=tk.DISABLED, style=button_style)
-        self.run_next_button.pack(side=tk.RIGHT, padx=(0, 0))
-        self.run_prev_button.pack(side=tk.RIGHT, padx=(0, 5))
 
         # Playback buttons ----------------------------------
         fm = frm_2
