@@ -2,6 +2,7 @@
     "class": "ScriptFramework",
     "title": "Launches Luminous and presses SELECT to navigate the opening scenes",
     "description": "Launches Luminous and (crudely) presses SELECT at 5 sec intervals to progress through the opening scenes.\nThis script requires that Luminous has already been installed and does not require an update.",
+    "test_case_code": "C4061793",
     "steps": [
         {
             "class": "ScriptKey",
