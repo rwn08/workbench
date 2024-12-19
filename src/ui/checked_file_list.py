@@ -7,13 +7,26 @@ from ui.path_widget import PathWidget
 from ui.vertical_scroll_frame import CheckboxList, ObjectCheckbox
 
 
+# XXX: Select all
+# XXX: Deselect all
+# XXX: Reorder scripts
+# XXX: exclude list
+# XXX: File mask
+
 class CheckedFileList(ttk.Frame):
-    def __init__(self, parent, settings=None, settings_key=None, path=None, **kwargs):
+    def __init__(self, parent, settings=None, settings_key=None, path=None, exclude: str or [str] = None, **kwargs):
         ttk.Frame.__init__(self, parent, **kwargs)
         # self.files = []
 
         self.settings = settings
         self.settings_key = settings_key
+
+        # Exclude is a list of file names to exclude
+        self.exclude = []
+        if exclude:
+            self.exclude = exclude
+            if isinstance(exclude, str):
+                self.exclude = [exclude]
 
         self.path_entry = PathWidget(self, text="Test scripts path:", path=path,
                                      on_changed=self.on_path_changed)
@@ -64,6 +77,9 @@ class CheckedFileList(ttk.Frame):
             files = os.listdir(path)
             files.sort()
             for file in files:
+                if file in self.exclude:
+                    continue
+
                 if os.path.isfile(os.path.join(path, file)):
                     w = self.contains_path_checkbox(os.path.join(path, file))
                     if not w:
@@ -76,3 +92,9 @@ class CheckedFileList(ttk.Frame):
 
     def get_checked_files(self):
         return self.listbox.get_checked_objects()
+
+    def check_all(self):
+        self.listbox.check_all()
+
+    def uncheck_all(self):
+        self.listbox.uncheck_all()

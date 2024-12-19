@@ -162,3 +162,11 @@ class CheckboxList(VerticalScrollFrame):
 
         if self.on_checkbox_toggle:
             self.on_checkbox_toggle(label)
+
+    def check_all(self):
+        for cb in self.check_boxes:
+            cb.int_var.set(1)
+
+    def uncheck_all(self):
+        for cb in self.check_boxes:
+            cb.int_var.set(0)
