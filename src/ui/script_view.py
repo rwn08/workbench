@@ -444,13 +444,45 @@ class ScriptView(WbWindow):
             file_obj = file_objs[0]
             print(file_obj)
 
-            # Open the first script and refresh the UI
-            new_script = ScriptFramework(self.llama, json_path=file_obj.path)
-            new_script.setup()
-            self.set_script(new_script)
+            path = file_obj.path
+            self.open_and_set_script(path)
+
+        self.refresh_run_arrows()
+
+    def open_and_set_script(self, path):
+        """
+        Open a script file and set it as the current script.
+        This does everything needed to load a script file.
+        @param path:
+        @return:
+        """
+        new_script = ScriptFramework(self.llama, json_path=path)
+        new_script.setup()
+        self.set_script(new_script)
+
+    def refresh_run_arrows(self):
+        if self.test_run:
+            set_enabled_state(self.run_prev_button, self.test_run.has_previous_script())
+            set_enabled_state(self.run_next_button, self.test_run.has_next_script())
+        else:
+            set_enabled_state(self.run_prev_button, False)
+            set_enabled_state(self.run_next_button, False)
 
     def click_next_run(self):
-        self.framework.set_json_path()
+        print("Next")
+        if self.test_run:
+            next_script = self.test_run.get_next_script()
+            if next_script:
+                self.open_and_set_script(next_script.path)
+        self.refresh_run_arrows()
+
+    def click_prev_run(self):
+        print("Prev")
+        if self.test_run:
+            prev_script = self.test_run.get_previous_script()
+            if prev_script:
+                self.open_and_set_script(prev_script.path)
+        self.refresh_run_arrows()
 
     def click_reset(self):
         self.framework.reset()
@@ -708,6 +740,7 @@ class ScriptView(WbWindow):
         warning_style = STYLE_WARNING_BUTTON
 
         # Run frame ----------------------------------
+        # XXX: Next/prev arrows implement
         self.run_frame = ttk.Frame(self, padding=(10, 5, 10, 5), style="TFrame")
         self.run_frame.pack(side=tk.TOP, fill=tk.X)
         fm = self.run_frame
@@ -717,8 +750,10 @@ class ScriptView(WbWindow):
         Tooltip(bt_open_run, text="Select a group of scripts to run together.")
         bt_open_run.pack(side=tk.LEFT, padx=(0, 0), anchor=tk.W)
         self.run_label.pack(side=tk.LEFT, padx=(10, 5))
-        self.run_prev_button = ttk.Button(fm, text="❮", command=self.dummy, state=tk.DISABLED, style=button_style)
-        self.run_next_button = ttk.Button(fm, text="❯", command=self.dummy, state=tk.DISABLED, style=button_style)
+        self.run_prev_button = ttk.Button(fm, text="❮", command=self.click_prev_run, state=tk.DISABLED,
+                                          style=button_style)
+        self.run_next_button = ttk.Button(fm, text="❯", command=self.click_next_run, state=tk.DISABLED,
+                                          style=button_style)
         self.run_next_button.pack(side=tk.RIGHT, padx=(0, 0))
         self.run_prev_button.pack(side=tk.RIGHT, padx=(0, 5))
 

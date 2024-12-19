@@ -30,6 +30,18 @@ class TestRun:
             return None
         return self.script_files[self.current_script_idx]
 
+    def get_previous_script(self):
+        self.current_script_idx -= 1
+        if self.current_script_idx < 0:
+            return None
+        return self.script_files[self.current_script_idx]
+
+    def has_previous_script(self):
+        return self.current_script_idx > 0
+
+    def has_next_script(self):
+        return self.current_script_idx < len(self.script_files) - 1
+
     def get_script_count(self):
         return len(self.script_files)
 
