@@ -351,23 +351,6 @@ class ScriptView(WbWindow):
         self.test_run_form = TestRunView(self.root, settings=self.settings, win_id=TestRunView.TAG_NAME,
                                          on_apply_command=self.on_run_selected)
 
-    def click_dummy(self):
-        # FIXME: This is a test function - remove ============
-        from ui.testrail_config_view import get_testrail_config_from_settings
-        url, user, key = get_testrail_config_from_settings(self.settings)
-
-        client = TestRailApis(url, user, key)
-
-        # Everything hard coded; project, run
-        projects = client.get_projects()
-        cherry_project = find_project_by_name(projects, "Cherry")
-        cherry_project_id = cherry_project['id']
-
-        runs = client.get_runs(cherry_project_id)
-        automation_run = find_run_by_name(runs, "Rich automation experiments 09/12/2024")
-        pprint(automation_run)
-        automation_run_id = automation_run['id']
-
     def click_upload_script(self):
         script_path = self.framework.json_path
 
@@ -740,13 +723,13 @@ class ScriptView(WbWindow):
         warning_style = STYLE_WARNING_BUTTON
 
         # Run frame ----------------------------------
-        # XXX: Next/prev arrows implement
+        # XXX: Preserve selection of scripts in a 'run' - WIP
         self.run_frame = ttk.Frame(self, padding=(10, 5, 10, 5), style="TFrame")
         self.run_frame.pack(side=tk.TOP, fill=tk.X)
         fm = self.run_frame
 
-        self.run_label = ttk.Label(fm, text="A group of scripts can be selected to form a 'run'. NOT YET IMPLEMENTED.")
-        bt_open_run = ttk.Button(fm, text="Open run...", command=self.click_open_run)
+        self.run_label = ttk.Label(fm, text="A group of scripts can be selected to form a 'run'. WORK IN PROGRESS.")
+        bt_open_run = ttk.Button(fm, text="Configure run...", command=self.click_open_run)
         Tooltip(bt_open_run, text="Select a group of scripts to run together.")
         bt_open_run.pack(side=tk.LEFT, padx=(0, 0), anchor=tk.W)
         self.run_label.pack(side=tk.LEFT, padx=(10, 5))

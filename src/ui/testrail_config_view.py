@@ -364,7 +364,7 @@ class TestRailConfigView(WbWindow):
         runs_descriptor = PropertyDescriptor("", force_type=list,
                                              options_generator=self.generate_runs, options_filter=True,
                                              tip_text="The list of TestRails runs for this project.")
-        self.prop_runs = self.proj_properties.add_combo("Runs", value="", editable=True, descriptor=runs_descriptor,
+        self.prop_runs = self.proj_properties.add_combo("Run", value="", editable=True, descriptor=runs_descriptor,
                                                         on_changed=self.on_changed_runs, v_space=10)
 
         run_id_descriptor = PropertyDescriptor("", read_only=True, force_type=int,
@@ -373,7 +373,7 @@ class TestRailConfigView(WbWindow):
 
         self.proj_properties.pack(side=tk.TOP, padx=10, expand=True, fill=tk.X, anchor=tk.N)
 
-        download_frame = ttk.LabelFrame(fm, text="Download Test Cases")
+        download_frame = ttk.LabelFrame(fm, text="Download Test Cases from Run")
         download_frame.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=True)
         fm = download_frame
 
