@@ -427,7 +427,8 @@ class ScriptView(WbWindow):
             file_obj = file_objs[0]
             print(file_obj)
 
-            path = file_obj.path
+            script = self.test_run.get_current_script()
+            path = script.path
             self.open_and_set_script(path)
 
         self.refresh_run_arrows()
@@ -447,9 +448,12 @@ class ScriptView(WbWindow):
         if self.test_run:
             set_enabled_state(self.run_prev_button, self.test_run.has_previous_script())
             set_enabled_state(self.run_next_button, self.test_run.has_next_script())
+            tk_set_text(self.run_x_of_y_label,
+                        f"{self.test_run.current_script_idx + 1} of {self.test_run.get_script_count()}")
         else:
             set_enabled_state(self.run_prev_button, False)
             set_enabled_state(self.run_next_button, False)
+            tk_set_text(self.run_x_of_y_label, "0 of 0")
 
     def click_next_run(self):
         print("Next")
@@ -737,7 +741,9 @@ class ScriptView(WbWindow):
                                           style=button_style)
         self.run_next_button = ttk.Button(fm, text="❯", command=self.click_next_run, state=tk.DISABLED,
                                           style=button_style)
+        self.run_x_of_y_label = ttk.Label(fm, text="0 of 0")
         self.run_next_button.pack(side=tk.RIGHT, padx=(0, 0))
+        self.run_x_of_y_label.pack(side=tk.RIGHT, padx=(0, 5))
         self.run_prev_button.pack(side=tk.RIGHT, padx=(0, 5))
 
         run_div = ttk.Separator(self, orient=tk.HORIZONTAL)

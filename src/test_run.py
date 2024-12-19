@@ -12,6 +12,8 @@ class TestRun:
 
     def add_script_file(self, script_file):
         self.script_files.append(script_file)
+        if self.current_script_idx == -1:
+            self.current_script_idx = 0
 
     def __str__(self):
         return f"TestRun({self.test_run_id}, {self.test_run_name}, {self.test_run_description}, {self.test_run_status})"
