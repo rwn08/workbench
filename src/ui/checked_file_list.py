@@ -8,7 +8,6 @@ from ui.vertical_scroll_frame import CheckboxList, ObjectCheckbox
 
 
 # XXX: Reorder scripts
-# XXX: File mask
 
 class CheckedFileList(ttk.Frame):
     def __init__(self, parent, path=None, on_path_changed=None, exclude: str or [str] = None, **kwargs):

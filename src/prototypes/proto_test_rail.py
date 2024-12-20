@@ -21,7 +21,7 @@ if __name__ == '__main__':
 
     name = "richard.wakelin2@sky.uk"
     # This could be your password OR API key (recommended to set one up - remember to hit 'save').
-    # HACK: Do not check in this file with the password
+    # NOTE: Do not check in this file with the password
     p = "add real password here"
 
     client = TestRailApis('https://testrail.slb.sky/', name, p)

@@ -15,6 +15,9 @@ class ReportingOptions(IDescribableProperties):
     # Summary
 
     """
+
+    # XXX: We may wish to add a refernce to any TESTRUN that is being reported on. It will affect the output folder.
+
     def __init__(self):
         self.capture_llama_screen = True
         self.capture_live_screen = True

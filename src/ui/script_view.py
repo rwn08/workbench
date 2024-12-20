@@ -576,6 +576,15 @@ class ScriptView(WbWindow):
         self.report_level_changed()  # Force update
         self.framework.post_run_report(self.report_line_handler)
 
+        # XXX: If we are in a run - step through to the next test.
+        if self.test_run:
+            next_script = self.test_run.get_next_script()
+            if next_script:
+                self.open_and_set_script(next_script.path)
+                self.refresh_run_arrows()
+
+                self.click_play()
+
     def report_line_handler(self, text, color_style="text"):
         color = TkUtils.default_palette_text_to_color(color_style)
         self.label_reporting_status.configure(foreground=color)
@@ -722,7 +731,6 @@ class ScriptView(WbWindow):
         warning_style = STYLE_WARNING_BUTTON
 
         # Run frame ----------------------------------
-        # XXX: Preserve selection of scripts in a 'run' - WIP
         self.run_frame = ttk.Frame(self, padding=(10, 5, 10, 5), style="TFrame")
         self.run_frame.pack(side=tk.TOP, fill=tk.X)
         fm = self.run_frame

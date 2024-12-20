@@ -26,6 +26,7 @@ class StepGrid(ObjectGrid):
     """
     StepGrid is the table of test steps in the Script Editor - it is an app specific component.
     """
+
     def __init__(self, *args, **kwargs):
         columns = ('#01', '#02', '#03', '#04', '#05', '#06')
         displaycolumns = ["#01", "#02", "#03", "#04", "#05", "#06"]
@@ -48,7 +49,6 @@ class StepGrid(ObjectGrid):
         grid.heading('#04', text='Wait', anchor=tk.E)
         grid.heading('#05', text='Valid', anchor='center')
         grid.heading('#06', text='Pass', anchor='center')
-
 
     def step_to_values(self, obj: ScriptStep):
         valid = "⚠️"
@@ -92,6 +92,11 @@ class StepGrid(ObjectGrid):
 
     def update_object(self, obj):
         entry_id = self.find_object_id(obj)
+        
+        # If the object is not in the grid (if we've rebuilt the grid), don't try to update it.
+        if entry_id is None:
+            return
+
         values = ("Unknown type", str(obj))
         disabled = False
         name = ""
@@ -102,6 +107,7 @@ class StepGrid(ObjectGrid):
         elif isinstance(obj, StateValidator):
             values = self.validator_to_values(obj)
             name = "Validator"
+        print(f"Updating id:{entry_id} name:{name} value:{values}")
         self.item(entry_id, text=name, values=values)
 
         prefix = ""
