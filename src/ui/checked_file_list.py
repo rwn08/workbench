@@ -7,19 +7,14 @@ from ui.path_widget import PathWidget
 from ui.vertical_scroll_frame import CheckboxList, ObjectCheckbox
 
 
-# XXX: Select all
-# XXX: Deselect all
 # XXX: Reorder scripts
-# XXX: exclude list
 # XXX: File mask
 
 class CheckedFileList(ttk.Frame):
-    def __init__(self, parent, settings=None, settings_key=None, path=None, exclude: str or [str] = None, **kwargs):
+    def __init__(self, parent, path=None, on_path_changed=None, exclude: str or [str] = None, **kwargs):
         ttk.Frame.__init__(self, parent, **kwargs)
-        # self.files = []
 
-        self.settings = settings
-        self.settings_key = settings_key
+        self.on_path_changed = on_path_changed
 
         # Exclude is a list of file names to exclude
         self.exclude = []
@@ -29,12 +24,12 @@ class CheckedFileList(ttk.Frame):
                 self.exclude = [exclude]
 
         self.path_entry = PathWidget(self, text="Test scripts path:", path=path,
-                                     on_changed=self.on_path_changed)
+                                     on_changed=self._on_path_changed)
         self.path_entry.pack(side=tk.TOP, fill='x')
         self.listbox = CheckboxList(self, relief="flat", borderwidth=0, height=4)
         self.listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=0, pady=(10, 0))
 
-    def on_path_changed(self, path):
+    def _on_path_changed(self, path):
         """
         Generic handler for UI Entry input changed for a path
         """
@@ -42,10 +37,10 @@ class CheckedFileList(ttk.Frame):
             return
         print("Changed: " + path)
 
-        if self.settings and self.settings_key:
-            self.settings.set(self.settings_key, path)
-
         self.refresh_files(path)
+
+        if self.on_path_changed:
+            self.on_path_changed(path)
 
     def contains_path_checkbox(self, path):
         widgets = self.listbox.get_content_frame_children()
@@ -71,6 +66,7 @@ class CheckedFileList(ttk.Frame):
                         self.listbox.remove_checkbox(w)
 
     def refresh_files(self, path):
+        print(f"Refreshing files: {path}")
         self.flag_all_missing()
 
         if os.path.exists(path):
@@ -98,3 +94,6 @@ class CheckedFileList(ttk.Frame):
 
     def uncheck_all(self):
         self.listbox.uncheck_all()
+
+    def get_path(self):
+        return self.path_entry.get_folder()

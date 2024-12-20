@@ -49,14 +49,9 @@ from ui.wbscrolledtext import WbScrolledText
 from worker_thread import WorkerState
 
 
-# Default script folder for dialogs
-# Script list?
-
-
 # TODO: Sub-class paned window - make split visible
-# Split / collapse window
-# ----------------
 
+# XXX: If we are in a run - complete a test and step through to the next one (saving results).
 
 class ScriptView(WbWindow):
     TAG_NAME = "ScriptView"
@@ -349,6 +344,7 @@ class ScriptView(WbWindow):
         @return:
         """
         self.test_run_form = TestRunView(self.root, settings=self.settings, win_id=TestRunView.TAG_NAME,
+                                         test_run=self.test_run,
                                          on_apply_command=self.on_run_selected)
 
     def click_upload_script(self):
@@ -410,18 +406,17 @@ class ScriptView(WbWindow):
 
         messagebox.showinfo("Script uploaded", "Script uploaded to TestRail.")
 
-    def on_run_selected(self):
+    def on_run_selected(self, test_run: TestRun):
         print("Apply")
-        file_objs: [FileSystemObject] = self.test_run_form.get_checked_files()
+        self.test_run = test_run
 
+        # Shouldn't be needed - this is not supposed to happen.
         if self.test_run is None:
-            self.test_run = TestRun()
+            messagebox.showerror("No test run", "No test run object created when returning from TestRunView.")
 
-        self.test_run.refresh_files(file_objs)
+        file_objs = test_run.script_files
 
-        for file_obj in file_objs:
-            print(f"Script: {file_obj}")
-
+        # If we have scripts, load the first one
         if len(file_objs) > 0:
             tk_set_text(self.run_label, "Run: " + str(len(file_objs)) + " scripts")
             file_obj = file_objs[0]

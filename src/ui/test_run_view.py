@@ -5,6 +5,7 @@ import os
 import tkinter as tk
 from tkinter import ttk
 
+from test_run import TestRun
 from ui.checked_file_list import CheckedFileList
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
 from ui.ui_components import WbWindow
@@ -34,15 +35,42 @@ class TestRunView(WbWindow):
 
     def on_ok(self):
         print("OK - applying")
+
+        self.test_run.refresh_files(self.get_checked_files())
+        self.test_run.path = self.file_list.get_path()
+
         if self.on_apply_command:
-            self.on_apply_command()
+            self.on_apply_command(self.test_run)
         self.destroy()
 
     def get_checked_files(self):
         return self.file_list.get_checked_files()
 
-    def __init__(self, root, *, settings, win_id, on_close_command=None, on_apply_command=None, import_ip="", **kwargs):
+    def on_path_changed_handler(self, path):
+        print("Path changed: " + path)
+        if self.settings and TestRunView.SETTING_KEY:
+            self.settings.set(TestRunView.SETTING_KEY, path)
+
+        print("Files refreshing")
+        # The checked file list doesn't refresh synchronously, so we need to wait for it to update.
+        # This is a bit of a kludge.
+        self.update_checked_files_in_run()
+
+    def update_checked_files_in_run(self):
+        files = self.test_run.script_files
+        print(f"Update checked {len(files)} files")
+        for file in files:
+            print(f"Checking file {file.path}")
+            w = self.file_list.contains_path_checkbox(file.path)
+            if w:
+                w.check()
+
+    def __init__(self, root, *, settings, win_id, on_close_command=None, on_apply_command=None, import_ip="",
+                 test_run: TestRun = None, **kwargs):
         super().__init__(root, settings=settings, win_id=win_id, **kwargs)
+        """
+        We can edit an existing test run or create a new one using the settings folder.
+        """
 
         # XXX: Add a 'run' name - do we need a 'reserved name' for the run config?
         self.title("Test Run Configuration")
@@ -53,6 +81,10 @@ class TestRunView(WbWindow):
         self.on_apply_command = on_apply_command
         self.import_ip = import_ip
 
+        self.test_run = test_run
+        if not self.test_run:
+            self.test_run = TestRun()
+
         self.presets = []
         warning_style = STYLE_WARNING_BUTTON
         toggle_style = STYLE_TOGGLE_BUTTON
@@ -61,6 +93,8 @@ class TestRunView(WbWindow):
                           text="A run is a collection of test scripts. This maps onto TestRail's concept of a 'run', but a run does not have to reference a TestRails run.\n\n*** This form is WIP ***.\n\nSelect the test scripts to run.",
                           wraplength=540)
         about.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.N)
+        # Neat technique to make the label use the full width
+        # https://stackoverflow.com/a/71599924/3193623
         about.bind('<Configure>', lambda e: about.config(wraplength=about.winfo_width()))
 
         path = settings.get(TestRunView.SETTING_KEY)
@@ -68,8 +102,8 @@ class TestRunView(WbWindow):
             path = os.path.join(os.curdir, "test_scripts")
 
         exclude = ["run_config.json"]
-        self.file_list = CheckedFileList(self, settings=settings, settings_key=TestRunView.SETTING_KEY, path=path,
-                                         exclude=exclude, height=4)
+        self.file_list = CheckedFileList(self, path=path, on_path_changed=self.on_path_changed_handler, exclude=exclude,
+                                         height=4)
         self.file_list.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10, anchor=tk.N)
 
         select_frame = ttk.Frame(self)

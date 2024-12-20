@@ -149,7 +149,8 @@ class ImagesFrame(ttk.Frame):
         self.thread_stem.start()
 
     def click_stem_defaults(self):
-        self.prop_stem_endpoint.set_value("https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/")
+        self.prop_stem_endpoint.set_value(
+            "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/")
         self.prop_stem_imagename.set_value("VA100_1.2.1.bin")
 
     def click_stem_get_version(self):
@@ -164,7 +165,6 @@ class ImagesFrame(ttk.Frame):
 
     def click_launch_stem_release_page(self):
         self.llama.run_glass_command_by_alias("StemReleasePage")
-
 
     def click_launch_omnia(self):
         self.llama.run_glass_command_by_alias("LaunchOmnia")
@@ -182,6 +182,10 @@ class ImagesFrame(ttk.Frame):
         self.llama.run_glass_command_by_alias("LaunchComcastRcuReleases")
 
     def refresh_images(self, path, output_list):
+        # If the PathWidget on_changed handler is called before the listbox is defined, we'll get a crash.
+        if not output_list:
+            return
+
         output_list.delete(0, tk.END)
         if os.path.exists(path):
             files = os.listdir(path)
@@ -249,6 +253,11 @@ class ImagesFrame(ttk.Frame):
 
         button_style = STYLE_TOGGLE_BUTTON
         pal: Palette = TkUtils.get_default_palette()
+
+        # Ensure we hve defined this attributes before any of the PathWidget on changed handlers are called.
+        self.list_llama_images = None
+        self.list_cherry_images = None
+        self.list_rcu_images = None
 
         # Llama =====================
         self.llama_folder = PathWidget(frm_llama, text="Glass images path:", path=llama_path,
@@ -337,7 +346,9 @@ class ImagesFrame(ttk.Frame):
         prop = PropertySheet(frm_stem)
         prop.pack(side=tk.TOP, fill=tk.BOTH)
 
-        self.prop_stem_endpoint = prop.add_entry("SWDownload endpoint", "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/", v_space=10)
+        self.prop_stem_endpoint = prop.add_entry("SWDownload endpoint",
+                                                 "https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/",
+                                                 v_space=10)
         self.prop_stem_imagename = prop.add_entry("Image filename", "VA100_1.2.1.bin", v_space=5)
 
         button_stem_defaults = ttk.Button(frm_stem, text="Reset to defaults", command=self.click_stem_defaults,

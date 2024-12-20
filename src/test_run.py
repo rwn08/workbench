@@ -10,6 +10,8 @@ class TestRun:
         self.script_files = []
         self.current_script_idx = -1
 
+        self.path = None
+
     def add_script_file(self, script_file):
         self.script_files.append(script_file)
         if self.current_script_idx == -1:

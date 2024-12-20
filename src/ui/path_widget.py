@@ -90,3 +90,7 @@ class PathWidget(ttk.Frame):
 
         button_dir = ttk.Button(self, text="...", command=self.click_select_dir, width=0, padding=0)
         button_dir.pack(side=tk.RIGHT, padx=(10, 0))
+
+        # If a path is set, we should trigger an update, BUT don't do it synchronously as the caller may not have
+        # finished creating the UI.
+        self.after_id = self.after(20, self.check_for_update)

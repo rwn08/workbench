@@ -46,7 +46,7 @@ def main():
 
     global frame, frame2
     frame = ttk.Frame(base, width=100, height=100, style="Green.TFrame")
-    # See: https://docs.activestate.com/activetcl/8.6/tcl/TkCmd/colors.html
+    # See list of tcl preset colors: https://docs.activestate.com/activetcl/8.6/tcl/TkCmd/colors.html
     frame2 = tk.Frame(base, width=100, height=100, background="systemWindowBackgroundColor1")
 
     label.grid(row=0, column=0, sticky="nw", padx=2, pady=2)

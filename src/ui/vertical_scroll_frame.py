@@ -90,6 +90,12 @@ class ObjectCheckbox(ttk.Checkbutton):
         if next_master:
             next_master._on_checkbox_toggle(self)
 
+    def check(self):
+        self.int_var.set(1)
+
+    def uncheck(self):
+        self.int_var.set(0)
+
 
 class CheckboxList(VerticalScrollFrame):
     def __init__(self, parent, *, on_checkbox_toggle=None, **kwargs):
