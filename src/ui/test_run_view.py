@@ -37,7 +37,8 @@ class TestRunView(WbWindow):
         print("OK - applying")
 
         self.test_run.refresh_files(self.get_checked_files())
-        self.test_run.path = self.file_list.get_path()
+        self.test_run.set_path(self.file_list.get_path())
+        self.test_run.save()
 
         if self.on_apply_command:
             self.on_apply_command(self.test_run)
@@ -65,7 +66,7 @@ class TestRunView(WbWindow):
             if w:
                 w.check()
 
-    def __init__(self, root, *, settings, win_id, on_close_command=None, on_apply_command=None, import_ip="",
+    def __init__(self, root, *, settings, win_id, on_close_command=None, on_apply_command=None, import_path=None,
                  test_run: TestRun = None, **kwargs):
         super().__init__(root, settings=settings, win_id=win_id, **kwargs)
         """
@@ -79,7 +80,7 @@ class TestRunView(WbWindow):
 
         self.on_close_command = on_close_command
         self.on_apply_command = on_apply_command
-        self.import_ip = import_ip
+        self.import_path = import_path  # Path to import test scripts from - override the settings path
 
         self.test_run = test_run
         if not self.test_run:
@@ -97,11 +98,20 @@ class TestRunView(WbWindow):
         # https://stackoverflow.com/a/71599924/3193623
         about.bind('<Configure>', lambda e: about.config(wraplength=about.winfo_width()))
 
-        path = settings.get(TestRunView.SETTING_KEY)
-        if not path:
-            path = os.path.join(os.curdir, "test_scripts")
+        # The working path is either:
+        # 1. The import path, if it exists
+        # 2. The last used path, if it exists is settings
+        # 3. The default path
+        path = self.import_path
+        if path and not os.path.exists(path):
+            path = None
 
-        exclude = ["run_config.json"]
+        if not path:
+            path = settings.get(TestRunView.SETTING_KEY)
+            if not path:
+                path = os.path.join(os.curdir, "test_scripts")
+
+        exclude = [TestRun.RUN_CONFIG_FILE]
         self.file_list = CheckedFileList(self, path=path, on_path_changed=self.on_path_changed_handler, exclude=exclude,
                                          height=4)
         self.file_list.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10, anchor=tk.N)

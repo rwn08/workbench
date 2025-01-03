@@ -15,6 +15,7 @@ from file_utils import is_folder_empty, delete_folder_contents
 from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
+from ui.script_view import ScriptView
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, Palette
 from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow
@@ -257,29 +258,41 @@ class TestRailConfigView(WbWindow):
             return
         os.system("open " + path)
 
-    def click_ok(self):
-        self.on_ok()
+    def click_configure_run(self):
+        print("Configure run")
+        # Open the test run view - needs to be done through the ScriptView (could re-engineer this)
+        path = self.download_path_widget.get_folder()
+        ScriptView.new_script_window(self.root, self.settings, self.llama, open_script_path=path)
 
-        # Save settings
-        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT, self.selected_project)
-        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT_ID, self.selected_project_id)
-        self.settings.set(GlassUiSettings.TESTRAIL_RUN, self.selected_run)
-        self.settings.set(GlassUiSettings.TESTRAIL_RUN_ID, self.selected_run_id)
-        self.settings.save()
+    def click_ok(self):
+        print("click_OK")
+        self.on_ok()
 
     def click_cancel(self):
         self.destroy()
 
     def on_ok(self):
         print("Closing")
+        print("on_OK - applying")
+
+        # Save settings
+        # General tab
         encoded_key = base64.b64encode(bytes(self.prop_key.get_value(), "utf-8")).decode("utf-8")
 
         self.settings.set(GlassUiSettings.TESTRAIL_URL, self.prop_url.get_value())
         self.settings.set(GlassUiSettings.TESTRAIL_USER, self.prop_user.get_value())
         self.settings.set(GlassUiSettings.TESTRAIL_KEY, encoded_key)
 
+        # Project/run tab
+        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT, self.selected_project)
+        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT_ID, self.selected_project_id)
+        self.settings.set(GlassUiSettings.TESTRAIL_RUN, self.selected_run)
+        self.settings.set(GlassUiSettings.TESTRAIL_RUN_ID, self.selected_run_id)
+
         path = self.download_path_widget.get_folder()
         self.settings.set(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, path)
+
+        self.settings.save()
 
         if self.on_close_command:
             self.on_close_command()
@@ -383,12 +396,14 @@ class TestRailConfigView(WbWindow):
         self.download_path_widget.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
         self.download_progress = ttk.Progressbar(fm, orient=tk.HORIZONTAL, length=100, mode='determinate')
         self.download_progress.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=(0, 10))
-        # XXX: Link the downloaded path to a run.
 
         download_button = ttk.Button(fm, text="Download Test Cases", command=self.click_download_test_cases)
-        download_button.pack(side=tk.RIGHT, padx=10, pady=10, anchor=tk.E)
+        download_button.pack(side=tk.TOP, padx=10, pady=0, anchor=tk.N)
         open_folder_button = ttk.Button(fm, text="Open download folder...", command=self.click_open_download_folder)
-        open_folder_button.pack(side=tk.RIGHT, padx=10, pady=10, anchor=tk.E)
+        open_folder_button.pack(side=tk.RIGHT, padx=(5, 10), pady=10, anchor=tk.E)
+        configure_run_button = ttk.Button(fm, text="Configure test run...",
+                                          command=self.click_configure_run)
+        configure_run_button.pack(side=tk.RIGHT, padx=0, pady=10, anchor=tk.E)
 
         # Populate the combos with any saved settings ------------------------------------------------------------------
         self.selected_project = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT, "")

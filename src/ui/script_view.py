@@ -57,13 +57,15 @@ class ScriptView(WbWindow):
     TAG_NAME = "ScriptView"
 
     @staticmethod
-    def new_script_window(root, settings, llama):
+    def new_script_window(root, settings, llama, open_script_path=None):
         # We now have our own device/ip/llama selector, so we'll copy the one we're given which makes our llama independent.
         llama = copy(llama)
         new_script = ScriptFramework(llama)
         new_script.title = "New script"
         editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
         editor.set_script(new_script)
+        if open_script_path:
+            editor.open_run_config_view(open_script_path)
 
     @staticmethod
     def open_script_window(root, settings, llama, editor_window: "ScriptView" = None):
@@ -338,14 +340,22 @@ class ScriptView(WbWindow):
         self.bt_save.config(state=bool_to_state(self.framework.has_path()))
         self.update_title()
 
+    def open_run_config_view(self, open_script_path=None):
+        self.test_run_form = TestRunView(self.root, settings=self.settings, win_id=TestRunView.TAG_NAME,
+                                         test_run=self.test_run,
+                                         on_apply_command=self.on_run_selected, import_path=open_script_path)
+        print("Opening TestRunView - lifting")
+        # Lift the window to the top.
+        # Crudely, we do this after a delay - if this is called from the TestRailConfig this window takes longer to
+        # layout/paint, so we get the wrong window z-order.
+        self.test_run_form.after(250, self.test_run_form.lift)
+
     def click_open_run(self):
         """
         Open the test run dialog to select scripts to run. (Where a 'run' is a group of scripts)
         @return:
         """
-        self.test_run_form = TestRunView(self.root, settings=self.settings, win_id=TestRunView.TAG_NAME,
-                                         test_run=self.test_run,
-                                         on_apply_command=self.on_run_selected)
+        self.open_run_config_view()
 
     def click_upload_script(self):
         script_path = self.framework.json_path

@@ -1,7 +1,15 @@
+import json
+import os.path
+
 from file_utils import FileSystemObject
 
 
 class TestRun:
+    """
+    A container for a collection of script files.
+    """
+    RUN_CONFIG_FILE = "run_config.json"
+
     def __init__(self):
         self.test_run_id = None
         self.test_run_name = None
@@ -10,7 +18,7 @@ class TestRun:
         self.script_files = []
         self.current_script_idx = -1
 
-        self.path = None
+        self.path = None  # The path to the test run folder
 
     def add_script_file(self, script_file):
         self.script_files.append(script_file)
@@ -30,13 +38,16 @@ class TestRun:
 
     def get_next_script(self):
         self.current_script_idx += 1
-        if self.current_script_idx >= len(self.script_files):
+        count = len(self.script_files)
+        if self.current_script_idx >= count:
+            self.current_script_idx = count - 1
             return None
         return self.script_files[self.current_script_idx]
 
     def get_previous_script(self):
         self.current_script_idx -= 1
         if self.current_script_idx < 0:
+            self.current_script_idx = 0
             return None
         return self.script_files[self.current_script_idx]
 
@@ -74,3 +85,14 @@ class TestRun:
                 file_obj.set_present_flag(True)
 
         self.remove_missing()
+
+    def set_path(self, path):
+        self.path = path
+
+    def save(self):
+        file_path = os.path.join(self.path, TestRun.RUN_CONFIG_FILE)
+        open(file_path, "w").write(self.to_json())
+
+    def to_json(self):
+        # FIXME: This gives a deep serialisation including the FileSystemObject objects which is too much.
+        return json.dumps(self, default=lambda o: o.__dict__, sort_keys=True, indent=4)
