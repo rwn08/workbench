@@ -33,6 +33,10 @@ class VerticalScrollFrame(ttk.Frame):
         self.unbind_all("<MouseWheel>")
         # print("Unbound")
 
+    def destroy(self):
+        self._unbind_mousewheel(None)
+        super().destroy()
+
     @staticmethod
     def normalise_mouse_scroll(in_delta) -> int:
         # The stackoverflow page (https://stackoverflow.com/questions/17355902/tkinter-binding-mousewheel-to-scrollbar)
@@ -53,7 +57,21 @@ class VerticalScrollFrame(ttk.Frame):
     def _on_mousewheel(self, event):
         delta = VerticalScrollFrame.normalise_mouse_scroll(event.delta) * -1
         # print(str(delta))
-        self.canvas.yview_scroll(delta, "units")
+
+        # FIXME: Throws an exception. This is because the canvas is destroyed when the frame is destroyed. (AI text)
+        """
+        Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.10/Frameworks/Python.framework/Versions/3.11/lib/python3.11/tkinter/__init__.py", line 1967, in __call__
+    return self.func(*args)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/rwn08/dev/python_logtools/src/ui/vertical_scroll_frame.py", line 56, in _on_mousewheel
+    self.canvas.yview_scroll(delta, "units")
+  File "/opt/homebrew/Cellar/python@3.11/3.11.10/Frameworks/Python.framework/Versions/3.11/lib/python3.11/tkinter/__init__.py", line 2013, in yview_scroll
+    self.tk.call(self._w, 'yview', 'scroll', number, what)
+_tkinter.TclError: invalid command name ".!testrunview.!checkedfilelist.!checkboxlist.!canvas"
+        """
+        if self.canvas:
+            self.canvas.yview_scroll(delta, "units")
 
     def onFrameConfigure(self, event):
         """Reset the scroll region to encompass the inner frame"""
