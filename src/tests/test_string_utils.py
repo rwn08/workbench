@@ -1,6 +1,6 @@
 from unittest import TestCase
 from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any, \
-    find_after_text, find_at, find_nearest_split
+    find_after_text, find_at, find_nearest_split, extract_after_text
 
 
 class Test(TestCase):
@@ -62,3 +62,17 @@ class Test(TestCase):
         self.assertEqual(find_nearest_split("Hello[world] again", '['), (5, "["))
         self.assertEqual(find_nearest_split("Hello[world] again", [']', '[']), (5, "["))
         self.assertEqual(find_nearest_split("Hello[world] again", [']', '[', "ll"]), (2, "ll"))
+
+    def test_find_after_text(self):
+        self.assertEqual(find_after_text("hello world", "hello", 0), " world")
+        self.assertEqual(find_after_text("hello world", "hello", 1), None)
+        self.assertEqual(find_after_text("hello world", "llo", 0, distance=0), None)
+        self.assertEqual(find_after_text("hello world", "llo", 0, distance=2), " world")
+
+    def test_extract_after_text(self):
+        self.assertEqual(extract_after_text("hello world", "hello", 0), " world")
+        self.assertEqual(extract_after_text("hello world", "hello", 1), None)
+        self.assertEqual(extract_after_text("hello world", "hello"), " world")
+        self.assertEqual(extract_after_text("hello world", "llo", 0, distance=0), None)
+        self.assertEqual(extract_after_text("hello world", "llo", 0, distance=2), " world")
+        self.assertEqual(extract_after_text("hello world", "llo", 2, distance=0), " world")
