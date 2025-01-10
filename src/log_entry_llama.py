@@ -130,7 +130,7 @@ class LogEntryLlama(LogEntry):
 
                 level = extract_between(self.raw, ', lvl=', ']', 28)
                 if level is None:
-                    level = extract_between(self.raw, "] ", " [", 28)   # The delimiter spaces ARE important
+                    level = extract_between(self.raw, "] ", " [", 28)  # The delimiter spaces ARE important
                     if level is None:
                         level = '?'
 
@@ -143,7 +143,6 @@ class LogEntryLlama(LogEntry):
                     if mod.startswith("kernel"):
                         mod = "kernel"
 
-
             self.entry_type = EntryType.from_string(level)
 
             self.items["module"] = mod
@@ -153,18 +152,21 @@ class LogEntryLlama(LogEntry):
             # self.items["free"] = self.raw[first_non_whitespace:]
 
     @staticmethod
-    def get_canonical_sub_type(line):
+    def get_canonical_sub_type(line) -> int:
         """
         A simple check to ensure the line looks well-formed, i.e. long enough to have a time field.
         Sub_type is numbered NOT indexed, see:
             line_signatures
             line_formats - padded (entry 0 not used)
+        @param line: The line to check
+        @return: 0 = not canonical, 1+ = sub-type
         """
         if len(line) < 18:
             return 0
 
         sub_type = 0
 
+        # REVIEW: This is a bit brute-force, we could be faster using a binary chop.
         scan = line[:18]
         sig = ""
         for c in scan:
@@ -226,7 +228,7 @@ class LogEntryLlama(LogEntry):
                     print('Type 5: ' + line)
                     # If the result of applying this year to the date > today, assume it was last year.
                     if result > today:
-                        result = result.replace(year=year-1)
+                        result = result.replace(year=year - 1)
             except BaseException as err:
                 print("get_date_microsecond_time " + str(err))
                 print("  [" + str(sub_type) + "]" + line)

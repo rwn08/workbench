@@ -61,7 +61,7 @@ class GlassUI:
     # TODO: Grep terms
     #   File, regex, Glass/Live
 
-    # FIXME: Log/test summary report
+    # XXX: Log/test summary report
 
     @staticmethod
     def ssh_timeout():
