@@ -113,7 +113,7 @@ class TestRunView(WbWindow):
 
         exclude = [TestRun.RUN_CONFIG_FILE]
         self.file_list = CheckedFileList(self, path=path, on_path_changed=self.on_path_changed_handler, exclude=exclude,
-                                         height=4)
+                                         extensions=".json", height=4)
         self.file_list.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10, anchor=tk.N)
 
         select_frame = ttk.Frame(self)
