@@ -128,6 +128,10 @@ class TestRailResult:
     def create_success():
         return TestRailResult(TestRailStatus.Passed)
 
+    @staticmethod
+    def create_failure():
+        return TestRailResult(TestRailStatus.Failed)
+
 
 class TestRailApis(APIClient):
     def __init__(self, url, user, password):
@@ -257,7 +261,11 @@ class TestRailApis(APIClient):
 
     def add_result_for_case(self, run_id, case_id, test_result: TestRailResult):
         """
-        XXX: The data needs populating.
+        The data needs populating.
+        e.g.
+        {'status_id': TestRailStatus.Blocked, 'comment': 'Workbench test - blocked', 'version': '1.0.0',
+         'elapsed': '1m 2s'}
+
         @param test_result:
         @param run_id:
         @param case_id:
