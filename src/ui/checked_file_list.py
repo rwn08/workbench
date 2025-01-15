@@ -10,7 +10,17 @@ from ui.vertical_scroll_frame import CheckboxList, ObjectCheckbox
 # XXX: Reorder scripts
 
 class CheckedFileList(ttk.Frame):
-    def __init__(self, parent, path=None, on_path_changed=None, exclude: str or [str] = None, **kwargs):
+    def __init__(self, parent, path=None, on_path_changed=None, exclude: str or [str] = None,
+                 extensions: str or [str] = None, **kwargs):
+        """
+
+        @param parent:
+        @param path:
+        @param on_path_changed:
+        @param exclude: file names to exclude (str or list of str)
+        @param extensions: extensions to include (str or list of str) ".json"
+        @param kwargs:
+        """
         ttk.Frame.__init__(self, parent, **kwargs)
 
         self.on_path_changed = on_path_changed
@@ -21,6 +31,12 @@ class CheckedFileList(ttk.Frame):
             self.exclude = exclude
             if isinstance(exclude, str):
                 self.exclude = [exclude]
+
+        self.extensions = None  # Extensions to include (either None or a list of strings)
+        if extensions:
+            self.extensions = extensions
+            if isinstance(extensions, str):
+                self.extensions = [extensions]
 
         self.path_entry = PathWidget(self, text="Test scripts path:", path=path,
                                      on_changed=self._on_path_changed)
@@ -67,11 +83,17 @@ class CheckedFileList(ttk.Frame):
     def refresh_files(self, path):
         print(f"Refreshing files: {path}")
         self.flag_all_missing()
+        check_extensions = self.extensions is not None
 
         if os.path.exists(path):
             files = os.listdir(path)
             files.sort()
             for file in files:
+                if check_extensions:
+                    _, ext = os.path.splitext(file)
+                    if ext not in self.extensions:
+                        continue
+
                 if file in self.exclude:
                     continue
 
