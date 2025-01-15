@@ -11,9 +11,11 @@ from async_reboot_sentry import AsyncRebootSentry
 from datetime_utils import datetime_to_file_friendly
 from log_entry_script import LogEntryScript
 from log_file_script import LogFileScript
+from workbench_test_summary import WorkbenchTestSummary, TestState
 from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
 from flash_worker import WorkerTextIODelegate, FlashWorker, WorkerNullIODelegate
+from process_utils import Result
 from script_check_json_result import ScriptCheckJsonResult
 from script_check_raw_result import ScriptCheckRawResult
 from script_command_alias import ScriptCommandAlias
@@ -119,6 +121,7 @@ class ScriptFramework(DictSerialisable):
         self.log = LogFileScript("workbench_script.log")
         self.report_options = None
         self.on_report_line = None  # Optional line handler for report generation feedback
+        self.test_summary = WorkbenchTestSummary()
 
         # Callbacks
         self.on_hit_callback = None
@@ -495,9 +498,36 @@ class ScriptFramework(DictSerialisable):
         if self.on_report_line:
             self.on_report_line(text, color)
 
+    def result_to_test_state(self, result: Result) -> TestState:
+        """
+        Converts a script result to a test state.
+        @param result:
+        @return:
+        """
+        test_state = TestState.not_run
+        if result:
+
+            if result.error_num == Result.ErrorNum.SUCCESS:
+                test_state = TestState.passed
+            elif result.error_num == Result.ErrorNum.FAILED:
+                test_state = TestState.failed
+            elif result.error_num == Result.ErrorNum.TIMEOUT:
+                test_state = TestState.not_run
+            elif result.error_num == Result.ErrorNum.CANCELLED:
+                test_state = TestState.not_run
+            else:
+                # Error numbers from command line tool can be ANY non-zero.
+                test_state = TestState.failed
+
+        return test_state
+
     def post_run_report(self, line_handler):
         # Serialise results
         # Triage
+
+        # XXX: Create run summary JSON
+        # XXX: Pick-up the run folder from the options
+        # XXX: Provide option to upload the results to a TestRails
 
         if not self.report_options:
             print("No reporting options set")
@@ -556,6 +586,18 @@ class ScriptFramework(DictSerialisable):
         script_log_path = os.path.join(report_dir, "workbench_script.log")
         self.log.file_path = script_log_path
         self.log.export_as_mw(script_log_path)
+
+        self.report_line("Writing test summary")
+        self.test_summary.set_folder_path(report_dir)
+        result = self.script.result
+        test_state = None
+        if result:
+            test_state = self.result_to_test_state(result)
+        self.test_summary.set_state(test_state)
+        self.test_summary.set_uploaded(False)
+        self.test_summary.script_path = script_path
+
+        self.test_summary.save()
 
         if options.merge_script_with_logs:
             llama_logs = None
