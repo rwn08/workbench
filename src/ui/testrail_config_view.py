@@ -12,6 +12,7 @@ import requests
 import testrail
 from glassuisettings import GlassUiSettings
 from file_utils import is_folder_empty, delete_folder_contents
+from test_run import TestRun
 from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
@@ -250,6 +251,15 @@ class TestRailConfigView(WbWindow):
             messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
 
         self.download_progress['value'] = 0
+
+        # Save a run config file with the scripts
+        run_config = TestRun()
+        run_config.project_name = self.selected_project
+        run_config.project_id = self.selected_project_id
+        run_config.test_run_name = self.selected_run
+        run_config.test_run_id = self.selected_run_id
+        run_config.path = path
+        run_config.save()
 
     def click_open_download_folder(self):
         path = self.download_path_widget.get_folder()

@@ -1,16 +1,19 @@
 import json
 import os.path
 
+from dict_serialisable import DictSerialisable
 from file_utils import FileSystemObject
 
 
-class TestRun:
+class TestRun(DictSerialisable):
     """
     A container for a collection of script files.
     """
     RUN_CONFIG_FILE = "run_config.json"
 
     def __init__(self):
+        self.project_name = None
+        self.project_id = None
         self.test_run_id = None
         self.test_run_name = None
         self.test_run_description = None
@@ -91,8 +94,47 @@ class TestRun:
 
     def save(self):
         file_path = os.path.join(self.path, TestRun.RUN_CONFIG_FILE)
-        open(file_path, "w").write(self.to_json())
+        json_data = self.to_json_data()
+        open(file_path, "w").write(json.dumps(json_data, sort_keys=True, indent=4))
+
+    def load(self, path):
+        file_path = os.path.join(path, TestRun.RUN_CONFIG_FILE)
+        if not os.path.exists(file_path):
+            return
+
+        json_data = json.loads(open(file_path, "r").read())
+        self.from_json_data(json_data)
+
+    def from_json_data(self, json_data):
+        self.project_name = json_data.get("project_name", None)
+        self.project_id = json_data.get("project_id", None)
+        self.test_run_id = json_data.get("test_run_id", None)
+        self.test_run_name = json_data.get("test_run_name", None)
+        self.test_run_description = json_data.get("test_run_description", None)
+        self.test_run_status = json_data.get("test_run_status", None)
+        self.script_files = json_data.get("script_files", [])
+        self.current_script_idx = json_data.get("current_script_idx", -1)
+        self.path = json_data.get("path", None)
 
     def to_json(self):
-        # FIXME: This gives a deep serialisation including the FileSystemObject objects which is too much.
-        return json.dumps(self, default=lambda o: o.__dict__, sort_keys=True, indent=4)
+        # This gives a deep serialisation including the FileSystemObject objects which is too much.
+        # return json.dumps(self, default=lambda o: o.__dict__, sort_keys=True, indent=4)
+        return json.dumps(self.to_json_data(), sort_keys=True, indent=4)
+
+    @staticmethod
+    def serialise_dict():
+        """
+        Returns a dictionary of attributes with the (constructor) default attributes.
+        @return:
+        """
+        result = {
+            "project_name": None,
+            "project_id": None,
+            "test_run_id": "",
+            "test_run_name": None,
+            "test_run_description": None,
+            "test_run_status": False,
+            "script_files": [],
+            "path": ""
+        }
+        return result
