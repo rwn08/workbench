@@ -81,6 +81,7 @@ class AsyncScript(FlashWorker):
         return False
 
     def reset(self):
+        self.result = None
         self.step_count = 0
         self.pc = 0  # index of current step (program_counter)
         self.jump_to_step = AsyncScript.NO_JUMP  # index of next step (if you wish to force a jump). -1 == no jump.
@@ -92,6 +93,8 @@ class AsyncScript(FlashWorker):
         """
         Does the work - required by WorkerThread.
         Premature 'return' may be used in the event of 'abandonment'.
+
+        All code paths should update self.result before returning.
         """
         self.clear_output_window()
         self.async_line_update("Working...")
@@ -103,6 +106,8 @@ class AsyncScript(FlashWorker):
 
         # Keep monitoring AS bootstate to check when the Glass comes back up.
         done = False
+        result = None  # Result of the last step
+
         while not done:
 
             if self.pc >= total_steps:
@@ -113,14 +118,18 @@ class AsyncScript(FlashWorker):
 
             self.jump_to_step = AsyncScript.NO_JUMP
 
+            # result is not (yet) known to be final - it's the result of the step.
             # noinspection PyProtectedMember
             result = step._play()  # Call the base (wrapper) implementation of _play()
+
             if self.is_abandoned():
+                self.result = result
                 return
 
             self.hold_on_pause()
 
             if self.is_abandoned():
+                self.result = result
                 return
 
             if self.on_step_result_callback:
@@ -148,6 +157,8 @@ class AsyncScript(FlashWorker):
                 done = True
 
         self.progress_bar['value'] = 100
+
+        self.result = result
 
         return
 
