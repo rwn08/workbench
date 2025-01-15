@@ -94,6 +94,7 @@ text3 = """{
     "version": 2
 }"""
 
+
 class Test(TestCase):
     def test_pretty_print(self):
         self.assertEqual(text1, pretty_print(blob1))
@@ -133,5 +134,16 @@ class Test(TestCase):
                   "entitlements": {
                       "ids": [],
                       "ids2": ["Hello", "", "", "HelloIdx3"]
+                  }}
+        self.assertEqual(result, node)
+
+        set_json_node(node, "new_field.id", 123)
+        result = {"version": 2,
+                  "entitlements": {
+                      "ids": [],
+                      "ids2": ["Hello", "", "", "HelloIdx3"]
+                  },
+                  "new_field": {
+                      "id": 123
                   }}
         self.assertEqual(result, node)
