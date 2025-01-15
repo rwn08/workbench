@@ -150,12 +150,12 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
             self.result = Result(0, text="Step disabled - skipped")
         else:
             if self.abandon_aware_pause(self.delay_ms):
-                return Result(error_num=-1, text="Run abandoned")
+                return Result(error_num=Result.ErrorNum.CANCELLED, text="Run abandoned")
             self.play_time = datetime.datetime.now()
             # This is the step ------------
             self.result = self.play()
             if self.abandon_aware_pause(self.wait_ms):
-                return Result(error_num=-1, text="Run abandoned")
+                return Result(error_num=Result.ErrorNum.CANCELLED, text="Run abandoned")
 
             if self.confirm_fn:
                 self.confirm_fn(self)
@@ -167,7 +167,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
                 # Validators may change the state of the step from the monitor thread.
                 while not self.get_state_done():
                     if self.parent.is_abandoned():
-                        self.result = Result(error_num=-2,
+                        self.result = Result(error_num=Result.ErrorNum.CANCELLED,
                                              text="Thread abandoned: This is often a user initiated stop.")
                         break
                     step_time_interval = self.calc_time_interval_from_start()
@@ -176,7 +176,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
                     # This doesn't vary by validator... We need to think about disabling the validator timeout.
                     if step_time_interval > self.timeout:
                         self.set_state_done(ValidatorResult(timeout=True))
-                        self.result = Result(error_num=-1, text="Validator timeout")
+                        self.result = Result(error_num=Result.ErrorNum.TIMEOUT, text="Validator timeout")
             else:
                 self.set_state_done(validator_result=None)
 

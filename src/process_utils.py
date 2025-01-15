@@ -2,6 +2,7 @@
 Utility functions for interacting with the OS shell/processes.
 """
 import subprocess
+from enum import IntEnum
 
 
 class Result:
@@ -17,6 +18,15 @@ class Result:
     # If the 'text' field is of a known format, we can describe it. This could expand into an enum
     FORMAT_JSON = 'json'
     FORMAT_RAW = 'raw'
+
+    class ErrorNum(IntEnum):
+        """
+        Error codes for the result - THESE ARE SUGGESTED, NOT MANDATORY - although 0=success ALWAYS
+        """
+        SUCCESS = 0
+        FAILED = -1
+        TIMEOUT = -2
+        CANCELLED = -3
 
     def __init__(self, error_num: int = 0, text: str | None = None, error_text: str | None = None, bool_result=False):
         """
@@ -53,7 +63,7 @@ class Result:
         Did the call succeed? Inferred by 0 error value.
         @return: True = success
         """
-        return self.error_num == 0
+        return self.error_num == Result.ErrorNum.SUCCESS
 
     def is_error(self) -> bool:
         """
