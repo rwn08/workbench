@@ -27,6 +27,7 @@ class LogFileScript(LogFile):
         @param file_path: None=Use default, ""=Don't parse, other =
         """
         if file_path is None:
+            # file_path will be a fully qualified path (inc folder), but we may not know it at creation time.
             file_path = "workbench_script.log"
 
         super(LogFileScript, self).__init__(file_path, LogType.script, full_parse)

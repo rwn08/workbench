@@ -48,7 +48,7 @@ class IWorkable(IObservable, DictSerialisable):
         self._name = name
         self.state = WorkerState.READY
         self.abandoned = False
-        self.result: Result or None = None  #
+        self.result: Result or None = None  # XXX: Wire this in to the work() method
 
         # Keep the thread settings for the Thread creation
         self.daemon_setting = daemon

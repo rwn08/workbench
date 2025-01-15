@@ -17,6 +17,8 @@ class ScriptFlash(ScriptStep):
     Reboots the Llama and waits for it to wake.
     """
 
+    # FIXME: Need to have a mode enabling premature stopping during flashing.
+
     def __init__(self, device="glass", wait_for_device="", folder_path="", filename="", **kwargs):
         """
         @param kwargs:
@@ -46,10 +48,10 @@ class ScriptFlash(ScriptStep):
                                       io_delegate=io_delegate)
         elif self.device in ["rcu"]:
             script = AsyncFlashRcu(llama=llama, image_dir=self.folder_path, image_name=self.filename,
-                                      io_delegate=io_delegate)
+                                   io_delegate=io_delegate)
         elif self.device in ["stem"]:
             script = AsyncFlashStem(llama=llama, image_dir=self.folder_path, image_name=self.filename,
-                                      io_delegate=io_delegate)
+                                    io_delegate=io_delegate)
         script.set_wait_for_wake_device(self.wait_for_device)
         script.start()
 
@@ -96,7 +98,8 @@ class ScriptFlash(ScriptStep):
             PropertyDescriptor("wait_for_device", force_type=list, style="highlight",
                                options_generator=cls.get_wait_for_device_generator, options_filter=True,
                                tip_text="The device to wait for reboot before proceeding to the next script step."),
-            PropertyDescriptor("folder_path", style="highlight", tip_text="The local folder in which to find the flash (bin) file."),
+            PropertyDescriptor("folder_path", style="highlight",
+                               tip_text="The local folder in which to find the flash (bin) file."),
             PropertyDescriptor("filename", style="highlight", tip_text="The filename of the flash (bin) file.")
         ]
         property_table.add(cls, props)
