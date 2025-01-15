@@ -75,7 +75,8 @@ class WebsocketFrame(ttk.Frame):
     def click_ws_stop(self):
         print("click_ws_stop  ")
 
-        self.ws.kill()
+        if self.ws:
+            self.ws.kill()
         self.status_text.set("Stopped")
         set_buttons_enable(self.ws_enabled_buttons, False)
 
