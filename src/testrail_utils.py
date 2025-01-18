@@ -90,6 +90,10 @@ def find_run_by_id(runs, id):
 
 
 class TestRailResult:
+    """
+    TestRail result payload data structure to add a result to TestRails.
+    """
+
     def __init__(self, status_id, comment=None, version=None, elapsed=None):
         self.data = {}
         self.data['status_id'] = status_id
@@ -243,6 +247,18 @@ class TestRailApis(APIClient):
         @return:
         """
         return self.send_post('add_attachment_to_case/' + str(case_id), file_path)
+
+    def add_attachment_for_result(self, result_id, file_path):
+        """
+        POST index.php?/api/v2/add_attachment_to_result/{result_id}
+
+        Can raise testrail.APIError - if attachment too big or other server error.
+
+        @param result_id:
+        @param file_path:
+        @return:
+        """
+        return self.send_post('add_attachment_to_result/' + str(result_id), file_path)
 
     def delete_attachment(self, attachment_id):
         """

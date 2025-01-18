@@ -73,7 +73,7 @@ class TestRunView(WbWindow):
         We can edit an existing test run or create a new one using the settings folder.
         """
 
-        # XXX: Add a 'run' name - do we need a 'reserved name' for the run config?
+        # XXX: Show 'run' number and name?
         self.title("Test Run Configuration")
         self.set_size(560, 520)
         self.minsize(560, 510)
@@ -81,22 +81,6 @@ class TestRunView(WbWindow):
         self.on_close_command = on_close_command
         self.on_apply_command = on_apply_command
         self.import_path = import_path  # Path to import test scripts from - override the settings path
-
-        self.test_run = test_run
-        if not self.test_run:
-            self.test_run = TestRun()
-
-        self.presets = []
-        warning_style = STYLE_WARNING_BUTTON
-        toggle_style = STYLE_TOGGLE_BUTTON
-
-        about = ttk.Label(self,
-                          text="A run is a collection of test scripts. This maps onto TestRail's concept of a 'run', but a run does not have to reference a TestRails run.\n\n*** This form is WIP ***.\n\nSelect the test scripts to run.",
-                          wraplength=540)
-        about.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.N)
-        # Neat technique to make the label use the full width
-        # https://stackoverflow.com/a/71599924/3193623
-        about.bind('<Configure>', lambda e: about.config(wraplength=about.winfo_width()))
 
         # The working path is either:
         # 1. The import path, if it exists
@@ -110,6 +94,27 @@ class TestRunView(WbWindow):
             path = settings.get(TestRunView.SETTING_KEY)
             if not path:
                 path = os.path.join(os.curdir, "test_scripts")
+
+        self.test_run = test_run
+        # XXX:Create a TestRun
+        if not self.test_run:
+            self.test_run = TestRun()
+
+        if self.test_run.path is None:
+            self.test_run.set_path(path)
+            self.test_run.load(path)
+
+        self.presets = []
+        warning_style = STYLE_WARNING_BUTTON
+        toggle_style = STYLE_TOGGLE_BUTTON
+
+        about = ttk.Label(self,
+                          text="A run is a collection of test scripts. This maps onto TestRail's concept of a 'run', but a run does not have to reference a TestRails run.\n\nSelect the test scripts to run.",
+                          wraplength=540)
+        about.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.N)
+        # Neat technique to make the label use the full width
+        # https://stackoverflow.com/a/71599924/3193623
+        about.bind('<Configure>', lambda e: about.config(wraplength=about.winfo_width()))
 
         exclude = [TestRun.RUN_CONFIG_FILE]
         self.file_list = CheckedFileList(self, path=path, on_path_changed=self.on_path_changed_handler, exclude=exclude,

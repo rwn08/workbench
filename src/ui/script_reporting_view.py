@@ -43,20 +43,40 @@ class ScriptReportingView(WbWindow):
         print("Changed: " + path)
         if len(path) == 0:
             return
-        self.report_options.report_path = path
-        self.settings.set(self.settings.REPORT_PATH, path)
-        self.settings.save()
 
-    def __init__(self, root, *, llama, win_id, on_close_command=None, report_options, **kwargs):
+        # Store to option ONLY if we're not using the test run path
+        val = self.use_test_run_path.get()
+        if not val:
+            self.report_options.report_path = path
+            self.settings.set(self.settings.REPORT_PATH, path)
+            self.settings.save()
+
+    def on_path_check_changed(self, sv):
+        """
+        Handler for changes to the use_test_run_path checkbox
+        """
+        val = sv.get()
+        if val:
+            self.report_folder.set_folder(self.test_run.path)
+        else:
+            self.report_folder.set_folder(self.report_options.report_path)
+
+    def __init__(self, root, *, llama, win_id, on_close_command=None, report_options, test_run=None, **kwargs):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
         self.title("Reporting Settings")
-        self.set_size(760, 300)
+        self.set_size(760, 360)
+        self.minsize(600, 330)
         self.configure(padx=10)
         self.configure(pady=10)
 
         self.report_options = report_options
         self.on_close_command = on_close_command
+        self.test_run = test_run
+        self.use_test_run_path = tk.BooleanVar(value=False)
+        self.use_test_run_path.trace("w",
+                                     lambda name, index, mode, sv=self.use_test_run_path: self.on_path_check_changed(
+                                         sv))
 
         self.presets = []
         warning_style = STYLE_WARNING_BUTTON
@@ -68,8 +88,21 @@ class ScriptReportingView(WbWindow):
                                         on_changed=self.on_path_changed)
         self.report_folder.pack(side=tk.TOP, fill='x')
 
+        if self.test_run:
+            self.report_folder.set_folder(self.test_run.path)
+            self.use_test_run_path.set(True)
+            self.test_run_path_checkbox = ttk.Checkbutton(fm, text="Use test run path",
+                                                          variable=self.use_test_run_path, )
+            self.test_run_path_checkbox.pack(side=tk.TOP, fill='x', pady=(5, 10))
+
+        fm_options = ttk.Frame(fm)
+        fm_options.pack(side=tk.TOP, fill='x', pady=10)
+
+        fm = fm_options
+
+        # Panel for the folder name template --------------------------------------------
         self.frm_folder = ttk.LabelFrame(fm, text="Report Folder Name")
-        self.frm_folder.pack(side=tk.LEFT, padx=(0, 5), pady=10, fill=tk.BOTH, expand=True)
+        self.frm_folder.pack(side=tk.LEFT, padx=(0, 5), pady=10, fill=tk.X, expand=True, anchor=tk.N)
 
         fm = self.frm_folder
 
@@ -94,10 +127,11 @@ class ScriptReportingView(WbWindow):
         # Force refresh of example
         self.on_template_changed_handler()
 
-        fm = self
+        fm = fm_options
 
+        # Panel for the report ---------------------------------------------------------
         self.frm_edit = ttk.LabelFrame(fm, text="Custom Report")
-        self.frm_edit.pack(side=tk.LEFT, pady=10, fill=tk.Y, expand=True)
+        self.frm_edit.pack(side=tk.LEFT, padx=(5, 0), pady=10, fill=tk.X, expand=True, anchor=tk.N)
 
         self.properties = PropertySheet(self.frm_edit, on_changed=self.on_changed_property)
 
@@ -125,7 +159,9 @@ class ScriptReportingView(WbWindow):
 
         self.properties.pack(side=tk.LEFT, padx=10, pady=10, expand=True, fill=tk.X, anchor=tk.N)
 
-        self.button_close = ttk.Button(self, text="OK", command=self.click_close)
-        self.button_close.pack(side=tk.BOTTOM, padx=10, pady=10)
+        fm = self
+        self.button_close = ttk.Button(fm, text="OK", command=self.click_close, style=STYLE_TOGGLE_BUTTON,
+                                       default="active")
+        self.button_close.pack(side=tk.BOTTOM, padx=10, pady=(0, 0), anchor=tk.E)
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)

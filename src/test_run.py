@@ -1,6 +1,7 @@
 import json
 import os.path
 
+import json_utils
 from dict_serialisable import DictSerialisable
 from file_utils import FileSystemObject
 
@@ -103,23 +104,49 @@ class TestRun(DictSerialisable):
             return
 
         json_data = json.loads(open(file_path, "r").read())
-        self.from_json_data(json_data)
+        self.from_json(json_data)
 
-    def from_json_data(self, json_data):
+    def from_json(self, json_data):
+        """
+        {
+            "class": "TestRun",
+            "path": "/Users/rwn08/Downloads/demos2024/script_test2",
+            "project_id": 12,
+            "project_name": "Cherry",
+            "script_files": [
+                {
+                    "class": "FileSystemObject",
+                    "path": "/Users/rwn08/Downloads/demos2024/script_test2/test_script1.py"
+                },
+                {
+                    "class": "FileSystemObject"
+                    "path": "/Users/rwn08/Downloads/demos2024/script_test2/test_script2.py"
+                }
+            ],
+            "test_run_id": 18781,
+            "test_run_name": "RichW Automation2 10/01/2025",
+            "test_run_status": null
+        }
+        @param json_data:
+        @return:
+        """
         self.project_name = json_data.get("project_name", None)
         self.project_id = json_data.get("project_id", None)
         self.test_run_id = json_data.get("test_run_id", None)
         self.test_run_name = json_data.get("test_run_name", None)
         self.test_run_description = json_data.get("test_run_description", None)
         self.test_run_status = json_data.get("test_run_status", None)
-        self.script_files = json_data.get("script_files", [])
         self.current_script_idx = json_data.get("current_script_idx", -1)
         self.path = json_data.get("path", None)
+        self.script_files = []
 
-    def to_json(self):
-        # This gives a deep serialisation including the FileSystemObject objects which is too much.
-        # return json.dumps(self, default=lambda o: o.__dict__, sort_keys=True, indent=4)
-        return json.dumps(self.to_json_data(), sort_keys=True, indent=4)
+        file_json_list: list = json_utils.get_json_node(json_data, ["script_files"])
+        if file_json_list:
+            for file_json in file_json_list:
+                path = json_utils.get_json_node(file_json, ["path"])
+                if path:
+                    obj: FileSystemObject = FileSystemObject(path)
+                    self.add_script_file(obj)
 
     @staticmethod
     def serialise_dict():

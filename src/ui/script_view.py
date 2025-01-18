@@ -7,6 +7,7 @@ from pprint import pprint
 from time import sleep
 from tkinter import ttk, filedialog, messagebox
 
+import file_utils
 import string_utils
 from dict_serialisable import DictSerialisable
 from log_monitor import LogMonitor, StateTrigger
@@ -14,7 +15,7 @@ from file_utils import get_project_root, FileSystemObject
 from process_utils import Result
 from script_flash import ScriptFlash
 from script_reboot import ScriptReboot
-from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
+from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name, TestRailResult, TestRailStatus
 from ui.device_ip_selector import DeviceIpSelector
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor, FieldDescriptor
 from script_check_json_result import ScriptCheckJsonResult
@@ -46,12 +47,11 @@ from ui.tk_utils import TkUtils
 from ui.tooltip import Tooltip
 from ui.ui_components import WbWindow, WbPanedWindow
 from ui.wbscrolledtext import WbScrolledText
+from workbench_test_summary import WorkbenchTestSummary, TestState
 from worker_thread import WorkerState
 
 
-# TODO: Sub-class paned window - make split visible
-
-# XXX: If we are in a run - complete a test and step through to the next one (saving results).
+# TODO: Sub-class paned window - to make split visible. The ttk style is not working with Mac 'aqua' theme.
 
 class ScriptView(WbWindow):
     TAG_NAME = "ScriptView"
@@ -416,6 +416,127 @@ class ScriptView(WbWindow):
 
         messagebox.showinfo("Script uploaded", "Script uploaded to TestRail.")
 
+    def click_upload_results_to_testrail(self):
+        run = self.test_run
+
+        if not run:
+            messagebox.showerror("No test run", "No test run object created when returning from TestRunView.")
+            return
+
+        run_folder = run.path
+        print(f"Run folder: {run_folder}")
+
+        test_results_files = file_utils.create_file_path_list(run_folder, pattern=WorkbenchTestSummary.SUMMARY_FILE)
+        if len(test_results_files) == 0:
+            messagebox.showerror("No results", "No results files found.")
+            return
+
+        uploaded = False
+        for results_file in test_results_files:
+            keep_going = self.upload_results_to_testrail(results_file)
+            if not keep_going:
+                uploaded = False
+                break
+            uploaded = True
+
+        if uploaded:
+            messagebox.showinfo("Results uploaded", "Results uploaded to TestRail.")
+
+    def upload_results_to_testrail(self, results_file_path) -> bool:
+        """
+        Uploads the test results to TestRail.
+        @param results_file_path: The results file to upload.
+        @return: True if successful or localized failure. False if terminal (no point going on)
+        """
+
+        # Bit of a hack - reload the results_file_path
+        test_summary = WorkbenchTestSummary(file_path=results_file_path)
+        if test_summary.state == TestState.not_run:
+            self.report_line_handler("No results found. Test in not_run state.")
+            return True
+
+        if test_summary.uploaded:
+            print(f"Results already uploaded: {results_file_path}")
+
+        test_case_id = test_summary.test_case_id
+
+        if not test_case_id or test_case_id == -1:
+            messagebox.showerror("TestRail error", "No valid test case ID set.")
+            return True
+
+        from ui.testrail_config_view import get_testrail_config_from_settings
+        url, user, key = get_testrail_config_from_settings(self.settings)
+
+        client = TestRailApis(url, user, key)
+
+        accessible = client.is_accessible()
+        print(f"Accessible: {accessible}")
+        access_error = client.access_error
+
+        if not accessible:
+            messagebox.showerror("TestRail access error",
+                                 "Can't reach Testrail. You may need to confirm network/VPN access.\n\n" + str(
+                                     access_error))
+            return False
+
+        # XXX: Do we have a test run????
+
+        # Upload results
+        run = self.test_run
+        if not run:
+            messagebox.showerror("No test run", "No test run object created. Try 'Configure run...'")
+            return False
+
+        # Set additional pass/fail... states
+        comment = ""
+        if test_summary.state == TestState.passed:
+            result_status = TestRailStatus.Passed
+            comment = "Test passed"
+        elif test_summary.state == TestState.failed:
+            result_status = TestRailStatus.Failed
+            comment = "Test failed"
+        else:
+            # Not in a result state (not run etc)
+            return True
+
+        test_result = TestRailResult(result_status, comment, elapsed='')
+        result = client.add_result_for_case(run.test_run_id, test_case_id, test_result)
+        result_id = result.get('id')
+
+        print(f"Uploaded: {result_id}")
+
+        # Update the test summary with result (id)
+        test_summary.set_result_id(result_id)
+        test_summary.save()
+
+        # Upload all artifacts
+        folder_path = test_summary.folder_path
+        test_artifacts = file_utils.create_file_path_list(folder_path, exclusion_list=WorkbenchTestSummary.SUMMARY_FILE)
+
+        print(f"Folder: {folder_path}")
+        print(f"Artifacts: {test_artifacts}")
+        if len(test_artifacts) == 0:
+            print("No result artifact files found.")
+            self.report_line_handler(f"No result artifact files found {folder_path}.")
+
+        for artifact_path in test_artifacts:
+            print(f"Uploading artifact: {result_id} {artifact_path}")
+            try:
+                result = client.add_attachment_for_result(result_id, artifact_path)
+                print(f"Uploaded: {result}")
+                self.report_line_handler(f"Uploaded: {artifact_path}")
+            except Exception as e:
+                print(f"Upload failed: {e}")
+                answer = messagebox.askyesno("Upload failed", f"Upload failed: {e}\n\nContinue with other artifacts?")
+                return answer
+
+        # Update the test summary
+        test_summary.set_uploaded(True)
+        test_summary.save()
+        self.report_line_handler(f"Result id:{result_id} uploaded to TestRail.")
+
+        return True
+
     def on_run_selected(self, test_run: TestRun):
         print("Apply")
         self.test_run = test_run
@@ -693,7 +814,8 @@ class ScriptView(WbWindow):
                                                            win_id=ScriptReportingView.TAG_NAME,
                                                            settings=self.settings,
                                                            on_close_command=self.on_reporting_editor_close_handler,
-                                                           report_options=self.reporting_options_custom)
+                                                           report_options=self.reporting_options_custom,
+                                                           test_run=self.test_run)
 
     def on_reporting_editor_close_handler(self):
         print("Report Editor Closed")
@@ -745,7 +867,7 @@ class ScriptView(WbWindow):
         self.run_frame.pack(side=tk.TOP, fill=tk.X)
         fm = self.run_frame
 
-        self.run_label = ttk.Label(fm, text="A group of scripts can be selected to form a 'run'. WORK IN PROGRESS.")
+        self.run_label = ttk.Label(fm, text="A group of scripts can be selected to form a 'run'.")
         bt_open_run = ttk.Button(fm, text="Configure run...", command=self.click_open_run)
         Tooltip(bt_open_run, text="Select a group of scripts to run together.")
         bt_open_run.pack(side=tk.LEFT, padx=(0, 0), anchor=tk.W)
@@ -776,7 +898,7 @@ class ScriptView(WbWindow):
 
         # FRAME: Details -----------------
         self.frm_details = ttk.LabelFrame(fm, text="Script Details", padding=10)
-        self.frm_details.pack(side=tk.TOP, padx=(10, 10), pady=10, fill=tk.BOTH)
+        self.frm_details.pack(side=tk.TOP, padx=(10, 10), pady=(5, 10), fill=tk.BOTH)
 
         fm = self.frm_details
         fm.columnconfigure(0, pad=4)
@@ -945,12 +1067,15 @@ class ScriptView(WbWindow):
         bt_new = ttk.Button(fm, text="New", command=self.click_new)
 
         bt_upload_script = ttk.Button(fm, text="Upload script to TestRails", command=self.click_upload_script)
+        bt_upload_results = ttk.Button(fm, text="Upload results to TestRails",
+                                       command=self.click_upload_results_to_testrail)
 
         bt_new.pack(side=tk.LEFT, padx=(0, 5))
         bt_open.pack(side=tk.LEFT, padx=(0, 5))
         self.bt_save.pack(side=tk.LEFT, padx=(0, 5))
         bt_save_as.pack(side=tk.LEFT)
         bt_upload_script.pack(side=tk.LEFT, padx=(10, 0))
+        bt_upload_results.pack(side=tk.RIGHT, padx=(10, 0))
 
         # Playback buttons ----------------------------------
         fm = frm_2

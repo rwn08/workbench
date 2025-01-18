@@ -595,7 +595,8 @@ class ScriptFramework(DictSerialisable):
             test_state = self.result_to_test_state(result)
         self.test_summary.set_state(test_state)
         self.test_summary.set_uploaded(False)
-        self.test_summary.script_path = script_path
+        self.test_summary.set_script_path(script_path)
+        self.test_summary.set_test_case_id(self.get_test_case_id())
 
         self.test_summary.save()
 

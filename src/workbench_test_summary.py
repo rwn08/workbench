@@ -27,6 +27,8 @@ class WorkbenchTestSummary:
         self.state = TestState.not_run
         self.uploaded = False
         self.script_path = ""
+        self.result_id = None
+        self.test_case_id = None
 
         self.folder_path = None
         self.file_path = file_path
@@ -35,7 +37,9 @@ class WorkbenchTestSummary:
         else:
             self.set_folder_path(folder_path)
 
+        # The summary is the dictionary that is saved to the file
         self.summary = {}
+
         self.load()
 
     def set_folder_path(self, folder_path):
@@ -50,6 +54,18 @@ class WorkbenchTestSummary:
     def set_uploaded(self, uploaded):
         self.uploaded = uploaded
         self.summary["uploaded"] = uploaded
+
+    def set_result_id(self, result_id):
+        self.result_id = result_id
+        self.summary["result_id"] = result_id
+
+    def set_test_case_id(self, test_case_id):
+        self.test_case_id = test_case_id
+        self.summary["test_case_id"] = test_case_id
+
+    def set_script_path(self, script_path):
+        self.script_path = script_path
+        self.summary["script_path"] = script_path
 
     def save(self):
         if not self.file_path:
@@ -68,7 +84,12 @@ class WorkbenchTestSummary:
             return
 
         with open(self.file_path, "r") as file:
-            self.summary = json.load(file)
+            raw_json = file.read()
+            raw_json = raw_json.strip()
+            print(f"Summary JSON:\n{raw_json}")
+            self.summary = json.loads(raw_json)
             self.state = self.summary.get("state", TestState.not_run)
             self.uploaded = self.summary.get("uploaded", False)
             self.script_path = self.summary.get("script_path", "")
+            self.test_case_id = self.summary.get("test_case_id", None)
+            self.result_id = self.summary.get("result_id", None)
