@@ -30,10 +30,19 @@ class DictSerialisable(abc.ABC):
         return True
 
     def to_json_data(self):
+        """
+        Non-static version of to_json()
+        @return: JSON data
+        """
         return DictSerialisable.to_json(self)
 
     @staticmethod
     def to_json(obj):
+        """
+        Convert object to JSON data using serialise_dict() to get parameters that need saving.
+        @param obj:
+        @return: JSON data
+        """
 
         if DictSerialisable.is_primative(obj):
             return obj
@@ -88,6 +97,8 @@ class SerialiseDictEncoder(JSONEncoder):
         text = json.dumps(step, cls=SerialiseDictEncoder)
         SerialiseDictEncoder().encode(f)
     """
+
+    # DEPRECATE?
 
     def default(self, o):
         cls = type(o)

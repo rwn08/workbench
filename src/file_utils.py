@@ -10,8 +10,10 @@ import tarfile
 import requests
 import shutil
 
+from dict_serialisable import DictSerialisable
 
-class FileSystemObject:
+
+class FileSystemObject(DictSerialisable):
     """
     File system object
     """
@@ -45,6 +47,11 @@ class FileSystemObject:
     def is_present(self):
         return self.is_present_flag
 
+    @staticmethod
+    def serialise_dict():
+        result = {"path": None}
+        return result
+
 
 def get_project_root() -> str:
     """
@@ -71,14 +78,19 @@ def is_folder_empty(path):
     return len(os.listdir(path)) == 0
 
 
-def create_file_path_list(path, pattern="*", exclusion_list=None):
+def create_file_path_list(path, pattern="*", exclusion_list=None, include_hidden=False):
     """
     Generate a list of all file paths recursively below the given path (folder)
     """
     matches = []
+    if exclusion_list and isinstance(exclusion_list, str):
+        exclusion_list = [exclusion_list]
+
     for root, dir_names, filenames in os.walk(path):
         for filename in fnmatch.filter(filenames, pattern):
             if not exclusion_list or not is_exclude_match(filename, exclusion_list):
+                if not include_hidden and filename.startswith("."):
+                    continue
                 matches.append(os.path.join(root, filename))
     return matches
 
