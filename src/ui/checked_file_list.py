@@ -2,7 +2,7 @@ import os
 import tkinter as tk
 from tkinter import ttk
 
-from src import FileSystemObject
+from file_utils import FileSystemObject
 from ui.path_widget import PathWidget
 from ui.vertical_scroll_frame import CheckboxList, ObjectCheckbox
 

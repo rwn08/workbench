@@ -3,10 +3,10 @@ import webbrowser
 
 import requests
 
-import file_utils
 from glass_commands import Command, get_default_commands
 from sky_network import check_on_vpn
 from process_utils import process_command_array_DEPRECATE, Result, find_in_array, process_command_neo
+from file_utils import ensure_folder_exists, download_file
 from wake_on_lan import wake_on_lan_from_string
 
 
@@ -156,7 +156,7 @@ class LlamaDevice:
 
         result = self.ensure_adb_connected()
         if result.is_success():
-            self.ensure_folder_exists(local_target, clean_folder)
+            ensure_folder_exists(local_target, clean_folder)
 
             log_path = self._resolve_log_path()
 
@@ -164,14 +164,6 @@ class LlamaDevice:
             result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                          line_handler=line_handler)
         return result
-
-    def ensure_folder_exists(self, folder_path, clean_folder=False):
-        if os.path.exists(folder_path):
-            if clean_folder:
-                file_utils.delete_folder_contents(folder_path)
-        else:
-            # Create (recursively if needed)
-            os.makedirs(folder_path)
 
     def cherry_restart(self) -> Result:
         """
@@ -238,7 +230,7 @@ class LlamaDevice:
         url = "http://" + self.ip + ":5800/screenshot.png"
         download_path = None
         try:
-            download_path = file_utils.download_file(url, folder_path, file_name)
+            download_path = download_file(url, folder_path, file_name)
         except requests.exceptions.Timeout as err:
             print(err)
             result.set_error(text="Timeout")
@@ -330,7 +322,7 @@ class LlamaDevice:
         """
         Copy the device logs to local folder.
         """
-        self.ensure_folder_exists(local_target, clean_folder)
+        ensure_folder_exists(local_target, clean_folder)
 
         return self.scp_download(remote_source, local_target, line_handler)
 

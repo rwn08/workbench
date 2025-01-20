@@ -8,6 +8,7 @@ from tkinter import ttk
 from test_run import TestRun
 from ui.checked_file_list import CheckedFileList
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
+from ui.tk_ui_utils import tk_set_text
 from ui.ui_components import WbWindow
 
 
@@ -37,7 +38,7 @@ class TestRunView(WbWindow):
         print("OK - applying")
 
         self.test_run.refresh_files(self.get_checked_files())
-        self.test_run.set_path(self.file_list.get_path())
+        self.test_run.set_folder_path(self.file_list.get_path())
         self.test_run.save()
 
         if self.on_apply_command:
@@ -56,6 +57,24 @@ class TestRunView(WbWindow):
         # The checked file list doesn't refresh synchronously, so we need to wait for it to update.
         # This is a bit of a kludge.
         self.update_checked_files_in_run()
+        self.verify_run_file_present(path)
+
+    def verify_run_file_present(self, path):
+        """
+        Check if a run file is present in the path and update the OK button text accordingly.
+        @param path:
+        @return:
+        """
+        ok_text = "Create Run"
+        run_file_path = os.path.join(path, TestRun.RUN_CONFIG_FILE)
+        if os.path.exists(run_file_path):
+            print(f"Run file exists: {run_file_path}")
+            # This is the folder path NOT the run file path
+            self.test_run.load(path)
+            self.update_checked_files_in_run()
+            ok_text = "OK"
+
+        tk_set_text(self.button_ok, ok_text)
 
     def update_checked_files_in_run(self):
         files = self.test_run.script_files
@@ -96,12 +115,12 @@ class TestRunView(WbWindow):
                 path = os.path.join(os.curdir, "test_scripts")
 
         self.test_run = test_run
-        # XXX:Create a TestRun
+        # Create a TestRun
         if not self.test_run:
             self.test_run = TestRun()
 
         if self.test_run.path is None:
-            self.test_run.set_path(path)
+            self.test_run.set_folder_path(path)
             self.test_run.load(path)
 
         self.presets = []
@@ -109,17 +128,32 @@ class TestRunView(WbWindow):
         toggle_style = STYLE_TOGGLE_BUTTON
 
         about = ttk.Label(self,
-                          text="A run is a collection of test scripts. This maps onto TestRail's concept of a 'run', but a run does not have to reference a TestRails run.\n\nSelect the test scripts to run.",
+                          text="A run is a collection of test scripts. This maps onto TestRail's concept of a 'run', but a run does not have to reference a TestRails run.",
                           wraplength=540)
         about.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.N)
         # Neat technique to make the label use the full width
         # https://stackoverflow.com/a/71599924/3193623
         about.bind('<Configure>', lambda e: about.config(wraplength=about.winfo_width()))
 
+        # XXX: Show the test run ID
+        fm = ttk.Frame(self)
+        label = ttk.Label(fm, text="Test Run ID: ")
+        label.grid(row=0, column=0, padx=0, pady=0, sticky=tk.W)
+        run_id_entry = ttk.Entry(fm, textvariable=self.test_run.test_run_id)
+        run_id_entry.grid(row=0, column=1, padx=0, pady=0, sticky=tk.W)
+        label = ttk.Label(fm, text="Test Run Name: ")
+        label.grid(row=1, column=0, padx=0, pady=0, sticky=tk.W)
+        run_name_label = ttk.Label(fm, textvariable=self.test_run.test_run_name)
+        run_name_label.grid(row=1, column=1, padx=0, pady=0, sticky=tk.W)
+
+        fm.pack(side=tk.TOP, fill=tk.X, padx=10, expand=False, anchor=tk.N)
+
         exclude = [TestRun.RUN_CONFIG_FILE]
         self.file_list = CheckedFileList(self, path=path, on_path_changed=self.on_path_changed_handler, exclude=exclude,
                                          extensions=".json", height=4)
         self.file_list.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10, anchor=tk.N)
+
+        prompt = ttk.Label(self, text="Select the test scripts to include in the run.")
 
         select_frame = ttk.Frame(self)
         select_frame.pack(side=tk.TOP, fill=tk.X, expand=False, padx=10, pady=10, anchor=tk.N)

@@ -171,3 +171,16 @@ def make_tarfile(output_filename, source_dir):
     except BaseException as err:
         result = "Error creating archive" + err.__str__()
     return result
+
+
+def ensure_folder_exists(folder_path, clean_folder=False):
+    """
+    Ensure folder exists (by creating it if needed), optionally clean it.
+    The built-in os.makedirs() can raise an exception if the folder already exists, which often isn't desired behaviour.
+    """
+    if os.path.exists(folder_path):
+        if clean_folder:
+            delete_folder_contents(folder_path)
+    else:
+        # Create (recursively if needed)
+        os.makedirs(folder_path)

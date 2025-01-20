@@ -33,7 +33,7 @@ from scripts import dict_utils
 
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from llama_device import LlamaDevice
-from file_utils import make_tarfile
+from file_utils import make_tarfile, ensure_folder_exists
 from log_file_cherry import LogFileCherry
 from log_file import LogFile
 from log_file_llama import LogFileLlama
@@ -554,7 +554,7 @@ class ScriptFramework(DictSerialisable):
         dir_name = ScriptFramework.to_folder_name(dir_template, time_local_str, time_utc_str, script_name)
         report_dir = os.path.join(report_parent_dir, dir_name)
         print(f"Report path: {report_dir}")
-        self.llama.ensure_folder_exists(report_dir)
+        ensure_folder_exists(report_dir)
 
         llama_logs_dir = None
         cherry_logs_dir = None

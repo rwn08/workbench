@@ -3,7 +3,7 @@ import os.path
 
 import json_utils
 from dict_serialisable import DictSerialisable
-from file_utils import FileSystemObject
+from file_utils import FileSystemObject, ensure_folder_exists
 
 
 class TestRun(DictSerialisable):
@@ -34,6 +34,10 @@ class TestRun(DictSerialisable):
 
     def __repr__(self):
         return f"TestRun({self.test_run_id}, {self.test_run_name}, {self.test_run_description}, {self.test_run_status})"
+
+    @staticmethod
+    def get_runfile_path(folder_path):
+        return os.path.join(folder_path, TestRun.RUN_CONFIG_FILE)
 
     def get_current_script(self):
         if self.current_script_idx < 0:
@@ -90,16 +94,17 @@ class TestRun(DictSerialisable):
 
         self.remove_missing()
 
-    def set_path(self, path):
+    def set_folder_path(self, path):
         self.path = path
 
     def save(self):
-        file_path = os.path.join(self.path, TestRun.RUN_CONFIG_FILE)
+        file_path = TestRun.get_runfile_path(self.path)
         json_data = self.to_json_data()
+        ensure_folder_exists(self.path)
         open(file_path, "w").write(json.dumps(json_data, sort_keys=True, indent=4))
 
     def load(self, path):
-        file_path = os.path.join(path, TestRun.RUN_CONFIG_FILE)
+        file_path = TestRun.get_runfile_path(path)
         if not os.path.exists(file_path):
             return
 
