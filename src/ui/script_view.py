@@ -549,6 +549,8 @@ class ScriptView(WbWindow):
 
         # If we have scripts, load the first one
         if len(file_objs) > 0:
+            # FIXME: If you kill this window with the child TestRunConfig open, pressing OK on the child will throw
+            #  - this is hooked into the OK callback.
             tk_set_text(self.run_label, "Run: " + str(len(file_objs)) + " scripts")
             file_obj = file_objs[0]
             print(file_obj)
