@@ -184,3 +184,34 @@ def ensure_folder_exists(folder_path, clean_folder=False):
     else:
         # Create (recursively if needed)
         os.makedirs(folder_path)
+
+
+def any_non_hidden_files(file_list):
+    """
+    Checks if any files in the list are not hidden.
+
+    :param file_list: List of file paths.
+    :return: True if any file is not hidden, False otherwise.
+    """
+    for file in file_list:
+        if not os.path.basename(file).startswith('.'):
+            return True
+    return False
+
+
+def find_first_child_with_files(folder_path, allow_hidden=False):
+    """
+    Finds the first child folder containing files using depth-first search.
+
+    :param folder_path: Path to the parent folder.
+    :return: Path to the first child folder containing files, or None if no such folder is found.
+    """
+    for root, dirs, files in os.walk(folder_path):
+        if files and (allow_hidden or any_non_hidden_files(files)):
+            return root
+        for dir in dirs:
+            child_path = os.path.join(root, dir)
+            result = find_first_child_with_files(child_path)
+            if result:
+                return result
+    return None
