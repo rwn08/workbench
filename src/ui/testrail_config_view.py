@@ -20,6 +20,7 @@ from ui.script_view import ScriptView
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, Palette
 from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow
+from ui.ui_ids import WinIds
 
 
 def get_testrail_config_from_settings(settings: GlassUiSettings):
@@ -37,7 +38,7 @@ def get_testrail_config_from_settings(settings: GlassUiSettings):
 
 
 class TestRailConfigView(WbWindow):
-    TAG_NAME = "TestRailConfig"
+    TAG_NAME = WinIds.TestRailConfigView
 
     def on_changed_property(self, prop: PropertyItem):
         if prop.tag == "url":
@@ -176,6 +177,7 @@ class TestRailConfigView(WbWindow):
                 run_id = run.get("id")
                 if run_id:
                     self.selected_run_id = run_id
+                    self.update_and_save_test_run()
 
                     suite_id = run.get("suite_id")
 
@@ -210,7 +212,6 @@ class TestRailConfigView(WbWindow):
                     return
                 delete_folder_contents(path)
 
-        path = self.download_path_widget.get_folder()
         self.settings.set(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, path)
 
         # Download test cases
@@ -252,14 +253,23 @@ class TestRailConfigView(WbWindow):
 
         self.download_progress['value'] = 0
 
+        self.update_and_save_test_run()
+
+    def update_and_save_test_run(self):
+        path = self.download_path_widget.get_folder()
+
         # Save a run config file with the scripts
-        run_config = TestRun()
-        run_config.project_name = self.selected_project
-        run_config.project_id = self.selected_project_id
-        run_config.test_run_name = self.selected_run
-        run_config.test_run_id = self.selected_run_id
-        run_config.path = path
-        run_config.save()
+        test_run = self.test_run
+        test_run.project_name = self.selected_project
+        test_run.project_id = self.selected_project_id
+        test_run.test_run_name = self.selected_run
+        test_run.test_run_id = self.selected_run_id
+        test_run.path = path
+        test_run.save()
+        test_run.notify_observers()
+
+    def switch_to_run_tab(self):
+        self.pane.select(1)
 
     def click_open_download_folder(self):
         path = self.download_path_widget.get_folder()
@@ -308,8 +318,8 @@ class TestRailConfigView(WbWindow):
             self.on_close_command()
         self.destroy()
 
-    def __init__(self, root, *, llama, win_id, on_close_command=None, **kwargs):
-        super().__init__(root, llama=llama, win_id=win_id, **kwargs)
+    def __init__(self, root, *, win_id, on_close_command=None, test_run=None, **kwargs):
+        super().__init__(root, win_id=win_id, **kwargs)
 
         self.title("TestRails Configuration")
         self.set_size(700, 450)
@@ -317,6 +327,11 @@ class TestRailConfigView(WbWindow):
         self.maxsize(800, 500)
 
         self.on_close_command = on_close_command
+
+        # Ensure we always have a TestRun object
+        self.test_run = test_run
+        if not self.test_run:
+            self.test_run = TestRun()
 
         # raw variables are json responses from TestRails
         self.raw_projects = None  # Full response to the projects REST call
@@ -334,7 +349,9 @@ class TestRailConfigView(WbWindow):
         pal: Palette = TkUtils.get_default_palette()
         warning_color = pal.label_highlight
 
-        pane = ttk.Notebook(self)
+        self.pane = ttk.Notebook(self)
+        pane = self.pane
+
         pane.pack(fill=tk.BOTH, expand=True, padx=10, pady=(10, 0))
 
         frm_left = ttk.Frame(pane)

@@ -4,15 +4,18 @@ import os.path
 import json_utils
 from dict_serialisable import DictSerialisable
 from file_utils import FileSystemObject, ensure_folder_exists
+from ui.iobserve import IObservable
 
 
-class TestRun(DictSerialisable):
+class TestRun(DictSerialisable, IObservable):
     """
     A container for a collection of script files.
     """
     RUN_CONFIG_FILE = "run_config.json"
 
     def __init__(self):
+        IObservable.__init__(self)
+
         self.project_name = None
         self.project_id = None
         self.test_run_id = None

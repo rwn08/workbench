@@ -7,13 +7,15 @@ from tkinter import ttk
 
 from test_run import TestRun
 from ui.checked_file_list import CheckedFileList
+from ui.iobserve import IObserver, IObservable
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
 from ui.tk_ui_utils import tk_set_text
 from ui.ui_components import WbWindow
+from ui.ui_ids import WinIds
 
 
-class TestRunView(WbWindow):
-    TAG_NAME = "TestRunView"
+class TestRunView(WbWindow, IObserver):
+    TAG_NAME = WinIds.TestRunView
     SETTING_KEY = "test_scripts_path"
 
     def check_all(self):
@@ -21,6 +23,20 @@ class TestRunView(WbWindow):
 
     def uncheck_all(self):
         self.file_list.uncheck_all()
+
+    def click_select_test_rails_run(self):
+        print("Select TestRails run")
+        # XXX: Implement
+        from ui.testrail_config_view import TestRailConfigView
+
+        win: TestRailConfigView = WbWindow.find_window(self.root, WinIds.TestRailConfigView)
+        if win:
+            win.deiconify()
+            win.lift()
+        else:
+            win = TestRailConfigView(self.root, settings=self.settings, win_id=WinIds.TestRailConfigView)
+
+        win.switch_to_run_tab()
 
     def click_close(self):
         self.on_close()
@@ -58,6 +74,7 @@ class TestRunView(WbWindow):
         # This is a bit of a kludge.
         self.update_checked_files_in_run()
         self.verify_run_file_present(path)
+        self.update_run_details()
 
     def verify_run_file_present(self, path):
         """
@@ -76,6 +93,14 @@ class TestRunView(WbWindow):
 
         tk_set_text(self.button_ok, ok_text)
 
+    def update_run_details(self):
+        tk_set_text(self.run_id_label, str(self.test_run.test_run_id))
+        tk_set_text(self.run_name_label, self.test_run.test_run_name)
+
+    def on_observable_notify(self, observable: "IObservable", state=None):
+        if observable == self.test_run:
+            self.update_run_details()
+
     def update_checked_files_in_run(self):
         files = self.test_run.script_files
         print(f"Update checked {len(files)} files")
@@ -84,6 +109,11 @@ class TestRunView(WbWindow):
             w = self.file_list.contains_path_checkbox(file.path)
             if w:
                 w.check()
+
+    def destroy(self):
+        if self.test_run:
+            self.test_run.remove_observer(self)
+        super().destroy()
 
     def __init__(self, root, *, settings, win_id, on_close_command=None, on_apply_command=None, import_path=None,
                  test_run: TestRun = None, **kwargs):
@@ -119,6 +149,8 @@ class TestRunView(WbWindow):
         if not self.test_run:
             self.test_run = TestRun()
 
+        self.test_run.add_observer(self)  # Listen for changes to the test run - prevents dupes.
+
         if self.test_run.path is None:
             self.test_run.set_folder_path(path)
             self.test_run.load(path)
@@ -135,16 +167,18 @@ class TestRunView(WbWindow):
         # https://stackoverflow.com/a/71599924/3193623
         about.bind('<Configure>', lambda e: about.config(wraplength=about.winfo_width()))
 
-        # XXX: Show the test run ID
+        # Show the test run ID
         fm = ttk.Frame(self)
         label = ttk.Label(fm, text="Test Run ID: ")
         label.grid(row=0, column=0, padx=0, pady=0, sticky=tk.W)
-        run_id_entry = ttk.Entry(fm, textvariable=self.test_run.test_run_id)
-        run_id_entry.grid(row=0, column=1, padx=0, pady=0, sticky=tk.W)
+        self.run_id_label = ttk.Label(fm, text=str(self.test_run.test_run_id))
+        self.run_id_label.grid(row=0, column=1, padx=0, pady=0, sticky=tk.W)
+        test_rails_button = ttk.Button(fm, text="Select from TestRails...", command=self.click_select_test_rails_run)
+        test_rails_button.grid(row=0, column=2, padx=0, pady=0, sticky=tk.W)
         label = ttk.Label(fm, text="Test Run Name: ")
         label.grid(row=1, column=0, padx=0, pady=0, sticky=tk.W)
-        run_name_label = ttk.Label(fm, textvariable=self.test_run.test_run_name)
-        run_name_label.grid(row=1, column=1, padx=0, pady=0, sticky=tk.W)
+        self.run_name_label = ttk.Label(fm, text=self.test_run.test_run_name)
+        self.run_name_label.grid(row=1, column=1, padx=0, pady=0, sticky=tk.W)
 
         fm.pack(side=tk.TOP, fill=tk.X, padx=10, expand=False, anchor=tk.N)
 
@@ -154,9 +188,10 @@ class TestRunView(WbWindow):
         self.file_list.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10, anchor=tk.N)
 
         prompt = ttk.Label(self, text="Select the test scripts to include in the run.")
+        prompt.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.N)
 
         select_frame = ttk.Frame(self)
-        select_frame.pack(side=tk.TOP, fill=tk.X, expand=False, padx=10, pady=10, anchor=tk.N)
+        select_frame.pack(side=tk.TOP, fill=tk.X, expand=False, padx=10, pady=5, anchor=tk.N)
         fm = select_frame
         self.select_all_button = ttk.Button(fm, text="Select All", command=self.check_all)
         self.select_all_button.pack(side=tk.LEFT, padx=10)
@@ -164,7 +199,7 @@ class TestRunView(WbWindow):
         self.select_none_button.pack(side=tk.LEFT, padx=10)
 
         fm = ttk.Frame(self)
-        fm.pack(side=tk.BOTTOM, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.S)
+        fm.pack(side=tk.BOTTOM, padx=10, pady=(5, 10), fill=tk.X, expand=False, anchor=tk.S)
         self.button_close = ttk.Button(fm, text="Close", command=self.click_close)
         self.button_close.pack(side=tk.RIGHT, padx=10)
         self.button_ok = ttk.Button(fm, text="OK", command=self.click_ok, style=STYLE_TOGGLE_BUTTON, default="active")
