@@ -527,7 +527,6 @@ class ScriptFramework(DictSerialisable):
 
         # XXX: Create run summary JSON
         # XXX: Pick-up the run folder from the options
-        # XXX: Provide option to upload the results to a TestRails
 
         if not self.report_options:
             print("No reporting options set")
@@ -597,6 +596,8 @@ class ScriptFramework(DictSerialisable):
         self.test_summary.set_uploaded(False)
         self.test_summary.set_script_path(script_path)
         self.test_summary.set_test_case_id(self.get_test_case_id())
+        comment = self.script.summarise_test_result()
+        self.test_summary.set_comment(comment)
 
         self.test_summary.save()
 

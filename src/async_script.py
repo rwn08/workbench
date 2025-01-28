@@ -212,6 +212,23 @@ class AsyncScript(FlashWorker):
         else:
             return "<No step>"
 
+    def summarise_test_result(self):
+        """
+        @return: str
+        """
+        text = []
+
+        if self.result:
+            text.append(self.result.get_text())
+            if self.result.is_error():
+                text.append("Error: " + self.result.get_error_text())
+                for step in self.steps:
+                    text.append(step.to_summary())
+        else:
+            text.append("No result")
+
+        return "\n".join(text)
+
 
 """
 DeviceMac (bridge call for Cherry) 

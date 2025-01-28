@@ -275,6 +275,29 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         print(result)
         return result
 
+    def to_summary(self):
+        """
+        Returns a summary of the step for reporting purposes
+        @return: A summary string
+        """
+        result = []
+        disabled_warning = ""
+        if self.disabled:
+            disabled_warning = "*** STEP DISABLED ***"
+        utc_time = ""
+        if self.play_time:
+            utc_time = self.play_time.astimezone(datetime.timezone.utc)
+        time_str = str(utc_time).split('+', 2)[0]
+        success = self.result.get_friendly_result()
+        step_name = self.name
+        value = self.to_value()
+        result.append(f"{time_str} {disabled_warning} {step_name}: {value}: {success}\n")
+        if self.validators:
+            for validator in self.validators:
+                result.append(f"    {validator}")
+        print(result)
+        return "\n".join(result)
+
     # Generators =========================================
     destination_label_generator = None
 

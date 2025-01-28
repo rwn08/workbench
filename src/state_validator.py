@@ -44,6 +44,12 @@ class StateValidator(DictSerialisable, IDescribableProperties):
     def reset(self):
         self.validator_result = None
 
+    def __str__(self):
+        v_res = None
+        if self.validator_result:
+            v_res = str(self.validator_result)
+        return f"StateValidator(pass_key: {self.pass_key}, pass_value: {self.pass_value}, fail_key: {self.fail_key}, fail_value: {self.fail_value} -> Result: {v_res})"
+
     @staticmethod
     def serialise_dict():
         return {"pass_key": None, "pass_value": None, "fail_key": None, "fail_value": None, "timeout": None}

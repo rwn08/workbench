@@ -26,7 +26,7 @@ class TestRunView(WbWindow, IObserver):
 
     def click_select_test_rails_run(self):
         print("Select TestRails run")
-        # XXX: Implement
+        # XXX: Implement ___________________
         from ui.testrail_config_view import TestRailConfigView
 
         win: TestRailConfigView = WbWindow.find_window(self.root, WinIds.TestRailConfigView)
@@ -122,7 +122,6 @@ class TestRunView(WbWindow, IObserver):
         We can edit an existing test run or create a new one using the settings folder.
         """
 
-        # XXX: Show 'run' number and name?
         self.title("Test Run Configuration")
         self.set_size(560, 520)
         self.minsize(560, 510)

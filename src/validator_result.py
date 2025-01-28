@@ -15,6 +15,9 @@ class ValidatorResult(IDescribableProperties):
         self.timeout = timeout
         self.validator = validator  # This is be StateValidator, but will create a circular import
 
+    def __str__(self):
+        return f"ValidatorResult(success: {self.success}, fail: {self.fail}, timeout: {self.timeout})"
+
     @classmethod
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         props = [

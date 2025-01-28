@@ -499,7 +499,40 @@ class ScriptView(WbWindow):
             # Not in a result state (not run etc)
             return True
 
+        # XXX: Add detailed results
+
         test_result = TestRailResult(result_status, comment, elapsed='')
+        """
+        {
+            "status_id": 5,
+            "comment": "This test failed",
+            "elapsed": "15s",
+            "defects": "TR-7",
+            "version": "1.0 RC1 build 3724",
+            "custom_step_results": [
+                {
+                    "content": "Step 1",
+                    "expected": "Expected Result 1",
+                    "actual": "Actual Result 1",
+                    "status_id": 1
+                },
+                {
+                    "content": "Step 2",
+                    "expected": "Expected Result 2",
+                    "actual": "Actual Result 2",
+                    "status_id": 2
+                }
+            ]
+            }
+        """
+
+        comment = test_summary.comment
+        test_result.set_comment(comment)
+
+        # XXX: Capture timings too...
+
+        self.junk_create_custom_steps(test_result)
+
         result = client.add_result_for_case(run.test_run_id, test_case_id, test_result)
         result_id = result.get('id')
 
@@ -536,6 +569,31 @@ class ScriptView(WbWindow):
         self.report_line_handler(f"Result id:{result_id} uploaded to TestRail.")
 
         return True
+
+    def junk_create_custom_steps(self, test_result):
+        """
+        Create some custom steps for the test result. This is TEST CODE and needs the steps to have been created in
+        TestRail.
+        @param test_result:
+        @return:
+        """
+        test_result.set_elapsed("15s")
+        steps = []
+        step = {
+            "content": "Step 1",
+            "expected": "Expected Result 1",
+            "actual": "Actual Result 1",
+            "status_id": 1
+        }
+        steps.append(step)
+        step = {
+            "content": "Step 2",
+            "expected": "Expected Result 2",
+            "actual": "Actual Result 2",
+            "status_id": 2
+        }
+        steps.append(step)
+        test_result.set_custom_step_results(steps)
 
     def on_run_selected(self, test_run: TestRun):
         print("Apply")
@@ -1069,7 +1127,8 @@ class ScriptView(WbWindow):
         bt_new = ttk.Button(fm, text="New", command=self.click_new)
 
         bt_upload_script = ttk.Button(fm, text="Upload script to TestRails", command=self.click_upload_script)
-        bt_upload_results = ttk.Button(fm, text="Upload results to TestRails",
+        # XXX: Change button___________
+        bt_upload_results = ttk.Button(fm, text="Upload results to TestRails...",
                                        command=self.click_upload_results_to_testrail)
 
         bt_new.pack(side=tk.LEFT, padx=(0, 5))

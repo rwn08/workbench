@@ -40,6 +40,11 @@ if __name__ == '__main__':
     statuses = client.get_statuses()
     pprint(statuses)
 
+    # Very verbose
+    # case_fields = client.get_case_fields()
+    # print("Case fields\n")
+    # pprint(case_fields)
+
     runs = client.get_runs(cherry_project_id)
     automation_run = find_run_by_name(runs, "Rich automation experiments 09/12/2024")
     pprint(automation_run)

@@ -37,6 +37,8 @@ class WorkbenchTestSummary:
         else:
             self.set_folder_path(folder_path)
 
+        self.comment = None  # The comment as it will appear in the testrails run report
+
         # The summary is the dictionary that is saved to the file
         self.summary = {}
 
@@ -67,6 +69,10 @@ class WorkbenchTestSummary:
         self.script_path = script_path
         self.summary["script_path"] = script_path
 
+    def set_comment(self, comment):
+        self.comment = comment
+        self.summary["comment"] = comment
+
     def save(self):
         if not self.file_path:
             raise ValueError("No file path set")
@@ -93,3 +99,4 @@ class WorkbenchTestSummary:
             self.script_path = self.summary.get("script_path", "")
             self.test_case_id = self.summary.get("test_case_id", None)
             self.result_id = self.summary.get("result_id", None)
+            self.comment = self.summary.get("comment", None)

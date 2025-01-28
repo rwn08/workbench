@@ -287,7 +287,12 @@ class TestRailApis(APIClient):
         @param case_id:
         @return:
         """
+        print(f"Adding result for case {case_id} in run {run_id}\n{test_result}")
         return self.send_post(
             'add_result_for_case/' + str(run_id) + '/' + str(case_id),
             test_result.data
         )
+
+    # index.php?/api/v2/get_case_fields
+    def get_case_fields(self):
+        return self.send_get('get_case_fields')
