@@ -20,7 +20,7 @@ import sys
 
 from archive_utils import decompress_file
 from log_file import LogFile
-from src import find_first_child_with_files
+from file_utils import find_first_child_with_files
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
