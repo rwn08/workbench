@@ -9,8 +9,9 @@ import file_utils
 from test_run import TestRun
 from testrail_utils import TestRailResult, TestRailStatus, TestRailApis
 from ui.path_widget import PathWidget
-from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
+from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, Palette
 from ui.tk_ui_utils import tk_set_text
+from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow
 from ui.ui_ids import WinIds
 from ui.wbscrolledtext import WbScrolledText
@@ -81,6 +82,14 @@ class UploadRunResultsView(WbWindow):
         print(f"Files: {file_count}, Pending: {pending_count}")
         tk_set_text(self.run_count_label, str(file_count))
         tk_set_text(self.run_pending_label, str(pending_count))
+
+        pal: Palette = TkUtils.get_default_palette()
+
+        highlight = pal.label_highlight
+        normal = pal.control_text
+        text_color = highlight if pending_count > 0 else normal
+        self.pending_prompt_label.configure(foreground=text_color)
+        self.run_pending_label.configure(foreground=text_color)
 
         return
 
@@ -245,8 +254,8 @@ class UploadRunResultsView(WbWindow):
         label.grid(row=0, column=0, padx=0, pady=0, sticky=tk.W)
         self.run_count_label = ttk.Label(fm, text="")
         self.run_count_label.grid(row=0, column=1, padx=0, pady=0, sticky=tk.W)
-        label = ttk.Label(fm, text="Test runs pending upload: ")
-        label.grid(row=1, column=0, padx=0, pady=0, sticky=tk.W)
+        self.pending_prompt_label = ttk.Label(fm, text="Test runs pending upload: ")
+        self.pending_prompt_label.grid(row=1, column=0, padx=0, pady=0, sticky=tk.W)
         self.run_pending_label = ttk.Label(fm, text="")
         self.run_pending_label.grid(row=1, column=1, padx=0, pady=0, sticky=tk.W)
 
