@@ -57,6 +57,15 @@ class ScriptCheckJsonResult(ScriptStep):
                     elif self.value and type(self.value) is str:
                         # Anything else (ints), well ensure the node value is a string
                         node = str(node)
+                        # Provisionally set the result text
+                        self.result.set_text(f"Found node: {node}, testing: {self.test} {value}")
+
+                        # BUT... if the <> comparators are being used we assume numeric values
+                        int_val = string_utils.to_int(value)
+                        int_node = string_utils.to_int(node)
+                        if int_val is not None and int_node is not None:
+                            value = int_val
+                            node = int_node
 
                     if self.test == "=":
                         if node != value:
@@ -113,10 +122,13 @@ class ScriptCheckJsonResult(ScriptStep):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("find_step_label", style="highlight", force_type=list,
-                               options_generator=ScriptStep.generate_dest_labels, options_filter=True, tip_text="The label of the step, whose result this will check."),
-            PropertyDescriptor("json_path", style="highlight", tip_text="The path from JSON root of the node to test, dot or comma separated e.g. result, success"),
+                               options_generator=ScriptStep.generate_dest_labels, options_filter=True,
+                               tip_text="The label of the step, whose result this will check."),
+            PropertyDescriptor("json_path", style="highlight",
+                               tip_text="The path from JSON root of the node to test, dot or comma separated e.g. result, success"),
             PropertyDescriptor("value", style="highlight", force_type=str, tip_text="The value to test for."),
             PropertyDescriptor("test", style="highlight", force_type=list,
-                               options_generator=cls.generate_test_comparitors, options_filter=True, tip_text="The type of test to apply to the node and value. Types 'any' and 'absent' do not require a value.")
+                               options_generator=cls.generate_test_comparitors, options_filter=True,
+                               tip_text="The type of test to apply to the node and value. Types 'any' and 'absent' do not require a value.")
         ]
         property_table.add(cls, props)
