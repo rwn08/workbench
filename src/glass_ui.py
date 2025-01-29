@@ -19,6 +19,7 @@ from ui.process_logs_frame import ProcessLogsFrame
 from ui.remote_control import RemoteControl
 from ui.script_view import ScriptView
 from ui.testrail_config_view import TestRailConfigView
+from ui.upload_run_results_view import UploadRunResultsView
 from ui.websocket_frame import WebsocketFrame
 from ui.tk_utils import TkUtils
 
@@ -102,6 +103,16 @@ class GlassUI:
         else:
             self.testrail_config_view = TestRailConfigView(self.root, llama=self.llama, settings=self.settings,
                                                            win_id=TestRailConfigView.TAG_NAME)
+
+    def show_testrails_upload_view(self):
+        # Ensure single instance
+        win = TestRailConfigView.find_window(self.root, UploadRunResultsView.TAG_NAME)
+        if win:
+            # Bring to front
+            win.lift()
+        else:
+            _ = UploadRunResultsView(self.root, llama=self.llama, settings=self.settings,
+                                     win_id=TestRailConfigView.TAG_NAME)
 
     @staticmethod
     def dialog_about():
@@ -251,6 +262,7 @@ class GlassUI:
         menu.add_command(label="Open script...", command=self.show_open_script_editor)
         menu.add_separator()
         menu.add_command(label="Configure TestRails...", command=self.show_testrails_config)
+        menu.add_command(label="Upload results to TestRails...", command=self.show_testrails_upload_view)
         menu.add_separator()
         menubar.add_cascade(label="Scripting", menu=scripting_menu)
 

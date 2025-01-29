@@ -202,7 +202,7 @@ class UploadRunResultsView(WbWindow):
         """
 
         self.title("Upload Test Run Results")
-        self.set_size(560, 520)
+        self.set_size(680, 520)
         self.minsize(560, 510)
 
         self.on_close_command = on_close_command
