@@ -26,7 +26,6 @@ class TestRunView(WbWindow, IObserver):
 
     def click_select_test_rails_run(self):
         print("Select TestRails run")
-        # XXX: Implement ___________________
         from ui.testrail_config_view import TestRailConfigView
 
         win: TestRailConfigView = WbWindow.find_window(self.root, WinIds.TestRailConfigView)

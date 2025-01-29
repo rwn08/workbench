@@ -101,7 +101,7 @@ log_data = """
 if __name__ == "__main__":
     # Extract JSON objects from the log data
 
-    # FIXME: Expecting ',' delimiter: line 1 column 4773 (char 4772), it may be the lines are truncated.
+    # There is a fix for: Expecting ',' delimiter: line 1 column 4773 (char 4772), it may be the lines are truncated.
     extracted_json = extract_telemetry_json_from_log(log_data)
 
     # Print the extracted JSON objects

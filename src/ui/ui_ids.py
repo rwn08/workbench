@@ -8,3 +8,4 @@ from enum import StrEnum
 class WinIds(StrEnum):
     TestRailConfigView = "TestRailConfigView"
     TestRunView = "TestRunView"
+    UploadRunResultsView = "UploadRunResultsView"

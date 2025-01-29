@@ -288,7 +288,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         if self.play_time:
             utc_time = self.play_time.astimezone(datetime.timezone.utc)
         time_str = str(utc_time).split('+', 2)[0]
-        success = self.result.get_friendly_result()
+        success = Result.safe_get_friendly_result(self.result)
         step_name = self.name
         value = self.to_value()
         result.append(f"{time_str} {disabled_warning} {step_name}: {value}: {success}\n")

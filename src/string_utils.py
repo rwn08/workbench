@@ -404,7 +404,7 @@ def find_after_text(source, target, pos, distance=0) -> str | None:
     :param distance: number of chars beyond the start position to search
     :return: None = fail, otherwise text AFTER found position
     """
-    # FIXME: Find -> implies returns an index, rename to extract_after_text
+    # NOTE: Find -> implies returns an index, but (confusingly) returns text. Better to use extract_after_text
     # Deprecate - to be replaced by extract_after_text (HOWEVER handling of distance parameter is different)
 
     result = None
@@ -418,9 +418,9 @@ def find_after_text(source, target, pos, distance=0) -> str | None:
 
 def extract_after_text(source, target, pos=0, distance=-1) -> str | None:
     """
-    Finds target at position
+    Finds target (optionally at position & distance) and returns text AFTER found text.
     :param source: string to search - MUST be non-None
-    :param target: string to find at specific position
+    :param target: string to find
     :param pos: position within source (NOTE: -1 will return -1 making for simpler chaining)
     :param distance: number of chars beyond the start position to search, -1 = no limit
     :return: None = fail, otherwise text AFTER found position

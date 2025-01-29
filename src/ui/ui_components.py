@@ -56,7 +56,7 @@ class WbWindow(tk.Toplevel):
         @param event:
         """
         size = (event.width, event.height)
-        print(f"Size changed {size}")
+        # print(f"Size changed {size}")
 
     def __init__(self, root, *, settings=None, llama=None, win_id=None, **kwargs):
         super().__init__(root, **kwargs)

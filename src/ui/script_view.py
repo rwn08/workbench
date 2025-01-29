@@ -46,6 +46,7 @@ from ui.tk_ui_utils import tk_set_text, bool_to_state, set_enabled_state
 from ui.tk_utils import TkUtils
 from ui.tooltip import Tooltip
 from ui.ui_components import WbWindow, WbPanedWindow
+from ui.upload_run_results_view import UploadRunResultsView
 from ui.wbscrolledtext import WbScrolledText
 from workbench_test_summary import WorkbenchTestSummary, TestState
 from worker_thread import WorkerState
@@ -419,89 +420,26 @@ class ScriptView(WbWindow):
     def click_upload_results_to_testrail(self):
         run = self.test_run
 
-        if not run:
-            messagebox.showerror("No test run", "No test run object created when returning from TestRunView.")
-            return
-
-        run_folder = run.path
+        run_folder = None
+        if run:
+            run_folder = run.path
         print(f"Run folder: {run_folder}")
 
-        test_results_files = file_utils.create_file_path_list(run_folder, pattern=WorkbenchTestSummary.SUMMARY_FILE)
-        if len(test_results_files) == 0:
-            messagebox.showerror("No results", "No results files found.")
-            return
+        win = UploadRunResultsView(self.root, settings=self.settings, win_id=UploadRunResultsView.TAG_NAME,
+                                   import_path=run_folder)
+        if win:
+            win.lift()
 
-        uploaded = False
-        for results_file in test_results_files:
-            keep_going = self.upload_results_to_testrail(results_file)
-            if not keep_going:
-                uploaded = False
-                break
-            uploaded = True
+        return
 
-        if uploaded:
-            messagebox.showinfo("Results uploaded", "Results uploaded to TestRail.")
-
-    def upload_results_to_testrail(self, results_file_path) -> bool:
+    def junk_create_custom_steps(self, test_result):
         """
-        Uploads the test results to TestRail.
-        @param results_file_path: The results file to upload.
-        @return: True if successful or localized failure. False if terminal (no point going on)
+        Create some custom steps for the test result. This is TEST CODE and needs the steps to have been created in
+        TestRail.
+        @param test_result:
+        @return:
         """
 
-        # Bit of a hack - reload the results_file_path
-        test_summary = WorkbenchTestSummary(file_path=results_file_path)
-        if test_summary.state == TestState.not_run:
-            self.report_line_handler("No results found. Test in not_run state.")
-            return True
-
-        if test_summary.uploaded:
-            print(f"Results already uploaded: {results_file_path}")
-
-        test_case_id = test_summary.test_case_id
-
-        if not test_case_id or test_case_id == -1:
-            messagebox.showerror("TestRail error", "No valid test case ID set.")
-            return True
-
-        from ui.testrail_config_view import get_testrail_config_from_settings
-        url, user, key = get_testrail_config_from_settings(self.settings)
-
-        client = TestRailApis(url, user, key)
-
-        accessible = client.is_accessible()
-        print(f"Accessible: {accessible}")
-        access_error = client.access_error
-
-        if not accessible:
-            messagebox.showerror("TestRail access error",
-                                 "Can't reach Testrail. You may need to confirm network/VPN access.\n\n" + str(
-                                     access_error))
-            return False
-
-        # XXX: Do we have a test run????
-
-        # Upload results
-        run = self.test_run
-        if not run:
-            messagebox.showerror("No test run", "No test run object created. Try 'Configure run...'")
-            return False
-
-        # Set additional pass/fail... states
-        comment = ""
-        if test_summary.state == TestState.passed:
-            result_status = TestRailStatus.Passed
-            comment = "Test passed"
-        elif test_summary.state == TestState.failed:
-            result_status = TestRailStatus.Failed
-            comment = "Test failed"
-        else:
-            # Not in a result state (not run etc)
-            return True
-
-        # XXX: Add detailed results
-
-        test_result = TestRailResult(result_status, comment, elapsed='')
         """
         {
             "status_id": 5,
@@ -523,60 +461,9 @@ class ScriptView(WbWindow):
                     "status_id": 2
                 }
             ]
-            }
+        }
         """
 
-        comment = test_summary.comment
-        test_result.set_comment(comment)
-
-        # XXX: Capture timings too...
-
-        self.junk_create_custom_steps(test_result)
-
-        result = client.add_result_for_case(run.test_run_id, test_case_id, test_result)
-        result_id = result.get('id')
-
-        print(f"Uploaded: {result_id}")
-
-        # Update the test summary with result (id)
-        test_summary.set_result_id(result_id)
-        test_summary.save()
-
-        # Upload all artifacts
-        folder_path = test_summary.folder_path
-        test_artifacts = file_utils.create_file_path_list(folder_path, exclusion_list=WorkbenchTestSummary.SUMMARY_FILE)
-
-        print(f"Folder: {folder_path}")
-        print(f"Artifacts: {test_artifacts}")
-        if len(test_artifacts) == 0:
-            print("No result artifact files found.")
-            self.report_line_handler(f"No result artifact files found {folder_path}.")
-
-        for artifact_path in test_artifacts:
-            print(f"Uploading artifact: {result_id} {artifact_path}")
-            try:
-                result = client.add_attachment_for_result(result_id, artifact_path)
-                print(f"Uploaded: {result}")
-                self.report_line_handler(f"Uploaded: {artifact_path}")
-            except Exception as e:
-                print(f"Upload failed: {e}")
-                answer = messagebox.askyesno("Upload failed", f"Upload failed: {e}\n\nContinue with other artifacts?")
-                return answer
-
-        # Update the test summary
-        test_summary.set_uploaded(True)
-        test_summary.save()
-        self.report_line_handler(f"Result id:{result_id} uploaded to TestRail.")
-
-        return True
-
-    def junk_create_custom_steps(self, test_result):
-        """
-        Create some custom steps for the test result. This is TEST CODE and needs the steps to have been created in
-        TestRail.
-        @param test_result:
-        @return:
-        """
         test_result.set_elapsed("15s")
         steps = []
         step = {
@@ -765,9 +652,9 @@ class ScriptView(WbWindow):
     def update_playback_thread_finished(self, worker):
         self.update_play_state()
         self.report_level_changed()  # Force update
-        self.framework.post_run_report(self.report_line_handler)
+        self.framework.post_run_report(self.report_line_handler, self.test_run)
 
-        # XXX: If we are in a run - step through to the next test.
+        # If we are in a run - step through to the next test.
         if self.test_run:
             next_script = self.test_run.get_next_script()
             if next_script:
@@ -1127,7 +1014,6 @@ class ScriptView(WbWindow):
         bt_new = ttk.Button(fm, text="New", command=self.click_new)
 
         bt_upload_script = ttk.Button(fm, text="Upload script to TestRails", command=self.click_upload_script)
-        # XXX: Change button___________
         bt_upload_results = ttk.Button(fm, text="Upload results to TestRails...",
                                        command=self.click_upload_results_to_testrail)
 

@@ -14,11 +14,24 @@ class TestState(StrEnum):
     passed = "passed"
     failed = "failed"
 
+    @staticmethod
+    def has_completed(self):
+        """
+        Hmmmm... doesn't find the method if non-static and called from an instance as the instance is 'str' not 'TestState'.
+        @param self:
+        @return:
+        """
+        result = self in [TestState.passed, TestState.failed]
+        return result
+
 
 class WorkbenchTestSummary:
     """
     The test summary is a working file for the state of the test run. It summarises only one test
     (one execution of one script).
+
+    It should (once the run is complete) be self-contained, notably containing the test_run_id, so results can be
+    uploaded to TestRails independent of the (current) run.
     """
 
     SUMMARY_FILE = "workbench_test_summary.json"
@@ -29,6 +42,8 @@ class WorkbenchTestSummary:
         self.script_path = ""
         self.result_id = None
         self.test_case_id = None
+        self.test_run_id = None
+        self.test_run_name = None
 
         self.folder_path = None
         self.file_path = file_path
@@ -65,6 +80,14 @@ class WorkbenchTestSummary:
         self.test_case_id = test_case_id
         self.summary["test_case_id"] = test_case_id
 
+    def set_test_run_id(self, test_run_id):
+        self.test_run_id = test_run_id
+        self.summary["test_run_id"] = test_run_id
+
+    def set_test_run_name(self, test_run_name):
+        self.test_run_name = test_run_name
+        self.summary["test_run_name"] = test_run_name
+
     def set_script_path(self, script_path):
         self.script_path = script_path
         self.summary["script_path"] = script_path
@@ -100,3 +123,5 @@ class WorkbenchTestSummary:
             self.test_case_id = self.summary.get("test_case_id", None)
             self.result_id = self.summary.get("result_id", None)
             self.comment = self.summary.get("comment", None)
+            self.test_run_id = self.summary.get("test_run_id", None)
+            self.test_run_name = self.summary.get("test_run_name", None)

@@ -233,9 +233,6 @@ class TestRailConfigView(WbWindow):
 
                 if case_id:
                     print(f"Case: {case_id}")
-                    # HACK: Cases prob not needed
-                    case = client.get_case(case_id)
-                    pprint(case)
                     attachments = client.get_attachments_for_case(case_id)
                     if len(attachments) > 0:
                         for attachment in attachments:

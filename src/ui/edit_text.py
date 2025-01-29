@@ -9,6 +9,7 @@ class EditText(tk.Text):
     https://stackoverflow.com/questions/40617515/python-tkinter-text-modified-callback
 
     """
+
     def __init__(self, *args, **kwargs):
         """A text widget that report on internal widget commands"""
         tk.Text.__init__(self, *args, **kwargs)
@@ -41,6 +42,7 @@ class EditText(tk.Text):
     https://stackoverflow.com/questions/3221908/is-it-possible-to-get-widget-settings-in-tkinter
     
     """
+
     def set_text(self, text):
         state = self.cget('state')
         if state != 'normal':
@@ -51,3 +53,6 @@ class EditText(tk.Text):
             self.insert(1.0, text)
 
         self.configure(state=state)
+
+    def clear(self):
+        self.delete(1.0, tk.END)

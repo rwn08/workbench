@@ -106,6 +106,12 @@ class Result:
             result = "Failed [" + str(self.get_error_num()) + "] " + self.get_error_text()
         return result
 
+    @staticmethod
+    def safe_get_friendly_result(result):
+        if not result:
+            return "No result"
+        return result.get_friendly_result()
+
     def get_error_text(self) -> str:
         if self.error_text is None:
             return ""
