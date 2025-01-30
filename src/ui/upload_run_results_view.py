@@ -2,9 +2,11 @@
 A form to select a folder to upload test run results and monitor progress.
 """
 import os
+import tarfile
 import tkinter as tk
 from tkinter import ttk, messagebox
 
+import archive_utils
 import file_utils
 from test_run import TestRun
 from testrail_utils import TestRailResult, TestRailStatus, TestRailApis
@@ -179,25 +181,24 @@ class UploadRunResultsView(WbWindow):
         if len(tgz_files) == 0:
             print("No .tgz files found. Creating one.")
             # Create the .tgz file
+
             tgz_file_path = os.path.join(folder_path, "cherry_logs.tgz")
             log_folder_path = os.path.join(folder_path, "cherry")
-            tgz_result = file_utils.make_tarfile(tgz_file_path, log_folder_path)
-            # FIXME: Returns text - "ok"
-            if tgz_result:
+            try:
+                archive_utils.make_tarfile(tgz_file_path, log_folder_path)
                 test_artifacts.append(tgz_file_path)
-            else:
+            except (tarfile.CompressionError, Exception) as e:
                 print("Failed to create .tgz file.")
-                self.report_line_handler(f"Failed to create .tgz file {folder_path}.")
+                self.report_line_handler(f"Failed to create .tgz file {folder_path} {e}.")
 
             tgz_file_path = os.path.join(folder_path, "llama_logs.tgz")
             log_folder_path = os.path.join(folder_path, "llama")
-            # FIXME: Returns text
-            tgz_result = file_utils.make_tarfile(tgz_file_path, log_folder_path)
-            if tgz_result:
+            try:
+                tgz_result = archive_utils.make_tarfile(tgz_file_path, log_folder_path)
                 test_artifacts.append(tgz_file_path)
-            else:
+            except (tarfile.CompressionError, Exception) as e:
                 print("Failed to create .tgz file.")
-                self.report_line_handler(f"Failed to create .tgz file {folder_path}.")
+                self.report_line_handler(f"Failed to create .tgz file {folder_path} {e}.")
 
         print(f"Folder: {folder_path}")
         print(f"Artifacts: {test_artifacts}")

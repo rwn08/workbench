@@ -5,7 +5,8 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 
 from .path_widget import PathWidget
-from file_utils import delete_folder_contents, make_tarfile
+from file_utils import delete_folder_contents
+from archive_utils import make_tarfile_simple
 from .style_utils import STYLE_WARNING_BUTTON
 from .tooltip import Tooltip
 from .wbscrolledtext import WbScrolledText
@@ -141,7 +142,7 @@ class LogsFrame(ttk.Frame):
         tgz_file = "llama_" + ".tgz"
         tgz_full_path = os.path.join(dir_root_path, tgz_file)
         self.update_output("Writing: " + tgz_file + "\n")
-        result = make_tarfile(tgz_full_path, folder_full_path)
+        result = make_tarfile_simple(tgz_full_path, folder_full_path)
         self.async_line_update(result)
 
     def click_live_zip(self):
@@ -155,7 +156,7 @@ class LogsFrame(ttk.Frame):
         tgz_file = "cherry_" + ".tgz"
         tgz_full_path = os.path.join(dir_root_path, tgz_file)
         self.update_output("Writing: " + tgz_file + "\n")
-        result = make_tarfile(tgz_full_path, folder_full_path)
+        result = make_tarfile_simple(tgz_full_path, folder_full_path)
         self.async_line_update(result)
 
     def click_open_folder(self):

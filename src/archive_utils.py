@@ -7,7 +7,8 @@ import zipfile
 
 def default_target_folder(file_path):
     """
-    Returns a default target folder for a file.
+    Returns a default target folder for an archive file (i.e. subfolder with same name a archive).
+        /abc/def/ghi.zip -> /abc/def/ghi
     :param file_path: The path to the file.
     :return: The default target folder.
     """
@@ -94,3 +95,33 @@ def decompress_file(file_path, target_folder=None, create_sub_folder=True):
         extract_tgz(file_path, target_folder)
     elif ext in ['.gz']:
         extract_gz(file_path, target_folder)
+
+
+def make_tarfile(output_filename, source_dir):
+    """
+    Make tgz
+    https://stackoverflow.com/questions/2032403/how-to-create-full-compressed-tar-file-using-python
+    Can throw tarfile.CompressionError, FileNotFoundError
+    @param output_filename:
+    @param source_dir:
+    @return: None
+    """
+    with tarfile.open(output_filename, "w:gz") as tar:
+        tar.add(source_dir, arcname=os.path.basename(source_dir))
+
+
+def make_tarfile_simple(output_filename, source_dir):
+    """
+    Make tgz. Consumes exceptions to return a simple string result.
+    @param output_filename:
+    @param source_dir:
+    @return: Text "ok" or error message
+    """
+    result = 'ok'
+    try:
+        make_tarfile(output_filename, source_dir)
+    except (tarfile.CompressionError, FileNotFoundError) as err:
+        result = "Error: " + err.__str__()
+    except BaseException as err:
+        result = "Error creating archive" + err.__str__()
+    return result

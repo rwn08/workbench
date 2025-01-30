@@ -5,7 +5,6 @@ Functions for dealing with files
 """
 import fnmatch
 import os
-import tarfile
 
 import requests
 import shutil
@@ -154,25 +153,6 @@ def download_file(url, folder_path=".", filename=None, timeout=8) -> str:
             raise RuntimeError("Request failed, status code: " + str(code) + " url: " + url)
 
     return file_path
-
-
-def make_tarfile(output_filename, source_dir):
-    """
-    Make tgz
-    https://stackoverflow.com/questions/2032403/how-to-create-full-compressed-tar-file-using-python
-    @param output_filename:
-    @param source_dir:
-    @return:
-    """
-    result = 'ok'
-    try:
-        with tarfile.open(output_filename, "w:gz") as tar:
-            tar.add(source_dir, arcname=os.path.basename(source_dir))
-    except (tarfile.CompressionError, FileNotFoundError) as err:
-        result = "Error: " + err.__str__()
-    except BaseException as err:
-        result = "Error creating archive" + err.__str__()
-    return result
 
 
 def ensure_folder_exists(folder_path, clean_folder=False):

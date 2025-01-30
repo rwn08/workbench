@@ -33,7 +33,8 @@ from scripts import dict_utils
 
 from dict_serialisable import SerialiseDictEncoder, DictSerialisable
 from llama_device import LlamaDevice
-from file_utils import make_tarfile, ensure_folder_exists
+from file_utils import ensure_folder_exists
+from archive_utils import make_tarfile
 from log_file_cherry import LogFileCherry
 from log_file import LogFile
 from log_file_llama import LogFileLlama
@@ -641,7 +642,8 @@ class ScriptFramework(DictSerialisable):
             tgz_file = "reports_" + time_local_str + ".tgz"
             tgz_full_path = os.path.join(report_dir, tgz_file)
             # self.update_output("Writing: " + tgz_file + "\n")
-            result = make_tarfile(tgz_full_path, report_dir)
+            # Can throw exception if the folder is not present
+            make_tarfile(tgz_full_path, report_dir)
 
         self.report_line("Done", color="lowlight")
 
