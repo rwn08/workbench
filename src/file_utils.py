@@ -78,7 +78,7 @@ def is_folder_empty(path):
     return len(os.listdir(path)) == 0
 
 
-def create_file_path_list(path, pattern="*", exclusion_list=None, include_hidden=False):
+def create_file_path_list(path, pattern="*", exclusion_list=None, include_hidden=False, recursive=True):
     """
     Generate a list of all file paths recursively below the given path (folder)
     """
@@ -92,6 +92,8 @@ def create_file_path_list(path, pattern="*", exclusion_list=None, include_hidden
                 if not include_hidden and filename.startswith("."):
                     continue
                 matches.append(os.path.join(root, filename))
+        if not recursive:
+            break
     return matches
 
 

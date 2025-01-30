@@ -171,7 +171,33 @@ class UploadRunResultsView(WbWindow):
 
         # Upload all artifacts
         folder_path = test_summary.folder_path
-        test_artifacts = file_utils.create_file_path_list(folder_path, exclusion_list=WorkbenchTestSummary.SUMMARY_FILE)
+        test_artifacts = file_utils.create_file_path_list(folder_path, exclusion_list=WorkbenchTestSummary.SUMMARY_FILE,
+                                                          recursive=False)
+
+        # If we have cherry/llama folders and NO .tgz - we need to create one
+        tgz_files = file_utils.create_file_path_list(folder_path, pattern=".tgz", recursive=False)
+        if len(tgz_files) == 0:
+            print("No .tgz files found. Creating one.")
+            # Create the .tgz file
+            tgz_file_path = os.path.join(folder_path, "cherry_logs.tgz")
+            log_folder_path = os.path.join(folder_path, "cherry")
+            tgz_result = file_utils.make_tarfile(tgz_file_path, log_folder_path)
+            # FIXME: Returns text - "ok"
+            if tgz_result:
+                test_artifacts.append(tgz_file_path)
+            else:
+                print("Failed to create .tgz file.")
+                self.report_line_handler(f"Failed to create .tgz file {folder_path}.")
+
+            tgz_file_path = os.path.join(folder_path, "llama_logs.tgz")
+            log_folder_path = os.path.join(folder_path, "llama")
+            # FIXME: Returns text
+            tgz_result = file_utils.make_tarfile(tgz_file_path, log_folder_path)
+            if tgz_result:
+                test_artifacts.append(tgz_file_path)
+            else:
+                print("Failed to create .tgz file.")
+                self.report_line_handler(f"Failed to create .tgz file {folder_path}.")
 
         print(f"Folder: {folder_path}")
         print(f"Artifacts: {test_artifacts}")

@@ -541,12 +541,17 @@ class ScriptFramework(DictSerialisable):
         time_local_str = datetime_to_file_friendly(now_utc)
 
         options: ReportingOptions = self.report_options
+
+        # Use report path ONLY if no test run path
         report_parent_dir = options.report_path
+        if test_run and test_run.path:
+            report_parent_dir = test_run.path
+
         dir_template = options.dir_template
         dir_name = dir_template
         if not dir_name:
             dir_name = "report"
-        script_name = self.script.name.replace(" ", "_")
+        script_name = self.title.replace(" ", "_")
         dir_name = ScriptFramework.to_folder_name(dir_template, time_local_str, time_utc_str, script_name)
         report_dir = os.path.join(report_parent_dir, dir_name)
         print(f"Report path: {report_dir}")
