@@ -597,6 +597,15 @@ class ScriptView(WbWindow):
     def on_step_result_handler(self, step, result):
         self.grid_steps.update_object(step)
 
+        # If this is the selected step, update the results property sheet
+        if self.grid_steps.get_selected_objects() == [step]:
+            # This needs an event (although the only field used is the widget)
+            # self.selection_changed()
+
+            # This could be refactored to a method
+            self.properties.empty()
+            self.populate_results_property_sheet(result)
+
     def on_hit_handler(self, monitor, trigger):
         print("View: on_hit_handler")
         self.grid_monitors.update_object(trigger)
