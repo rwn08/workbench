@@ -1,0 +1,22 @@
+{
+    "class": "ScriptFramework",
+    "title": "Test the CPU load below 10 silly",
+    "test_case_code": "C4061941",
+    "steps": [
+        {
+            "class": "ScriptCommandAlias",
+            "call": "SystemInfo",
+            "name": "CommandAlias",
+            "wait_ms": 203,
+            "label": "info"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "info",
+            "json_path": "result.cpuload",
+            "value": "10",
+            "test": "<",
+            "name": "CheckJsonResult"
+        }
+    ]
+}

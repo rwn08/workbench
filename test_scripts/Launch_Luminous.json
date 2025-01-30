@@ -1,0 +1,89 @@
+{
+    "class": "ScriptFramework",
+    "title": "Launch Luminous",
+    "description": "Launch luminous and check it's running and Live is still connected.",
+    "test_case_code": "C4061942",
+    "monitors": [
+        {
+            "class": "LogMonitor",
+            "name": "Glass:sky-messages",
+            "log_path": "/opt/logs/sky-messages.log",
+            "label": "Glass:sky-messages",
+            "state_triggers": {
+                "1": {
+                    "class": "StateTrigger",
+                    "find": "pointer.cherry.team.nex.luminous status:VISIBLE",
+                    "state_key": "luminous",
+                    "state_value": "launched"
+                }
+            }
+        },
+        {
+            "class": "LogMonitor",
+            "name": "Live:cherry.log",
+            "log_path": "/data/logs/uk.sky.cherry.log",
+            "is_cherry": true,
+            "label": "Live:cherry.log",
+            "state_triggers": {
+                "1": {
+                    "class": "StateTrigger",
+                    "find": "FOREGROUND for team.nex.luminous",
+                    "state_key": "luminous",
+                    "state_value": "ok"
+                }
+            }
+        }
+    ],
+    "steps": [
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "ScriptKey",
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptLaunchApp",
+            "appid": "pointer.cherry.team.nex.luminous",
+            "name": "ScriptLaunchApp",
+            "timeout": "10s",
+            "monitor_label": "Glass:sky-messages",
+            "validators": [
+                {
+                    "class": "StateValidator",
+                    "pass_key": "luminous",
+                    "pass_value": "launched",
+                    "timeout": "10s"
+                }
+            ]
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "ScriptKey - clear Health-n-safety",
+            "delay_ms": 2000,
+            "timeout": "20s",
+            "monitor_label": "Live:cherry.log",
+            "validators": [
+                {
+                    "class": "StateValidator",
+                    "pass_key": "luminous",
+                    "pass_value": "ok"
+                }
+            ]
+        },
+        {
+            "class": "ScriptCommandAlias",
+            "call": "getconnectionstatus",
+            "name": "CommandAlias: getconnectionstatus",
+            "label": "connected"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "connected",
+            "json_path": "result.connected",
+            "value": "True",
+            "test": "=",
+            "name": "CheckJsonResult"
+        }
+    ]
+}
