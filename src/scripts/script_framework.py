@@ -52,6 +52,9 @@ from ui.script_reporting_options import ReportingOptions
 # Consider monitoring options... Google desktop, web-server dashboard, alerts via Slack/email?
 # Excel export of script steps/timings.
 
+# XXX: Color change on feedback text - generating report etc...
+# XXX: Progress bar on output/reporting
+
 
 # JSON name, class, constructor params...
 script_types = {
