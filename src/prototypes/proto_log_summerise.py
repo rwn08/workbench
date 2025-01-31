@@ -6,7 +6,21 @@ This script is a prototype for a log summariser. It is a command line script tha
 You can specify an archive file or a folder to search for files.
 
 e.g.
+
+IDE
+===
+Inside IDE (where the python path is probably modified to include src folders)
 python src/prototypes/proto_log_summerise.py --file /Users/rwn08/Downloads/demo/arch_test/CherryLog_10072023_104546.zip --folder /Users/rwn08/Downloads/demo/arch_out
+
+Mac Command-line
+================
+On Mac the Terminal execution is (using venv, in /src folder)
+python3 -m prototypes.proto_log_summerise  --file /Users/rwn08/Downloads/demo/arch_test/CherryLog_10072023_104546.zip --folder /Users/rwn08/Downloads/demo/arch_out
+
+Note this is called as a 'module', -m flag, dot notation and no .py
+More info here:
+    https://stackoverflow.com/questions/16780014/import-file-from-parent-directory
+
 
 TODO: This script is a prototype, it'll have rough edges, including no exception handling.
 TODO: It doesn't comply with the target JSON format.
@@ -18,9 +32,13 @@ import json
 import os
 import sys
 
+# Filthy hack: See https://stackoverflow.com/questions/16780014/import-file-from-parent-directory
+# We want to run as command-line
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from archive_utils import decompress_file
 from log_file import LogFile
-from file_utils import find_first_child_with_files
+from file_utils import find_first_child_with_files_matching
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -58,8 +76,9 @@ if __name__ == "__main__":
     decompress_file(filename, folder)
 
     # Archives are often saved in a top-level folder, so we need to find the first child folder containing files.
-    logfile_folder = find_first_child_with_files(folder)
-
+    logfile_folder = find_first_child_with_files_matching(folder, ".log")
+    print(f"Folder: {folder}")
+    print(f"logfile_folder: {logfile_folder}")
     merged = LogFile.smart_combine(folder_path=logfile_folder)
 
     if not merged:

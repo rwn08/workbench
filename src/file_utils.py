@@ -189,11 +189,36 @@ def find_first_child_with_files(folder_path, allow_hidden=False):
     :return: Path to the first child folder containing files, or None if no such folder is found.
     """
     for root, dirs, files in os.walk(folder_path):
+        # print(f"Walk: {root}, {dirs}, {files}")
         if files and (allow_hidden or any_non_hidden_files(files)):
             return root
         for dir in dirs:
             child_path = os.path.join(root, dir)
-            result = find_first_child_with_files(child_path)
+            result = find_first_child_with_files(child_path, allow_hidden)
+            if result:
+                return result
+    return None
+
+
+def find_first_child_with_files_matching(folder_path, match, allow_hidden=False, ):
+    """
+    Finds the first child folder containing files using depth-first search.
+
+    :param folder_path: Path to the parent folder.
+    :return: Path to the first child folder containing files, or None if no such folder is found.
+    """
+    if not match:
+        return None
+
+    for root, dirs, files in os.walk(folder_path):
+        # print(f"Walk: {root}, {dirs}, {files}")
+        if files and (allow_hidden or any_non_hidden_files(files)):
+            for file in files:
+                if file.find(match) != -1:
+                    return root
+        for dir in dirs:
+            child_path = os.path.join(root, dir)
+            result = find_first_child_with_files_matching(child_path, match, allow_hidden)
             if result:
                 return result
     return None
