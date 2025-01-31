@@ -32,8 +32,8 @@ import json
 import os
 import sys
 
-# Filthy hack: See https://stackoverflow.com/questions/16780014/import-file-from-parent-directory
-# We want to run as command-line
+# We want to run as command-line and we're importing files from the parent folder.
+# Dirty, but works, see https://stackoverflow.com/questions/16780014/import-file-from-parent-directory
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from archive_utils import decompress_file
@@ -44,53 +44,64 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Given a log archive (.gz or folder), produces a high level summary of the log.")
     parser.add_argument('--file', type=str, help="An archive file. (e.g., '*.gz')", required=False)
-    parser.add_argument('--folder', type=str, default='.',
+    parser.add_argument('--folder', type=str,
                         help="[Optional] Folder path to extract the archive (default: current directory)",
                         required=False)
 
     args = parser.parse_args()
 
-    output = {}
+    arch_file_path = args.file
+    folder_path = args.folder
+    # print(f"File:   {arch_file_path}")
+    # print(f"Folder: {folder_path}")
 
-    # Validate the file path
-    if not args.file and not os.path.exists(args.file):
+    # Validate the file path (if provided)
+    if args.file and not os.path.exists(args.file):
         print(f"File not found: {args.file}")
         sys.exit(1)
 
-    filename = args.file
-    full_path = os.path.abspath(filename)
-    folder = os.path.dirname(full_path)
-    filename_no_ext, ext = os.path.splitext(filename)
-
-    # Validate the folder path
-    if not args.folder and not os.path.exists(args.folder):
-        print(f"Folder not found: {args.folder}")
+    if not arch_file_path and not folder_path:
+        parser.print_usage()
+        print("\nEither an archive file or a folder must be provided.")
         sys.exit(1)
+
+    # If we have an archive - ensure we're working with the full path
+    if arch_file_path:
+        arch_file_path = os.path.abspath(arch_file_path)
+
+    # If we don't have a folder default to arch_path+arch_name
+    if not folder_path:
+        arch_folder_path = os.path.dirname(os.path.abspath(arch_file_path))
+        filename_no_ext, ext = os.path.splitext(arch_file_path)
+        folder_path = os.path.join(arch_folder_path, filename_no_ext)
     else:
-        folder = os.path.abspath(args.folder)
+        folder_path = os.path.abspath(folder_path)
 
-    if not os.path.isdir(folder):
-        print(f"Path is not a folder: {folder}")
+    if arch_file_path:
+        decompress_file(arch_file_path, folder_path)
+
+    if not os.path.isdir(folder_path):
+        print(f"Folder does not exist: {folder_path}")
         sys.exit(1)
-
-    decompress_file(filename, folder)
 
     # Archives are often saved in a top-level folder, so we need to find the first child folder containing files.
-    logfile_folder = find_first_child_with_files_matching(folder, ".log")
-    print(f"Folder: {folder}")
-    print(f"logfile_folder: {logfile_folder}")
+    logfile_folder = find_first_child_with_files_matching(folder_path, ".log")
+    print(f"Start folder: {folder_path}")
+    print(f"Log folder:   {logfile_folder}")
     merged = LogFile.smart_combine(folder_path=logfile_folder)
 
     if not merged:
-        print(f"No log files found in {folder}")
+        print(f"No log files found in {logfile_folder}")
         sys.exit(1)
+
+    output = {}
 
     # Build the dict for the summary (which will be JSON serialised)
     print(f"Combined {len(merged.items)} log lines")
     output['starttime'] = str(merged.earliest_time)
     output['endtime'] = str(merged.latest_time)
 
-    output_path = os.path.join(folder, "summary.json")
+    output_path = os.path.join(folder_path, "summary.json")
 
     with open(output_path, 'w') as f:
         f.write(json.dumps(output))
