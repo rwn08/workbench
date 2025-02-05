@@ -7,7 +7,8 @@ from .style_utils import STYLE_WARNING_BUTTON, set_buttons_enable
 
 class WebsocketFrame(ttk.Frame):
     """
-    Select and monitor as ws
+    Select and monitor a ws
+    This is the Monitor Websocket frame/tab in the main UI.
     """
 
     def reset_output(self):
@@ -79,6 +80,15 @@ class WebsocketFrame(ttk.Frame):
             self.ws.kill()
         self.status_text.set("Stopped")
         set_buttons_enable(self.ws_enabled_buttons, False)
+
+    def click_ws_sniff(self):
+        print("click_ws_sniff")
+
+        port = 9005  # Default for AS
+        api = "as/system/updates"
+
+        import monitor_websocket
+        monitor_websocket.SniffWebsocket(self.llama.ip, port=port, api=api, callback=self.async_line_update)
 
     """
     Some of the ws endpoints:
@@ -172,6 +182,10 @@ class WebsocketFrame(ttk.Frame):
 
         ws_stop = ttk.Button(frm, text="Stop", command=self.click_ws_stop, style=warning_style)
         ws_stop.pack(side=tk.TOP, fill=tk.X, pady=10)
+
+        # HACK: Test code
+        # ws_stop = ttk.Button(frm, text="Sniff", command=self.click_ws_sniff)
+        # ws_stop.pack(side=tk.TOP, fill=tk.X, pady=10)
 
         frm.pack(side=tk.LEFT, anchor=tk.NW)
 

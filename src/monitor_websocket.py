@@ -52,6 +52,14 @@ class MonitorWebsocket(Thread):
     """
 
     def __init__(self, ip, port: int = 9005, api: str = None, callback=None, **kwargs):
+        """
+        Creates a new MonitorWebsocket thread. You need to call start() to begin the thread.
+        @param ip: str
+        @param port: int
+        @param api: str
+        @param callback: fn(text)
+        @param kwargs:
+        """
 
         super().__init__(target=self.work, **kwargs)
         self.ip = ip
@@ -67,6 +75,7 @@ class MonitorWebsocket(Thread):
     def work(self):
         """
         The Thread's main function.
+        This is called by the Thread's start() method. Client code should call start() to begin the thread.
         """
         print("Thread working")
         loop = asyncio.new_event_loop()
@@ -92,3 +101,26 @@ class MonitorWebsocket(Thread):
     def kill(self):
         print("Thread killing")
         self.running = False
+
+
+class SniffWebsocket(MonitorWebsocket):
+    """
+    Grabs a single ws response, feeding the output to the callback fn.
+    Does not need to be explicitly started, as it is a single-shot and shuts down after the response.
+    It IS asynchronous, so it will not block the main thread.
+    """
+
+    def callback_wrapper(self, response):
+        try:
+            print(json.dumps(json.loads(response), indent=4))
+        except (json.JSONDecodeError, ValueError):
+            pprint.pprint(response)
+        if self._callback:
+            self._callback(response)
+        self.running = False
+        print("SniffWebsocket callback_wrapper done")
+
+    def __init__(self, ip, port: int = 9005, api: str = None, callback=None, **kwargs):
+        self._callback = callback
+        super().__init__(ip, port, api, self.callback_wrapper, **kwargs)
+        self.start()
