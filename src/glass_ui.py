@@ -169,22 +169,30 @@ class GlassUI:
                 self.set_output_text(
                     "AS HTTP methods (as reported by /as/methods) which have no built-in Workbench support:")
                 count = 0
+                total_urls = 0
+                total_ws = 0
                 found_urls = []
                 for request in requests_node:
                     url = request.get("url")
                     method = request.get("method")
-                    if url and method != "WS":
-                        if url in found_urls:
-                            continue
+                    if url:
+                        total_urls += 1
+                        if method != "WS":
+                            if url in found_urls:
+                                continue
+                            else:
+                                found_urls.append(url)
+                            found = get_default_commands().get_cmd_name_list(attribute="command", value=url,
+                                                                             exact_match=False)
+                            if not found:
+                                count += 1
+                                self.set_output_text(url, append=True)
                         else:
-                            found_urls.append(url)
-                        found = get_default_commands().get_cmd_name_list(attribute="command", value=url,
-                                                                         exact_match=False)
-                        if not found:
-                            count += 1
-                            self.set_output_text(url, append=True)
+                            total_ws += 1
 
-                self.set_output_text("Total: " + str(count), append=True)
+                self.set_output_text("Total unsupported:        " + str(count), append=True)
+                self.set_output_text("Total WS:                 " + str(total_ws), append=True)
+                self.set_output_text("Total URLs (ws/POST/GET): " + str(total_urls), append=True)
 
             except JSONDecodeError as error:
                 self.set_output_text(error)
