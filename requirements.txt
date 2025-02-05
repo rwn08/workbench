@@ -1,3 +1,4 @@
+argparse
 requests > 2.32.2
 pillow > 9.5.0
 websockets
