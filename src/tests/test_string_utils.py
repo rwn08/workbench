@@ -1,7 +1,7 @@
 from unittest import TestCase
 from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any, \
     find_after_text, find_at, find_nearest_split, extract_after_text, split_string_ignore_brackets, \
-    split_string_ignore_nested_terms, replace_ignore_nested_terms
+    split_string_ignore_nested_terms, replace_ignore_nested_terms, map_matching_delimiters, first_matched_delimiters
 
 
 class Test(TestCase):
@@ -52,6 +52,17 @@ class Test(TestCase):
         self.assertEqual(rfind_any("Hello[world]", 'l[]'), 11)
         self.assertEqual(rfind_any("Hello:world", ':=#-'), 5)
         self.assertEqual(rfind_any("Hello-world:again", ':=#-'), 11)
+
+    def test_map_matching_delimiters(self):
+        self.assertEqual(map_matching_delimiters("Hello[world]", '[', ']'), {5: 11})
+        self.assertEqual(map_matching_delimiters("Hello[[world]]", '[', ']'), {6: 12, 5: 13})
+        # self.assertRaises(IndexError, map_matching_delimiters("Hello[[world]", '[', ']'), {5: None})
+        # self.assertEqual(map_matching_delimiters("Hello[world]]", '[', ']'), {5: 11})
+        self.assertEqual(map_matching_delimiters("Hello abc[de[][][]f]ghi", '[', ']'), {9: 19, 12: 13, 14: 15, 16: 17})
+
+    def test_first_matched_delimiters(self):
+        self.assertEqual(first_matched_delimiters("Hello[world]", '[', ']'), [5, 11])
+        self.assertEqual(first_matched_delimiters("Hello[w[o]rld]", '[', ']'), [5, 13])
 
     def test_find_return_after(self):
         source = '2024 Feb 21 17:18:09.796421 WPEFramework[9569]:  [9572] INFO [JsonRpcInterface.h:86] sendRequest: Sending json-rpc request: {"jsonrpc":"2.0","id":11,"method":"setProperty","params":{"property":"networkedStandbyMode","value":true}}'

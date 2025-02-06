@@ -7,7 +7,40 @@
 """
 Misc functions for dealing with JSON objects (trees of lists/dictionaries)
 """
+import string_utils
 from string_utils import *
+
+
+def get_matching_array_node(json_node: [object], p_element: str):
+    """
+    Returns the first array node that matches the string.
+    :param json_node:
+    :param p_element:
+    :return: the first array node that matches the string.
+    """
+    result = None
+
+    match_idx = string_utils.first_matched_delimiters(p_element, "[", "]")
+
+    if match_idx:
+        node_name = p_element[:match_idx[0]]
+        term = p_element[match_idx[0] + 1:match_idx[1]]
+        pair = term.split("=", 1)
+        attr = pair[0]
+        value = pair[1].strip("'").strip('"')
+
+        if node_name:
+            json_node = json_node.get(node_name)
+
+        if isinstance(json_node, list):
+            for item in json_node:
+                if isinstance(item, dict):
+                    node = item.get(attr)
+                    if node == value:
+                        result = item
+                        break
+
+    return result
 
 
 def get_json_node(json_node: object, path: [str | int] or str or None, default: object = None,
@@ -27,7 +60,14 @@ def get_json_node(json_node: object, path: [str | int] or str or None, default: 
     result = default
 
     if type(path) is str:
-        path = path.replace("/", ",").replace(".", ",").split(',')
+        path = replace_ignore_nested_terms(path, "/", ",")
+        path = replace_ignore_nested_terms(path, ".", ",")
+        path = split_string_ignore_nested_terms(path, ",")
+
+        for i in range(len(path)):
+            sec = path[i]
+            if sec.isdigit():
+                path[i] = int(sec)
 
     for p_element in path:
         if isinstance(p_element, int):
@@ -41,9 +81,15 @@ def get_json_node(json_node: object, path: [str | int] or str or None, default: 
         elif is_string_type(p_element):
             if strip_strings:
                 p_element = p_element.strip()
-            cur_node = cur_node.get(p_element)
-            if cur_node is None:
-                break
+
+            # Check if there's a match sub-term /apps[appId='com.sky.all4']/status
+            if p_element.find("[") != -1:
+                cur_node = get_matching_array_node(cur_node, p_element)
+            else:
+                # Check for exact match
+                cur_node = cur_node.get(p_element)
+                if cur_node is None:
+                    break
 
     else:
         result = cur_node

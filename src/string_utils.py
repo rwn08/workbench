@@ -186,10 +186,9 @@ def rfind_any(source, find_chars, pos=-1):
 # https://stackoverflow.com/questions/29991917/indices-of-matching-parentheses-in-python
 def map_matching_delimiters(s, d1='[', d2=']'):
     """
-    Note this gives a dictionary of all matched pairs.
-    It does NOT give you the first (outermost) pair.
+    This gives a dictionary of all matched pairs.
     Consider the input:
-        'Hello abc[de[][][]f]ghi'
+        'Hello abc[de[][][]f]ghi'  =>  {9: 19, 12: 13, 14: 15, 16: 17}
     """
     result = {}
     pstack = []
@@ -199,11 +198,11 @@ def map_matching_delimiters(s, d1='[', d2=']'):
             pstack.append(i)
         elif c == d2:
             if len(pstack) == 0:
-                raise IndexError("No matching closing parens at: " + str(i))
+                raise IndexError("No matching opening parens at: " + str(i))
             result[pstack.pop()] = i
 
     if len(pstack) > 0:
-        raise IndexError("No match for opening parens at: " + str(pstack.pop()))
+        raise IndexError("No match for closing parens at: " + str(pstack.pop()))
 
     return result
 
@@ -456,6 +455,8 @@ def to_int(text: str | None) -> int | None:
 def find_nearest_split(text: str, delimiters: [str]) -> (int, str or None):
     """
     From a set of delimiters finds the one closest to the start of the string.
+    e.g
+        find_nearest_split("Hello[world] again", [']', '[']) => (5, "[")
     @param text:
     @param delimiters:
     @return: tuple (index in string of start char, delimiter) or (-1, None) on failure

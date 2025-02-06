@@ -94,6 +94,28 @@ text3 = """{
     "version": 2
 }"""
 
+# JSON data
+advanced_data = {
+    "apps": [
+        {
+            "activeSessionId": "7a3731bb-921e-43a7-a203-2f3cc48eb2b2",
+            "appId": "com.bskyb.epgui",
+            "freeMemory": False,
+            "launchMethod": "LOCAL",
+            "runningSessionId": "30a5eaae-adc6-4b81-9eb5-0fc653c05e8f",
+            "status": "RUNNING"
+        },
+        {
+            "activeSessionId": "2da19edd-a7c6-41de-8f0c-58dea1b6a9c2",
+            "appId": "com.sky.all4",
+            "freeMemory": False,
+            "launchMethod": "EPG",
+            "runningSessionId": "1ea5c4e5-c543-4cd0-aeac-161b39b74195",
+            "status": "VISIBLE"
+        }
+    ]
+}
+
 
 class Test(TestCase):
     def test_pretty_print(self):
@@ -107,6 +129,16 @@ class Test(TestCase):
         self.assertEqual(2, get_json_node(node, ["version"]))
         self.assertEqual("AVAILABLE", get_json_node(node, ["entitlements", "state"]))
         self.assertEqual("ACTION", get_json_node(node, ["entitlements", "ids", 0]))
+
+    def test_get_json_node_advanced(self):
+        node = advanced_data
+        self.assertEqual("com.sky.all4", get_json_node(node, "apps/1/appId"))
+        self.assertEqual("VISIBLE", get_json_node(node, "apps/1/status"))
+        self.assertEqual("30a5eaae-adc6-4b81-9eb5-0fc653c05e8f", get_json_node(node, "apps/0/runningSessionId"))
+
+        # /apps/app[appId='com.sky.all4']/status
+        # /apps[appId='com.sky.all4']/status
+        self.assertEqual("VISIBLE", get_json_node(node, "apps[appId='com.sky.all4']/status"))
 
     def test_set_json_node(self):
         node = {}
