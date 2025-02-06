@@ -139,6 +139,7 @@ class Test(TestCase):
         # /apps/app[appId='com.sky.all4']/status
         # /apps[appId='com.sky.all4']/status
         self.assertEqual("VISIBLE", get_json_node(node, "apps[appId='com.sky.all4']/status"))
+        self.assertEqual(False, get_json_node(node, "apps[appId='com.sky.all4']/freeMemory"))
 
     def test_set_json_node(self):
         node = {}

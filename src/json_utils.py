@@ -18,6 +18,7 @@ def get_matching_array_node(json_node: [object], p_element: str):
     :param p_element:
     :return: the first array node that matches the string.
     """
+    # FIXME:What if we want to check an int or bool?
     result = None
 
     match_idx = string_utils.first_matched_delimiters(p_element, "[", "]")
@@ -50,6 +51,10 @@ def get_json_node(json_node: object, path: [str | int] or str or None, default: 
         string -> dictionary entries
         int -> array entries
             e.g. ["eventLog", 0, "action", "id"]
+
+        To check for an item in the apps array with appId = 'com.sky.all4' and return its status:
+            /apps[appId='com.sky.all4']/status
+
     :param json_node:
     :param path:
     :param default:

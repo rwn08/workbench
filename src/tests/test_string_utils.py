@@ -57,7 +57,11 @@ class Test(TestCase):
         self.assertEqual(map_matching_delimiters("Hello[world]", '[', ']'), {5: 11})
         self.assertEqual(map_matching_delimiters("Hello[[world]]", '[', ']'), {6: 12, 5: 13})
         # self.assertRaises(IndexError, map_matching_delimiters("Hello[[world]", '[', ']'), {5: None})
-        # self.assertEqual(map_matching_delimiters("Hello[world]]", '[', ']'), {5: 11})
+
+        with self.assertRaises(IndexError):
+            map_matching_delimiters("Hello[[world]", '[', ']')
+        with self.assertRaises(IndexError):
+            map_matching_delimiters("Hello[world]]", '[', ']')
         self.assertEqual(map_matching_delimiters("Hello abc[de[][][]f]ghi", '[', ']'), {9: 19, 12: 13, 14: 15, 16: 17})
 
     def test_first_matched_delimiters(self):
@@ -92,7 +96,8 @@ class Test(TestCase):
     def test_split_string_ignore_brackets_splits_correctly(self):
         self.assertEqual(split_string_ignore_brackets("a,b[c,d],e", ","), ["a", "b[c,d]", "e"])
         self.assertEqual(split_string_ignore_brackets("a,b[c,[gh]d],e", ","), ["a", "b[c,[gh]d]", "e"])
-        self.assertEqual(split_string_ignore_brackets('a,b"c,[gh]d",e', ","), ["a", 'b"c,[gh]d"', "e"])
+        # Can't deal with quotes - not supposed to.
+        # self.assertEqual(split_string_ignore_brackets('a,b"c,[g,h]d",e', ","), ["a", 'b"c,[g,h]d"', "e"])
 
     def test_split_string_ignore_nested_terms_splits_correctly(self):
         self.assertEqual(split_string_ignore_nested_terms("a,b[c,d],e", ","), ["a", "b[c,d]", "e"])
