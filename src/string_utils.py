@@ -397,7 +397,8 @@ def is_match(text, value, exact_match: bool = False) -> bool:
 
 def find_after_text(source, target, pos, distance=0) -> str | None:
     """
-    Finds target at position
+    Finds target at position, returning text AFTER found text.
+
     :param source: string to search - MUST be non-None
     :param target: string to find at specific position
     :param pos: position within source (NOTE: -1 will return -1 making for simpler chaining)
@@ -491,3 +492,106 @@ def str_to_bool(val: str, default: bool or None = None):
         return False
     else:
         return default
+
+
+def split_string_ignore_brackets(s, delimiter):
+    """
+    Split a string on a delimiter, ignoring any delimiters within brackets.
+    This is limited as it needs paired symbols - it can't do quotes.
+    @param s:
+    @param delimiter:
+    @return:
+    """
+    result = []
+    current = []
+    stack = []
+
+    for char in s:
+        if char in '{[(':
+            stack.append(char)
+        elif char in '}])':
+            stack.pop()
+
+        if char == delimiter and not stack:
+            result.append(''.join(current))
+            current = []
+        else:
+            current.append(char)
+
+    result.append(''.join(current))
+    return result
+
+
+def split_string_ignore_nested_terms(s, delimiter, nesting_delimiter_pairs=None):
+    """
+    Split a string on a delimiter, ignoring any nested delimited terms.
+    This may be a little slower than split_string_ignore_brackets, but is more generic.
+
+    e.g.
+    split_string_ignore_nested_terms("Hello(big, wide, world), today", ",", {'(': ')'}) -> ["Hello(big, wide, world)", " today"]
+    @param s:
+    @param delimiter: {'(': ')'}
+    @param nesting_delimiter_pairs: A dict of opening and closing delimiters
+    @return:
+    """
+    result = []
+    current = []
+    stack = []
+    expected_close_delimiter_stack = []
+
+    # Defaults
+    if not nesting_delimiter_pairs:
+        nesting_delimiter_pairs = {'{': '}', '[': ']', '(': ')', '"': '"', "'": "'"}
+
+    for char in s:
+        if len(expected_close_delimiter_stack) > 0 and char == expected_close_delimiter_stack[-1]:
+            stack.pop()
+            expected_close_delimiter_stack.pop()
+        elif char in nesting_delimiter_pairs.keys():
+            stack.append(char)
+            expected_close_delimiter_stack.append(nesting_delimiter_pairs[char])
+
+        if char == delimiter and not stack:
+            result.append(''.join(current))
+            current = []
+        else:
+            current.append(char)
+
+    result.append(''.join(current))
+    return result
+
+
+def replace_ignore_nested_terms(s, find_char, replace_char, nesting_delimiter_pairs=None):
+    """
+    Replace a character in a string, ignoring any nested delimited terms.
+
+    e.g.
+    replace_ignore_nested_terms("Hello(big, wide, world), today", ",", ":", {'(': ')'}) -> "Hello(big, wide, world): today"
+    @param s:
+    @param find_char:
+    @param replace_char:
+    @param nesting_delimiter_pairs: A dict of opening and closing delimiters
+    @return:
+    """
+    result = []
+    stack = []
+    expected_close_delimiter_stack = []
+
+    # Defaults
+    if not nesting_delimiter_pairs:
+        nesting_delimiter_pairs = {'{': '}', '[': ']', '(': ')', '"': '"', "'": "'"}
+
+    for char in s:
+        if len(expected_close_delimiter_stack) > 0 and char == expected_close_delimiter_stack[-1]:
+            stack.pop()
+            expected_close_delimiter_stack.pop()
+        elif char in nesting_delimiter_pairs.keys():
+            stack.append(char)
+            expected_close_delimiter_stack.append(nesting_delimiter_pairs[char])
+
+        if char == find_char and not stack:
+            result.append(replace_char)
+        else:
+            result.append(char)
+
+    return ''.join(result)

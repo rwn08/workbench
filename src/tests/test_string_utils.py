@@ -1,6 +1,7 @@
 from unittest import TestCase
 from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any, \
-    find_after_text, find_at, find_nearest_split, extract_after_text
+    find_after_text, find_at, find_nearest_split, extract_after_text, split_string_ignore_brackets, \
+    split_string_ignore_nested_terms, replace_ignore_nested_terms
 
 
 class Test(TestCase):
@@ -76,3 +77,17 @@ class Test(TestCase):
         self.assertEqual(extract_after_text("hello world", "llo", 0, distance=0), None)
         self.assertEqual(extract_after_text("hello world", "llo", 0, distance=2), " world")
         self.assertEqual(extract_after_text("hello world", "llo", 2, distance=0), " world")
+
+    def test_split_string_ignore_brackets_splits_correctly(self):
+        self.assertEqual(split_string_ignore_brackets("a,b[c,d],e", ","), ["a", "b[c,d]", "e"])
+        self.assertEqual(split_string_ignore_brackets("a,b[c,[gh]d],e", ","), ["a", "b[c,[gh]d]", "e"])
+        self.assertEqual(split_string_ignore_brackets('a,b"c,[gh]d",e', ","), ["a", 'b"c,[gh]d"', "e"])
+
+    def test_split_string_ignore_nested_terms_splits_correctly(self):
+        self.assertEqual(split_string_ignore_nested_terms("a,b[c,d],e", ","), ["a", "b[c,d]", "e"])
+        self.assertEqual(split_string_ignore_nested_terms("a,b[c,[gh]d],e", ","), ["a", "b[c,[gh]d]", "e"])
+        self.assertEqual(split_string_ignore_nested_terms('a,b"c,[gh]d",e', ","), ["a", 'b"c,[gh]d"', "e"])
+        self.assertEqual(split_string_ignore_nested_terms('a,b"c,[gh]d,e', ","), ["a", 'b"c,[gh]d,e'])
+
+    def test_replace_ignore_nested_terms(self):
+        self.assertEqual(replace_ignore_nested_terms("a,b[c,d],e", ",", "X"), "aXb[c,d]Xe")
