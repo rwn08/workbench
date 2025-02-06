@@ -109,9 +109,12 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
         props = [
             PropertyDescriptor("find", style="highlight", annotation="Use regex capture: (?P<app>[\S]*)",
                                tip_text="A named capture group provides key (name) and value.\ne.g.\nGoing to set FOREGROUND for (?P<app>[\S]*)"),
-            PropertyDescriptor("state_key", style="highlight"),
-            PropertyDescriptor("state_value", style="highlight"),
-            PropertyDescriptor("is_regex", force_type=bool)
+            PropertyDescriptor("state_key", style="highlight",
+                               tip_text="The key to set in the monitor's state dictionary when the trigger fires."),
+            PropertyDescriptor("state_value", style="highlight",
+                               tip_text="The value to set in the monitor's state dictionary when the trigger fires."),
+            PropertyDescriptor("is_regex", force_type=bool,
+                               tip_text="True if the find term is a regular expression.\nLeave unchecked for a simple text match.")
         ]
         property_table.add(cls, props)
 
