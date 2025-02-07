@@ -51,6 +51,28 @@ def extract_device_version(log_dict):
     print("No device version found.")
     return None
 
+def extract_device_mac_address(log_dict):
+    """
+    Extracts the device MAC address from the log dictionary using the given
+    regular expression.
+    
+    Args:
+        log_dict (dict): The dictionary containing log entries.
+    
+    Returns:
+        str: The extracted device version or None if not found.
+    """
+    pattern = re.compile(r"ctrlm_load_device_mac: Device Mac set to <(?P<mac_address>(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})>")
+    # TODO: Assumption - the following code assumes that we have a Llama log
+    for log_entry in log_dict:
+        match = pattern.search(log_entry.raw)
+        if match:
+            print(f"Match: {match.group('mac_address')}")
+            return match.group('mac_address')
+    print("No MAC address found.")
+    return None
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Given a log archive (.gz or folder), produces a high level summary of the log.")
@@ -113,6 +135,7 @@ if __name__ == "__main__":
     output['starttime'] = str(merged.earliest_time)
     output['endtime'] = str(merged.latest_time)
     output['device_version'] = extract_device_version(merged.items)
+    output['mac_address'] = extract_device_mac_address(merged.items)
 
     output_path = os.path.join(folder_path, "summary.json")
 
