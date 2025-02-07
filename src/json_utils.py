@@ -18,7 +18,7 @@ def get_matching_array_node(json_node: [object], p_element: str):
     :param p_element:
     :return: the first array node that matches the string.
     """
-    # FIXME:What if we want to check an int or bool?
+    # FIXME: What if we want to check an int or bool?
     result = None
 
     match_idx = string_utils.first_matched_delimiters(p_element, "[", "]")

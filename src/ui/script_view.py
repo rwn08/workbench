@@ -15,6 +15,7 @@ from file_utils import get_project_root, FileSystemObject
 from process_utils import Result
 from script_flash import ScriptFlash
 from script_reboot import ScriptReboot
+from script_sniff_websocket import ScriptSniffWebsocket
 from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name, TestRailResult, TestRailStatus
 from ui.device_ip_selector import DeviceIpSelector
 from ui.property_adaptor import PropertyAdaptorEntry, PropertyAdaptor, FieldDescriptor
@@ -950,7 +951,8 @@ class ScriptView(WbWindow):
             "Check JSON": partial(self.add_step, ScriptCheckJsonResult),
             "Check Raw": partial(self.add_step, ScriptCheckRawResult),
             "Reboot Device": partial(self.add_step, ScriptReboot),
-            "Flash Device": partial(self.add_step, ScriptFlash)
+            "Flash Device": partial(self.add_step, ScriptFlash),
+            "Sniff WS": partial(self.add_step, ScriptSniffWebsocket)
         }
         self.button_add_step_choices = ChoiceButton(fm, prompt="Add step...", entries=add_step_choices,
                                                     button_prompt="+")

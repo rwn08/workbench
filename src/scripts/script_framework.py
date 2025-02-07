@@ -11,6 +11,7 @@ from async_reboot_sentry import AsyncRebootSentry
 from datetime_utils import datetime_to_file_friendly
 from log_entry_script import LogEntryScript
 from log_file_script import LogFileScript
+from script_sniff_websocket import ScriptSniffWebsocket
 from workbench_test_summary import WorkbenchTestSummary, TestState
 from log_monitor import LogMonitor, StateTrigger
 from async_script import AsyncScript
@@ -92,7 +93,9 @@ script_types = {
     "ScriptReboot": {"class": ScriptReboot, "base": "ScriptStep",
                      "params": ["device", "wait_for_device"]},
     "ScriptFlash": {"class": ScriptFlash, "base": "ScriptStep",
-                    "params": ["device", "wait_for_device", "folder_path", "filename"]}
+                    "params": ["device", "wait_for_device", "folder_path", "filename"]},
+    "ScriptSniffWebsocket": {"class": ScriptSniffWebsocket, "base": "ScriptStep",
+                             "params": ["call"]}
 
 }
 

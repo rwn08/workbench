@@ -1,0 +1,25 @@
+{
+    "class": "ScriptFramework",
+    "title": "New script",
+    "steps": [
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key"
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "apps"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "apps",
+            "json_path": "apps[appId='com.bskyb.epgui']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult"
+        }
+    ]
+}

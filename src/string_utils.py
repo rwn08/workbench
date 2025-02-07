@@ -481,7 +481,7 @@ def str_to_bool(val: str, default: bool or None = None):
     Convert various string representations of True/False to bool (or default if no match)
     Slight variation of:
     https://stackoverflow.com/questions/715417/converting-from-a-string-to-boolean-in-python
-    Convert a string representation of truth to true (1) or false (0).
+    Convert a string representation of truth to True or False (or default).
     True values are 'y', 'yes', 't', 'true', 'on', and '1'
     False values are 'n', 'no', 'f', 'false', 'off', and '0'.
     Uses default if anything else.
@@ -498,10 +498,10 @@ def str_to_bool(val: str, default: bool or None = None):
 def split_string_ignore_brackets(s, delimiter):
     """
     Split a string on a delimiter, ignoring any delimiters within brackets.
-    This is limited as it needs paired symbols - it can't do quotes.
+    This is limited as it needs paired symbols - it can't do quotes (see split_string_ignore_nested_terms).
     @param s:
     @param delimiter:
-    @return:
+    @return: list of strings
     """
     result = []
     current = []
@@ -533,7 +533,7 @@ def split_string_ignore_nested_terms(s, delimiter, nesting_delimiter_pairs=None)
     @param s:
     @param delimiter: {'(': ')'}
     @param nesting_delimiter_pairs: A dict of opening and closing delimiters
-    @return:
+    @return: list of strings
     """
     result = []
     current = []
@@ -572,7 +572,7 @@ def replace_ignore_nested_terms(s, find_char, replace_char, nesting_delimiter_pa
     @param find_char:
     @param replace_char:
     @param nesting_delimiter_pairs: A dict of opening and closing delimiters
-    @return:
+    @return: string
     """
     result = []
     stack = []
