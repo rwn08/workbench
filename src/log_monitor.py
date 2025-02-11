@@ -236,6 +236,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         # print(text)
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
+            print(f"Testing trigger: {trigger.find}")
             found = trigger.is_match(text)
             if found:
                 print("Monitor: Trigger HIT")

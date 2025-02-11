@@ -190,6 +190,12 @@ class PropertyItem:
 
         self.annotation_item: PropertyItem or None = None  # Annotation item (PropertyItem) (if any)
 
+        # XXX: Low-tech thread safety:
+        #   Set update_lock if you're going to change the value of the control
+        #   The destructor asserts flag_to_destroy then checks update_lock
+        self.update_lock = False
+        self.flag_to_destroy = False
+
     def on_changed_int_handler(self, idx, val, op):
         """
         Calls the supplied "on_changed" member (if used).
@@ -423,6 +429,7 @@ class PropertySheet(ttk.Frame):
         pad_y_label = (v_space + pad_y_trim, 0)
         pad_y_edit = (v_space, 0)
 
+        # FIXME: We MAY have a problem here with the remove_item being called on another thread
         item.label.grid(column=0, row=i, sticky=label_sticky, padx=self.left_column_pad, pady=pad_y_label)
         item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(pad_x_trim, 2), pady=pad_y_edit)
 

@@ -604,7 +604,12 @@ class ScriptView(WbWindow):
             # self.selection_changed()
 
             # This could be refactored to a method
-            self.properties.empty()
+            self.properties_results.empty()
+            self.populate_results_property_sheet(result)
+
+        elif self.grid_monitors.get_selected_objects():
+            # TODO: This could be a monitor or a trigger - we need to handle both.
+            self.properties_results.empty()
             self.populate_results_property_sheet(result)
 
     def on_hit_handler(self, monitor, trigger):
