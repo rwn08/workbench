@@ -1,5 +1,6 @@
 import tkinter as tk
 
+from method_dictionary import MethodDictionary
 from script_step import ScriptStep
 from state_validator import StateValidator
 from ui.object_grid import ObjectGrid
@@ -42,6 +43,19 @@ class StepGrid(ObjectGrid):
         grid.column('#04', stretch=False, anchor=tk.E, width=75)
         grid.column('#05', stretch=False, anchor='n', width=35)
         grid.column('#06', stretch=False, anchor='n', width=35)
+
+        self.show_step_headings()
+
+        self.method_dict = MethodDictionary()
+        self.method_dict.add_method(ScriptStep, self.show_step_headings)
+        self.method_dict.add_method(StateValidator, self.show_validator_headings)
+        self.method_dict.add_default_method(self.show_step_headings)
+
+    def on_selection_update(self, obj):
+        self.method_dict.invoke(obj)
+
+    def show_step_headings(self, _step=None):
+        grid = self
         grid.heading('#0', text=' Step ', anchor='w')
         grid.heading('#01', text='Value', anchor='center')
         grid.heading('#02', text='Label', anchor='center')
@@ -49,6 +63,16 @@ class StepGrid(ObjectGrid):
         grid.heading('#04', text='Wait', anchor=tk.E)
         grid.heading('#05', text='Valid', anchor='center')
         grid.heading('#06', text='Pass', anchor='center')
+
+    def show_validator_headings(self, _validator=None):
+        grid = self
+        grid.heading('#0', text=' Step ', anchor='w')
+        grid.heading('#01', text='Pass key', anchor='center')
+        grid.heading('#02', text='Pass value', anchor='center')
+        grid.heading('#03', text='Fail key', anchor=tk.E)
+        grid.heading('#04', text='Fail value', anchor=tk.E)
+        grid.heading('#05', text='Valid', anchor='center')
+        grid.heading('#06', text='Hit', anchor='center')
 
     def step_to_values(self, obj: ScriptStep):
         valid = "⚠️"
@@ -92,7 +116,7 @@ class StepGrid(ObjectGrid):
 
     def update_object(self, obj):
         entry_id = self.find_object_id(obj)
-        
+
         # If the object is not in the grid (if we've rebuilt the grid), don't try to update it.
         if entry_id is None:
             return

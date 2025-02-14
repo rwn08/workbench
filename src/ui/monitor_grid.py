@@ -1,6 +1,7 @@
 import tkinter as tk
 
 from log_monitor import LogMonitor, StateTrigger
+from method_dictionary import MethodDictionary
 from ui.iobserve import IObserver, IObservable
 from ui.object_grid import ObjectGrid
 
@@ -24,6 +25,18 @@ class MonitorGrid(ObjectGrid, IObserver):
         grid.column('#03', stretch=False, anchor=tk.W, width=75)
         grid.column('#04', stretch=False, anchor=tk.E, width=65)
         grid.column('#05', stretch=False, anchor=tk.E, width=65)
+
+        self.show_monitor_headings()
+
+        self.method_dict = MethodDictionary()
+        self.method_dict.add_method(LogMonitor, self.show_monitor_headings)
+        self.method_dict.add_method(StateTrigger, self.show_trigger_headings)
+
+    def on_selection_update(self, obj):
+        self.method_dict.invoke(obj)
+
+    def show_monitor_headings(self, _monitor=None):
+        grid = self
         grid.heading('#0', text='Monitor', anchor=tk.W)
         grid.heading('#01', text='File', anchor=tk.CENTER)
         grid.heading('#02', text='Label', anchor=tk.CENTER)
@@ -31,6 +44,14 @@ class MonitorGrid(ObjectGrid, IObserver):
         grid.heading('#04', text='Valid', anchor=tk.CENTER)
         grid.heading('#05', text='Active', anchor=tk.CENTER)
 
+    def show_trigger_headings(self, _trigger):
+        grid = self
+        grid.heading('#0', text='Monitor', anchor=tk.W)
+        grid.heading('#01', text='File', anchor=tk.CENTER)
+        grid.heading('#02', text='Key', anchor=tk.CENTER)
+        grid.heading('#03', text='Value', anchor=tk.CENTER)
+        grid.heading('#04', text='Valid', anchor=tk.CENTER)
+        grid.heading('#05', text='Found', anchor=tk.CENTER)
 
     def monitor_to_values(self, obj: LogMonitor):
         valid = "⚠️"

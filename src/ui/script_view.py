@@ -102,6 +102,8 @@ class ScriptView(WbWindow):
         if len(selection) == 1:
             item: DictSerialisable = selection[0]
 
+            grid.on_selection_update(item)
+
             raw_fields = item.serialise_dict()
             fields = []
             for key, value in raw_fields.items():
