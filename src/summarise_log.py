@@ -30,48 +30,83 @@ from archive_utils import decompress_file
 from log_file import LogFile
 from file_utils import find_first_child_with_files_matching
 
-def extract_device_version(log_dict):
+expressions = [
+    {
+        "name": "llama_version",
+        "key": "llamaFirmwareVersion",
+        "target": "llama",
+        "file": "not-yet-used.log",
+        "pattern": r"stbSwVersion=(?P<device_version>[^\"']*)"  # stbSwVersion=
+    },
+    {
+        "name": "llama_mac",
+        "key": "llamaMac",
+        "pattern": r"ctrlm_load_device_mac: Device Mac set to <(?P<mac_address>(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})>"
+    },
+    {
+        "name": "llama_mac_from_cherry",
+        "key": "llamaMac",
+        "pattern": r"Successfully Set Host MAC Address \[(?P<device_mac>.*)\]"
+    },
+    {
+        "name": "llama_version_from_cherry",
+        "key": "llamaFirmwareVersion",
+        "pattern": r"Successfully Set Paired Host Firmware version \[(?P<device_version>.*)\]"
+    },
+    {
+        "name": "cherry_version",
+        "key": "cherryFirmwareVersion",
+        "pattern": r"Current Firmware Version : \[(?P<fw>.*)\]"
+    },
+    {
+        "name": "cherry_version_from_llama",
+        "key": "cherryFirmwareVersion",
+        "pattern": r'getProperty: response={\"success\":true,\"firmwareVersion\":\"(?P<fw>.*)\"'
+    },
+    {
+        "name": "softcat",
+        "key": "softcat",
+        "pattern": r"getFormattedServerPath: getting server path \[(?P<softcat>.*)\]"
+    },
+    {
+        "name": "cherry_mac_from_llama",
+        "key": "cherryMac",
+        "pattern": r'deviceMAC\":\"(?P<live_mac>.*?)\"'
+    },
+    {
+        "name": "cherry_mac_from_cherry",
+        "key": "cherryMac",
+        "pattern": r'Device MAC : (?P<live_mac>.*)'
+    },
+    {
+        "name": "package_list",
+        "comment": "this isn't working yet...",
+        "pattern": r"Installed-Package-List: (?P<packages>.*)\}"
+    },
+    {
+        "name": "sigsegv",
+        "key": "signal9",
+        "pattern": r"signal 9 (Killed)"
+    }
+]
+
+def extract_regex(log_list, regex_pattern):
     """
-    Extracts the device version from the log dictionary using the given regular
+    Extracts the first matching term (group) from the log dictionary using the given regular
     expression.
-    
-    Args:
-        log_dict (dict): The dictionary containing log entries.
-    
-    Returns:
-        str: The extracted device version or None if not found.
+
+    @param: log_list: The dictionary containing log entries.
+    @param: regex_pattern: The regular expression pattern to search for.
+    @return: str: The extracted device version or None if not found.
     """
-    pattern = re.compile(r"stbSwVersion=(?P<device_version>[^\"']*)")
-    # TODO: Assumption - the following code assumes that we have a Llama log
-    for log_entry in log_dict:
+    pattern = re.compile(regex_pattern)
+    for log_entry in log_list:
         match = pattern.search(log_entry.raw)
         if match:
-            print(f"Match: {match.group('device_version')}")
-            return match.group('device_version')
-    print("No device version found.")
+            print(f"Match: {match.group(1)}")
+            return match.group(1)
+    print("No match found.")
     return None
-
-def extract_device_mac_address(log_dict):
-    """
-    Extracts the device MAC address from the log dictionary using the given
-    regular expression.
-    
-    Args:
-        log_dict (dict): The dictionary containing log entries.
-    
-    Returns:
-        str: The extracted device version or None if not found.
-    """
-    pattern = re.compile(r"ctrlm_load_device_mac: Device Mac set to <(?P<mac_address>(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})>")
-    # TODO: Assumption - the following code assumes that we have a Llama log
-    for log_entry in log_dict:
-        match = pattern.search(log_entry.raw)
-        if match:
-            print(f"Match: {match.group('mac_address')}")
-            return match.group('mac_address')
-    print("No MAC address found.")
-    return None
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -128,19 +163,25 @@ if __name__ == "__main__":
         print(f"No log files found in {logfile_folder}")
         sys.exit(1)
 
+    print(f"Combined {len(merged.items)} log lines")
+
     output = {}
 
     # Build the dict for the summary (which will be JSON serialised)
-    print(f"Combined {len(merged.items)} log lines")
-    output['starttime'] = str(merged.earliest_time)
-    output['endtime'] = str(merged.latest_time)
-    output['device_version'] = extract_device_version(merged.items)
-    output['mac_address'] = extract_device_mac_address(merged.items)
+    output['logStartTime'] = str(merged.earliest_time)
+    output['logEndTime'] = str(merged.latest_time)
+    output['combinedLineCount'] = str(len(merged.items))
+
+    # Data driven version of log summary
+    for expression in expressions:
+        key = expression.get("key")
+        if key and not output.get(key):
+            output[key] = extract_regex(merged.items, expression.get("pattern"))
 
     output_path = os.path.join(folder_path, "summary.json")
 
     with open(output_path, 'w') as f:
-        f.write(json.dumps(output))
+        f.write(json.dumps(output, indent=4))
 
     print(f"Summary written to {output_path}")
     print("Done.")
