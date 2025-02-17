@@ -89,14 +89,14 @@ class IWorkable(IObservable, DictSerialisable):
         if self.is_running():
             self.set_state(WorkerState.RUNNING)
 
-    def is_not_paused(self):
-        return self.state is not WorkerState.PAUSED
+    def is_paused(self):
+        return self.state is WorkerState.PAUSED
 
     def hold_on_pause(self):
         # This doesn't seem reliable... More thread issues
         # Re-read: https://docs.python.org/3/library/threading.html#threading.Condition.wait
         i = 0
-        while self.is_not_paused() is False:
+        while self.is_paused():
             print("Paused " + str(i))
             sleep(0.1)
             i += 1
