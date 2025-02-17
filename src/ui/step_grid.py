@@ -94,7 +94,10 @@ class StepGrid(ObjectGrid):
                 else:
                     success = "✓"
         elif obj.is_running():
-            success = self.animation.get_frame() + "⬅︎"
+            if obj.parent and obj.parent.is_paused():
+                success = "⏸"
+            else:
+                success = self.animation.get_frame() + "⬅︎"
         elif obj.validator_result:
             result: ValidatorResult = obj.validator_result
             success = "v"
