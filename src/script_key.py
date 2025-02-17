@@ -70,6 +70,6 @@ class ScriptKey(ScriptStep, IDescribableProperties):
         props = [
             PropertyDescriptor("key_name", style="highlight", force_type=list,
                                options_generator=cls.get_key_options, options_filter=True,
-                               tip_text="The name of the key press (SELECT, BECK etc) to send to the device.")
+                               tip_text="The name of the key press (SELECT, BACK etc) to send to the device.")
         ]
         property_table.add(cls, props)

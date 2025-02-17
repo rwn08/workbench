@@ -261,7 +261,7 @@ glass_cmds = [
         "title": "AS Information",
         "alias": "ASInformation",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/information',
-        "desc": "AS information, including IP, serial, f/w version",
+        "desc": "AS information, including: IP, serial, f/w version, uptime, ram, cpu load.",
         "target": "ssh",
         "group": "AS",
         "format": "json",
