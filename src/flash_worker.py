@@ -1,11 +1,14 @@
+import datetime
 import os
 from json import loads
 from time import sleep
 
 import json_utils
+from process_utils import Result
 from dict_serialisable import DictSerialisable
 from oo_utils import delegate_prototype_check
 from llama_device import LlamaDevice
+from timeout_delegate import ITimeoutDelegate
 from worker_thread import WorkerThread, ReusableWorker
 
 
@@ -25,6 +28,7 @@ class FlashWorker(ReusableWorker, DictSerialisable):
         self.image_dir = image_dir
         self.image_name = image_name
         self.wait_for_device = ""  # To flag functions that need will wait for "glass" or "live" or "both" to wake/reboot
+        self.timeout_delegate = None  # type: ITimeoutDelegate | None # Delegate to check for timeout
 
         # Wire-in the io_delegate, mapping local attributes to the delegate.
         self.io_delegate = io_delegate
@@ -43,6 +47,9 @@ class FlashWorker(ReusableWorker, DictSerialisable):
         if not self.llama:
             print("Binding to default llama instance")
             self.llama = LlamaDevice.default()
+
+    def set_timeout_delegate(self, delegate):
+        self.timeout_delegate = delegate
 
     def async_line_update(self, text, *args):
         if self.io_delegate:
@@ -141,6 +148,9 @@ class FlashWorker(ReusableWorker, DictSerialisable):
             done = self.test_is_llama_awake()
             if self.is_abandoned():
                 return
+            if self.timeout_delegate and self.timeout_delegate.check_timeout():
+                self.async_line_update(f"Timeout waiting for Llama to wake", 'highlight')
+                return
 
             sleep(1)
 
@@ -168,6 +178,16 @@ class FlashWorker(ReusableWorker, DictSerialisable):
         while not done:
             self.result = self.llama.run_glass_command_by_alias("deviceMAC", callback_ssh_timeout=False)
             if self.is_abandoned():
+                return
+            if self.timeout_delegate and self.timeout_delegate.check_timeout():
+                self.async_line_update(f"Timeout waiting for Cherry to wake", 'highlight')
+                inner_result = self.result
+                inner_text = ""
+                if inner_result:
+                    inner_text = inner_result.get_text()
+                self.result = Result(error_num=Result.ErrorNum.TIMEOUT,
+                                     text="Timeout waiting for Cherry to wake. Last request response:\n" + inner_text)
+                self.result.set_inner_result(inner_result)
                 return
             if self.result.is_error():
                 # The request failed (timeout OR AS didn't respond)

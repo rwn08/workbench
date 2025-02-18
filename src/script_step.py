@@ -1,7 +1,6 @@
 """
 Classes for defining test script steps (see AsyncScript)
 """
-import abc
 import datetime
 import time
 from abc import abstractmethod
@@ -12,11 +11,12 @@ from state_observer import StateObserver
 from process_utils import Result
 from state_validator import StateValidator
 from stopwatch import Stopwatch
+from timeout_delegate import ITimeoutDelegate
 from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor, PropertyItem
 from validator_result import ValidatorResult
 
 
-class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
+class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties, ITimeoutDelegate):
     """
     Abstract base class for a single step of a script
     """
@@ -52,13 +52,16 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
 
         self.stopwatch = Stopwatch()
 
+        self.timeout = None  # type: datetime.timedelta | None
+        self.timeout_time = None  # type: datetime.datetime | None
+
         if type(timeout) is str:
             timeout = time_range.parse_duration(timeout)
 
-        # Default timeout
+        # Default timeout - 1sec - review
         if not timeout:
             timeout = datetime.timedelta(seconds=1.0)
-        self.timeout = timeout
+        self.timeout: datetime.timedelta = timeout
 
         self.validators: [StateValidator] = []
         if validator:
@@ -141,6 +144,7 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
         self.result = None  # If we've looped we may have a previous result
         self.start_time = datetime.datetime.now()
         self.stopwatch.start()
+        self.timeout_time = self.start_time + self.timeout
 
         if self.parent:
             self.parent.on_script_pre_step(self)
@@ -224,6 +228,19 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties):
 
     def to_value(self):
         return ""
+
+    def check_timeout(self) -> bool:
+        """
+        Checks if the step has timed-out
+        @return: True if the step has timed-out
+        """
+        timed_out = False
+        if self.timeout_time:
+            timed_out = datetime.datetime.now() > self.timeout_time
+            if timed_out:
+                self.result = Result(error_num=Result.ErrorNum.TIMEOUT, text=f"Timeout {self.timeout} exceeded.")
+
+        return timed_out
 
     def on_state_change(self, key, value, context):
         """

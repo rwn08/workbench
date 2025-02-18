@@ -1,3 +1,4 @@
+import datetime
 from time import sleep
 
 from async_reboot import AsyncReboot
@@ -21,6 +22,10 @@ class ScriptReboot(ScriptStep):
         self.device = device
         self.wait_for_device = wait_for_device
 
+        # HACK: Device reboot is a slow process, so we need to increase the timeout time.
+        if self.timeout < datetime.timedelta(seconds=5):
+            self.timeout = datetime.timedelta(seconds=180)
+
     def to_value(self):
         return f"{self.device}"
 
@@ -33,6 +38,7 @@ class ScriptReboot(ScriptStep):
         io_delegate = WorkerTextIODelegate()
         script = AsyncReboot(llama=llama, device=self.device, wait_for_device=self.wait_for_device,
                              io_delegate=io_delegate)
+        script.set_timeout_delegate(self)
         script.start()
 
         while script.is_running():
@@ -64,10 +70,10 @@ class ScriptReboot(ScriptStep):
         super().describe_properties(property_table)
         props = [
             PropertyDescriptor("device", force_type=list, style="highlight",
-                               options_generator=cls.get_device_generator, options_filter=True, tip_text="Which device to reboot."),
+                               options_generator=cls.get_device_generator, options_filter=True,
+                               tip_text="Which device to reboot."),
             PropertyDescriptor("wait_for_device", force_type=list, style="highlight",
                                options_generator=cls.get_device_generator, options_filter=True,
                                tip_text="The device to wait for reboot before moving onto the next script step.")
         ]
         property_table.add(cls, props)
-
