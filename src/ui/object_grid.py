@@ -145,6 +145,13 @@ class ObjectGrid(WbTreeView):
                 print(f"Exception TclError in style_grid_item - often iid not found {iid}")
                 ...
 
+    def on_selection_update(self, item):
+        """
+        Client code can optionally call this when the selection changes. This provides a common hook for the client to
+        perform updates (column headings, etc) based on the selection.
+        """
+        pass
+
 
 def create_modify_tags(orig_tags, tags):
     """
