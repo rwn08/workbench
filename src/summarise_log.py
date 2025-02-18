@@ -1,0 +1,146 @@
+"""
+Initial building blocks for a log summariser.
+
+This script is a command line script that takes a log archive file
+(e.g., a .gz file) and produces a high level summary of the log.
+The summary includes the start and end times of the log.
+
+Usage:
+
+    python3 -m summarise_log  --file /Users/rwn08/Downloads/demo/arch_test/CherryLog_10072023_104546.zip --folder /Users/rwn08/Downloads/demo/arch_out
+
+Notes on Python command line invocation using the '-m' flag:
+    https://stackoverflow.com/questions/16780014/import-file-from-parent-directory
+
+TODO: It doesn't comply with the target JSON format yet
+TODO: Unit tests need to be written for this script
+"""
+
+import argparse
+import json
+import os
+import sys
+import re
+
+# We want to run as command-line and we're importing files from the parent folder.
+# Dirty, but works, see https://stackoverflow.com/questions/16780014/import-file-from-parent-directory
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from archive_utils import decompress_file
+from log_file import LogFile
+from file_utils import find_first_child_with_files_matching
+
+def extract_device_version(log_dict):
+    """
+    Extracts the device version from the log dictionary using the given regular
+    expression.
+    
+    Args:
+        log_dict (dict): The dictionary containing log entries.
+    
+    Returns:
+        str: The extracted device version or None if not found.
+    """
+    pattern = re.compile(r"stbSwVersion=(?P<device_version>[^\"']*)")
+    # TODO: Assumption - the following code assumes that we have a Llama log
+    for log_entry in log_dict:
+        match = pattern.search(log_entry.raw)
+        if match:
+            print(f"Match: {match.group('device_version')}")
+            return match.group('device_version')
+    print("No device version found.")
+    return None
+
+def extract_device_mac_address(log_dict):
+    """
+    Extracts the device MAC address from the log dictionary using the given
+    regular expression.
+    
+    Args:
+        log_dict (dict): The dictionary containing log entries.
+    
+    Returns:
+        str: The extracted device version or None if not found.
+    """
+    pattern = re.compile(r"ctrlm_load_device_mac: Device Mac set to <(?P<mac_address>(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})>")
+    # TODO: Assumption - the following code assumes that we have a Llama log
+    for log_entry in log_dict:
+        match = pattern.search(log_entry.raw)
+        if match:
+            print(f"Match: {match.group('mac_address')}")
+            return match.group('mac_address')
+    print("No MAC address found.")
+    return None
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Given a log archive (.gz or folder), produces a high level summary of the log.")
+    parser.add_argument('--file', type=str, help="An archive file. (e.g., '*.gz')", required=False)
+    parser.add_argument('--folder', type=str,
+                        help="[Optional] Folder path to extract the archive (default: current directory)",
+                        required=False)
+
+    args = parser.parse_args()
+
+    arch_file_path = args.file
+    folder_path = args.folder
+    # print(f"File:   {arch_file_path}")
+    # print(f"Folder: {folder_path}")
+
+    # Validate the file path (if provided)
+    if args.file and not os.path.exists(args.file):
+        print(f"File not found: {args.file}")
+        sys.exit(1)
+
+    if not arch_file_path and not folder_path:
+        parser.print_usage()
+        print("\nEither an archive file or a folder must be provided.")
+        sys.exit(1)
+
+    # If we have an archive - ensure we're working with the full path
+    if arch_file_path:
+        arch_file_path = os.path.abspath(arch_file_path)
+
+    # If we don't have a folder default to arch_path+arch_name
+    if not folder_path:
+        arch_folder_path = os.path.dirname(os.path.abspath(arch_file_path))
+        filename_no_ext, ext = os.path.splitext(arch_file_path)
+        folder_path = os.path.join(arch_folder_path, filename_no_ext)
+    else:
+        folder_path = os.path.abspath(folder_path)
+
+    if arch_file_path:
+        decompress_file(arch_file_path, folder_path)
+
+    if not os.path.isdir(folder_path):
+        print(f"Folder does not exist: {folder_path}")
+        sys.exit(1)
+
+    # Archives are often saved in a top-level folder, so we need to find the
+    # first child folder containing files.
+    logfile_folder = find_first_child_with_files_matching(folder_path, ".log")
+    print(f"Start folder: {folder_path}")
+    print(f"Log folder:   {logfile_folder}")
+    merged = LogFile.smart_combine(folder_path=logfile_folder)
+
+    if not merged:
+        print(f"No log files found in {logfile_folder}")
+        sys.exit(1)
+
+    output = {}
+
+    # Build the dict for the summary (which will be JSON serialised)
+    print(f"Combined {len(merged.items)} log lines")
+    output['starttime'] = str(merged.earliest_time)
+    output['endtime'] = str(merged.latest_time)
+    output['device_version'] = extract_device_version(merged.items)
+    output['mac_address'] = extract_device_mac_address(merged.items)
+
+    output_path = os.path.join(folder_path, "summary.json")
+
+    with open(output_path, 'w') as f:
+        f.write(json.dumps(output))
+
+    print(f"Summary written to {output_path}")
+    print("Done.")
