@@ -1062,6 +1062,8 @@ class LogFile:
 
     def detect_telemetry(self):
         # Telemetry upload occurs at 15 minutes intervals - we'll give it 20mins to be safe
+        # cherry/logs/slXConfMgrService.log
+
         repeats = self.detect_repeat(r"TELEMETRY_UPLOAD_SUCCESS")
 
         return repeats

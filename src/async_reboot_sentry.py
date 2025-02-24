@@ -7,7 +7,7 @@ from process_utils import process_command_neo
 
 class AsyncRebootSentry(FlashWorker):
     """
-    A thread to monitor if the device is booting
+    A thread to monitor if the device is booting. Once up, the monitor threads are restarted
     """
 
     def __init__(self, framework, **kwargs):
