@@ -96,6 +96,25 @@ def create_file_path_list(path, pattern="*", exclusion_list=None, include_hidden
     return matches
 
 
+def create_folder_path_list(path, pattern="*", exclusion_list=None, include_hidden=False, recursive=True):
+    """
+    Generate a list of all file paths recursively below the given path (folder)
+    """
+    matches = []
+    if exclusion_list and isinstance(exclusion_list, str):
+        exclusion_list = [exclusion_list]
+
+    for root, dir_names, filenames in os.walk(path):
+        for dir_name in fnmatch.filter(dir_names, pattern):
+            if not exclusion_list or not is_exclude_match(dir_name, exclusion_list):
+                if not include_hidden and dir_name.startswith("."):
+                    continue
+                matches.append(os.path.join(root, dir_name))
+        if not recursive:
+            break
+    return matches
+
+
 def is_exclude_match(path, exclusions_list):
     """
     Returns True if any exclusion is found in path

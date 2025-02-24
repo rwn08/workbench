@@ -13,6 +13,7 @@ import os
 import traceback
 from enum import Enum
 from pprint import pprint
+import re
 
 from file_utils import create_file_path_list
 from log_entry import LogEntry
@@ -984,3 +985,127 @@ class LogFile:
         exporter = LogFileExportHtml()
 
         exporter.export_as_html(self, path, interval)
+
+    def extract_first_regex_match_text(self, regex_pattern):
+        """
+        Extracts the first matching term (group) text from the log items using the given regular
+        expression.
+
+        @param: regex_pattern: The regular expression pattern to search for.
+        @return: str: The extracted capture group text or None if not found.
+        """
+        pattern = re.compile(regex_pattern)
+        for log_entry in self.items:
+            match = pattern.search(log_entry.raw)
+            if match:
+                print(f"Match: {match.group(1)}")
+                return match.group(1)
+        print("No match found.")
+        return None
+
+    def extract_lines_matching_regex(self, regex_pattern):
+        """
+        Extracts the first matching term (group) text from the log items using the given regular
+        expression.
+
+        @param: regex_pattern: The regular expression pattern to search for.
+        @return: array of tuples: the regex match and the log entry.
+        """
+        items = self.items
+        results = []
+
+        pattern = re.compile(regex_pattern)
+        for log_entry in items:
+            match = pattern.search(log_entry.raw)
+            if match:
+                print(f"Match: {match.group(1)}")
+                results.append((match, log_entry))
+
+        if not results:
+            print("No match found.")
+        return results
+
+    def detect_repeat(self, regex_pattern, count=-1, max_interval=None):
+        """
+        Detects the pattern in the log items.
+
+        @param: regex_pattern: The regular expression pattern to search for.
+        @param: count: The maximum number of items to return. -1 for all.
+        @param: max_interval: The maximum time interval between matches.
+        @return: Array of tuples: the regex match and the log entry. Up to count items.
+        """
+        results = []
+        pattern = re.compile(regex_pattern)
+
+        for log_entry in self.items:
+            match = pattern.search(log_entry.raw)
+            if match:
+                if results:
+                    _, last_match_line = results[-1]
+                    if not max_interval or log_entry.datetime - last_match_line.datetime < max_interval:
+                        results.append((match, log_entry))
+                        if 0 < count <= len(results):
+                            break
+                    else:
+                        # Reset, storing the new entry
+                        results = [(match, log_entry)]
+                else:
+                    results = [(match, log_entry)]
+        return results
+
+    def detect_444(self):
+        # TODO: Move me
+        repeats = self.detect_repeat(r"\((4 key)\), status = <DOWN>", count=3,
+                                     max_interval=datetime.timedelta(seconds=2))
+
+        return repeats
+
+    def detect_telemetry(self):
+        # Telemetry upload occurs at 15 minutes intervals - we'll give it 20mins to be safe
+        repeats = self.detect_repeat(r"TELEMETRY_UPLOAD_SUCCESS")
+
+        return repeats
+
+    def telemetry_frequency_report(self, telemetry_tup, max_interval=None):
+        """
+        Generate a report on the frequency of telemetry uploads.
+        """
+        result = {}
+        good = True
+        count = len(telemetry_tup)
+
+        if count == 0:
+            return "No telemetry uploads detected."
+
+        first_time = telemetry_tup[0][1].datetime
+        last_time = telemetry_tup[-1][1].datetime
+        interval: datetime.timedelta = last_time - first_time
+
+        result["count"] = count
+        result["ave_interval_sec"] = str(interval.total_seconds())
+
+        if max_interval:
+            if interval > max_interval:
+                good = False
+
+        result["within_threshold"] = good
+
+        return result
+
+
+"""
+CPU under 12.5% 
+ SYS_INFO_CPU_Load_split
+
+250214-06:52:39.899 1921 3134 [mod=RDKMgr  ,lvl=DEBUG] TELELOGIGNORE Telemetry chunk 1 LogLine 4 uploaded : urrent_split":"0 C"},{"TMP_INFO_FAN_RpmMax_split":"0"},{"TMP_INFO_FAN_RpmMax_split":"0"},{"TMP_INFO_FAN_RpmCurrent_split":"0"},{"SYS_INFO_Mem_Free_split":"73.63%"},{"SYS_INFO_MEM_Used_split":"999 M"},{"SYS_INFO_totalUptime":"53"},{"SYS_INFO_CPU_Load_split":"0.58 %"},{"SYS_INFO_MEM_Total_split":"3789 M"}]}  
+
+Capture (float):
+    'SYS_INFO_CPU_Load_split\":\"(.*) %'
+ 
+ SYS_INFO_GPU_Load_split
+Report max GPU load 
+
+250214-06:52:39.899 1921 3134 [mod=RDKMgr  ,lvl=DEBUG] TELELOGIGNORE Telemetry chunk 1 LogLine 3 uploaded : ":"06:52:33 AM"},{"SYS_INFO_CPU_CpuPolicy6MaxFrq_split":"2515 MHz"},{"SYS_INFO_CPU_CpuPolicy0MaxFrq_split":"1708 MHz"},{"SYS_INFO_CPU_CpuPolicy6CurrentFrq_split":"2515 MHz"},{"SYS_INFO_CPU_CpuPolicy0CurrentFrq_split":"1708 MHz"},{"SYS_INFO_GPU_GovernorPolicy_split":"msm-adreno-tz"},{"SYS_INFO_GPU_MaxClock_split":"780 MHz"},{"SYS_INFO_GPU_CurrentClock_split":"430 MHz"},{"SYS_INFO_GPU_NormalizedLoad_split":"0.00 %"},{"DEV_INFO_HWVersion_split":"CAD PP2 DEV"},{"SYS_INFO_STORAGE_Used_split":"7.0G"},{"SYS_INFO_STORAGE_Available_split":"62%"},{"SYS_INFO_STORAGE_Total_split":"19G"},{"PWR_INFO_USB_MaxPower_split":"0.725W"},{"PWR_INFO_USB_Power_split":"0.725W"},{"SYS_INFO_RebootReason_split":"power,pon:_triggered_from_usb"},{"SYS_INFO_GPU_Load_split":"0 %"},{"THERMAL_ZONE_TMP_split":"39 C"},{"TMP_INFO_CAMERA_TempMax_split":"0 C"},{"TMP_INFO_CAMERA_TempCurrent_split":"0 C"},{"TMP_INFO_CAMERA_TempC�  
+    'SYS_INFO_GPU_Load_split\":\"(.*) %'
+
+"""

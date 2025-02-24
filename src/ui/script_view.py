@@ -1014,7 +1014,7 @@ class ScriptView(WbWindow):
         ScriptStep.destination_label_generator = self.generate_step_labels
         props_table.add(Result, PropertyDescriptor("error_num", read_only=True))
         props_table.add(Result, PropertyDescriptor("error_text", read_only=True))
-        props_table.add(Result, PropertyDescriptor("text", read_only=True, lines=5))
+        props_table.add(Result, PropertyDescriptor("text", read_only=True, lines=10))
         props_table.add(Result, PropertyDescriptor("format", read_only=True))
 
         fm = fm_results
