@@ -1,0 +1,55 @@
+{
+    "class": "ScriptFramework",
+    "title": "Reboot Cherry and launch Fruit Ninja",
+    "description": "Reboots Cherry and launches Fruit Ninja x10.\n",
+    "steps": [
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key",
+            "wait_ms": 3000,
+            "label": "home"
+        },
+        {
+            "class": "ScriptReboot",
+            "device": "live",
+            "wait_for_device": "both",
+            "name": "Reboot",
+            "label": "boot",
+            "timeout": "3m"
+        },
+        {
+            "class": "ScriptLaunchApp",
+            "appid": "pointer.cherry.com.halfbrick.fruitninjasky",
+            "name": "LaunchApp",
+            "delay_ms": 10000
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "app"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "fruit",
+            "json_path": "apps[appId='pointer.cherry.com.halfbrick.fruitninjasky']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult",
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "BACK",
+            "name": "Key",
+            "wait_ms": 4000
+        },
+        {
+            "class": "ScriptLoop",
+            "count": 10,
+            "dest_label": "home",
+            "name": "Jump to: home"
+        }
+    ]
+}

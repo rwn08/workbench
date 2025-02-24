@@ -197,6 +197,8 @@ class FlashWorker(ReusableWorker, DictSerialisable):
                 # The request "succeeded" (we got a response from AS), BUT that could be AS reporting a further error.
                 json_text = self.result.get_text()
                 done = self.is_deviceMac_populated(json_text)
+                if not done:
+                    print(f"Cherry not awake yet: {json_text}")
                 sleep(1)
 
     def is_deviceMac_populated(self, json_text):
