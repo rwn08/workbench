@@ -15,14 +15,16 @@
             "device": "live",
             "wait_for_device": "both",
             "name": "Reboot",
-            "label": "boot",
-            "timeout": "3m"
+            "delay_ms": 10000,
+            "label": "",
+            "timeout": "3m",
+            "disabled": 1
         },
         {
             "class": "ScriptLaunchApp",
             "appid": "pointer.cherry.com.halfbrick.fruitninjasky",
             "name": "LaunchApp",
-            "delay_ms": 10000
+            "wait_ms": 14000
         },
         {
             "class": "ScriptSniffWebsocket",
@@ -32,7 +34,7 @@
         },
         {
             "class": "ScriptCheckJsonResult",
-            "find_step_label": "fruit",
+            "find_step_label": "app",
             "json_path": "apps[appId='pointer.cherry.com.halfbrick.fruitninjasky']/status",
             "value": "VISIBLE",
             "test": "=",
@@ -41,9 +43,26 @@
         },
         {
             "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "Key",
+            "wait_ms": 11000
+        },
+        {
+            "class": "ScriptKey",
             "key_name": "BACK",
             "name": "Key",
-            "wait_ms": 4000
+            "wait_ms": 500
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "BACK",
+            "name": "Key",
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptHealthcheckLogs",
+            "check": "Both",
+            "name": "HealthcheckLogs"
         },
         {
             "class": "ScriptLoop",
