@@ -92,7 +92,8 @@ def get_json_node(json_node: object, path: [str | int] or str or None, default: 
                 cur_node = get_matching_array_node(cur_node, p_element)
             else:
                 # Check for exact match
-                cur_node = cur_node.get(p_element)
+                if cur_node:
+                    cur_node = cur_node.get(p_element)
                 if cur_node is None:
                     break
 
