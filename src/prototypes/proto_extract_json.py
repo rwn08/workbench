@@ -2,21 +2,14 @@ import re
 import json
 from pprint import pprint
 
+import json_utils
 import string_utils
+from log_file_llama import LogFileLlama
+from log_file import LogFile
+from log_file_llama_utils import extract_telemetry_json_from_log, lines_to_json
 
 
-def lines_to_json(lines):
-    json_obj = None
-    try:
-        text = "".join(lines)
-        json_obj = json.loads(text)
-    except json.JSONDecodeError as err:
-        print(err)
-        pass
-    return json_obj
-
-
-def extract_telemetry_json_from_log(log_data):
+def extract_telemetry_json_from_log_RAW_TEXT_DEPRECATE(log_data):
     """
     Cherry data/logs/slXConfMgrService.log
     @param log_data:
@@ -101,9 +94,20 @@ log_data = """
 if __name__ == "__main__":
     # Extract JSON objects from the log data
 
+    log = LogFileLlama(file_path=None, full_parse=True)
+    log.reset_to_epoch()
+    log_lines = log_data.split("\n")
+    for line in log_lines:
+        log.append_line(line)
+
     # There is a fix for: Expecting ',' delimiter: line 1 column 4773 (char 4772), it may be the lines are truncated.
-    extracted_json = extract_telemetry_json_from_log(log_data)
+    extracted_json = extract_telemetry_json_from_log(log)
 
     # Print the extracted JSON objects
     for obj in extracted_json:
         print(json.dumps(obj, indent=4))
+
+    root = extracted_json[0]
+    node = json_utils.get_json_node(root, "searchResult[SYS_INFO_CPU_Load_split]")
+    if node:
+        print(node)

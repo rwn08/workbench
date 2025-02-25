@@ -111,7 +111,8 @@ advanced_data = {
             "freeMemory": False,
             "launchMethod": "EPG",
             "runningSessionId": "1ea5c4e5-c543-4cd0-aeac-161b39b74195",
-            "status": "VISIBLE"
+            "status": "VISIBLE",
+            "special": "special_value"
         }
     ]
 }
@@ -140,6 +141,9 @@ class Test(TestCase):
         # /apps[appId='com.sky.all4']/status
         self.assertEqual("VISIBLE", get_json_node(node, "apps[appId='com.sky.all4']/status"))
         self.assertEqual(False, get_json_node(node, "apps[appId='com.sky.all4']/freeMemory"))
+        self.assertEqual(None, get_json_node(node, "apps[appId='com.sky.all4']/no_node"))
+        self.assertEqual(None, get_json_node(node, "apps[appId='com.sky.no_app']/freeMemory"))
+        self.assertEqual("special_value", get_json_node(node, "apps[special]"))
 
     def test_set_json_node(self):
         node = {}

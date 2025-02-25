@@ -33,6 +33,8 @@ class LogType(Enum):
     script = 5
 
 
+# FIXME: Allow a log to be created from a list of lines (this will enable easier mocking)
+
 class LogFile:
     """
     Base type for logs.
@@ -946,6 +948,10 @@ class LogFile:
         master: LogFile | None = None
 
         for file in files_list:
+            if not os.path.exists(file):
+                print("File not found: " + file)
+                continue
+
             log = log_class(file)
             if not master:
                 master = log
@@ -1005,7 +1011,7 @@ class LogFile:
 
     def extract_lines_matching_regex(self, regex_pattern):
         """
-        Extracts the first matching term (group) text from the log items using the given regular
+        Extracts the matching term (group) text from the log items using the given regular
         expression.
 
         @param: regex_pattern: The regular expression pattern to search for.
@@ -1018,7 +1024,8 @@ class LogFile:
         for log_entry in items:
             match = pattern.search(log_entry.raw)
             if match:
-                print(f"Match: {match.group(1)}")
+                if match.re.groups > 0:
+                    print(f"Match: {match.group(1)}")
                 results.append((match, log_entry))
 
         if not results:
@@ -1052,47 +1059,6 @@ class LogFile:
                 else:
                     results = [(match, log_entry)]
         return results
-
-    def detect_444(self):
-        # TODO: Move me
-        repeats = self.detect_repeat(r"\((4 key)\), status = <DOWN>", count=3,
-                                     max_interval=datetime.timedelta(seconds=2))
-
-        return repeats
-
-    def detect_telemetry(self):
-        # Telemetry upload occurs at 15 minutes intervals - we'll give it 20mins to be safe
-        # cherry/logs/slXConfMgrService.log
-
-        repeats = self.detect_repeat(r"TELEMETRY_UPLOAD_SUCCESS")
-
-        return repeats
-
-    def telemetry_frequency_report(self, telemetry_tup, max_interval=None):
-        """
-        Generate a report on the frequency of telemetry uploads.
-        """
-        result = {}
-        good = True
-        count = len(telemetry_tup)
-
-        if count == 0:
-            return "No telemetry uploads detected."
-
-        first_time = telemetry_tup[0][1].datetime
-        last_time = telemetry_tup[-1][1].datetime
-        interval: datetime.timedelta = last_time - first_time
-
-        result["count"] = count
-        result["ave_interval_sec"] = str(interval.total_seconds())
-
-        if max_interval:
-            if interval > max_interval:
-                good = False
-
-        result["within_threshold"] = good
-
-        return result
 
 
 """
