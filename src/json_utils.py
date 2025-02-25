@@ -28,7 +28,9 @@ def get_matching_array_node(json_node: [object], p_element: str):
         term = p_element[match_idx[0] + 1:match_idx[1]]
         pair = term.split("=", 1)
         attr = pair[0]
-        value = pair[1].strip("'").strip('"')
+        value = None
+        if len(pair) == 2:
+            value = pair[1].strip("'").strip('"')
 
         if node_name:
             json_node = json_node.get(node_name)
@@ -37,7 +39,11 @@ def get_matching_array_node(json_node: [object], p_element: str):
             for item in json_node:
                 if isinstance(item, dict):
                     node = item.get(attr)
-                    if node == value:
+                    if not value:
+                        if node:
+                            result = node
+                            break
+                    elif node == value:
                         result = item
                         break
 
