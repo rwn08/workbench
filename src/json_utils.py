@@ -7,6 +7,8 @@
 """
 Misc functions for dealing with JSON objects (trees of lists/dictionaries)
 """
+import json
+
 import string_utils
 from string_utils import *
 
@@ -270,3 +272,12 @@ def _pretty_print(key: str | None = None, value: object = None, num_spaces: int 
         lines.append(spaces + key_term + content + delimiter)
 
     return lines
+
+
+def write_json_file(json_obj, path):
+    """
+    Write a JSON object (pretty human-readable) to a file.
+    Side effects: Can throw an exception if the path is not writable etc.
+    """
+    with open(path, 'w') as f:
+        f.write(json.dumps(json_obj, indent=4))

@@ -1,16 +1,19 @@
+import json
 import os.path
 from time import sleep
 
 import file_utils
 import glass_commands
 import monitor_websocket
-from log_file_llama_utils import file_list_for_observations, observations, summerise_observations
+from log_file_llama_utils import file_list_for_observations, observations, summerise_observations, \
+    extract_telemetry_json_from_log, find_ave_and_max_telemetry_field, capture_observations
 from script_step import ScriptStep
 from process_utils import Result
 from llama_device import LlamaDevice
 from log_file import LogFile
 from log_file_llama import LogFileLlama
 from log_file_cherry import LogFileCherry
+from json_utils import write_json_file
 from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
 from ws_commands import as_ws_commands
 
@@ -30,7 +33,6 @@ class ScriptHealthcheckLogs(ScriptStep, IDescribableProperties):
 
     def async_line_update(self, response):
         print(f"Response: {response}")
-        self.result = Result(0, response)
 
     def play(self) -> Result:
         """
@@ -60,27 +62,52 @@ class ScriptHealthcheckLogs(ScriptStep, IDescribableProperties):
                 """
                 ctrlm_log.txt - 444
                 """
-                # files = ["messages.txt", "ctrlm_log.txt"]
-                files = file_list_for_observations(observations, "llama")
+                llama_files = file_list_for_observations(observations, "llama")
                 llama_logs_path = os.path.join(wb_temp_llama_path, "logs")
-                paths = [os.path.join(llama_logs_path, name) for name in files]
-                combined_log_llama = LogFile.combine_logs(files_list=paths, log_class=LogFileLlama)
+                llama_paths = [os.path.join(llama_logs_path, name) for name in llama_files]
+                combined_log_llama = LogFile.combine_logs(files_list=llama_paths, log_class=LogFileLlama)
 
-                """
-                zygote64.log - "signal 9 (Killed)"
-                ServiceManagement.log - Fatal signal 6 (SIGABRT),
-                AndroidRuntime.log - Process 2152 exited due to signal 9 (Killed)
-                cherry/logs/crash_dump64.log - crash_dump64
-                """
-                # files = ["zygote64.log", "ServiceManagement.log", "AndroidRuntime.log", "crash_dump64.log",
-                #          "slXConfMgrService.log"]
-                files = file_list_for_observations(observations, "cherry")
+                cherry_files = file_list_for_observations(observations, "cherry")
                 cherry_logs_path = os.path.join(wb_temp_cherry_path, "logs")
-                paths = [os.path.join(cherry_logs_path, name) for name in files]
-                combined_log_cherry = LogFile.combine_logs(files_list=paths, log_class=LogFileCherry)
+                cherry_paths = [os.path.join(cherry_logs_path, name) for name in cherry_files]
+                combined_log_cherry = LogFile.combine_logs(files_list=cherry_paths, log_class=LogFileCherry)
 
-                obs_llama = summerise_observations(observations, combined_log_llama)
-                obs_cherry = summerise_observations(observations, combined_log_cherry)
+                obs_llama = capture_observations(observations, combined_log_llama)
+                obs_cherry = capture_observations(observations, combined_log_cherry)
+
+                obs_llama_json = summerise_observations(obs_llama)
+                obs_cherry_json = summerise_observations(obs_cherry)
+
+                json_array = extract_telemetry_json_from_log(combined_log_cherry)
+                if json_array:
+                    node = {}
+                    ave, max = find_ave_and_max_telemetry_field(json_array, "SYS_INFO_CPU_Load_split")
+                    node["Av. CPU %"] = ave
+                    node["Max CPU %"] = max
+                    ave, max = find_ave_and_max_telemetry_field(json_array, "SYS_INFO_GPU_Load_split")
+                    node["Av. GPU %"] = ave
+                    node["Max GPU %"] = max
+                    ave, max = find_ave_and_max_telemetry_field(json_array, "TMP_INFO_CAMERA_TempCurrent_split")
+                    node["Av. Cam Temp C"] = ave
+                    ave, max = find_ave_and_max_telemetry_field(json_array, "TMP_INFO_CAMERA_TempMax_split")
+                    node["Max Cam Temp C"] = max
+                    ave, max = find_ave_and_max_telemetry_field(json_array, "TMP_INFO_FAN_RpmMax_split")
+                    node["Max Fan RPM"] = max
+                    ave, max = find_ave_and_max_telemetry_field(json_array, "PWR_INFO_USB_Power_split")
+                    node["Av. USB Power W"] = ave
+                    ave, max = find_ave_and_max_telemetry_field(json_array, "PWR_INFO_USB_MaxPower_split")
+                    node["Max USB Power W"] = max
+
+                    obs_cherry_json["telemetry"] = node
+
+                llama_obs_path = os.path.join(wb_temp_path, "summary_llama.json")
+                cherry_obs_path = os.path.join(wb_temp_path, "summary_cherry.json")
+
+                write_json_file(obs_llama_json, llama_obs_path)
+                write_json_file(obs_cherry_json, cherry_obs_path)
+
+                # FIXME: Have some failing conditions
+                self.result = Result(0, "Logs checked")
 
                 print("Waiting...")
                 sleep(0.2)

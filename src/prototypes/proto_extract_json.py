@@ -6,7 +6,7 @@ import json_utils
 import string_utils
 from log_file_llama import LogFileLlama
 from log_file import LogFile
-from log_file_llama_utils import extract_telemetry_json_from_log, lines_to_json
+from log_file_llama_utils import extract_telemetry_json_from_log, lines_to_json, find_ave_and_max_telemetry_field
 
 
 def extract_telemetry_json_from_log_RAW_TEXT_DEPRECATE(log_data):
@@ -91,6 +91,189 @@ log_data = """
 250113-14:04:33.579 2018 5965 [mod=RDKMgr  ,lvl=DEBUG] readTelemetryLogFile: Done reading telemetry log file /opt/etc/telemetry/matches
 """
 
+"""
+Extracted:
+
+{
+    "searchResult": [
+        {
+            "Time": "2025-01-13 13:49:33"
+        },
+        {
+            "mac": "d4:52:ee:ff:dc:15"
+        },
+        {
+            "PartnerId": "sky-uk"
+        },
+        {
+            "pmi": "SKVC11LER"
+        },
+        {
+            "Version": "SKVC11LER_000.047.0P"
+        },
+        {
+            "Experience": "VC"
+        },
+        {
+            "Profile": "RDKV"
+        },
+        {
+            "pairedMac": "D4:52:EE:AE:DE:74"
+        },
+        {
+            "ProductClass": "Camera"
+        },
+        {
+            "chunkSequence": "1"
+        },
+        {
+            "SYS_INFO_Mem_TopApps_split": "Top memory consuming apps : us.zoom.tv:conf:10.5,us.zoom.tv:9.8,system_server:4.3,com.android.systemui:3.8,us.zoom.tv:logging:3.4,uk.sky.cherry.launcher:2.9,uk.sky.cherry:2.7,/vendor/bin/hw/android.hardware.camera.provider@2.4-service_64:2.6,com.android.settings:2.5,zygote64:2.4 "
+        },
+        {
+            "APP_INFO_Launched_split": "Displayed us.zoom.tv/us.zoom.zoompresence.LauncherActivity: +240ms | Displayed us.zoom.tv/zoom.us.azr.touch.mainscreen.ui.MainBoardActivity: +556ms"
+        },
+        {
+            "CHERRY_INFO_LogMon_Upload_split": "log_mon_telem:upload:s3:success | log_mon_telem:upload:analytics:success:D452EEFFDC15_Logs_01-13-@25-13-34PM.tgz"
+        },
+        {
+            "HdmiPort_split": "getHDMIPhysicalAddress HDMIPort=HDMIPort 1 | getHDMIPhysicalAddress HDMIPort=HDMIPort 1"
+        },
+        {
+            "FWXCONF_INFO_MTLS_split": "XCONF_FW_MTLS : TLS used, communicating to CI Xconf"
+        },
+        {
+            "XCONF_INFO_FW_EndpointURL_split": "FW_Xconf_Endpoint : NA CI Main"
+        },
+        {
+            "XCONF_INFO_MTLS_split": "XCONF_DCM_MTLS : DynamicXpki"
+        },
+        {
+            "CH_INFO_JavaNullPointExc": "2"
+        },
+        {
+            "CH_ERR_EdidNull": "1"
+        },
+        {
+            "APP_INFO_Launch": "2"
+        },
+        {
+            "NTWK_INFO_connectedEthernet": "2"
+        },
+        {
+            "NWK_INFO_WIFI_Connected": "2"
+        },
+        {
+            "CHERRY_TEST_JdwpEvntNtLdg": "3"
+        },
+        {
+            "SYST_ERR_RegexCompile": "2"
+        },
+        {
+            "SYS_INFO_HostSNSuccess": "98"
+        },
+        {
+            "DONGLE_INFO_HdmiPort_1": "3"
+        },
+        {
+            "DONGLE_INFO_HdmiPort_NotPlugged": "1"
+        },
+        {
+            "SYS_INFO_GLASS_PairingRetained": "1"
+        },
+        {
+            "NTWK_INFO_connectedEthernet": "2"
+        },
+        {
+            "NWK_INFO_WIFI_Connected": "2"
+        },
+        {
+            "CHERRY_INFO_TelProfileSyncTime": "13:34:27 PM"
+        },
+        {
+            "SYS_INFO_CPU_CpuPolicy6MaxFrq_split": "2515 MHz"
+        },
+        {
+            "SYS_INFO_CPU_CpuPolicy0MaxFrq_split": "170@8 MHz"
+        },
+        {
+            "SYS_INFO_CPU_CpuPolicy6CurrentFrq_split": "2515 MHz"
+        },
+        {
+            "SYS_INFO_CPU_CpuPolicy0CurrentFrq_split": "1708 MHz"
+        },
+        {
+            "SYS_INFO_GPU_GovernorPolicy_split": "msm-adreno-tz"
+        },
+        {
+            "SYS_INFO_GPU_MaxClock_split": "780 MHz"
+        },
+        {
+            "SYS_INFO_GPU_CurrentClock_split": "430 MHz"
+        },
+        {
+            "SYS_INFO_GPU_NormalizedLoad_split": "0.00 %"
+        },
+        {
+            "DEV_INFO_HWVersion_split": "CAD PP2 PROD"
+        },
+        {
+            "SYS_INFO_STORAGE_Used_split": "4.2G"
+        },
+        {
+            "SYS_INFO_STORAGE_Available_split": "77%"
+        },
+        {
+            "SYS_INFO_STORAGE_Total_split": "19G"
+        },
+        {
+            "PWR_INFO_USB_MaxPower_split": "1.165W"
+        },
+        {
+            "PWR_INFO_USB_Power_split": "0.603W"
+        },
+        {
+            "SYS_INFO_GPU_Load_split": "0 %"
+        },
+        {
+            "THERMAL_ZONE_TMP_split": "40 C"
+        },
+        {
+            "TMP_INFO_CAMERA_TempMax_split": "0 C"
+        },
+        {
+            "TMP_INFO_CAMERA_TempCurrent_split": "0 C"
+        },
+        {
+            "TMP_INFO_CAMERA_TempCurrent_split": "0 C"
+        },
+        {
+            "TMP_INFO_FAN_RpmMax_split": "0"
+        },
+        {
+            "TMP_INFO_FAN_RpmMax_split": "0"
+        },
+        {
+            "TMP_INFO_FAN_RpmCurrent_split": "0"
+        },
+        {
+            "SYS_INFO_Mem_Free_split": "65.70%"
+        },
+        {
+            "SYS_INFO@_MEM_Used_split": "1300 M"
+        },
+        {
+            "SYS_INFO_totalUptime": "957"
+        },
+        {
+            "SYS_INFO_CPU_Load_split": "1.63 %"
+        },
+        {
+            "SYS_INFO_MEM_Total_split": "3790 M"
+        }
+    ]
+}
+"""
+
 if __name__ == "__main__":
     # Extract JSON objects from the log data
 
@@ -109,5 +292,13 @@ if __name__ == "__main__":
 
     root = extracted_json[0]
     node = json_utils.get_json_node(root, "searchResult[SYS_INFO_CPU_Load_split]")
+    ave, max = find_ave_and_max_telemetry_field(extracted_json, "SYS_INFO_CPU_Load_split")
+    print(f"Max CPU: {ave}% {max}%")
+    ave, max = find_ave_and_max_telemetry_field(extracted_json, "SYS_INFO_GPU_Load_split")
+    print(f"Max GPU: {ave}% {max}%")
+    ave, max = find_ave_and_max_telemetry_field(extracted_json, "TMP_INFO_CAMERA_TempCurrent_split")
+    print(f"Max Temp: {ave}C {max}C")
+    ave, max = find_ave_and_max_telemetry_field(extracted_json, "PWR_INFO_USB_Power_split")
+    print(f"USB power: {ave}W {max}W")
     if node:
         print(node)
