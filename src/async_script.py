@@ -36,6 +36,8 @@ class AsyncScript(FlashWorker):
         self.on_validator_callback = None
         self.on_validator_reset_callback = None
 
+        self.reporting_options_delegate = None  # Delegate to handle reporting options (needs get_reporting_options)
+
     def add_step(self, step: ScriptStep) -> ScriptStep:
         """
         Adds a step to the script. The step is returned.

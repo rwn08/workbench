@@ -121,6 +121,8 @@ class ScriptFramework(DictSerialisable):
         self.io_delegate = WorkerNullIODelegate()  # To output to console
         self.script = AsyncScript(llama=self.llama, io_delegate=self.io_delegate, name="Test script")
 
+        self.script.reporting_options_delegate = self  # Delegate to handle reporting options - HACK - refactor
+
         self.title = ""
         self.description = ""
         self.test_case_code = ""  # Test case number - optional test case code for TestRail integration (form of C4042073 - leading 'C' is optional)
@@ -156,6 +158,9 @@ class ScriptFramework(DictSerialisable):
         if self.description:
             return False
         return True
+
+    def get_reporting_options(self):
+        return self.report_options
 
     def add_monitor(self, monitor: LogMonitor):
         self.monitors.append(monitor)
@@ -199,6 +204,8 @@ class ScriptFramework(DictSerialisable):
         self.script.on_validator_reset_callback = self.on_validator_reset
 
         self.script.on_finished = self.on_finished
+
+        # FIXME: Set output options path
 
         # This runs the script - it runs in its own thread
         self.script.start()

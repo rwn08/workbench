@@ -15,6 +15,7 @@ from log_file_llama import LogFileLlama
 from log_file_cherry import LogFileCherry
 from json_utils import write_json_file
 from ui.property_sheet import IDescribableProperties, PropertyDescriptorTable, PropertyDescriptor
+from ui.script_reporting_options import ReportingOptions
 from ws_commands import as_ws_commands
 
 
@@ -40,13 +41,23 @@ class ScriptHealthcheckLogs(ScriptStep, IDescribableProperties):
         """
         llama: LlamaDevice = self.parent.llama
         self.result = None
+
+        wb_temp_path = None
+
+        reporting_options: ReportingOptions or None = None
+
+        if self.parent and self.parent.reporting_options_delegate:
+            reporting_options = self.parent.reporting_options_delegate.get_reporting_options()
+            print(f"Reporting options: {reporting_options}")
+            wb_temp_path = reporting_options.report_path
         try:
 
             while not self.result:
                 # Create/clean a tmp folder
-                home_path = file_utils.get_user_home()
-                wb_temp_path = os.path.join(home_path, "workbench")
-                wb_temp_path = os.path.join(wb_temp_path, "temp")
+                if not wb_temp_path:
+                    home_path = file_utils.get_user_home()
+                    wb_temp_path = os.path.join(home_path, "workbench")
+                    wb_temp_path = os.path.join(wb_temp_path, "temp")
 
                 wb_temp_llama_path = os.path.join(wb_temp_path, "llama")
                 wb_temp_cherry_path = os.path.join(wb_temp_path, "cherry")

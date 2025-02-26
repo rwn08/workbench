@@ -106,6 +106,7 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
     @classmethod
     def describe_properties(cls, property_table: PropertyDescriptorTable):
         super().describe_properties(property_table)
+        # XXX: Change "highlight" to "accent" for the state_key and state_value
         props = [
             PropertyDescriptor("find", style="highlight", annotation="Use regex capture: (?P<app>[\S]*)",
                                tip_text="A named capture group provides key (name) and value.\ne.g.\nGoing to set FOREGROUND for (?P<app>[\S]*)"),

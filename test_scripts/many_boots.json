@@ -9,7 +9,8 @@
             "wait_for_device": "both",
             "name": "Reboot",
             "label": "boot",
-            "timeout": "3m"
+            "timeout": "3m",
+            "disabled": 1
         },
         {
             "class": "ScriptLaunchApp",
@@ -25,7 +26,7 @@
         },
         {
             "class": "ScriptCheckJsonResult",
-            "find_step_label": "fruit",
+            "find_step_label": "app",
             "json_path": "apps[appId='pointer.cherry.com.halfbrick.fruitninjasky']/status",
             "value": "VISIBLE",
             "test": "=",
