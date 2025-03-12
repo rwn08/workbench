@@ -223,7 +223,7 @@ def parse_request_as(item: LogEntry):
     if item.items.get("module") == "com.sky.as.proxy":
         print("AS call!!!")
 
-        rpc = find_after_text(item.raw, "HTTP Request received.", 50, 10)
+        rpc = find_after_text(item.raw, "HTTP Request received.", 50, 100)
         if rpc is not None:
             print("  AS request " + item.raw)
             result = True
@@ -236,6 +236,8 @@ def parse_request_as(item: LogEntry):
 
             # Default response until we know better (this item *could* be at the end of a log, so it's not definitive)
             item.items[LogRpc.RESULT_CODE] = RpcResult.NO_RESPONSE
+        else:
+            print("NOT request:" + item.raw)
     return result
 
 
@@ -282,9 +284,15 @@ def parse_response(item: LogEntry):
 def parse_response_as(item: LogEntry):
     result = False
 
-    # 2023 Dec 19 11:22:39.783876 com.sky.as.proxy[8052]:  HTTP response sent.    httpRequestHandle: 250, httpStatus: 200 httpMethod: 0, Port: 9001, URI: /as/system/setting/voice.farfield
+    """
+    2023 Dec 19 11:22:39.783876 com.sky.as.proxy[8052]:  HTTP response sent.    httpRequestHandle: 250, httpStatus: 200 httpMethod: 0, Port: 9001, URI: /as/system/setting/voice.farfield
+                                                         ^
+    2025-02-27T10:18:05.799Z com.sky.as.proxy[7435]:  M AS_WEB_SERVER_RequestResponseLogger.cpp:LogReceivedRequest:138 T:3decc4f1 HTTP Request received. httpRequestHandle: 1772, httpMethod: 0, Port: 9001, URI: /as/system/deviceinformation
+    2025-02-27T10:18:30.744Z com.sky.as.proxy[7435]:  M AS_WEB_SERVER_RequestResponseLogger.cpp:LogSendResponse:345 T:3decc4f1 HTTP response sent.    httpRequestHandle: 1772, httpStatus: 200 httpMethod: 0, Port: 9001, URI: /as/system/deviceinformation
+                                                                                                                               ^
+    """
 
-    rpc_resp = find_after_text(item.raw, 'HTTP response sent. ', 50, 10)
+    rpc_resp = find_after_text(item.raw, 'HTTP response sent. ', 50, 100)
     if rpc_resp is not None:
         result = True
         LogRpc.set_rpc_type(item, RpcType.AS_RESP)
@@ -381,6 +389,7 @@ def parse_timeout(item: LogEntry):
         item.items[LogRpc.RESPONSE] = find_after_text(item.raw, 'getAsyncResponse: ', 85, 20)
         result = True
     return result
+
 
 def dump_bridge(log: LogFile):
     for item in log.items:  # type: LogEntry

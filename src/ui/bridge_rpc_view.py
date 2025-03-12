@@ -23,7 +23,9 @@ class BridgeRpcView(WbWindow):
         if time_range:
             duration = time_range.duration()
             if duration:
-                if duration_longer_than_ms(duration, 500):
+                if duration_longer_than_ms(duration, 5000):
+                    prefix = "😱 "
+                elif duration_longer_than_ms(duration, 500):
                     prefix = "🐌 "
                 elif duration_longer_than_ms(duration, 50):
                     prefix = "🐢 "
