@@ -28,7 +28,7 @@ class StateValidator(DictSerialisable, IDescribableProperties):
         valid_fail = False
 
         if key == self.pass_key:
-            if value == self.pass_value:
+            if value == self.pass_value or self.pass_value == "*":
                 print("Valid: pass")
                 valid_pass = True
         if key == self.fail_key:
@@ -71,7 +71,7 @@ class StateValidator(DictSerialisable, IDescribableProperties):
             PropertyDescriptor("pass_key", style="highlight", force_type=str,
                                tip_text="The Trigger key to observe."),
             PropertyDescriptor("pass_value", style="highlight", force_type=str,
-                               tip_text="The value of the Trigger key needed for the validator to pass."),
+                               tip_text="The value of the Trigger key needed for the validator to pass. * == ANY"),
             PropertyDescriptor("fail_key", force_type=str),
             PropertyDescriptor("fail_value", force_type=str),
             PropertyDescriptor("timeout", force_type=datetime.timedelta)

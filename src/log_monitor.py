@@ -55,7 +55,7 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
 
                 self.found_regex_group_dict = found.groupdict()
                 for k, v in self.found_regex_group_dict.items():
-                    print(f"Regex match: {k} = {v}")
+                    print(f"Regex match kv: {k} = {v}")
 
         else:
             if text.find(self.find) != -1:
@@ -146,6 +146,8 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
         self.log_file = None  # Handle to a log_file derived class to accumulate lines
 
+        self.whole_log = False  # If True, the whole log is read (inc history).
+
     def add_state_trigger(self, trigger: StateTrigger):
         key = self.state_triggers.add_item(trigger)
         trigger.set_id(key)
@@ -234,7 +236,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         # =================
 
         # Debug: Dump text
-        # print(text)
+        print(">>>>> " + text)
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             print(f"Testing trigger: {trigger.find}")
@@ -288,11 +290,20 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         # tail -n0 -f  -> follows the file output only from new output -n0 is the count of 'back' lines to include.
         self.result = Result(text="Monitor started")
         if self.is_cherry:
+
+            tail_cmd = "adb shell tail -n1 -f " + self.log_path
+            if self.whole_log:
+                tail_cmd = "adb shell tail -n+1 -f " + self.log_path
+
             # The android tail implementation is different - it doesn't respect -n0, we have to make do with -n1
-            self.result = self.llama.post_local_command("adb shell tail -n1 -f " + self.log_path,
+            self.result = self.llama.post_local_command(tail_cmd,
                                                         line_handler=self.handle_line, quiet=True)
         else:
-            self.result = self.llama.post_ssh_command_line_callback("tail -n0 -f " + self.log_path,
+            # FIXME: Tail from start on whole_file - check this is correct
+            tail_cmd = "tail -n0 -f " + self.log_path
+            if self.whole_log:
+                tail_cmd = "tail -n+1 -f " + self.log_path
+            self.result = self.llama.post_ssh_command_line_callback(tail_cmd,
                                                                     line_handler=self.handle_line, quiet=True)
         self.result.set_text("Monitor finished")
         self.progress_bar['value'] = 100
@@ -317,7 +328,8 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
             "log_path": "",
             "is_cherry": False,
             "label": None,
-            "state_triggers": []
+            "state_triggers": [],
+            "whole_log": False
         })
         return result
 
@@ -440,7 +452,9 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
                                tip_text="The path on the device of the log file."),
             PropertyDescriptor("state_triggers", hidden=True),
             PropertyDescriptor("is_cherry", force_type=bool, tip_text="True = cherry log file. False = llama."),
-            PropertyDescriptor("states", force_type=dict, tip_text="XXX - test debug.")
+            PropertyDescriptor("states", force_type=dict, tip_text="XXX - test debug."),
+            PropertyDescriptor("whole_log", force_type=bool,
+                               tip_text="If checked imports the whole file rather than only new lines.")
         ]
         property_table.add(cls, props)
 
