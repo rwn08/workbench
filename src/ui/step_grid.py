@@ -7,6 +7,9 @@ from ui.object_grid import ObjectGrid
 from validator_result import ValidatorResult
 
 
+# FIXME: Delete validator - doesn't work! It goes from grid, but not from the script (JSON)
+
+
 class TextAnimation:
     animation_frames = ["  .", " ..", "...", ".. ", ".  "]
 
@@ -135,7 +138,10 @@ class StepGrid(ObjectGrid):
             values = self.validator_to_values(obj)
             name = "Validator"
         print(f"Updating id:{entry_id} name:{name} value:{values}")
-        self.item(entry_id, text=name, values=values)
+        try:
+            self.item(entry_id, text=name, values=values)
+        except tk.TclError:
+            print(f"Failed to update id:{entry_id} name:{name} value:{values}")
 
         prefix = ""
         if not disabled:
