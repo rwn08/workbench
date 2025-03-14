@@ -108,13 +108,15 @@ class LogEntryLlama(LogEntry):
         """
         2023 Aug 10 14:23:56.118419 asproxy[8103]: adding ws executor for '/as/test/apps/<uuid>/updates'
         2023 Aug 10 14:23:56.221959 WPEFramework[10407]: [11747] ERROR [helpers.cpp:441] getCommandOutput: Calling external command: 'cat /etc/device.properties | grep WIFI_SUPPORT | cut -d= -f2'
-        |    :    |    :    |    :    |    :    |    :    |         |         |         |         |
+        2025-02-27T09:24:29.433Z com.sky.as.analytics[19360]:  M AnalyticsController.cpp:ThreadMain:851 T:30acd54d Received event ANALYTICS_CONTROLLER_EVENT_TYPE_POST_ANALYTICS, m_deviceInformationPopulated: 1
+        |    :    |    :    |    :    |    :    |    :    |    :    |         |         |         |
         0         10        20        30        40        50
         
         2023 Aug 10 14:23:56.221959 WPEFramework[10407]: [11747] ERROR [helpers.cpp:441] getCommandOutput: Calling external command: 'cat /etc/device.properties | grep WIFI_SUPPORT | cut -d= -f2'
 
         2023 Aug 08 09:23:51.566532 "tr69hostif"[8218]: 230808-09:23:51.565737 [mod=TR69HOSTIF, lvl=ERROR] [tid=8564] refreshInterfaceName: error getting interface name for Device.IP.Interface.8
 
+        2025-02-27T09:24:29.433Z com.sky.as.analytics[19360]:  M AnalyticsController.cpp:ThreadMain:851 T:30acd54d Received event ANALYTICS_CONTROLLER_EVENT_TYPE_POST_ANALYTICS, m_deviceInformationPopulated: 1
 
         TODO: pid
         TODO: error
@@ -142,6 +144,15 @@ class LogEntryLlama(LogEntry):
                     # Review: Consolidate kernel entries
                     if mod.startswith("kernel"):
                         mod = "kernel"
+
+            # FIXME: len isn't a good check
+            elif is_at(self.raw, ' ', 24) and len(self.raw) > 55:
+                level = self.raw[55]
+
+                # com.sky.as.analytics[
+                open_bracket = self.raw.find('[', 25)
+                if open_bracket != -1:
+                    mod = self.raw[25:open_bracket]
 
             self.entry_type = EntryType.from_string(level)
 
