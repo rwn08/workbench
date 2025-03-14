@@ -99,7 +99,7 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
         return result
 
     def is_valid(self):
-        if self.find and self.state_key and self.state_value:
+        if self.find:
             return True
         return False
 
@@ -127,7 +127,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
     Observers listen for state changes.
     """
 
-    def __init__(self, log_path="/opt/logs/sky-messages.log", is_cherry=False, label=None, **kwargs):
+    def __init__(self, log_path="/opt/logs/sky-messages.log", is_cherry=False, label=None, whole_log=False, **kwargs):
         super().__init__(**kwargs)
         self.log_path = log_path
         self.is_cherry = is_cherry
@@ -146,7 +146,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
         self.log_file = None  # Handle to a log_file derived class to accumulate lines
 
-        self.whole_log = False  # If True, the whole log is read (inc history).
+        self.whole_log = whole_log  # If True, the whole log is read (inc history).
 
     def add_state_trigger(self, trigger: StateTrigger):
         key = self.state_triggers.add_item(trigger)

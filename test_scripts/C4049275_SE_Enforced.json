@@ -1,0 +1,21 @@
+{
+    "class": "ScriptFramework",
+    "title": "SE Enforced",
+    "description": "Checks the ADB SE Enforced mode",
+    "test_case_code": "C4049275",
+    "steps": [
+        {
+            "class": "ScriptCommandAlias",
+            "call": "EnforceMode",
+            "name": "CommandAlias",
+            "label": "mode"
+        },
+        {
+            "class": "ScriptCheckRawResult",
+            "find_step_label": "mode",
+            "value": "Enforcing",
+            "test": "=",
+            "name": "CheckRawResult"
+        }
+    ]
+}

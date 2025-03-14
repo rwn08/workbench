@@ -20,6 +20,7 @@ from flash_worker import WorkerTextIODelegate, FlashWorker, WorkerNullIODelegate
 from process_utils import Result
 from script_check_json_result import ScriptCheckJsonResult
 from script_check_raw_result import ScriptCheckRawResult
+from script_check_monitor_state import ScriptCheckMonitorState
 from script_command_alias import ScriptCommandAlias
 from script_flash import ScriptFlash
 from script_key import ScriptKey
@@ -83,10 +84,12 @@ script_types = {
                               "params": ["find_step_label", "json_path", "value", "test"]},
     "ScriptCheckRawResult": {"class": ScriptCheckRawResult, "base": "ScriptStep",
                              "params": ["find_step_label", "value", "test"]},
+    "ScriptCheckMonitorState": {"class": ScriptCheckMonitorState, "base": "ScriptStep",
+                                "params": ["key", "value", "test"]},
     "FlashWorker": {"class": FlashWorker,
                     "params": []},
     "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",
-                   "params": ["log_path", "is_cherry", "name", "label", "whole_file"]},
+                   "params": ["log_path", "is_cherry", "name", "label", "whole_log"]},
     "StateTrigger": {"class": StateTrigger,
                      "params": ["find", "state_key", "state_value", "is_regex"]},
     "StateValidator": {"class": StateValidator,
@@ -482,9 +485,13 @@ class ScriptFramework(DictSerialisable):
         """
         Binds the steps to any monitors that they reference (as observers).
         This is needed before the script (validators) will run correctly.
+
+        SIDE EFFECT: Binds steps to framework
         @return:
         """
         for step in self.steps:  # type: ScriptStep
+            step.framework = self
+
             if step.monitor_label:
                 monitor: LogMonitor or None = self.find_monitor_with_label(step.monitor_label)
                 if monitor:

@@ -1,0 +1,50 @@
+{
+    "class": "ScriptFramework",
+    "title": "C4049180_log_upload_name",
+    "description": "Checks the log upload name format",
+    "test_case_code": "C4049180",
+    "monitors": [
+        {
+            "class": "LogMonitor",
+            "name": "s3LogUpload",
+            "log_path": "/data/logs/S3LogUpload.log",
+            "is_cherry": 1,
+            "label": "upload",
+            "state_triggers": {
+                "1": {
+                    "class": "StateTrigger",
+                    "find": "Successfully uploaded object \\/data\\/logs\\/(?P<file>[A-F0-9]{12}_Logs_[0-9]{2}-[0-9]{2}-[0-9]{2}.*tgz)",
+                    "state_key": "",
+                    "state_value": "",
+                    "is_regex": 1
+                }
+            },
+            "whole_log": 1
+        }
+    ],
+    "steps": [
+        {
+            "class": "ScriptReboot",
+            "device": "live",
+            "wait_for_device": "both",
+            "name": "Reboot",
+            "timeout": "3m",
+            "disabled": 1
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key",
+            "delay_ms": 5000,
+            "monitor_label": "upload"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "file",
+            "value": null,
+            "test": "any",
+            "name": "CheckMonitorState",
+            "monitor_label": "upload"
+        }
+    ]
+}

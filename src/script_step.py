@@ -67,6 +67,9 @@ class ScriptStep(StateObserver, DictSerialisable, IDescribableProperties, ITimeo
         if validator:
             self.add_validator(validator)
 
+        # MAY NOT be populated!!!
+        self.framework = None  # type: "ScriptFramework"
+
     def add_validator(self, validator: StateValidator):
         self.validators.append(validator)
 
