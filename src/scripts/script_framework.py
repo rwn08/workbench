@@ -86,7 +86,7 @@ script_types = {
     "FlashWorker": {"class": FlashWorker,
                     "params": []},
     "LogMonitor": {"class": LogMonitor, "base": "FlashWorker",
-                   "params": ["log_path", "is_cherry", "name", "label"]},
+                   "params": ["log_path", "is_cherry", "name", "label", "whole_file"]},
     "StateTrigger": {"class": StateTrigger,
                      "params": ["find", "state_key", "state_value", "is_regex"]},
     "StateValidator": {"class": StateValidator,
