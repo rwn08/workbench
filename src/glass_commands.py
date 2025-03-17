@@ -1555,6 +1555,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Launch App",
+        "alias": "LaunchApp",
+        "cmd": 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.com.halfbrick.fruitninjasky 2>/dev/null',
+        "desc": "Launch an App (in this case FruitNinja).\n pointer.cherry.team.nex.luminous\n pointer.cherry.com.halfbrick.fruitninjasky\n pointer.cherry.team.nex.starri\n com.sky.trials.app\n pointer.cherry.us.zoom.tv",
+        "target": "ssh",
+        "group": "AS",
+        "format": "raw",
+    },
+    {
         "title": "TIP: Secret CAL/APP scene",
         "alias": "TIP:SecretCAL/APPscene",
         "cmd": 'none',
