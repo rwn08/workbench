@@ -296,3 +296,12 @@ class TestRailApis(APIClient):
     # index.php?/api/v2/get_case_fields
     def get_case_fields(self):
         return self.send_get('get_case_fields')
+
+    def update_case(self, case_id, data):
+        """
+
+        @param case_id:
+        @param data: e.g. {'custom_automation_id': "Automation updated"}
+        @return:
+        """
+        return self.send_post('update_case/' + str(case_id), data)

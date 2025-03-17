@@ -1,6 +1,7 @@
 {
     "class": "ScriptFramework",
     "title": "C4049232 Connects with Xconf and RFC symnc",
+    "description": "Confirms that the log shows a successful Xconf request.",
     "test_case_code": "C4049232",
     "monitors": [
         {

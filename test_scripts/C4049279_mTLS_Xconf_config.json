@@ -1,6 +1,7 @@
 {
     "class": "ScriptFramework",
     "title": "C4049279 mTLS Xconf config",
+    "description": "Confirms slXConfMgrService.log contains:\nRFC Xconf communication is success with result :200",
     "test_case_code": "C4049279",
     "monitors": [
         {

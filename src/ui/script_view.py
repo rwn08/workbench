@@ -420,6 +420,15 @@ class ScriptView(WbWindow):
             result = client.delete_attachment(attachment_id)
             print(f"Updated: {result}")
 
+        # Add the automation ID to the test case - ONLY if there isn't one already.
+        case = client.get_case(test_case_id)
+        auto_id_str = case.get('custom_automation_id')
+        if auto_id_str is None:
+            case_id_str = 'C' + str(test_case_id)
+            client.update_case(test_case_id, {'custom_automation_id': case_id_str})
+        else:
+            print(f"Automation ID already set: {auto_id_str}")
+
         messagebox.showinfo("Script uploaded", "Script uploaded to TestRail.")
 
     def click_upload_results_to_testrail(self):
