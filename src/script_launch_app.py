@@ -18,8 +18,6 @@ class ScriptLaunchApp(ScriptSshCommand, IDescribableProperties):
         # Literal ssh shell call is:
         # 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=pointer.cherry.team.nex.luminous 2>/dev/null'
 
-        # template = 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=<appid> 2>/dev/null'
-        # call = template.replace("<appid>", appid)
         self.update_call()
 
         kwargs["call"] = self.call
@@ -36,7 +34,6 @@ class ScriptLaunchApp(ScriptSshCommand, IDescribableProperties):
         self.update_call()
 
         return super().play()
-
 
     def to_value(self):
         return f"{self.appid}"
