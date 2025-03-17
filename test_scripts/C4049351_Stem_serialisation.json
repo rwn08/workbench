@@ -1,0 +1,97 @@
+{
+    "class": "ScriptFramework",
+    "title": "C4049351 Stem serialisation",
+    "description": "Checks logs for multiple STEM serialisation entries",
+    "test_case_code": "C4049351",
+    "monitors": [
+        {
+            "class": "LogMonitor",
+            "name": "stem",
+            "log_path": "/data/logs/StemSDR.log",
+            "is_cherry": 1,
+            "label": "stem",
+            "state_triggers": {
+                "1": {
+                    "class": "StateTrigger",
+                    "find": "DP Cable connected",
+                    "state_key": "connected",
+                    "state_value": "ok"
+                },
+                "2": {
+                    "class": "StateTrigger",
+                    "find": "STEM Connected and serialised",
+                    "state_key": "serial",
+                    "state_value": "ok"
+                },
+                "3": {
+                    "class": "StateTrigger",
+                    "find": "STEM SerialData:MemoryMapVer:(?P<map>.*)",
+                    "state_key": "",
+                    "state_value": "",
+                    "is_regex": 1
+                },
+                "4": {
+                    "class": "StateTrigger",
+                    "find": "STEM SerialData:HardwareID:(?P<id>.*)",
+                    "state_key": "",
+                    "state_value": "",
+                    "is_regex": 1
+                },
+                "5": {
+                    "class": "StateTrigger",
+                    "find": "STEM SerialData:ModelName:(?P<name>.*)",
+                    "state_key": "",
+                    "state_value": "",
+                    "is_regex": 1
+                },
+                "6": {
+                    "class": "StateTrigger",
+                    "find": "STEM SerialData:SerialNo:(?P<serial>.*)",
+                    "state_key": "",
+                    "state_value": "",
+                    "is_regex": 1
+                }
+            },
+            "whole_log": 1
+        }
+    ],
+    "steps": [
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "map",
+            "value": null,
+            "test": "any",
+            "name": "CheckMonitorState",
+            "monitor_label": "stem"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "id",
+            "value": null,
+            "test": "any",
+            "name": "CheckMonitorState",
+            "monitor_label": "stem"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "name",
+            "value": null,
+            "test": "any",
+            "name": "CheckMonitorState",
+            "monitor_label": "stem"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "serial",
+            "value": null,
+            "test": "any",
+            "name": "CheckMonitorState",
+            "monitor_label": "stem"
+        }
+    ]
+}

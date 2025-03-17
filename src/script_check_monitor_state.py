@@ -44,9 +44,15 @@ class ScriptCheckMonitorState(ScriptStep):
             if monitor:
 
                 states = monitor.states
+                print(f"States: {states}")
 
                 text = states.get(self.key)
                 if text is not None:
+                    result_text = text
+                    trigger = monitor.states_set_by_trigger.get(self.key)
+                    if trigger:
+                        result_text += f"\n  Checked for: {trigger.find}\n  Matched: {trigger.matched_text})"
+                    self.result.set_text("Text found: " + result_text)
 
                     if self.value is not None:
                         value = self.value  # This is likely to be a string from the UI, but could be JSON int or bool
@@ -70,7 +76,14 @@ class ScriptCheckMonitorState(ScriptStep):
                 else:
                     if self.test != "absent":
                         # Absent is a pass, so everything else is a fail
-                        self.result.set_error(text="Result with no text")
+
+                        # FIXME: Can't get to a trigger that didn't fire)
+                        # result_text = text
+                        # trigger = monitor.states_set_by_trigger.get(self.key)
+                        # if trigger:
+                        #     result_text += f"\n  Checked for: {trigger.find}\n  Matched: {trigger.matched_text})"
+
+                        self.result.set_error(text="No text match for key: " + str(self.key))
             else:
                 self.result.set_error(text="Monitor not found")
 

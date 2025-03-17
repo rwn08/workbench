@@ -131,7 +131,9 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         super().__init__(**kwargs)
         self.log_path = log_path
         self.is_cherry = is_cherry
+
         self.states = {}  # A dictionary of states that triggers populate and observers get told about.
+        self.states_set_by_trigger = {}  # A dictionary of states and the trigger that set them. Uses same keys as states.
 
         # A label so that steps can reference this monitor (if not given the 'name' is used as a default)
         self.label = label
@@ -167,6 +169,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         @param notify:
         """
         self.states[key] = value
+        self.states_set_by_trigger[key] = trigger
         print(f"Monitor: set_state {key} {value} {self.state_observers.items()}")
         if notify:
             for ob_key, observer in self.state_observers.items():  # type: int, StateObserver
@@ -177,6 +180,7 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
 
     def reset_states(self):
         self.states.clear()
+        self.states_set_by_trigger.clear()
 
         for key, trigger in self.state_triggers.items():  # type: int, StateTrigger
             print("Trigger reset")

@@ -47,7 +47,7 @@ class MonitorGrid(ObjectGrid, IObserver):
     def show_trigger_headings(self, _trigger):
         grid = self
         grid.heading('#0', text='Monitor', anchor=tk.W)
-        grid.heading('#01', text='File', anchor=tk.CENTER)
+        grid.heading('#01', text='Find', anchor=tk.CENTER)
         grid.heading('#02', text='Key', anchor=tk.CENTER)
         grid.heading('#03', text='Value', anchor=tk.CENTER)
         grid.heading('#04', text='Valid', anchor=tk.CENTER)

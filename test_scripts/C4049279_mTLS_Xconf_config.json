@@ -1,0 +1,52 @@
+{
+    "class": "ScriptFramework",
+    "title": "C4049279 mTLS Xconf config",
+    "test_case_code": "C4049279",
+    "monitors": [
+        {
+            "class": "LogMonitor",
+            "name": "Xconf",
+            "log_path": "/data/logs/slXConfMgrService.log",
+            "is_cherry": 1,
+            "label": "Xconf",
+            "state_triggers": {
+                "1": {
+                    "class": "StateTrigger",
+                    "find": "RFC Xconf communication is success with result :200",
+                    "state_key": "xconf",
+                    "state_value": "ok"
+                },
+                "2": {
+                    "class": "StateTrigger",
+                    "find": "Logupload/Telemetry XConf communication is success with result :200",
+                    "state_key": "telemetry",
+                    "state_value": "ok"
+                }
+            },
+            "whole_log": 1
+        }
+    ],
+    "steps": [
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "xconf",
+            "value": "ok",
+            "test": "=",
+            "name": "CheckMonitorState",
+            "monitor_label": "Xconf"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "telemetry",
+            "value": "ok",
+            "test": "=",
+            "name": "CheckMonitorState",
+            "monitor_label": "Xconf"
+        }
+    ]
+}

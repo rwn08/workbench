@@ -1,0 +1,27 @@
+{
+    "class": "ScriptFramework",
+    "title": "C4049342 CEC Sky live",
+    "description": "Calls the CEC getDeviceList API and verifies that the device is called Sky Live.\nThis does not confirm OSD/EPG Rails name - which requires EPG to present this data.",
+    "test_case_code": "C4049342",
+    "steps": [
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key"
+        },
+        {
+            "class": "ScriptCommandAlias",
+            "call": "HdmiCecSink.getDeviceList",
+            "name": "devicelist",
+            "label": "devicelist"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "devicelist",
+            "json_path": "result.deviceList[osdName]",
+            "value": "Sky Live",
+            "test": "=",
+            "name": "CheckJsonResult"
+        }
+    ]
+}
