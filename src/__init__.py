@@ -58,6 +58,5 @@ def print_classes():
 
 
 print("Welcome to Sky log tools")
-```
 
 # This file is intentionally left blank to make the directory a package.

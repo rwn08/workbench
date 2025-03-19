@@ -1,7 +1,125 @@
 import os
 import tkinter as tk
-from tkinter import filedialog, Listbox, Label
+from tkinter import filedialog, Listbox, Label, ttk
 from PIL import Image, ImageTk
+
+from src import file_size_to_string
+
+
+def convert_png_to_jpeg(file_path, quality=20):
+    """
+    Convert a PNG image to JPEG
+    @param file_path:
+    @param quality:
+    @return:
+    """
+    # Open the PNG image
+    png_image = Image.open(file_path)
+    png_image = crop_to_opaque(png_image, alpha_threshold=240)
+
+    # Convert the image to RGB mode
+    rgb_image = png_image.convert('RGB')
+
+    # Create the output file path by changing the extension to .jpeg
+    output_file_path = os.path.splitext(file_path)[0] + '.jpg'
+
+    # Save the image as JPEG
+    rgb_image.save(output_file_path, "jpeg", quality=20)
+
+    return output_file_path
+
+
+def crop_to_opaque(image, alpha_threshold=128):
+    """
+    Crop an image to the outermost rectangle containing all opaque pixels.
+    @param image: the input image
+    @param alpha_threshold: Threshold for considering a pixel as opaque (0-255)
+    """
+    # image = Image.open(image_path).convert("RGBA")
+
+    if image.mode != "RGBA":
+        print("The image is not in RGBA mode")
+        return
+    alpha = image.split()[3]  # Get the alpha channel
+
+    # Create a binary mask where opaque pixels are 1 and transparent/semi-transparent are 0
+    mask = alpha.point(lambda p: p > alpha_threshold and 255)
+
+    # Get the bounding box of the non-zero regions in the mask
+    bbox = mask.getbbox()
+    result = None
+    if bbox:
+        result = image.crop(bbox)
+    else:
+        result = image
+        # print("The image is fully transparent or semi-transparent")
+
+    return result
+
+
+def size_to_fit(image, size):
+    """
+    Resize an image to fit within a bounding box while maintaining the aspect ratio.
+    @param image: the input image
+    @param size: the bounding box size (width, height)
+    @return: the resized image
+    """
+    width, height = image.size
+    target_width, target_height = size
+
+    # Calculate the aspect ratio of the image
+    aspect_ratio = width / height
+
+    # Calculate the aspect ratio of the target size
+    target_aspect_ratio = target_width / target_height
+
+    # Determine the scaling factor for width and height
+    if aspect_ratio > target_aspect_ratio:
+        # Fit to width
+        new_width = target_width
+        new_height = int(target_width / aspect_ratio)
+    else:
+        # Fit to height
+        new_width = int(target_height * aspect_ratio)
+        new_height = target_height
+
+    # Resize the image
+    resized_image = image.resize((new_width, new_height), Image.ANTIALIAS)
+
+    return resized_image
+
+
+def size_to_fill(image, size):
+    """
+    Resize an image to fill a bounding box while maintaining the aspect ratio.
+    The image is resized to completely fill the box, cropping the excess.
+    @param image: the input image
+    @param size: the bounding box size (width, height)
+    @return: the resized image
+    """
+    width, height = image.size
+    target_width, target_height = size
+
+    # Calculate the aspect ratio of the image
+    aspect_ratio = width / height
+
+    # Calculate the aspect ratio of the target size
+    target_aspect_ratio = target_width / target_height
+
+    # Determine the scaling factor for width and height
+    if aspect_ratio > target_aspect_ratio:
+        # Fill height
+        new_width = int(target_height * aspect_ratio)
+        new_height = target_height
+    else:
+        # Fill width
+        new_width = target_width
+        new_height = int(target_width / aspect_ratio)
+
+    # Resize the image
+    resized_image = image.resize((new_width, new_height), Image.ANTIALIAS)
+
+    return resized_image
 
 
 class ImageFileViewer:
@@ -11,19 +129,53 @@ class ImageFileViewer:
 
         self.folder_path = ""
 
-        # Create UI elements
-        self.label = Label(root, text="Select a folder to view image files")
+        # Create a PanedWindow
+        self.paned_window = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
+        self.paned_window.pack(fill=tk.BOTH, expand=True)
+
+        # Create left and right frames
+        self.left_frame = ttk.Frame(self.paned_window, width=150)
+        self.right_frame = ttk.Frame(self.paned_window)
+
+        # Left frame is fixed width, but movable
+        self.paned_window.add(self.left_frame)
+        self.paned_window.add(self.right_frame, weight=1)
+
+        # Create UI elements in the left frame
+        self.label = Label(self.left_frame, text="Select a folder to view image files")
         self.label.pack(pady=10)
 
-        self.browse_button = tk.Button(root, text="Browse Folder", command=self.browse_folder)
+        self.browse_button = ttk.Button(self.left_frame, text="Browse Folder", command=self.browse_folder)
         self.browse_button.pack(pady=5)
 
-        self.file_listbox = Listbox(root, width=50)
-        self.file_listbox.pack(pady=10)
+        self.file_listbox = Listbox(self.left_frame, width=50)
+        self.file_listbox.pack(pady=10, fill=tk.BOTH, expand=True)
         self.file_listbox.bind('<<ListboxSelect>>', self.show_image_preview)
 
-        self.image_label = Label(root)
-        self.image_label.pack(pady=10)
+        self.convert_button = ttk.Button(self.left_frame, text="Convert to JPEG", command=self.convert_to_jpeg)
+        self.convert_button.pack(pady=5)
+
+        # Create UI elements in the right frame
+        self.image_label = Label(self.right_frame)
+        self.image_label.pack(pady=10, fill=tk.BOTH, expand=True)
+
+        self.image_size_label = Label(self.right_frame, text="Image Size:")
+        self.image_size_label.pack(pady=5)
+        self.image_dimensions_label = Label(self.right_frame, text="Dimensions:")
+        self.image_dimensions_label.pack(pady=5)
+
+        # Hack - force start folder
+        self.folder_path = "/Users/rwn08/Documents/images/workbench/scripting"
+        self.list_image_files()
+
+    def convert_to_jpeg(self):
+        selected_file = self.file_listbox.get(self.file_listbox.curselection())
+        image_path = os.path.join(self.folder_path, selected_file)
+
+        jpeg_path = convert_png_to_jpeg(image_path)
+        self.list_image_files()
+        self.file_listbox.selection_clear(0, tk.END)
+        self.file_listbox.select_set(self.file_listbox.get(0, tk.END).index(os.path.basename(jpeg_path)))
 
     def browse_folder(self):
         self.folder_path = filedialog.askdirectory()
@@ -48,6 +200,11 @@ class ImageFileViewer:
 
         self.image_label.config(image=photo)
         self.image_label.image = photo
+
+        image_size = os.path.getsize(image_path)
+        image_size_str = file_size_to_string(image_size)
+        self.image_size_label.config(text=f"Image Size: {image_size_str}")
+        self.image_dimensions_label.config(text=f"Dimensions: {image.width}x{image.height}")
 
 
 if __name__ == "__main__":

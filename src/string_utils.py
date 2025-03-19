@@ -596,3 +596,16 @@ def replace_ignore_nested_terms(s, find_char, replace_char, nesting_delimiter_pa
             result.append(char)
 
     return ''.join(result)
+
+
+def file_size_to_string(file_size):
+    """
+    Convert a file size in bytes to a human-readable string.
+    @param file_size: the file size in bytes
+    @return: the human-readable file size string
+    """
+    for unit in ['B', 'KB', 'MB', 'GB', 'TB']:
+        if file_size < 1024.0:
+            break
+        file_size /= 1024.0
+    return f"{file_size:.2f} {unit}"

@@ -1,0 +1,97 @@
+{
+    "class": "ScriptFramework",
+    "title": "C4049277_xpki_validation",
+    "description": "Reboots and checks the Xpki settings",
+    "test_case_code": "C4049277",
+    "monitors": [
+        {
+            "class": "LogMonitor",
+            "name": "XpkiManagerService.log",
+            "log_path": "/data/logs/XpkiManagerService.log",
+            "is_cherry": 1,
+            "label": "xpki",
+            "state_triggers": {
+                "1": {
+                    "class": "StateTrigger",
+                    "find": "setting xpki operation complete event to success",
+                    "state_key": "xpki",
+                    "state_value": "ok",
+                    "is_regex": 1
+                }
+            },
+            "whole_log": 1
+        },
+        {
+            "class": "LogMonitor",
+            "name": "slXConf",
+            "log_path": "/data/logs/slXConfMgrService.log",
+            "is_cherry": 1,
+            "label": "slXConf",
+            "state_triggers": {
+                "1": {
+                    "class": "StateTrigger",
+                    "find": "Dynamic xpki cert available",
+                    "state_key": "cert",
+                    "state_value": "ok"
+                }
+            },
+            "whole_log": 1
+        },
+        {
+            "class": "LogMonitor",
+            "name": "SWUpdate",
+            "log_path": "/data/logs/initiateSWUpdate.log",
+            "is_cherry": 1,
+            "label": "SWUpdate",
+            "state_triggers": {
+                "1": {
+                    "class": "StateTrigger",
+                    "find": "FW_Xconf_Endpoint",
+                    "state_key": "Endpoint",
+                    "state_value": "ok"
+                }
+            },
+            "whole_log": 1
+        }
+    ],
+    "steps": [
+        {
+            "class": "ScriptReboot",
+            "device": "live",
+            "wait_for_device": "both",
+            "name": "Reboot",
+            "timeout": "3m"
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key",
+            "delay_ms": 5000,
+            "monitor_label": "upload"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "xpki",
+            "value": "ok",
+            "test": "=",
+            "name": "CheckMonitorState",
+            "monitor_label": "xpki"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "cert",
+            "value": "ok",
+            "test": "=",
+            "name": "CheckMonitorState",
+            "monitor_label": "slXConf"
+        },
+        {
+            "class": "ScriptCheckMonitorState",
+            "key": "Endpoint",
+            "value": "ok",
+            "test": "=",
+            "name": "CheckMonitorState",
+            "monitor_label": "SWUpdate"
+        }
+    ]
+}
