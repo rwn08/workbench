@@ -9,6 +9,7 @@ from tkinter import ttk
 
 from json_utils import *
 
+
 class ObjectListBox(tk.Listbox):
     """
     Maintains an internal list of objects in parallel with Listbox's strings.
@@ -203,13 +204,16 @@ class AutoScrollbar(ttk.Scrollbar):
         super().__init__(*args, **kwargs)
 
     def set(self, lo, hi):
+        # print(f"AutoScrollbar set: {lo}, {hi}")
         if float(lo) <= 0.0 and float(hi) >= 1.0:
+            # print("AutoScrollbar set: pack_forget")
             self.pack_forget()
         else:
             if self.cget("orient") == tk.HORIZONTAL:
                 self.pack(fill=tk.X, side=tk.BOTTOM)  # added side option
             else:
                 self.pack(fill=tk.Y, side=tk.RIGHT)  # added side option
+
         super().set(lo, hi)
 
     def grid(self, **kw):
@@ -227,6 +231,9 @@ class ScrollingObjectListBox(tk.Frame):
     jump through a couple of hoops to pass-through appropriate kwargs and method calls to
     the composite objects.
     https://stackoverflow.com/questions/74870453/how-to-make-a-scrollable-listbox-tkinter-python
+
+    NOTE: Take care of width if you are using expand=True and fill=BOTH - the autoscrollbar can be pushed off the
+    edge of the container. Use width=1 to ensure the scrollbar ONLY disappears at the narrowest width.
     """
 
     # noinspection SpellCheckingInspection
@@ -267,7 +274,7 @@ class ScrollingObjectListBox(tk.Frame):
         # Wire-in (inherit) methods from the ObjectListBox, so you can call these and let ObjectListBox do the work
         # This is quite neat and efficient (you don't have to produce glue-code and is robust to signature changes),
         # BUT it is run-time and hides these methods from code-completion.
-        self.__dict__["add_object"] = self.listbox.add_object
+        # self.__dict__["add_object"] = self.listbox.add_object
         self.__dict__["delete"] = self.listbox.delete
         self.__dict__["delete_selected"] = self.listbox.delete_selected
         self.__dict__["empty"] = self.listbox.empty
@@ -278,9 +285,71 @@ class ScrollingObjectListBox(tk.Frame):
         self.__dict__["insert_object"] = self.listbox.insert_object
         self.__dict__["select_set"] = self.listbox.select_set
         self.__dict__["select_clear"] = self.listbox.select_clear
-        self.__dict__["curselection"] = self.listbox.curselection
+        # self.__dict__["curselection"] = self.listbox.curselection
         self.__dict__["size"] = self.listbox.size
         # self.__dict__["get"] = self.listbox.get  # Would bypass the debug warning (could be an init option)
 
         # This could be tricky depending on what you want to bind (assumed selections), but could be resize
         self.__dict__["bind"] = self.listbox.bind
+
+    def add_object(self, obj, name=None):
+        self.listbox.add_object(obj, name)
+
+    def curselection(self):
+        return self.listbox.curselection()
+
+    def itemconfig(self, index, **kwargs):
+        self.listbox.itemconfig(index, **kwargs)
+
+
+import os
+
+
+class FileFolderListBox(ScrollingObjectListBox):
+    def __init__(self, *args, path='.', show_folders=True, show_hidden=False, folder_color=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.path = path
+        self.show_folders = show_folders
+        self.show_hidden = show_hidden
+        self.folder_color = folder_color
+
+        self.bind('<Double-1>', self.on_double_click)
+        self.refresh_list()
+
+    def color_last_folder(self):
+        if self.folder_color:
+            self.itemconfig(tk.END, foreground=self.folder_color)
+
+    def refresh_list(self):
+        self.empty()
+        if self.show_folders and os.path.abspath(self.path) != os.path.abspath(os.path.join(self.path, os.pardir)):
+            self.add_object(os.pardir, '[..]')
+            self.color_last_folder()
+
+        for root, folders, files in os.walk(self.path):
+            folders.sort()
+            files.sort()
+            if self.show_folders:
+                for folder in folders:
+                    show = folder[0] != '.' or self.show_hidden
+                    if show:
+                        self.add_object(os.path.join(root, folder), f'[{folder}]')
+                        self.color_last_folder()
+            for file in files:
+                show = file[0] != '.' or self.show_hidden
+                if show:
+                    self.add_object(os.path.join(root, file), file)
+            break
+
+    def set_path(self, path):
+        path = os.path.abspath(path)
+        print(f"set_path: {path}")
+        if os.path.isdir(path):
+            self.path = path
+            self.refresh_list()
+
+    def on_double_click(self, event):
+        selection = self.get_selected()
+        if selection:
+            selected_path = os.path.join(self.path, selection[0])
+            self.set_path(selected_path)

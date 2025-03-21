@@ -1,9 +1,12 @@
 import os
 import tkinter as tk
 from tkinter import filedialog, Listbox, Label, ttk
+
+import PIL
 from PIL import Image, ImageTk
 
 from src import file_size_to_string
+from ui.object_listbox import FileFolderListBox
 
 
 def convert_png_to_jpeg(file_path, quality=20):
@@ -148,7 +151,7 @@ class ImageFileViewer:
         self.browse_button = ttk.Button(self.left_frame, text="Browse Folder", command=self.browse_folder)
         self.browse_button.pack(pady=5)
 
-        self.file_listbox = Listbox(self.left_frame, width=50)
+        self.file_listbox = FileFolderListBox(self.left_frame, width=1, folder_color='gray')
         self.file_listbox.pack(pady=10, fill=tk.BOTH, expand=True)
         self.file_listbox.bind('<<ListboxSelect>>', self.show_image_preview)
 
@@ -169,13 +172,13 @@ class ImageFileViewer:
         self.list_image_files()
 
     def convert_to_jpeg(self):
-        selected_file = self.file_listbox.get(self.file_listbox.curselection())
+        selected_file = self.file_listbox.get_objects(self.file_listbox.curselection())
         image_path = os.path.join(self.folder_path, selected_file)
 
         jpeg_path = convert_png_to_jpeg(image_path)
         self.list_image_files()
         self.file_listbox.selection_clear(0, tk.END)
-        self.file_listbox.select_set(self.file_listbox.get(0, tk.END).index(os.path.basename(jpeg_path)))
+        self.file_listbox.select_set(self.file_listbox.get_objects(0, tk.END).index(os.path.basename(jpeg_path)))
 
     def browse_folder(self):
         self.folder_path = filedialog.askdirectory()
@@ -183,6 +186,7 @@ class ImageFileViewer:
             self.list_image_files()
 
     def list_image_files(self):
+        return
         image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.bmp')
         files = [f for f in os.listdir(self.folder_path) if f.lower().endswith(image_extensions)]
 
@@ -191,10 +195,20 @@ class ImageFileViewer:
             self.file_listbox.insert(tk.END, file)
 
     def show_image_preview(self, event):
-        selected_file = self.file_listbox.get(self.file_listbox.curselection())
-        image_path = os.path.join(self.folder_path, selected_file)
+        selected_file = self.file_listbox.get_objects(self.file_listbox.curselection())
+        if not selected_file:
+            return
+        image_path = os.path.join(self.file_listbox.path, selected_file[0])
+        if os.path.isdir(image_path):
+            return
 
-        image = Image.open(image_path)
+        # image = None
+        try:
+            image = Image.open(image_path)
+        except PIL.UnidentifiedImageError as e:
+            print(e)
+            return
+
         image.thumbnail((400, 400))
         photo = ImageTk.PhotoImage(image)
 
