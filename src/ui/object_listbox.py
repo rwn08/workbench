@@ -312,9 +312,13 @@ class FileFolderListBox(ScrollingObjectListBox):
         self.show_folders = show_folders
         self.show_hidden = show_hidden
         self.folder_color = folder_color
+        self.on_folder_changed = None
 
         self.bind('<Double-1>', self.on_double_click)
         self.refresh_list()
+
+    def set_on_folder_changed(self, on_folder_changed):
+        self.on_folder_changed = on_folder_changed
 
     def color_last_folder(self):
         if self.folder_color:
@@ -347,6 +351,8 @@ class FileFolderListBox(ScrollingObjectListBox):
         if os.path.isdir(path):
             self.path = path
             self.refresh_list()
+            if self.on_folder_changed:
+                self.on_folder_changed(self.path)
 
     def on_double_click(self, event):
         selection = self.get_selected()

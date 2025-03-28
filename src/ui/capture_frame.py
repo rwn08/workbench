@@ -7,7 +7,7 @@ from PIL import ImageTk, Image
 import file_utils
 from .selection_state_enable_list import SelectionStateEnableList
 from .style_utils import Palette, STYLE_WARNING_BUTTON
-from .object_listbox import ObjectListBox, ScrollingObjectListBox
+from .object_listbox import ObjectListBox, ScrollingObjectListBox, FileFolderListBox
 from .path_widget import PathWidget
 from .tk_utils import TkUtils
 from .tooltip import Tooltip
@@ -127,13 +127,14 @@ class CaptureFrame(ttk.Frame):
         """
         Clear and rebuild the list of files
         """
-        output_list.empty()
-        if os.path.exists(path):
-            files = os.listdir(path)
-            files.sort()
-            for file in files:
-                if os.path.isfile(os.path.join(path, file)):
-                    output_list.insert_object(tk.END, file)
+        self.list_files.set_path(path)
+        return
+
+    def list_files_on_folder_changed(self, path):
+        """
+        Handler for changes to the folder path in the listbox
+        """
+        self.image_capture_folder.set_folder(path)
 
     def click_open_folder(self):
         """
@@ -231,10 +232,11 @@ class CaptureFrame(ttk.Frame):
         self.image_capture_folder.pack(side=tk.TOP, fill='x')
 
         # https://stackoverflow.com/questions/10048609/how-to-keep-selections-highlighted-in-a-tkinter-listbox
-        self.list_files = ScrollingObjectListBox(frm_left, width=70, height=20, exportselection=False,
-                                                 selectmode=tk.EXTENDED)
+        self.list_files = FileFolderListBox(frm_left, width=70, height=20, folder_color="gray", exportselection=False,
+                                            selectmode=tk.EXTENDED)
         self.list_files.pack(side=tk.TOP, fill=tk.X, expand=True, pady=10)
         self.list_files.bind('<<ListboxSelect>>', self.selection_changed)
+        self.list_files.set_on_folder_changed(self.list_files_on_folder_changed)
 
         warning_style = STYLE_WARNING_BUTTON
         pal: Palette = TkUtils.get_default_palette()

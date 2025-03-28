@@ -1527,6 +1527,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Cherry/Live app versions",
+        "alias": "CherryAppVersions",
+        "cmd": "adb shell cat /data/logs/uk.sky.cherry.log | grep -m 1 -o -E 'getInstalledApplicationList list=\"(.*)' | cut -d= -f2- | cut -d\\\" -f2-",
+        "desc": "Shows Cherry app versions. versionName of APKs.",
+        "target": "adb",
+        "group": "Cherry",
+        "format": "json",
+    },
+    {
         "title": "Test ssh connection",
         "alias": "TestSsh",
         "cmd": "ls /",
