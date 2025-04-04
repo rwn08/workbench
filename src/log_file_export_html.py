@@ -11,6 +11,7 @@ class HtmlLink:
         self.text = text
         self.item_class = item_class
 
+
 class LogFileExportHtml:
     """
     Export a Log in HTML format
@@ -20,18 +21,31 @@ class LogFileExportHtml:
         pass
 
     @staticmethod
-    def html_doc_head():
+    def html_doc_template():
         """
         The fixed HTML header when serializing as HTML.
         """
         return """
-            <!DOCTYPE html>
-    <html>
-    <head>
-    <meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resizable Columns</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
     <style>
-    body {font-family: monospace; background-color: white;}
-    h1   {color: blue;}
+        body {
+            font-family: "JetBrains Mono", "Monaco", monospace;
+            background-color: white;
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        h1   {color: blue;}
     p    {color: black;}
     p {
       margin: 0em;
@@ -39,7 +53,7 @@ class LogFileExportHtml:
     p.red     {color: red;}
     p.orange     {color: DarkOrange;}
     p.gold     {color: gold;}
-    
+
     .nds     {background-color:White;}
     .drv     {background-color:WhiteSmoke;}
     .pa     {background-color:LightGoldenrodYellow;}
@@ -49,18 +63,18 @@ class LogFileExportHtml:
     .che     {background-color:#ffe6ea;
       border-left: 6px solid red;
     }
-    
+
     .hi     {background-color: gold;}
-    
+
     p.hi1      {background-color: gold;}
     p.gap      {background-color: DarkGrey;}
     p.gap2      {background-color: Grey;}
     p.gap3      {background-color: DimGrey;}
-    
+
     p.black     {color: black;}
     p.dark     {color: DarkGrey;}
     p.magenta     {color: magenta;}
-    
+
     p.green     {color: green;}
     p.blue     {color: blue;}
     p.grey     {color: grey;}
@@ -76,19 +90,18 @@ class LogFileExportHtml:
       padding: 8px 16px 8px 16px;
       text-decoration: none;
     }
-    
+
     p.step:hover {
       background: #3cb0fd;
       text-decoration: none;
     }
-        
-    
+
+
     .index {
-        
+
     }
 
     li a {
-      display:block;
       color: #b36a2e;
     }
 
@@ -107,35 +120,137 @@ class LogFileExportHtml:
     ul {
       list-style-type: none;
       margin: 0;
-      padding: 10px;
-      width: 25%;
-      background-color: rgb(35, 35, 35);
       height: 100%; /* Full height */
       top: 0;
       right: 0;
-      position:fixed; /* Make it stick, even on scroll */
-      white-space: nowrap;
-      overflow: scroll; /* Enable scrolling if the sidenav has too much content */
+      padding: 0;
     }
 
-    
-    
-    </style>
-    </head>
-    <body>
-    <!--BODY-TOP-->
-    """
 
-    @staticmethod
-    def html_doc_tail():
-        """
-        The fixed HTML footer when serializing as HTML.
-        """
-        return """
-    
-    </body>
-    </html>
-            """
+
+
+        .panel {
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: flex 0.1s ease;
+            white-space: nowrap;
+            overflow-x: auto;
+            text-overflow: ellipsis;
+        }
+        .panel:nth-child(1) {
+            flex: 1;
+            background-color: #f0f0f0;
+        }
+        .panel:nth-child(3) {
+            flex: 1;
+            background-color: #e0e0e0;
+            position: relative;
+        }
+        .separator {
+            width: 5px;
+            background-color: #ccc;
+            cursor: col-resize;
+        }
+        .collapse-button {
+            position: fixed; /* Change to fixed to keep it visible at the top */
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 3px;
+            z-index: 1000; /* Ensure it stays above other elements */
+        }
+    </style>
+</head>
+<body>
+<div class="panel" id="leftPanel">
+    <!--BODY-LINES-->
+</div>
+<div class="separator" id="separator"></div>
+<div class="panel" id="rightPanel">
+    <button class="collapse-button" id="collapseButton">▶</button>
+
+    <!--BODY-LINKS-->
+</div>
+
+<script>
+    const separator = document.getElementById('separator');
+    const leftPanel = document.getElementById('leftPanel');
+    const rightPanel = document.getElementById('rightPanel');
+    const collapseButton = document.getElementById('collapseButton');
+
+    let isDragging = false;
+    let isCollapsed = false;
+
+    // Dragging logic for resizing
+    separator.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        document.body.style.cursor = 'col-resize';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+
+        const totalWidth = document.body.clientWidth; // Use the total width of the body
+        const newLeftWidth = e.clientX;
+
+        if (newLeftWidth > 100 && newLeftWidth < totalWidth - 100) {
+            leftPanel.style.flex = `0 0 ${newLeftWidth}px`;
+            rightPanel.style.flex = `0 0 ${totalWidth - newLeftWidth - separator.offsetWidth}px`;
+        }
+    });
+
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
+        document.body.style.cursor = 'default';
+    });
+
+    // Collapse/Expand logic
+    collapseButton.addEventListener('click', () => {
+        if (isCollapsed) {
+            // Expand the right panel
+            rightPanel.style.flex = '1';
+            leftPanel.style.flex = '1'; // Reset left panel to share space equally
+            collapseButton.textContent = '▶'; // Right-pointing triangle
+        } else {
+            // Collapse the right panel
+            rightPanel.style.flex = '0 0 0';
+            leftPanel.style.flex = '1'; // Make the left panel fill the available space
+            collapseButton.textContent = '◀'; // Left-pointing triangle
+        }
+        isCollapsed = !isCollapsed;
+    });
+
+    // Optional: Add touch support for mobile devices
+    separator.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        document.body.style.cursor = 'col-resize';
+    });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+
+        const totalWidth = document.body.clientWidth; // Use the total width of the body
+        const newLeftWidth = e.touches[0].clientX;
+
+        if (newLeftWidth > 100 && newLeftWidth < totalWidth - 100) {
+            leftPanel.style.flex = `0 0 ${newLeftWidth}px`;
+            rightPanel.style.flex = `0 0 ${totalWidth - newLeftWidth - separator.offsetWidth}px`;
+        }
+    });
+
+    document.addEventListener('touchend', () => {
+        isDragging = false;
+        document.body.style.cursor = 'default';
+    });
+</script>
+</body>
+</html>
+    """
 
     @staticmethod
     def html_item_head():
@@ -148,7 +263,10 @@ class LogFileExportHtml:
         """
         Serialize as HTML
         """
-        result = [self.html_doc_head()]
+
+        template = self.html_doc_template()
+
+        html_lines = []
 
         last_time = None
         link_num = 1
@@ -170,11 +288,11 @@ class LogFileExportHtml:
                 if last_time is not None:
                     interval = item.datetime - last_time
                     if interval > gap_interval3:
-                        result.append("<p class='gap3'><br/></p>")
+                        html_lines.append("<p class='gap3'><br/></p>")
                     elif interval > gap_interval2:
-                        result.append("<p class='gap2'><br/></p>")
+                        html_lines.append("<p class='gap2'><br/></p>")
                     elif interval > gap_interval:
-                        result.append("<p class='gap'><br/></p>")
+                        html_lines.append("<p class='gap'><br/></p>")
 
             last_time = item.datetime
 
@@ -225,7 +343,7 @@ class LogFileExportHtml:
             if item.highlight > 0:
                 item_class += " hi1"
 
-            item_id = ''        # The id declaration (default to empty) 'id="xyz"'
+            item_id = ''  # The id declaration (default to empty) 'id="xyz"'
             item_id_val = None  # The id value "xyz"
             if item.entry_type == EntryType.error or item.highlight > 0 or item.entry_type == EntryType.step:
                 item_id_val = 'e' + str(link_num)
@@ -241,8 +359,8 @@ class LogFileExportHtml:
             if item_id_val:
                 item_id = ' id="' + item_id_val + '"'
 
-            result.append("<p" + item_class + item_id + ">")
-            result.append(html.escape(item.as_mw().rstrip()))
+            html_lines.append("<p" + item_class + item_id + ">")
+            html_lines.append(html.escape(item.as_mw().rstrip()))
 
             file = item.items.get("M")
             if file:
@@ -252,7 +370,7 @@ class LogFileExportHtml:
                 # href = "http://opengrok-uk-1.cisco.com:8080/source/search?path=" + file + "&project=STB_SW"
                 # http://opengrok-uk-1.synamedialabs.com:8080/source/
                 href = "http://opengrok-uk-1.synamedialabs.com:8080/source/search?path=" + file + "&project=STB_SW"
-                result.append('<a href="' + href + '">GROK</a>')
+                html_lines.append('<a href="' + href + '">GROK</a>')
 
                 # Deep link (doesn't work - sub-paths vary)
                 # line_ref = ""
@@ -263,14 +381,15 @@ class LogFileExportHtml:
                 # href = "http://opengrok-uk-1.synamedialabs.com:8080/xref/STB_SW/DARWIN_PLATFORM/DARWIN_OFS/src/" + file + line_ref
                 # result.append(' <a href="' + href + '">source</a>')
 
-            result.append("</p>\n")
+            html_lines.append("</p>\n")
 
-        result.append(self.html_doc_tail())
+            # End line loop
 
-        output = ''.join(result)
+        text_lines = ''.join(html_lines)
 
+        output = template.replace("<!--BODY-LINES-->", text_lines)
 
-        output = output.replace("<!--BODY-TOP-->", self.add_links(links))
+        output = output.replace("<!--BODY-LINKS-->", self.add_links(links))
 
         return output
 
@@ -285,7 +404,6 @@ class LogFileExportHtml:
 
     def add_links(self, links: [HtmlLink]):
         result = """
-    <div class="index">
        <ul>
         """
 
@@ -294,5 +412,5 @@ class LogFileExportHtml:
             # result += '<li><a href="#' + link.id + '">⚠️' + link.text + '</a></li>\n'
             result += f'<li><a class="{link.item_class}" href="#{link.id}">⚠️{link.text}</a></li>\n'
 
-        result += "</ul></div>"
+        result += "</ul>"
         return result

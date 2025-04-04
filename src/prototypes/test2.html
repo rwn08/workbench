@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resizable Columns</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: "JetBrains Mono", "Monaco", monospace;
+            background-color: white;
+            display: flex;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        h1   {color: blue;}
+    p    {color: black;}
+    p {
+      margin: 0em;
+    }
+    p.red     {color: red;}
+    p.orange     {color: DarkOrange;}
+    p.gold     {color: gold;}
+
+    .nds     {background-color:White;}
+    .drv     {background-color:WhiteSmoke;}
+    .pa     {background-color:LightGoldenrodYellow;}
+    .lla     {background-color:#e6f3ff;
+      border-left: 6px solid blue;
+    }
+    .che     {background-color:#ffe6ea;
+      border-left: 6px solid red;
+    }
+
+    .hi     {background-color: gold;}
+
+    p.hi1      {background-color: gold;}
+    p.gap      {background-color: DarkGrey;}
+    p.gap2      {background-color: Grey;}
+    p.gap3      {background-color: DimGrey;}
+
+    p.black     {color: black;}
+    p.dark     {color: DarkGrey;}
+    p.magenta     {color: magenta;}
+
+    p.green     {color: green;}
+    p.blue     {color: blue;}
+    p.grey     {color: grey;}
+
+    p.step {
+      -webkit-border-radius: 13;
+      -moz-border-radius: 13;
+      border-radius: 13px;
+      font-family: Arial;
+      color: #ffffff;
+      font-size: 20px;
+      background: #3498db;
+      padding: 8px 16px 8px 16px;
+      text-decoration: none;
+    }
+
+    p.step:hover {
+      background: #3cb0fd;
+      text-decoration: none;
+    }
+
+
+    .index {
+
+    }
+
+    li a {
+      color: #b36a2e;
+    }
+
+    li a.step {
+      -webkit-border-radius: 5;
+      -moz-border-radius: 5;
+      border-radius: 5px;
+      font-family: Arial;
+      color: #ffffff;
+      font-size: 16px;
+      background: #3498db;
+      padding: 8px 10px 8px 10px;
+      text-decoration: none;
+    }
+
+    ul {
+      list-style-type: none;
+      margin: 0;
+      height: 100%; /* Full height */
+      top: 0;
+      right: 0;
+      padding: 0;
+    }
+
+
+
+
+        .panel {
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: flex 0.1s ease;
+            white-space: nowrap;
+            overflow-x: auto;
+            text-overflow: ellipsis;
+        }
+        .panel:nth-child(1) {
+            flex: 1;
+            background-color: #f0f0f0;
+        }
+        .panel:nth-child(3) {
+            flex: 1;
+            background-color: #e0e0e0;
+            position: relative;
+        }
+        .separator {
+            width: 5px;
+            background-color: #ccc;
+            cursor: col-resize;
+        }
+        .collapse-button {
+            position: fixed; /* Change to fixed to keep it visible at the top */
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 3px;
+            z-index: 1000; /* Ensure it stays above other elements */
+        }
+    </style>
+</head>
+<body>
+<div class="panel" id="leftPanel">
+    <p class="che">[DEVICE_PROVISIONED]: [1]</p>
+    <p class="che">[af.fast_track_multiplier]: [1]</p>
+    <p class="che">[audio.deep_buffer.media]: [true]</p>
+    <p class="che">[audio.offload.buffer.size.kb]: [32]</p>
+    <p class="che">[audio.offload.gapless.enabled]: [true]</p>
+    <p class="che">[audio.offload.min.duration.secs]: [30]</p>
+    <p class="che">[audio.offload.video]: [true]</p>
+    <p class="che">[av.offload.enable]: [true]</p>
+    <p class="che blue">230621-16:15:31.038 [mod=SystemServer,lvl= INFO] NetworkWatchlistService</p>
+    <p class="che blue">230621-16:15:31.038 [mod=SystemServiceManager,lvl= INFO] Starting
+        com.android.server.net.watchlist.NetworkWatchlistService$Lifecycle</p>
+    <p class="che red" id="e12">230621-16:15:31.039 [mod=qddp_cec,lvl=ERROR] cec_is_connected: is_connected=1,
+        port_id=0</p>
+    <p class="che black">230621-16:15:31.039 [mod=SystemServerInitThreadPool,lvl=DEBUG] Finished executing
+        StartHidlServices</p>
+    <p class="che red" id="e13">230621-16:15:31.041 [mod=wcdcal_hwdep_ioctl_shared,lvl=ERROR] codec didn&#x27;t set this
+        0!!</p>
+    <p class="che dark">230621-16:15:31.041 [mod=KeyguardUpdateMonitor,lvl=TRACE] *** register callback for
+        com.android.systemui.statusbar.phone.UnlockMethodCache$2@80beafd</p>
+    <p class="che dark">230621-16:15:31.041 [mod=KeyguardUpdateMonitor,lvl=TRACE] *** unregister callback for null</p>
+    <p class="che red" id="e14">230621-16:15:31.042 [mod=msm_sdw_codec 62ec1000.msm-sdw-codec,lvl=ERROR] Adsp is not
+        loaded yet 0</p>
+    <p class="che blue">230621-16:15:31.042 [mod=WatchlistSettings,lvl= INFO] Reload watchlist settings done</p>
+    <p class="che blue">230621-16:15:31.042 [mod=WatchlistLoggingHandler,lvl= INFO] No need to aggregate record yet.</p>
+    <p class="che blue">230621-16:15:31.042 [mod=WatchlistLoggingHandler,lvl= INFO] Milliseconds spent on
+        tryAggregateRecords(): 0</p>
+    <p class="che red" id="e15">230621-16:15:31.043 [mod=rmt_storage,lvl=ERROR] INFO:rmt_storage_open_cb: Processing:
+        Open Request (req_h 0x4) for /boot/modem_fsc!</p>
+    <p class="che black">230621-16:15:31.043 [mod=SystemServerTiming,lvl=DEBUG] NetworkWatchlistService took to
+        complete: 4ms</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p id="hello">Hello line. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+    <p>Content for the first panel. Add more content here to make it scrollable.</p>
+</div>
+<div class="separator" id="separator"></div>
+<div class="panel" id="rightPanel">
+    <button class="collapse-button" id="collapseButton">▶</button>
+    <ul>
+        <li><a class="che red" href="#e1">⚠️230126-13:59:19.623 [mod=QC-time-services,lvl=ERROR] Daemon: Time-services:
+            Waiting to acceptconnect</a></li>
+        <li><a class="che red" href="#e2">⚠️230621-16:15:31.003 [mod=ANDR-IOP,lvl=ERROR] IIop:: Iop HAL Service is not
+            available.
+        </a></li>
+        <li><a class="che red" href="#e3">⚠️230621-16:15:31.008 [mod=rmt_storage,lvl=ERROR] INFO:rmt_storage_open_cb:
+            Processing: Open Request (</a></li>
+        <li><a class="che red" href="#e4">⚠️230621-16:15:31.020 [mod=rmt_storage,lvl=ERROR] INFO:rmt_storage_open_cb:
+            Processing: Open Request (</a></li>
+        <li><a class="che red" href="#e5">⚠️230621-16:15:31.023 [mod=ANDR-IOP,lvl=ERROR] IIop:: Iop HAL Service is not
+            available.
+        </a></li>
+        <li><a class="che red" href="#e6">⚠️230621-16:15:31.025 [mod=msm_sdw_codec 62ec1000.msm-sdw-codec,lvl=ERROR]
+            Adsp is not loaded yet 0
+        </a></li>
+        <li><a class="che red" href="#e7">⚠️230621-16:15:31.031 [mod=rmt_storage,lvl=ERROR] INFO:rmt_storage_open_cb:
+            Processing: Open Request (</a></li>
+        <li><a class="che red" href="#e8">⚠️230621-16:15:31.032 [mod=vold ,lvl=ERROR] Failed to chmod /data/system_ce/0:
+            No such file or dire</a></li>
+        <li><a class="che red" href="#e9">⚠️230621-16:15:31.032 [mod=vold ,lvl=ERROR] Failed to chmod /data/misc_ce/0:
+            No such file or direct</a></li>
+        <li><a class="che red" href="#e10">⚠️230621-16:15:31.032 [mod=vold ,lvl=ERROR] Failed to chmod /data/media/0: No
+            such file or director</a></li>
+        <li><a class="che red" href="#e11">⚠️230621-16:15:31.036 [mod=bt_btif_config,lvl=ERROR] Config is missing
+            adapter section
+        </a></li>
+        <li><a class="che red" href="#e12">⚠️230621-16:15:31.039 [mod=qddp_cec,lvl=ERROR] cec_is_connected:
+            is_connected=1, port_id=0
+        </a></li>
+        <li><a class="che red" href="#e13">⚠️230621-16:15:31.041 [mod=wcdcal_hwdep_ioctl_shared,lvl=ERROR] codec didn't
+            set this 0!!
+        </a></li>
+        <li><a class="che red" href="#e14">⚠️230621-16:15:31.042 [mod=msm_sdw_codec 62ec1000.msm-sdw-codec,lvl=ERROR]
+            Adsp is not loaded yet 0
+        </a></li>
+        <li><a class="che red" href="#e15">⚠️230621-16:15:31.043 [mod=rmt_storage,lvl=ERROR] INFO:rmt_storage_open_cb:
+            Processing: Open Request (</a></li>
+        <li><a class="che red" href="#e16">⚠️230621-16:15:31.048 [mod=wcdcal_hwdep_ioctl_shared,lvl=ERROR] codec didn't
+            set this 3!!
+        </a></li>
+    </ul>
+</div>
+
+<script>
+    const separator = document.getElementById('separator');
+    const leftPanel = document.getElementById('leftPanel');
+    const rightPanel = document.getElementById('rightPanel');
+    const collapseButton = document.getElementById('collapseButton');
+
+    let isDragging = false;
+    let isCollapsed = false;
+
+    // Dragging logic for resizing
+    separator.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        document.body.style.cursor = 'col-resize';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+
+        const totalWidth = document.body.clientWidth; // Use the total width of the body
+        const newLeftWidth = e.clientX;
+
+        if (newLeftWidth > 100 && newLeftWidth < totalWidth - 100) {
+            leftPanel.style.flex = `0 0 ${newLeftWidth}px`;
+            rightPanel.style.flex = `0 0 ${totalWidth - newLeftWidth - separator.offsetWidth}px`;
+        }
+    });
+
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
+        document.body.style.cursor = 'default';
+    });
+
+    // Collapse/Expand logic
+    collapseButton.addEventListener('click', () => {
+        if (isCollapsed) {
+            // Expand the right panel
+            rightPanel.style.flex = '1';
+            leftPanel.style.flex = '1'; // Reset left panel to share space equally
+            collapseButton.textContent = '▶'; // Right-pointing triangle
+        } else {
+            // Collapse the right panel
+            rightPanel.style.flex = '0 0 0';
+            leftPanel.style.flex = '1'; // Make the left panel fill the available space
+            collapseButton.textContent = '◀'; // Left-pointing triangle
+        }
+        isCollapsed = !isCollapsed;
+    });
+
+    // Optional: Add touch support for mobile devices
+    separator.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        document.body.style.cursor = 'col-resize';
+    });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+
+        const totalWidth = document.body.clientWidth; // Use the total width of the body
+        const newLeftWidth = e.touches[0].clientX;
+
+        if (newLeftWidth > 100 && newLeftWidth < totalWidth - 100) {
+            leftPanel.style.flex = `0 0 ${newLeftWidth}px`;
+            rightPanel.style.flex = `0 0 ${totalWidth - newLeftWidth - separator.offsetWidth}px`;
+        }
+    });
+
+    document.addEventListener('touchend', () => {
+        isDragging = false;
+        document.body.style.cursor = 'default';
+    });
+</script>
+</body>
+</html>
