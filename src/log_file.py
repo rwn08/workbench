@@ -193,12 +193,15 @@ class LogFile:
         result.append(f"  {self.earliest_time}")
         result.append(f"  {self.latest_time}")
         if self.biggest_gap_start_idx >= 0:
-            result.append("Biggest Time gap")
-            result.append("  Start:     " + str(self.items[self.biggest_gap_start_idx].datetime))
-            result.append("  End:       " + str(self.items[self.biggest_gap_start_idx + 1].datetime))
-            result.append("  Duration:  " + str(self.biggest_gap_interval))
-            result.append("  Start line:" + str(self.items[self.biggest_gap_start_idx].raw))
-            result.append("  End line:  " + str(self.items[self.biggest_gap_start_idx + 1].raw))
+            if self.biggest_gap_start_idx >= len(self.items):
+                result.append(f"Biggest gap index out of range: {self.biggest_gap_start_idx} >= {len(self.items)}")
+            else:
+                result.append("Biggest Time gap")
+                result.append("  Start:     " + str(self.items[self.biggest_gap_start_idx].datetime))
+                result.append("  End:       " + str(self.items[self.biggest_gap_start_idx + 1].datetime))
+                result.append("  Duration:  " + str(self.biggest_gap_interval))
+                result.append("  Start line:" + str(self.items[self.biggest_gap_start_idx].raw))
+                result.append("  End line:  " + str(self.items[self.biggest_gap_start_idx + 1].raw))
 
         result.append(f"Non-canonically formatted lines {len(self.poor_formatted_items)}")
         if deep:
