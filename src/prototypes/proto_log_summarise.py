@@ -186,9 +186,10 @@ if __name__ == "__main__":
             output[key] = extract_regex(merged.items, expression.get("pattern"))
 
     output_path = os.path.join(folder_path, "summary.json")
-
+    json_text = json.dumps(output, indent=4)
     with open(output_path, 'w') as f:
-        f.write(json.dumps(output, indent=4))
+        f.write(json_text)
 
     print(f"Summary written to {output_path}")
+    print(json_text)
     print("Done.")
