@@ -63,10 +63,17 @@ class Palette:
             "warning": self.warning_text,
             "highlight": self.text_highlight,
             "lowlight": self.text_lowlight,
+            "accent1": self.text_accent1,
+            "label_highlight": self.label_highlight,
 
         }
 
     def ui_text_to_color(self, text):
+        """
+        Converts a text style name to a color. See text_colors dict for mapping.
+        @param text:
+        @return: Tkinter color string
+        """
         result = self.text_colors.get(text)
         if not result:
             result = self.control_text

@@ -803,14 +803,27 @@ class ScriptView(WbWindow):
         level = self.reporting_level.get()
         print(f"Level {level}")
 
+        # Warn if the reporting level is 1.
+        warning = ""
+        style = "text"
+
+        option = None
+
         if level == 1:
-            self.framework.set_reporting_options(None)
+            warning = "Warning: No reporting selected."
+            style = "label_highlight"
         elif level == 2:
             # The 'custom' path holds the edited path, so patch the (otherwise fixed) full report object.
             self.reporting_options_full.report_path = self.reporting_options_custom.report_path
-            self.framework.set_reporting_options(self.reporting_options_full)
+            option = self.reporting_options_full
         elif level == 3:
-            self.framework.set_reporting_options(self.reporting_options_custom)
+            option = self.reporting_options_custom
+
+        # Framework can be None at start-up
+        if self.framework:
+            self.framework.set_reporting_options(option)
+
+        self.report_line_handler(warning, color_style=style)
 
     def __init__(self, root, settings, llama, win_id, **kwargs):
         super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
@@ -1101,3 +1114,6 @@ class ScriptView(WbWindow):
 
         # Refresh 'paste' on focus (mouse hover)
         self.bind("<FocusIn>", self.on_focus_handler)
+
+        # Force UI update
+        self.report_level_changed()
