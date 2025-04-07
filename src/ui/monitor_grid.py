@@ -104,4 +104,8 @@ class MonitorGrid(ObjectGrid, IObserver):
             # trigger
             values = self.trigger_to_values(obj)
             name = "Trigger"
-        self.item(entry_id, text=name, values=values)  # Updates item in situ
+        try:
+            self.item(entry_id, text=name, values=values)  # Updates item in situ
+        except tk.TclError:
+            # Results when iid is NOT found - the item *could* have been deleted as the update kicked-in.
+            print(f"Failed to update id:{entry_id} name:{name} value:{values}")
