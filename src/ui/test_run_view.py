@@ -112,6 +112,14 @@ class TestRunView(WbWindow, IObserver):
                 # XXX: Test change colour
                 # w.configure(style=STYLE_CHECK_PASS)
 
+    def click_open_folder(self):
+        """
+        Open folder button to start Explorer/Finder in folder.
+        """
+        print("click_open_folder  ")
+        path = self.file_list.get_path()
+        os.system("open " + path)
+
     def destroy(self):
         if self.test_run:
             self.test_run.remove_observer(self)
@@ -198,6 +206,9 @@ class TestRunView(WbWindow, IObserver):
         self.select_all_button.pack(side=tk.LEFT, padx=10)
         self.select_none_button = ttk.Button(fm, text="Select None", command=self.uncheck_all)
         self.select_none_button.pack(side=tk.LEFT, padx=10)
+
+        self.button_open_folder = ttk.Button(fm, text="Open folder...", command=self.click_open_folder)
+        self.button_open_folder.pack(side=tk.RIGHT, padx=10)
 
         fm = ttk.Frame(self)
         fm.pack(side=tk.BOTTOM, padx=10, pady=(5, 10), fill=tk.X, expand=False, anchor=tk.S)
