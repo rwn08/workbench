@@ -8,7 +8,7 @@ from tkinter import ttk
 from test_run import TestRun
 from ui.checked_file_list import CheckedFileList
 from ui.iobserve import IObserver, IObservable
-from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
+from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, STYLE_CHECK_PASS
 from ui.tk_ui_utils import tk_set_text
 from ui.ui_components import WbWindow
 from ui.ui_ids import WinIds
@@ -105,9 +105,12 @@ class TestRunView(WbWindow, IObserver):
         print(f"Update checked {len(files)} files")
         for file in files:
             print(f"Checking file {file.path}")
-            w = self.file_list.contains_path_checkbox(file.path)
+            w = self.file_list.get_path_checkbox(file.path)
             if w:
                 w.check()
+
+                # XXX: Test change colour
+                # w.configure(style=STYLE_CHECK_PASS)
 
     def destroy(self):
         if self.test_run:

@@ -93,6 +93,8 @@ class UploadRunResultsView(WbWindow):
         self.pending_prompt_label.configure(foreground=text_color)
         self.run_pending_label.configure(foreground=text_color)
 
+        self.progress_bar.configure(maximum=file_count, value=file_count - pending_count)
+
         return
 
     def upload_results_to_testrail(self):
@@ -287,6 +289,9 @@ class UploadRunResultsView(WbWindow):
         self.run_pending_label.grid(row=1, column=1, padx=0, pady=0, sticky=tk.W)
 
         fm.pack(side=tk.TOP, fill=tk.X, padx=10, expand=False, anchor=tk.N)
+
+        self.progress_bar = ttk.Progressbar(self, orient=tk.HORIZONTAL, length=200, mode='determinate')
+        self.progress_bar.pack(side=tk.TOP, fill=tk.X, padx=10, pady=5)
 
         self.output_window = WbScrolledText(self, width=80, height=6)
         self.output_window.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=(10, 0), pady=5)

@@ -27,7 +27,7 @@ class TestRun(DictSerialisable, IObservable):
 
         self.path = None  # The path to the test run folder
 
-    def add_script_file(self, script_file):
+    def add_script_file(self, script_file: FileSystemObject):
         self.script_files.append(script_file)
         if self.current_script_idx == -1:
             self.current_script_idx = 0

@@ -7,6 +7,9 @@ STYLE_TOGGLE_BUTTON = "Toggle.TButton"
 STYLE_DEBUG_FRAME = "Debug.TFrame"
 STYLE_INFO_FRAME = "Info.TFrame"
 
+STYLE_CHECK_PASS = "Check.Pass.TCheckbutton"
+STYLE_CHECK_FAIL = "Check.Fail.TCheckbutton"
+
 
 def set_buttons_enable(buttons, enable: bool = True):
     """
@@ -47,6 +50,8 @@ class Palette:
         self.text_lowlight = "#888"  # Lowlight in text box
         self.text_accent1 = "#2d89ef"  # Accent1 in text box
         self.label_highlight = "darkorange"  # Highlight for forms text (labels)
+        self.checkbox_pass = "#7bbb44"  # Green
+        self.checkbox_fail = "red"
 
         if is_dark_mode:
             self.control_text = "#eee"
@@ -92,6 +97,9 @@ def configure_styles(style, palette):
     style.configure(STYLE_DEBUG_FRAME, background="red", foreground="blue", bordercolor="green")
     style.configure("STYLE_INFO_FRAME", background="red", foreground="blue", bordercolor="green")
 
+    style.configure(STYLE_CHECK_PASS, foreground=palette.checkbox_pass)
+    style.configure(STYLE_CHECK_FAIL, foreground=palette.checkbox_fail)
+
     # Button colors - don't play well with Mac, button backgrounds doesn't work although foreground does.
 
     # We could define the style here, but the default 'aqua' looks native on Mac.
@@ -116,4 +124,10 @@ def configure_styles(style, palette):
     )
     style.map(
         STYLE_WARNING_BUTTON, foreground=[("active", palette.warning_text), ("disabled", palette.disabled_control_text)]
+    )
+    style.map(
+        STYLE_CHECK_PASS, foreground=[("active", palette.checkbox_pass), ("disabled", palette.disabled_control_text)]
+    )
+    style.map(
+        STYLE_CHECK_FAIL, foreground=[("active", palette.checkbox_fail), ("disabled", palette.disabled_control_text)]
     )

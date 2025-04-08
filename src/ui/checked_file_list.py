@@ -57,7 +57,12 @@ class CheckedFileList(ttk.Frame):
         if self.on_path_changed:
             self.on_path_changed(path)
 
-    def contains_path_checkbox(self, path):
+    def get_path_checkbox(self, path):
+        """
+        Get the checkbox for a given path or None if not found.
+        @param path:
+        @return: ObjectCheckbox or None
+        """
         widgets = self.listbox.get_content_frame_children()
         for w in widgets:
             if isinstance(w, ObjectCheckbox):
@@ -98,7 +103,7 @@ class CheckedFileList(ttk.Frame):
                     continue
 
                 if os.path.isfile(os.path.join(path, file)):
-                    w = self.contains_path_checkbox(os.path.join(path, file))
+                    w = self.get_path_checkbox(os.path.join(path, file))
                     if not w:
                         self.listbox.add_checkbox(file, obj=FileSystemObject(os.path.join(path, file)))
                     else:
