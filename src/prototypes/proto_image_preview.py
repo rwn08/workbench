@@ -182,7 +182,9 @@ class ImageFileViewer:
 
     def browse_folder(self):
         self.folder_path = filedialog.askdirectory()
+        print(f"Selected folder: {self.folder_path}")
         if self.folder_path:
+            self.file_listbox.set_path(self.folder_path)
             self.list_image_files()
 
     def list_image_files(self):
@@ -202,13 +204,17 @@ class ImageFileViewer:
         if os.path.isdir(image_path):
             return
 
-        # image = None
+        image = None
         try:
-            image = Image.open(image_path)
+            if os.path.isfile(image_path):
+                image = Image.open(image_path)
         except PIL.UnidentifiedImageError as e:
             print(e)
             return
 
+        if image is None:
+            print("Image not found or not a valid image file.")
+            return
         image.thumbnail((400, 400))
         photo = ImageTk.PhotoImage(image)
 
