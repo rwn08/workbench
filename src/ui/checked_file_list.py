@@ -11,7 +11,7 @@ from ui.vertical_scroll_frame import CheckboxList, ObjectCheckbox
 
 class CheckedFileList(ttk.Frame):
     def __init__(self, parent, path=None, on_path_changed=None, exclude: str or [str] = None,
-                 extensions: str or [str] = None, **kwargs):
+                 extensions: str or [str] = None, fs_cls=None, **kwargs):
         """
         A list of files with checkboxes to select them. There is a path entry field to set the path to the files.
         @param parent:
@@ -19,11 +19,13 @@ class CheckedFileList(ttk.Frame):
         @param on_path_changed:
         @param exclude: file names to exclude (str or list of str)
         @param extensions: extensions to include (str or list of str) ".json"
+        @param fs_cls: The class to use for the file system object. If None, FileSystemObject is used. (Factory)
         @param kwargs:
         """
         ttk.Frame.__init__(self, parent, **kwargs)
 
         self.on_path_changed = on_path_changed
+        self.fs_cls = fs_cls if fs_cls else FileSystemObject
 
         # Exclude is a list of file names to exclude
         self.exclude = []
@@ -105,7 +107,7 @@ class CheckedFileList(ttk.Frame):
                 if os.path.isfile(os.path.join(path, file)):
                     w = self.get_path_checkbox(os.path.join(path, file))
                     if not w:
-                        self.listbox.add_checkbox(file, obj=FileSystemObject(os.path.join(path, file)))
+                        self.listbox.add_checkbox(file, obj=self.fs_cls(os.path.join(path, file)))
                     else:
                         print(f"Already contains {file}")
                         w.obj.set_present_flag(True)
