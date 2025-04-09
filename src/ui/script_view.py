@@ -10,6 +10,7 @@ from tkinter import ttk, filedialog, messagebox
 import file_utils
 import string_utils
 from dict_serialisable import DictSerialisable
+from glassuisettings import GlassUiSettings
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root, FileSystemObject
 from process_utils import Result
@@ -803,6 +804,8 @@ class ScriptView(WbWindow):
         level = self.reporting_level.get()
         print(f"Level {level}")
 
+        self.settings.set(self.settings.REPORTING_LEVEL, level)
+
         # Warn if the reporting level is 1.
         warning = ""
         style = "text"
@@ -825,7 +828,7 @@ class ScriptView(WbWindow):
 
         self.report_line_handler(warning, color_style=style)
 
-    def __init__(self, root, settings, llama, win_id, **kwargs):
+    def __init__(self, root, settings: GlassUiSettings or None, llama, win_id, **kwargs):
         super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
 
         self.framework: ScriptFramework | None = None
@@ -1088,7 +1091,8 @@ class ScriptView(WbWindow):
         self.reporting_frame.pack(side=tk.BOTTOM, fill=tk.X)
 
         fm = self.reporting_frame
-        self.reporting_level = tk.IntVar()
+        level = settings.get(settings.REPORTING_LEVEL, default=1)
+        self.reporting_level = tk.IntVar(value=level)
         rd_none = ttk.Radiobutton(fm, text="None", variable=self.reporting_level, value=1,
                                   command=self.report_level_changed)
         rd_full = ttk.Radiobutton(fm, text="Full", variable=self.reporting_level, value=2,
@@ -1101,7 +1105,8 @@ class ScriptView(WbWindow):
         rd_custom.grid(column=0, row=2, sticky=tk.EW, pady=(6, 0))
         self.bt_reporting_edit.grid(column=1, row=2, sticky=tk.E, padx=0)
         self.reporting_frame.columnconfigure(index=1, weight=2)
-        self.reporting_level.set(1)
+        # Restore/save report level option
+        self.reporting_level.set(self.reporting_level.get())
 
         self.label_reporting_status = ttk.Label(fm, text="-", foreground="gray")
         self.label_reporting_status.grid(column=0, row=3, columnspan=2, sticky=tk.W, pady=(8, 0))

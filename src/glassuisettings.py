@@ -27,6 +27,7 @@ class GlassUiSettings(SimpleSettings):
     USER_CMD_PREFIX = "user_cmd_"
 
     REPORT_PATH = "report_path"
+    REPORTING_LEVEL = "reporting_level"
 
     TESTRAIL_URL = "testrail_url"
     TESTRAIL_USER = "testrail_user"

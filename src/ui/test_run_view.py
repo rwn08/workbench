@@ -5,7 +5,7 @@ import os
 import tkinter as tk
 from tkinter import ttk
 
-from test_run import TestRun
+from test_run import TestRun, TestRunFile
 from ui.checked_file_list import CheckedFileList
 from ui.iobserve import IObserver, IObservable
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, STYLE_CHECK_PASS
@@ -133,7 +133,7 @@ class TestRunView(WbWindow, IObserver):
         """
 
         self.title("Test Run Configuration")
-        self.set_size(560, 520)
+        self.set_size(580, 520)
         self.minsize(560, 510)
 
         self.on_close_command = on_close_command
@@ -193,7 +193,7 @@ class TestRunView(WbWindow, IObserver):
 
         exclude = [TestRun.RUN_CONFIG_FILE]
         self.file_list = CheckedFileList(self, path=path, on_path_changed=self.on_path_changed_handler, exclude=exclude,
-                                         extensions=".json", height=4)
+                                         extensions=".json", fs_cls=TestRunFile, height=4)
         self.file_list.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10, anchor=tk.N)
 
         prompt = ttk.Label(self, text="Select the test scripts to include in the run.")
@@ -203,17 +203,17 @@ class TestRunView(WbWindow, IObserver):
         select_frame.pack(side=tk.TOP, fill=tk.X, expand=False, padx=10, pady=5, anchor=tk.N)
         fm = select_frame
         self.select_all_button = ttk.Button(fm, text="Select All", command=self.check_all)
-        self.select_all_button.pack(side=tk.LEFT, padx=10)
+        self.select_all_button.pack(side=tk.LEFT, padx=0)
         self.select_none_button = ttk.Button(fm, text="Select None", command=self.uncheck_all)
         self.select_none_button.pack(side=tk.LEFT, padx=10)
 
         self.button_open_folder = ttk.Button(fm, text="Open folder...", command=self.click_open_folder)
-        self.button_open_folder.pack(side=tk.RIGHT, padx=10)
+        self.button_open_folder.pack(side=tk.RIGHT, padx=0)
 
         fm = ttk.Frame(self)
         fm.pack(side=tk.BOTTOM, padx=10, pady=(5, 10), fill=tk.X, expand=False, anchor=tk.S)
         self.button_close = ttk.Button(fm, text="Close", command=self.click_close)
-        self.button_close.pack(side=tk.RIGHT, padx=10)
+        self.button_close.pack(side=tk.RIGHT, padx=0)
         self.button_ok = ttk.Button(fm, text="OK", command=self.click_ok, style=STYLE_TOGGLE_BUTTON, default="active")
         self.button_ok.pack(side=tk.RIGHT, padx=10)
 

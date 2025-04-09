@@ -3,6 +3,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
+from glassuisettings import GlassUiSettings
+
 
 def _src_path():
     """
@@ -61,7 +63,7 @@ class WbWindow(tk.Toplevel):
     def __init__(self, root, *, settings=None, llama=None, win_id=None, **kwargs):
         super().__init__(root, **kwargs)
         self.root = root  # Looks like the parent doesn't store this
-        self.settings = settings
+        self.settings: GlassUiSettings or None = settings
         self.llama = llama
         self.tag = win_id  # Add a tag to the window, so it can be identified later (ensure single instance)
 
