@@ -40,6 +40,11 @@ if __name__ == '__main__':
     statuses = client.get_statuses()
     pprint(statuses)
 
+    # HACK: Delete a run - DISABLE after testing!
+    # result = client.delete_run(18840)
+    # print(f"Deleted run 19102: {result}")
+    # exit()
+
     # Very verbose
     # case_fields = client.get_case_fields()
     # print("Case fields\n")
