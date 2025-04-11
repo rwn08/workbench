@@ -32,7 +32,7 @@ class FlashWorker(ReusableWorker, DictSerialisable):
 
         # Wire-in the io_delegate, mapping local attributes to the delegate.
         self.io_delegate = io_delegate
-        self.progress_bar = {}  # Default empty dict
+        self.progress_bar = {}  # Default empty dict - the UI Progressbar is updated by ['value'], so we can use a dict to stub it.
 
         if io_delegate:
             delegate_prototype_check(io_delegate,

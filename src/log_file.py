@@ -292,12 +292,12 @@ class LogFile:
 
         # Quick case - last entry is before (or same as) this utc
         val_max = self.items[i_max].datetime
-        if val_max <= utc:
+        if val_max and val_max <= utc:
             return i_max + 1
 
         # Confirm that the entry at i_min is before utc (or we'll need to backtrack)
         val_min = self.items[i_min].datetime
-        if val_min > utc:
+        if val_min and val_min > utc:
             i_min = 0
             # print("Backtrack: min: " + str(val_min) + " > " + str(utc))
 

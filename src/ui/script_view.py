@@ -44,7 +44,7 @@ from ui.script_reporting_view import ScriptReportingView
 from ui.step_grid import StepGrid
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle, PropertyDescriptor
 from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON
-from test_run import TestRun
+from test_run import TestRun, TestRunFile
 from ui.test_run_view import TestRunView
 from ui.tk_ui_utils import tk_set_text, bool_to_state, set_enabled_state
 from ui.tk_utils import TkUtils
@@ -521,6 +521,40 @@ class ScriptView(WbWindow):
 
         self.refresh_run_arrows()
 
+    def update_run_info(self):
+        """
+        Update the run info - this is called when the test run is selected/progressed.
+        @return:
+        """
+        test_run = self.test_run
+
+        if test_run:
+            file_objs = test_run.script_files
+
+            # If we have scripts, load the first one
+            if len(file_objs) > 0:
+                # Summerise which scripts in the run have passed/failed
+                passed = 0
+                failed = 0
+                for file_obj in file_objs:
+                    run_file: TestRunFile = file_obj
+                    # XXX: FIXME -
+                    if run_file.test_summary:
+                        summary = run_file.test_summary
+                        state: TestState = summary.state
+                        print(f"State: {state}")
+
+                        if state == TestState.passed:
+                            passed += 1
+                        elif state == TestState.failed:
+                            failed += 1
+
+                # tk_set_text(self.run_label,
+                #             "Run: " + str(len(file_objs)) + " scripts, " + str(passed) + " passed, " + str(
+                #                 failed) + " failed")
+                tk_set_text(self.run_label,
+                            "Run: " + str(len(file_objs)) + " scripts")
+
     def open_and_set_script(self, path):
         """
         Open a script file and set it as the current script.
@@ -713,6 +747,9 @@ class ScriptView(WbWindow):
         else:
             set_buttons_enable(self.bt_reset, True)
 
+        # Refresh the run summary info
+        self.update_run_info()
+
     def play_state_to_prompt(self):
         state = self.framework.script.state
         prompt = "-"
@@ -871,6 +908,9 @@ class ScriptView(WbWindow):
         self.run_next_button.pack(side=tk.RIGHT, padx=(0, 0))
         self.run_x_of_y_label.pack(side=tk.RIGHT, padx=(0, 5))
         self.run_prev_button.pack(side=tk.RIGHT, padx=(0, 5))
+
+        # self.run_progress = ttk.Progressbar(self, orient=tk.HORIZONTAL, mode="indeterminate")
+        # self.run_progress.pack(side=tk.TOP, fill=tk.X, expand=True, padx=(5, 5))
 
         run_div = ttk.Separator(self, orient=tk.HORIZONTAL)
         run_div.pack(side=tk.TOP, fill=tk.X, pady=(0, 10))

@@ -283,8 +283,8 @@ class ScrollingObjectListBox(tk.Frame):
         self.__dict__["index_of_text"] = self.listbox.index_of_text
         self.__dict__["insert"] = self.listbox.insert
         self.__dict__["insert_object"] = self.listbox.insert_object
-        self.__dict__["select_set"] = self.listbox.select_set
-        self.__dict__["select_clear"] = self.listbox.select_clear
+        # self.__dict__["select_set"] = self.listbox.select_set
+        # self.__dict__["select_clear"] = self.listbox.select_clear
         # self.__dict__["curselection"] = self.listbox.curselection
         self.__dict__["size"] = self.listbox.size
         # self.__dict__["get"] = self.listbox.get  # Would bypass the debug warning (could be an init option)
@@ -300,6 +300,12 @@ class ScrollingObjectListBox(tk.Frame):
 
     def itemconfig(self, index, **kwargs):
         self.listbox.itemconfig(index, **kwargs)
+
+    def selection_clear(self, **kw):
+        self.listbox.selection_clear(**kw)
+
+    def selection_set(self, **kw):
+        self.listbox.selection_set(**kw)
 
 
 import os

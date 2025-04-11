@@ -109,7 +109,7 @@ class TestRunView(WbWindow, IObserver):
             if w:
                 w.check()
 
-                # XXX: Test change colour
+                # HACK: Test change colour
                 # w.configure(style=STYLE_CHECK_PASS)
 
     def click_open_folder(self):

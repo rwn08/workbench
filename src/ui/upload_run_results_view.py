@@ -103,7 +103,8 @@ class UploadRunResultsView(WbWindow):
 
         uploaded = False
         for summary in self.test_summaries:
-            keep_going = self.upload_single_result_to_testrail(summary)
+            logs_with_successes = self.var_include_logs_on_success.get() != 0
+            keep_going = self.upload_single_result_to_testrail(summary, logs_with_successes)
             if not keep_going:
                 uploaded = False
                 break
@@ -112,10 +113,11 @@ class UploadRunResultsView(WbWindow):
         if uploaded:
             self.report_line_handler("All results uploaded.")
 
-    def upload_single_result_to_testrail(self, test_summary: WorkbenchTestSummary) -> bool:
+    def upload_single_result_to_testrail(self, test_summary: WorkbenchTestSummary, logs_with_successes: bool) -> bool:
         """
         Uploads the test results to TestRail.
-        @param results_file_path: The results file to upload.
+        @param test_summary:
+        @param logs_with_successes:
         @return: True if successful or localized failure. False if terminal (no point going on)
         """
 
@@ -208,6 +210,11 @@ class UploadRunResultsView(WbWindow):
             print("No result artifact files found.")
             self.report_line_handler(f"No result artifact files found {folder_path}.")
 
+        # Remove the tgz files from the list
+        if result_status == TestRailStatus.Passed and not logs_with_successes:
+            # Remove the tgz files from the list
+            test_artifacts = [artifact for artifact in test_artifacts if not artifact.endswith(".tgz")]
+
         for artifact_path in test_artifacts:
             print(f"Uploading artifact: {result_id} {artifact_path}")
             try:
@@ -279,11 +286,11 @@ class UploadRunResultsView(WbWindow):
 
         # Show the test run ID
         fm = ttk.Frame(self)
-        label = ttk.Label(fm, text="Test runs found: ")
+        label = ttk.Label(fm, text="Test results found: ")
         label.grid(row=0, column=0, padx=0, pady=0, sticky=tk.W)
         self.run_count_label = ttk.Label(fm, text="")
         self.run_count_label.grid(row=0, column=1, padx=0, pady=0, sticky=tk.W)
-        self.pending_prompt_label = ttk.Label(fm, text="Test runs pending upload: ")
+        self.pending_prompt_label = ttk.Label(fm, text="Test results pending upload: ")
         self.pending_prompt_label.grid(row=1, column=0, padx=0, pady=0, sticky=tk.W)
         self.run_pending_label = ttk.Label(fm, text="")
         self.run_pending_label.grid(row=1, column=1, padx=0, pady=0, sticky=tk.W)
@@ -295,6 +302,12 @@ class UploadRunResultsView(WbWindow):
 
         self.output_window = WbScrolledText(self, width=80, height=6)
         self.output_window.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=(10, 0), pady=5)
+
+        self.var_include_logs_on_success = tk.IntVar()
+        self.checkbox_include_logs_on_success = ttk.Checkbutton(self, text="Include logs with success results",
+                                                                variable=self.var_include_logs_on_success,
+                                                                state=tk.NORMAL)
+        self.checkbox_include_logs_on_success.pack(side=tk.TOP, padx=10, pady=(5, 0), anchor=tk.W)
 
         exclude = [TestRun.RUN_CONFIG_FILE]
 

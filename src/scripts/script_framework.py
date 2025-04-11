@@ -55,8 +55,11 @@ from ui.script_reporting_options import ReportingOptions
 # Consider monitoring options... Google desktop, web-server dashboard, alerts via Slack/email?
 # Excel export of script steps/timings.
 
-# XXX: Color change on feedback text - generating report etc...
 # XXX: Progress bar on output/reporting
+# XXX: Save custom report settings
+# XXX: Add 'default' report settings
+
+# XXX: Doesn't refresh file list when returning from TestRails
 
 
 # JSON name, class, constructor params...
@@ -584,6 +587,8 @@ class ScriptFramework(DictSerialisable):
         llama_logs_dir = None
         cherry_logs_dir = None
 
+        color = "highlight"
+
         if options.capture_llama_screen:
             self.report_line("Capture Glass screen")
             llama_file = f"llama_screen_{time_utc_str}.png"
@@ -594,11 +599,11 @@ class ScriptFramework(DictSerialisable):
             cherry_file = f"cherry_screen_{time_utc_str}.png"
             self.llama.capture_live(report_dir, file_name=cherry_file)
         if options.copy_llama_logs:
-            self.report_line("Copying Glass logs")
+            self.report_line("Copying Glass logs", color)
             llama_logs_dir = os.path.join(report_dir, "llama")
             self.llama.logs_copy(local_target=llama_logs_dir)
         if options.copy_live_logs:
-            self.report_line("Copying Live logs")
+            self.report_line("Copying Live logs", color)
             cherry_logs_dir = os.path.join(report_dir, "cherry")
             self.llama.cherry_logs_copy(local_target=cherry_logs_dir)
 
@@ -634,10 +639,10 @@ class ScriptFramework(DictSerialisable):
             llama_logs = None
             cherry_logs = None
             if llama_logs_dir:
-                self.report_line("Merging Glass logs")
+                self.report_line("Merging Glass logs", color)
                 llama_logs = LogFile.combine_logs(folder_path=llama_logs_dir, log_class=LogFileLlama)
             if cherry_logs_dir:
-                self.report_line("Merging Live logs")
+                self.report_line("Merging Live logs", color)
                 cherry_logs = LogFile.combine_logs(folder_path=cherry_logs_dir, log_class=LogFileCherry)
 
             self.report_line("Merging logs")

@@ -7,6 +7,29 @@ from file_utils import FileSystemObject, ensure_folder_exists
 from ui.iobserve import IObservable
 
 
+class TestRunFile(FileSystemObject):
+    """
+    A container for a script file.
+    But also contains the test run results.
+    """
+
+    def __init__(self, path: str):
+        super().__init__(path)
+        self.script_name = None
+        self.script_description = None
+        self.script_status = None
+        print(f"Hello file: {path}")
+
+        from workbench_test_summary import WorkbenchTestSummary
+        self.test_summary: WorkbenchTestSummary = None  # The test summary for this script
+
+    def __str__(self):
+        return f"TestRunFile({self.path}, {self.script_name}, {self.script_description}, {self.script_status})"
+
+    def __repr__(self):
+        return f"TestRunFile({self.path}, {self.script_name}, {self.script_description}, {self.script_status})"
+
+
 class TestRun(DictSerialisable, IObservable):
     """
     A container for a collection of script files.
@@ -22,7 +45,7 @@ class TestRun(DictSerialisable, IObservable):
         self.test_run_name = None
         self.test_run_description = None
         self.test_run_status = None
-        self.script_files = []
+        self.script_files: [TestRunFile] = []
         self.current_script_idx = -1
 
         self.path = None  # The path to the test run folder
@@ -78,7 +101,7 @@ class TestRun(DictSerialisable, IObservable):
     def remove_missing(self):
         self.script_files = [script for script in self.script_files if not script.is_missing()]
 
-    def find_script(self, script: FileSystemObject):
+    def find_script_with_matching_path(self, script: FileSystemObject):
         for s in self.script_files:
             if s.path == script.path:
                 return s
@@ -88,7 +111,7 @@ class TestRun(DictSerialisable, IObservable):
         self.flag_all_missing()
 
         for file_obj in file_objs:
-            script = self.find_script(file_obj)
+            script = self.find_script_with_matching_path(file_obj)
             if script:
                 script.set_present_flag(True)
             else:
@@ -153,7 +176,7 @@ class TestRun(DictSerialisable, IObservable):
             for file_json in file_json_list:
                 path = json_utils.get_json_node(file_json, ["path"])
                 if path:
-                    obj: FileSystemObject = FileSystemObject(path)
+                    obj: TestRunFile = TestRunFile(path)
                     self.add_script_file(obj)
 
     @staticmethod

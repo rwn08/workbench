@@ -129,6 +129,7 @@ class ImageFileViewer:
     def __init__(self, root):
         self.root = root
         self.root.title("Image File Viewer")
+        self.root.geometry("800x600")
 
         self.folder_path = ""
 
@@ -173,11 +174,14 @@ class ImageFileViewer:
 
     def convert_to_jpeg(self):
         selected_file = self.file_listbox.get_objects(self.file_listbox.curselection())
-        image_path = os.path.join(self.folder_path, selected_file)
+        if not selected_file:
+            return
+        image_path = os.path.join(self.file_listbox.path, selected_file[0])
 
         jpeg_path = convert_png_to_jpeg(image_path)
         self.list_image_files()
         self.file_listbox.selection_clear(0, tk.END)
+        # FIXME: AI junk
         self.file_listbox.select_set(self.file_listbox.get_objects(0, tk.END).index(os.path.basename(jpeg_path)))
 
     def browse_folder(self):

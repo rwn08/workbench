@@ -9,8 +9,12 @@ UI test
 """
 import tkinter as tk
 
+from ui.ui_components import get_resource_path
+
+
 def on_focus_handler(event):
     print("Focus " + str(event))
+
 
 def hello():
     """

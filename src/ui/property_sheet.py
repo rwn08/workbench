@@ -190,7 +190,7 @@ class PropertyItem:
 
         self.annotation_item: PropertyItem or None = None  # Annotation item (PropertyItem) (if any)
 
-        # XXX: Low-tech thread safety:
+        # Low-tech thread safety:
         #   Set update_lock if you're going to change the value of the control
         #   The destructor asserts flag_to_destroy then checks update_lock
         self.update_lock = False
