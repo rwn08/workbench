@@ -6,7 +6,7 @@ import PIL
 from PIL import Image, ImageTk
 
 from src import file_size_to_string
-from ui.object_listbox import FileFolderListBox
+from ui.file_folder_listbox import FileFolderListBox
 
 
 def convert_png_to_jpeg(file_path, quality=20):

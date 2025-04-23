@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk as ttk
 
-from ui.object_listbox import AutoScrollbar
+from ui.auto_scrollbar import AutoScrollbar
 
 
 class WbTreeView(ttk.Treeview):

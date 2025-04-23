@@ -7,7 +7,8 @@ from PIL import ImageTk, Image
 import file_utils
 from .selection_state_enable_list import SelectionStateEnableList
 from .style_utils import Palette, STYLE_WARNING_BUTTON
-from .object_listbox import ObjectListBox, ScrollingObjectListBox, FileFolderListBox
+from .object_listbox import ObjectListBox, ScrollingObjectListBox
+from .file_folder_listbox import FileFolderListBox
 from .path_widget import PathWidget
 from .tk_utils import TkUtils
 from .tooltip import Tooltip
