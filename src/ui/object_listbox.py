@@ -273,8 +273,14 @@ class ScrollingObjectListBox(tk.Frame):
     def itemconfig(self, index, **kwargs):
         self.listbox.itemconfig(index, **kwargs)
 
-    def selection_clear(self, **kw):
-        self.listbox.selection_clear(**kw)
+    def select_clear(self, *args, **kw):
+        self.listbox.selection_clear(*args, **kw)
 
-    def selection_set(self, **kw):
-        self.listbox.selection_set(**kw)
+    def selection_clear(self, *args, **kw):
+        self.listbox.selection_clear(*args, **kw)
+
+    def select_set(self, *args, **kw):
+        self.listbox.selection_set(*args, **kw)
+
+    def selection_set(self, *args, **kw):
+        self.listbox.selection_set(*args, **kw)

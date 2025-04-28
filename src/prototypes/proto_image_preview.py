@@ -180,7 +180,7 @@ class ImageFileViewer:
 
         jpeg_path = convert_png_to_jpeg(image_path)
         self.list_image_files()
-        self.file_listbox.selection_clear(0, tk.END)
+        self.file_listbox.select_clear(0, tk.END)
         # FIXME: AI junk
         self.file_listbox.select_set(self.file_listbox.get_objects(0, tk.END).index(os.path.basename(jpeg_path)))
 
