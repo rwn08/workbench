@@ -218,6 +218,12 @@ class LlamaDevice:
         """ Turn off video debug tiles """
         return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebugmode false")
 
+    def set_video_debug_layers(self) -> Result:
+        return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebuglayers true")
+
+    def set_video_debug_layers_off(self) -> Result:
+        return self.post_ssh_command_line_callback("appsservicectl set-test-preference compositordebuglayers false")
+
     def capture_screenshot(self, folder_path=".", file_name=None, timeout_callback=None) -> Result:
         """
         Pulls a screenshot from the Llama
