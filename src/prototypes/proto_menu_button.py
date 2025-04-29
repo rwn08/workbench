@@ -13,7 +13,7 @@ from tkinter import ttk
 
 from color_utils import is_dark_theme
 from ui.drop_menu_button import DropMenuButton
-from ui.style_utils import Palette, configure_styles
+from ui.style_utils import UiPalette, configure_styles
 
 
 def choice1():
@@ -34,7 +34,7 @@ if __name__ == '__main__':
     root.geometry("250x600")
 
     style = ttk.Style()
-    pal = Palette(is_dark_mode=is_dark_theme(root, style))
+    pal = UiPalette(is_dark_mode=is_dark_theme(root, style))
 
     configure_styles(style, pal)
 

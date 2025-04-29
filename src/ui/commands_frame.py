@@ -2,7 +2,7 @@ import tkinter
 import tkinter as tk
 from tkinter import ttk, scrolledtext
 import glass_commands as glass
-from ui.style_utils import Palette
+from ui.style_utils import UiPalette
 from ui.tk_utils import TkUtils
 from ui.wbscrolledtext import WbScrolledText
 
@@ -52,9 +52,9 @@ class CommandsFrame(ttk.LabelFrame):
                 text_desc.delete(1.0, tk.END)
                 text_desc.insert(1.0, desc)
                 if alias:
-                    text_desc.insert(tk.END, '\n\nScripting alias: "', Palette.COLOR_TEXT_LOWLIGHT)
-                    text_desc.insert(tk.END, alias, Palette.COLOR_TEXT_ACCENT1)
-                    text_desc.insert(tk.END, '"', Palette.COLOR_TEXT_LOWLIGHT)
+                    text_desc.insert(tk.END, '\n\nScripting alias: "', UiPalette.ColorNames.LOWLIGHT)
+                    text_desc.insert(tk.END, alias, UiPalette.ColorNames.ACCENT1)
+                    text_desc.insert(tk.END, '"', UiPalette.ColorNames.LOWLIGHT)
                 text_desc.configure(state='disabled')
 
             cmd_type = cmd.get_target()

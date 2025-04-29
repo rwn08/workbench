@@ -11,7 +11,7 @@ from async_flash_stem import AsyncFlashStem
 from glassuisettings import GlassUiSettings
 from .choice_button import ChoiceButton
 from .property_sheet import PropertySheet
-from .style_utils import Palette, STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
+from .style_utils import UiPalette, STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
 from process_utils import process_command_neo
 from .object_listbox import ScrollingObjectListBox
 from .path_widget import PathWidget
@@ -252,7 +252,7 @@ class ImagesFrame(ttk.Frame):
         tab_devices.add(frm_stem, text="Stem")
 
         button_style = STYLE_TOGGLE_BUTTON
-        pal: Palette = TkUtils.get_default_palette()
+        pal: UiPalette = TkUtils.get_default_palette()
 
         # Ensure we hve defined this attributes before any of the PathWidget on changed handlers are called.
         self.list_llama_images = None

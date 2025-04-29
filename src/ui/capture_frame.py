@@ -6,7 +6,7 @@ from PIL import ImageTk, Image
 
 import file_utils
 from .selection_state_enable_list import SelectionStateEnableList
-from .style_utils import Palette, STYLE_WARNING_BUTTON
+from .style_utils import UiPalette, STYLE_WARNING_BUTTON
 from .object_listbox import ObjectListBox, ScrollingObjectListBox
 from .file_folder_listbox import FileFolderListBox
 from .path_widget import PathWidget
@@ -240,7 +240,7 @@ class CaptureFrame(ttk.Frame):
         self.list_files.set_on_folder_changed(self.list_files_on_folder_changed)
 
         warning_style = STYLE_WARNING_BUTTON
-        pal: Palette = TkUtils.get_default_palette()
+        pal: UiPalette = TkUtils.get_default_palette()
 
         frm_file_actions = ttk.Frame(frm_left)
         frm_file_actions.pack(side=tk.TOP, pady=(0, 10))

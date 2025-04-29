@@ -3,13 +3,17 @@ from tkinter import ttk
 
 from _tkinter import TclError
 
+import ui.ui_components
 from color_utils import is_dark_theme
-from ui.style_utils import Palette, configure_styles
+from ui.style_utils import UiPalette, configure_styles
 
 
 class TkUtils:
     """
     Service locator for Tk-root and utility functions.
+
+    Create an instance of TkUtils when you start Tk, proving root to it and you're set.
+    The get_default() method will return the first instance created (service locator).
     """
     default: "TkUtils" or None = None  # Class member - service locator in the Swift style
 
@@ -48,13 +52,27 @@ class TkUtils:
     def is_dark_mode(self):
         return is_dark_theme(self.root, self.style)
 
+    @classmethod
+    def is_ui_dark_mode(cls):
+        if not TkUtils.default:
+            return False
+        return TkUtils.default.is_dark_mode()
+
     def configure_text_styles(self, tk_text):
         highlight_text_color = self.palette.text_highlight
         lowlight_text_color = self.palette.text_lowlight
         accent1light_text_color = self.palette.text_accent1
-        tk_text.tag_configure(Palette.COLOR_TEXT_HIGHLIGHT, foreground=highlight_text_color)
-        tk_text.tag_configure(Palette.COLOR_TEXT_LOWLIGHT, foreground=lowlight_text_color)
-        tk_text.tag_configure(Palette.COLOR_TEXT_ACCENT1, foreground=accent1light_text_color)
+        tk_text.tag_configure(UiPalette.ColorNames.HIGHLIGHT, foreground=highlight_text_color)
+        tk_text.tag_configure(UiPalette.ColorNames.LOWLIGHT, foreground=lowlight_text_color)
+        tk_text.tag_configure(UiPalette.ColorNames.ACCENT1, foreground=accent1light_text_color)
+
+        # Inverted text highlight
+        tk_text.tag_configure(UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED,
+                              foreground=self.palette.text_highlight_inverted_fg,
+                              background=self.palette.text_highlight_inverted_bg)
+        tk_text.tag_configure(UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED2,
+                              foreground=self.palette.text_highlight_inverted2_fg,
+                              background=self.palette.text_highlight_inverted2_bg)
 
     @classmethod
     def default_text_styles(cls, tk_text):
@@ -63,7 +81,7 @@ class TkUtils:
             default.configure_text_styles(tk_text)
 
     @classmethod
-    def get_default_palette(cls) -> Palette or None:
+    def get_default_palette(cls) -> UiPalette or None:
         default = TkUtils.get_default()
         if default:
             return default.palette
@@ -77,6 +95,32 @@ class TkUtils:
             result = pal.ui_text_to_color(text)
         return result
 
+    @classmethod
+    def image_from_cache(cls, image_name, modal=True):
+        """
+        Get the image from the cache if possible.
+        NOTE: The cache name is the 'image_name' but prefixed '*' for modal resources - this prevents the cache confusing modal/non-modal requests.
+
+        @param image_name: The name of the image to get.
+        @param modal: If True then check if the UI is dark mode and use the dark version of the resource.
+        @return: The image or None if not found.
+        """
+        result = None
+        modal_prefix = "*" if modal else ""
+        cache_name = modal_prefix + image_name
+
+        # Check the cache first
+        default = TkUtils.get_default()
+        if default:
+            result = default.image_cache.get(cache_name)
+            if result is None:
+                from ui.ui_components import get_modal_image_resource
+
+                result = get_modal_image_resource(image_name, modal)
+                if result:
+                    default.image_cache[cache_name] = result
+        return result
+
     def __init__(self, tk_root):
         self.root = tk_root
         if not TkUtils.default:
@@ -86,7 +130,9 @@ class TkUtils:
         self.style = style
 
         # Requires style defined above
-        self.palette = Palette(self.is_dark_mode())
+        self.palette = UiPalette(self.is_dark_mode())
         pal = self.palette
+
+        self.image_cache = {}
 
         configure_styles(style, pal)

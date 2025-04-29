@@ -4,6 +4,7 @@ from pathlib import Path
 from tkinter import ttk
 
 from glassuisettings import GlassUiSettings
+from ui.tk_utils import TkUtils
 
 
 def _src_path():
@@ -21,7 +22,7 @@ def get_resource_folder_path():
     NOTE: This is dependent on project structure - if folders are moved, this will need updating.
     @return: The full path of the <project>/res folder
     """
-    return os.path.join(_src_path(), "../res")
+    return os.path.abspath(os.path.join(_src_path(), "../res"))
 
 
 def get_resource_path(resource_file_name):
@@ -30,6 +31,46 @@ def get_resource_path(resource_file_name):
     @return: The full path of a resource file in <project>/res folder
     """
     return os.path.join(get_resource_folder_path(), resource_file_name)
+
+
+def get_modal_image_resource(resource_file_name, modal=True):
+    """
+    Gets the image resource suitable for the ui light/dark mode.
+    Requires the resource to be in the form <name>_dark.<ext> for the dark version.
+    @param resource_file_name:
+    @param modal: If True then check if the UI is dark mode and use the dark version of the resource.
+    @return: image or None
+    """
+    result = None
+
+    if modal:
+        # See if we need the dark version of a resource (light ui -> dark resource)
+        is_dark = TkUtils.is_ui_dark_mode()
+        print(f"UI dark mode: {is_dark}")
+        if not is_dark:
+            dark_file_name = resource_file_name.replace(".", "_dark.")
+            result = get_image_resource(dark_file_name)
+
+            if result:
+                return result
+
+    return get_image_resource(resource_file_name)
+
+
+def get_image_resource(resource_file_name):
+    """
+    NOTE: This is dependent on project structure - if folders are moved, this will need updating.
+    @return: The image from <project>/res folder
+    """
+    result = None
+    resource_path = get_resource_path(resource_file_name)
+    if os.path.exists(resource_path):
+        print(f"Image resource found: {resource_path}")
+        result = tk.PhotoImage(file=resource_path)
+    else:
+        print(f"Image resource NOT found: {resource_path}")
+
+    return result
 
 
 class WbWindow(tk.Toplevel):

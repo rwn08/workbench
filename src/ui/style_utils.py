@@ -1,6 +1,7 @@
 """
 Utility functions for TKInter styles
 """
+from enum import StrEnum
 
 STYLE_WARNING_BUTTON = "Warning.TButton"
 STYLE_TOGGLE_BUTTON = "Toggle.TButton"
@@ -29,17 +30,29 @@ def set_buttons_enable(buttons, enable: bool = True):
         b['state'] = state
 
 
-class Palette:
+class UiPalette:
     """
-    Ui Palette with default colors for light/dark UI modes.
+    Ui UiPalette with default colors for light/dark UI modes.
 
     For colour examples (well chosen and not too saturated), try:
     https://www.w3schools.com/colors/colors_metro.asp
     """
-    # This is a text style name
-    COLOR_TEXT_HIGHLIGHT = "highlight"
-    COLOR_TEXT_LOWLIGHT = "lowlight"
-    COLOR_TEXT_ACCENT1 = "accent1"
+
+    class ColorNames(StrEnum):
+        """
+        Enum for color names used in the palette.
+        """
+        TEXT = "text"
+        DISABLED = "disabled"
+        WARNING = "warning"
+        HIGHLIGHT = "highlight"
+        LOWLIGHT = "lowlight"
+        ACCENT1 = "accent1"
+        LABEL_HIGHLIGHT = "label_highlight"
+        TEXT_HIGHLIGHT_INVERTED = "text_highlight_inverted"
+        TEXT_HIGHLIGHT_INVERTED2 = "text_highlight_inverted2"
+        TEXT_HIGHLIGHT_INVERTED_BG = "text_highlight_inverted_bg"
+        TEXT_HIGHLIGHT_INVERTED2_BG = "text_highlight_inverted2_bg"
 
     def __init__(self, is_dark_mode):
         # Default for light mode
@@ -50,6 +63,12 @@ class Palette:
         self.text_lowlight = "#888"  # Lowlight in text box
         self.text_accent1 = "#2d89ef"  # Accent1 in text box
         self.label_highlight = "darkorange"  # Highlight for forms text (labels)
+
+        self.text_highlight_inverted_fg = "#222"  # Inverted text highlight (focused) foreground
+        self.text_highlight_inverted_bg = self.text_highlight
+        self.text_highlight_inverted2_fg = "#222"  # Inverted text highlight (secondary non-focused) foreground
+        self.text_highlight_inverted2_bg = "#ff9980"
+
         self.checkbox_pass = "#7bbb44"  # Green
         self.checkbox_fail = "red"
 
@@ -62,15 +81,26 @@ class Palette:
             self.text_accent1 = "#2d89ef"  # Accent1 in text box
             self.label_highlight = "orange"
 
-        self.text_colors = {
-            "text": self.control_text,
-            "disabled": self.disabled_control_text,
-            "warning": self.warning_text,
-            "highlight": self.text_highlight,
-            "lowlight": self.text_lowlight,
-            "accent1": self.text_accent1,
-            "label_highlight": self.label_highlight,
+            self.text_highlight_inverted_fg = "#222"  # Inverted text highlight foreground
+            self.text_highlight_inverted_bg = self.text_highlight
+            self.text_highlight_inverted2_fg = "#222"  # Inverted text highlight (secondary non-focused) foreground
+            self.text_highlight_inverted2_bg = "#ff9900"
 
+        self.inverted_text_highlight_bg = self.text_highlight
+        self.inverted_text_highlight_fg = self.control_text
+
+        self.text_colors = {
+            UiPalette.ColorNames.TEXT: self.control_text,
+            UiPalette.ColorNames.DISABLED: self.disabled_control_text,
+            UiPalette.ColorNames.WARNING: self.warning_text,
+            UiPalette.ColorNames.HIGHLIGHT: self.text_highlight,
+            UiPalette.ColorNames.LOWLIGHT: self.text_lowlight,
+            UiPalette.ColorNames.ACCENT1: self.text_accent1,
+            UiPalette.ColorNames.LABEL_HIGHLIGHT: self.label_highlight,
+            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED: self.text_highlight_inverted_fg,
+            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED_BG: self.text_highlight_inverted_bg,
+            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED2: self.text_highlight_inverted2_fg,
+            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED2_BG: self.text_highlight_inverted2_bg
         }
 
     def ui_text_to_color(self, text):

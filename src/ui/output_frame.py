@@ -6,7 +6,9 @@ from tkinter import ttk, scrolledtext
 
 import json_utils
 from glassuisettings import GlassUiSettings
+from .image_label import ImageLabel
 from .tk_utils import TkUtils
+from .ui_components import get_modal_image_resource
 from .wbscrolledtext import WbScrolledText
 
 
@@ -151,29 +153,173 @@ class OutputFrame(ttk.LabelFrame):
         self.text_output = WbScrolledText(self, wrap="word", height=5)
         self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 5))
 
-        self.label_title = ttk.Label(self, text="JSON format")
+        self.options_frame = ttk.Frame(self)
+        self.options_frame.pack(side=tk.TOP, fill=tk.X, expand=False)
+
+        fm = self.options_frame
+
+        self.label_title = ttk.Label(fm, text="JSON format")
         self.label_title.pack(side=tk.LEFT, padx=(0, 5))
 
         self.output_format_var = tkinter.StringVar()
         self.output_format_var.set(settings.get(settings.OUTPUT_FORMAT))
-        combo_output_format = ttk.Combobox(self, textvariable=self.output_format_var,
-                                           values=('raw', 'pretty', 'pretty2'), state='readonly', width=10)
+        combo_output_format = ttk.Combobox(fm, textvariable=self.output_format_var,
+                                           values=('raw', 'pretty', 'pretty2'), state='readonly', width=8)
         combo_output_format.pack(side=tk.LEFT, anchor=tk.W)
         self.output_format_var.trace("w",
                                      lambda name, index, mode, var=self.output_format_var: self.changed_output_format(
                                          var))
 
-        self.label_title = ttk.Label(self, text="Font size")
+        self.label_title = ttk.Label(fm, text="Font size")
         self.label_title.pack(side=tk.LEFT, padx=(16, 5))
 
         self.output_font_var = tkinter.StringVar()
         self.output_font_var.set('11')
         # self.output_font_var.set(settings.get(settings.OUTPUT_FORMAT))
-        combo_output_font = ttk.Combobox(self, textvariable=self.output_font_var,
-                                         values=('9', '10', '11', '12', '14', '16'), state='readonly', width=4)
+        combo_output_font = ttk.Combobox(fm, textvariable=self.output_font_var,
+                                         values=('9', '10', '11', '12', '14', '16'), state='readonly', width=2)
         combo_output_font.pack(side=tk.LEFT, anchor=tk.W, padx=(0, 0))
         self.output_font_var.trace("w",
                                    lambda name, index, mode, var=self.output_font_var: self.changed_output_font(var))
 
-        button_copy = ttk.Button(self, text="Copy", command=self.click_copy)
+        button_copy = ttk.Button(fm, text="Copy", command=self.click_copy)
         button_copy.pack(side=tk.RIGHT)
+
+        self.search_frame = ttk.Frame(self)
+        self.search_frame.pack(side=tk.TOP, fill=tk.X, expand=False)
+
+        fm = self.search_frame
+
+        self.search_var = tkinter.StringVar()
+        self.search_var.set("")
+        self.search_entry = ttk.Entry(fm, textvariable=self.search_var, width=8)
+        self.search_entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        self.search_entry.bind("<Return>", self.search_text)
+
+        image_search = TkUtils.image_from_cache("search14.png")
+        image_next = TkUtils.image_from_cache("arrow_right14.png")
+        image_prev = TkUtils.image_from_cache("arrow_left14.png")
+
+        self.search_button = ttk.Button(fm, text="Search", image=image_search, command=self.search_text,
+                                        compound=tk.LEFT)
+        self.search_button.pack(side=tk.LEFT, padx=5)
+        self.search_button.config(state=tk.DISABLED)
+
+        self.label_prev = ImageLabel(fm, image=image_prev, compound=tk.CENTER,
+                                     command=self.highlight_previous_search_result)
+        self.label_prev.pack(side=tk.LEFT, padx=0, pady=4)
+        self.label_next = ImageLabel(fm, image=image_next, compound=tk.CENTER,
+                                     command=self.highlight_next_search_result)
+        self.label_next.pack(side=tk.LEFT, padx=0, pady=4)
+
+        self.search_results = []
+        self.search_index = 0
+        self.search_highlight = None
+
+        from ui.style_utils import UiPalette
+
+        search_highlight_bg_color = TkUtils.default_palette_text_to_color(
+            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED_BG)
+        search_highlight_fg_color = TkUtils.default_palette_text_to_color(
+            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED)
+        self.search_highlight_tag = "search_highlight"
+        self.text_output.tag_configure(self.search_highlight_tag, background=search_highlight_bg_color,
+                                       foreground=search_highlight_fg_color)
+        search_highlight2_bg_color = TkUtils.default_palette_text_to_color(
+            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED2_BG)
+        search_highlight2_fg_color = TkUtils.default_palette_text_to_color(
+            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED2)
+        self.search_highlight2_tag = "search_highlight2"
+        self.text_output.tag_configure(self.search_highlight2_tag, background=search_highlight2_bg_color,
+                                       foreground=search_highlight2_fg_color)
+
+        self.text_output.bind("<KeyRelease>", self.clear_search_highlight)
+        self.text_output.bind("<Button-1>", self.clear_search_highlight)
+        self.text_output.bind("<FocusIn>", self.clear_search_highlight)
+        self.text_output.bind("<FocusOut>", self.clear_search_highlight)
+        self.text_output.bind("<Control-f>", self.focus_search_entry)
+        self.text_output.bind("<Control-F>", self.focus_search_entry)
+        self.text_output.bind("<Control-g>", self.highlight_next_search_result)
+        self.text_output.bind("<Control-G>", self.highlight_next_search_result)
+        self.text_output.bind("<Control-h>", self.highlight_previous_search_result)
+        self.text_output.bind("<Control-H>", self.highlight_previous_search_result)
+        self.text_output.bind("<Control-n>", self.highlight_next_search_result)
+        self.text_output.bind("<Control-N>", self.highlight_next_search_result)
+        self.text_output.bind("<Control-p>", self.highlight_previous_search_result)
+        self.text_output.bind("<Control-P>", self.highlight_previous_search_result)
+        self.text_output.bind("<Control-a>", self.select_all)
+        self.text_output.bind("<Control-A>", self.select_all)
+
+    def focus_search_entry(self, event=None):
+        self.search_entry.focus()
+        print("Focus search entry")
+        return "break"
+
+    def search_text(self, event=None):
+        print("Search text")
+        search_term = self.search_var.get()
+        if not search_term:
+            return
+
+        self.text_output.tag_remove(self.search_highlight_tag, 1.0, tk.END)
+        self.search_results = []
+        start_index = '1.0'
+        while True:
+            start_index = self.text_output.search(search_term, start_index, nocase=True, stopindex=tk.END)
+            if not start_index:
+                break
+            end_index = f"{start_index}+{len(search_term)}c"
+            self.text_output.tag_add(self.search_highlight_tag, start_index, end_index)
+            self.search_results.append((start_index, end_index))
+            start_index = end_index
+
+        if self.search_results:
+            self.search_button.config(state=tk.NORMAL)
+            self.highlight_next_search_result()
+
+        else:
+            self.search_button.config(state=tk.DISABLED)
+            tkinter.messagebox.showinfo("Search", "No matches found.")
+        return "break"
+
+    def highlight_next_search_result(self, event=None):
+        print("Highlight next search result")
+        if not self.search_results:
+            return
+
+        if self.search_highlight:
+            self.text_output.tag_remove(self.search_highlight_tag, *self.search_highlight)
+
+        self.search_index = (self.search_index + 1) % len(self.search_results)
+        self.search_highlight = self.search_results[self.search_index]
+        self.text_output.tag_add(self.search_highlight_tag, *self.search_highlight)
+        self.text_output.see(self.search_highlight[0])
+        return "break"
+
+    def highlight_previous_search_result(self, event=None):
+        print("Highlight previous search result")
+        if not self.search_results:
+            return
+
+        if self.search_highlight:
+            self.text_output.tag_remove(self.search_highlight_tag, *self.search_highlight)
+
+        self.search_index = (self.search_index - 1) % len(self.search_results)
+        self.search_highlight = self.search_results[self.search_index]
+        self.text_output.tag_add(self.search_highlight_tag, *self.search_highlight)
+        self.text_output.see(self.search_highlight[0])
+        return "break"
+
+    def clear_search_highlight(self, event=None):
+        print("Clear search highlight")
+        if self.search_highlight:
+            self.text_output.tag_remove(self.search_highlight_tag, *self.search_highlight)
+            self.search_highlight = None
+        return "break"
+
+    def select_all(self, event=None):
+        print("Select all")
+        self.text_output.tag_add(tk.SEL, '1.0', 'end')
+        self.text_output.mark_set(tk.INSERT, '1.0')
+        self.text_output.see(tk.INSERT)
+        return "break"

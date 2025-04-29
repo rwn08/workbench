@@ -17,7 +17,7 @@ from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
 from ui.script_view import ScriptView
-from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, Palette
+from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, UiPalette
 from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow
 from ui.ui_ids import WinIds
@@ -343,7 +343,7 @@ class TestRailConfigView(WbWindow):
 
         warning_style = STYLE_WARNING_BUTTON
         toggle_style = STYLE_TOGGLE_BUTTON
-        pal: Palette = TkUtils.get_default_palette()
+        pal: UiPalette = TkUtils.get_default_palette()
         warning_color = pal.label_highlight
 
         self.pane = ttk.Notebook(self)

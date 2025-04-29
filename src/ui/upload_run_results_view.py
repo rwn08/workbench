@@ -11,7 +11,7 @@ import file_utils
 from test_run import TestRun
 from testrail_utils import TestRailResult, TestRailStatus, TestRailApis
 from ui.path_widget import PathWidget
-from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, Palette
+from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, UiPalette
 from ui.tk_ui_utils import tk_set_text
 from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow
@@ -85,7 +85,7 @@ class UploadRunResultsView(WbWindow):
         tk_set_text(self.run_count_label, str(file_count))
         tk_set_text(self.run_pending_label, str(pending_count))
 
-        pal: Palette = TkUtils.get_default_palette()
+        pal: UiPalette = TkUtils.get_default_palette()
 
         highlight = pal.label_highlight
         normal = pal.control_text
