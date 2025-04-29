@@ -1,4 +1,4 @@
-from PIL import ImageColor
+from PIL import ImageColor, ImageGrab
 
 
 def luminance_from_rgb8(r, g, b):
@@ -74,3 +74,18 @@ def is_dark_theme(root, style):
         result = is_color_dark(r, g, b)
 
     return result
+
+
+def grab_screen_color(x, y):
+    """
+    Grab the color of the pixel at (x, y) on the screen. *** UNTESTED ***
+    Source:
+    https://www.reddit.com/r/Python/comments/jks6sp/made_a_color_picker_to_get_any_color_on_the_screen/
+    @param x:
+    @param y:
+    @return:
+    """
+    im = ImageGrab.grab(bbox=(x, y, x + 1, y + 1))
+    rgbim = im.convert('RGB')
+    r, g, b = rgbim.getpixel((0, 0))
+    print('rgb value: ', (r, g, b))
