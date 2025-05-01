@@ -1782,6 +1782,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "RDK crash report page",
+        "alias": "RdkCrashReport",
+        "cmd": 'https://rdkstacktrace.r53.xcal.sky/',
+        "desc": "Launch RDK crash stack trace page in a web browser.",
+        "target": "url",
+        "group": "[UTILITIES]",
+        "format": "raw",
+    },
+    {
         "title": "Fix SSH key",
         "alias": "FixSshKey",
         "cmd": 'ssh-keygen -R [$LLAMA_IP]:10022',
