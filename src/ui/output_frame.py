@@ -206,7 +206,7 @@ class OutputFrame(ttk.LabelFrame):
         image_cross = TkUtils.image_from_cache("xmark14.png")
 
         # Search results summary x of y
-        # Show search button
+        # Show/hide search button
 
         from ui.style_utils import STYLE_TOGGLE_BUTTON
         self.label_clear = ImageLabel(fm, image=image_cross, compound=tk.CENTER,
