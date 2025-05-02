@@ -10,7 +10,7 @@ UI test
 import tkinter as tk
 from tkinter import ttk
 
-from ui.image_label import ImageLabel
+from ui.image_widgets import ImageLabel
 from ui.tk_utils import TkUtils
 from ui.ui_components import get_resource_path, get_modal_image_resource
 
