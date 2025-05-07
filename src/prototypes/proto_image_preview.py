@@ -32,6 +32,25 @@ def convert_png_to_jpeg(file_path, quality=20):
     return output_file_path
 
 
+def convert_to_opaque(image, bk_rgb=(255, 255, 255)):
+    """
+    Convert an image to opaque by replacing transparent pixels with a solid color.
+    @param image: the input image
+    @param bk_rgb: RGB tuple for the background color
+    """
+    if image.mode != "RGBA":
+        print("The image is not in RGBA mode")
+        return
+
+    # Create a new image with the same size and a white background
+    opaque_image = Image.new("RGBA", image.size, bk_rgb)
+
+    # Paste the original image onto the new image, using the alpha channel as a mask
+    opaque_image.alpha_composite(opaque_image, image)
+
+    return opaque_image
+
+
 def crop_to_opaque(image, alpha_threshold=128):
     """
     Crop an image to the outermost rectangle containing all opaque pixels.
@@ -129,7 +148,7 @@ class ImageFileViewer:
     def __init__(self, root):
         self.root = root
         self.root.title("Image File Viewer")
-        self.root.geometry("800x600")
+        self.root.geometry("1024x800")
 
         self.folder_path = ""
 
@@ -138,7 +157,7 @@ class ImageFileViewer:
         self.paned_window.pack(fill=tk.BOTH, expand=True)
 
         # Create left and right frames
-        self.left_frame = ttk.Frame(self.paned_window, width=150)
+        self.left_frame = ttk.Frame(self.paned_window, width=250)
         self.right_frame = ttk.Frame(self.paned_window)
 
         # Left frame is fixed width, but movable
@@ -158,6 +177,8 @@ class ImageFileViewer:
 
         self.convert_button = ttk.Button(self.left_frame, text="Convert to JPEG", command=self.convert_to_jpeg)
         self.convert_button.pack(pady=5)
+        self.open_folder_button = ttk.Button(self.left_frame, text="Open folder...", command=self.open_folder)
+        self.open_folder_button.pack(pady=5)
 
         # Create UI elements in the right frame
         self.image_label = Label(self.right_frame)
@@ -169,7 +190,8 @@ class ImageFileViewer:
         self.image_dimensions_label.pack(pady=5)
 
         # Hack - force start folder
-        self.folder_path = "/Users/rwn08/Documents/images/workbench/scripting"
+        self.folder_path = "/Users/rwn08/Documents/images/"
+        self.file_listbox.set_path(self.folder_path)
         self.list_image_files()
 
     def convert_to_jpeg(self):
@@ -182,7 +204,16 @@ class ImageFileViewer:
         self.list_image_files()
         self.file_listbox.select_clear(0, tk.END)
         # FIXME: AI junk
+
+        self.file_listbox.insert(tk.END, os.path.basename(jpeg_path))
         self.file_listbox.select_set(self.file_listbox.get_objects(0, tk.END).index(os.path.basename(jpeg_path)))
+        self.show_image_preview(None)
+
+    def open_folder(self):
+        folder_path = self.file_listbox.path
+        print(f"Opening folder: {folder_path}")
+        if os.path.isdir(folder_path):
+            os.system("open '" + folder_path + "'")
 
     def browse_folder(self):
         self.folder_path = filedialog.askdirectory()

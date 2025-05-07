@@ -1473,15 +1473,6 @@ glass_cmds = [
         "format": "raw",
     },
     {
-        "title": "AAMP player config",
-        "alias": "AAMPconfig",
-        "cmd": 'cat /opt/aamp.cfg',
-        "desc": "List the contents of the aamp.cfg file.",
-        "target": "ssh",
-        "group": "AAMP",
-        "format": "raw",
-    },
-    {
         "title": "Glass version.txt",
         "alias": "GlassVersion",
         "cmd": 'cat /opt/logs/version.txt',

@@ -169,7 +169,7 @@ class LogsFrame(ttk.Frame):
         """
         print("click_open_folder  ")
         path = self.text_path.get_folder()
-        os.system("open " + path)
+        os.system("open '" + path + "'")
 
     def __init__(self, parent, llama, settings):
         super().__init__(parent, borderwidth=1, padding=10)
