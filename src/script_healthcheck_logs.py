@@ -49,7 +49,10 @@ class ScriptHealthcheckLogs(ScriptStep, IDescribableProperties):
         if self.parent and self.parent.reporting_options_delegate:
             reporting_options = self.parent.reporting_options_delegate.get_reporting_options()
             print(f"Reporting options: {reporting_options}")
-            wb_temp_path = reporting_options.report_path
+            if reporting_options:
+                wb_temp_path = reporting_options.report_path
+            else:
+                wb_temp_path = None
         try:
 
             while not self.result:

@@ -1,0 +1,193 @@
+{
+    "class": "ScriptFramework",
+    "title": "Multi-app launch with HOME to EPG",
+    "description": "Check a series of app launches\nLuminous\nFruit Ninja\nStarri\nReturning to EPG with HOME key",
+    "test_case_code": "C4049320",
+    "steps": [
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key"
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "apps"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "apps",
+            "json_path": "apps[appId='com.bskyb.epgui']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult"
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key",
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptLaunchApp",
+            "appid": "pointer.cherry.team.nex.luminous",
+            "name": "LaunchApp",
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "Key",
+            "delay_ms": 8000,
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "Key",
+            "delay_ms": 10000,
+            "wait_ms": 1000
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "lum"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "lum",
+            "json_path": "apps[appId='pointer.cherry.team.nex.luminous']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult"
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key",
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "epg"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "epg",
+            "json_path": "apps[appId='com.bskyb.epgui']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult"
+        },
+        {
+            "class": "ScriptLaunchApp",
+            "appid": "pointer.cherry.com.halfbrick.fruitninjasky",
+            "name": "LaunchApp"
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "Key",
+            "delay_ms": 8000,
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "Key",
+            "delay_ms": 10000,
+            "wait_ms": 1000
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "fruit"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "fruit",
+            "json_path": "apps[appId='pointer.cherry.com.halfbrick.fruitninjasky']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult"
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key",
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "epg"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "epg",
+            "json_path": "apps[appId='com.bskyb.epgui']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult"
+        },
+        {
+            "class": "ScriptLaunchApp",
+            "appid": "pointer.cherry.team.nex.starri",
+            "name": "LaunchApp"
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "Key",
+            "delay_ms": 8000,
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "SELECT",
+            "name": "Key",
+            "delay_ms": 10000,
+            "wait_ms": 1000
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "starri"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "starri",
+            "json_path": "apps[appId='pointer.cherry.team.nex.starri']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult"
+        },
+        {
+            "class": "ScriptKey",
+            "key_name": "HOME",
+            "name": "Key",
+            "wait_ms": 2000
+        },
+        {
+            "class": "ScriptSniffWebsocket",
+            "call": "as/apps/status",
+            "name": "SniffWebsocket",
+            "label": "epg"
+        },
+        {
+            "class": "ScriptCheckJsonResult",
+            "find_step_label": "epg",
+            "json_path": "apps[appId='com.bskyb.epgui']/status",
+            "value": "VISIBLE",
+            "test": "=",
+            "name": "CheckJsonResult"
+        }
+    ]
+}
