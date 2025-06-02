@@ -27,3 +27,4 @@ a_test_*.json
 screen*.png
 glass_ui_settings copy.json
 junk_scripts
+*.zip

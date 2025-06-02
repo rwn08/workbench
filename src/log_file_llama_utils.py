@@ -190,15 +190,16 @@ def summerise_observations(obs_capture):
 def capture_observations(observations, log: LogFile):
     # Return an array of ObservationCapture objects
     result = []
-    for obs in observations:
-        key = obs.get("key")
-        if key:
-            pattern = obs.get("pattern")
-            if pattern:
-                tups_array = log.extract_lines_matching_regex(pattern)
-                capture = ObservationCapture(name=obs["name"], target=obs["target"], key=obs["key"],
-                                             observed=tups_array)
-                result.append(capture)
+    if log:
+        for obs in observations:
+            key = obs.get("key")
+            if key:
+                pattern = obs.get("pattern")
+                if pattern:
+                    tups_array = log.extract_lines_matching_regex(pattern)
+                    capture = ObservationCapture(name=obs["name"], target=obs["target"], key=obs["key"],
+                                                 observed=tups_array)
+                    result.append(capture)
 
     return result
 

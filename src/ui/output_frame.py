@@ -219,9 +219,13 @@ class OutputFrame(ttk.LabelFrame):
         self.search_button.pack(side=tk.LEFT, padx=5)
         self.search_button.configure(state=tk.DISABLED)
 
+        self.no_match_text = "- / -"
+
         self.label_prev = ImageLabel(fm, image=image_prev, image_disabled=image_prev_disabled, compound=tk.CENTER,
                                      command=self.highlight_previous_search_result)
         self.label_prev.pack(side=tk.LEFT, padx=0, pady=4)
+        self.label_search_hits = ttk.Label(fm, text=self.no_match_text, anchor=tk.CENTER)
+        self.label_search_hits.pack(side=tk.LEFT, padx=5, pady=4)
         self.label_next = ImageLabel(fm, image_active=image_next, image_disabled=image_next_disabled,
                                      compound=tk.CENTER,
                                      command=self.highlight_next_search_result)
@@ -301,7 +305,8 @@ class OutputFrame(ttk.LabelFrame):
             self.highlight_next_search_result()
         else:
             # XXX: Remove
-            tkinter.messagebox.showinfo("Search", "No matches found.")
+            # tkinter.messagebox.showinfo("Search", "No matches found.")
+            self.label_search_hits.config(text=self.no_match_text)
         return "break"
 
     def on_search_text_changed(self, sv):
@@ -331,6 +336,7 @@ class OutputFrame(ttk.LabelFrame):
         self.text_output.tag_remove(self.search_highlight2_tag, *self.search_highlight)
         self.text_output.tag_add(self.search_highlight_tag, *self.search_highlight)
         self.text_output.see(self.search_highlight[0])
+        self.label_search_hits.config(text=f"{self.search_index + 1} / {len(self.search_results)}")
         return "break"
 
     def highlight_previous_search_result(self, event=None):
@@ -348,6 +354,7 @@ class OutputFrame(ttk.LabelFrame):
         self.text_output.tag_remove(self.search_highlight2_tag, *self.search_highlight)
         self.text_output.tag_add(self.search_highlight_tag, *self.search_highlight)
         self.text_output.see(self.search_highlight[0])
+        self.label_search_hits.config(text=f"{self.search_index + 1} / {len(self.search_results)}")
         return "break"
 
     def clear_search_highlight(self, event=None):

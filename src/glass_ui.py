@@ -295,6 +295,7 @@ class GlassUI:
         menu.add_command(label="RDK Analytics Portal (logs)",
                          command=partial(self.run_alias, "RDKAnalyticsPortal"))
         menu.add_command(label="RDK Crash Stack Trace Portal", command=partial(self.run_alias, "RdkCrashReport"))
+        menu.add_command(label="RDK API Documentation", command=partial(self.run_alias, "RDKAPIDocumentation"))
         menu.add_command(label="Omnia", command=partial(self.run_alias, "LaunchOmnia"))
         menu.add_separator()
         menu.add_command(label="QMS3", command=partial(self.run_alias, "QMS3"))
