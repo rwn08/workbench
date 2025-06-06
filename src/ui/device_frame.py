@@ -1,3 +1,4 @@
+import json
 import tkinter as tk
 from datetime import datetime, timezone
 from functools import partial
@@ -72,6 +73,49 @@ class DeviceFrame(ttk.Frame):
                 result.append(info_text)
                 result.append(str(e))
         self.output_frame.set_text("\n".join(result), is_json=False)
+
+    def map_command_result_to_json(self, master_json, alias, json_path, node_key):
+        """
+        Runs a command and maps a node in the result to a JSON key in the master_json.
+        @param master_json: The master JSON object to update.
+        @param alias: The command alias to run. MUST return JSON.
+        @param json_path: The path in the JSON to extract the value.
+        @param node_key: The key under which the value will be stored.
+        """
+        response = self.llama.run_glass_command_by_alias(alias)
+        if response:
+            json_result = response.get_json()
+            value = get_json_node(json_result, json_path, default="")
+            master_json[node_key] = value
+        return master_json
+
+    def click_PqInfo(self):
+        ...
+        """
+        Click PQ Info
+        """
+        result = {}
+
+        result = self.map_command_result_to_json(result, "getQuantizationRange", "result", "Quantization Range")
+        result = self.map_command_result_to_json(result, "getVideoFormat", "result.currentVideoFormat", "Video Format")
+        result = self.map_command_result_to_json(result, "getColorSpace", "result", "Color Space")
+        result = self.map_command_result_to_json(result, "getColourDepth", "result", "Color Depth")
+        result = self.map_command_result_to_json(result, "getColorimetry", "result", "Colorimetry")
+        result = self.map_command_result_to_json(result, "getEotf", "result", "EOTF")
+        result = self.map_command_result_to_json(result, "getFramerate", "result", "Frame Rate")
+        result = self.map_command_result_to_json(result, "getHdrSetting", "result", "HDR Setting")
+        result = self.map_command_result_to_json(result, "getVerticalFreq", "result", "Vertical Frequency")
+        result = self.map_command_result_to_json(result, "getPortName", "result", "Port Name")
+        result = self.map_command_result_to_json(result, "getTvCapabilities", "result", "TV Capabilities")
+        result = self.map_command_result_to_json(result, "getVideoResolution", "result.currentVideoResolution",
+                                                 "Video Resolution")
+        result = self.map_command_result_to_json(result, "getPictureMode", "result.pictureMode", "Picture Mode")
+        result = self.map_command_result_to_json(result, "getSaturation", "result.Saturation.Setting",
+                                                 "Picture Saturation")
+        result = self.map_command_result_to_json(result, "getSharpness", "result.Sharpness.Setting",
+                                                 "Picture Sharpness")
+
+        self.output_frame.set_text(json.dumps(result), is_json=True)
 
     def click_whoami(self):
         print("Who am i")
@@ -241,6 +285,14 @@ class DeviceFrame(ttk.Frame):
         service_tab.pack(side=tk.TOP, pady=0)
         tab_commands.add(service_tab, text="App Service Dumps")
 
+        pq_tab = ttk.Frame(tab_commands)
+        pq_tab.pack(side=tk.TOP, pady=0)
+        tab_commands.add(pq_tab, text="PQ")
+
+        display_tab = ttk.Frame(tab_commands)
+        display_tab.pack(side=tk.TOP, pady=0)
+        tab_commands.add(display_tab, text="Display")
+
         links_frame = ttk.Frame(links_tab)
         links_frame.pack(side=tk.TOP, pady=5)
 
@@ -249,6 +301,12 @@ class DeviceFrame(ttk.Frame):
 
         service_frame = ttk.Frame(service_tab)
         service_frame.pack(side=tk.TOP, pady=5)
+
+        pq_frame = ttk.Frame(pq_tab)
+        pq_frame.pack(side=tk.TOP, pady=5)
+
+        display_frame = ttk.Frame(display_tab)
+        display_frame.pack(side=tk.TOP, pady=5)
 
         fm = links_frame
 
@@ -345,6 +403,67 @@ class DeviceFrame(ttk.Frame):
         bt31.grid(column=3, row=1, sticky=tk.EW)
         bt41 = ttk.Button(fm, text="Input Handler", padding=pad,
                           command=partial(self.run_glass_cmd_alias, "AppServiceDumpInputHandler"))
+        bt41.grid(column=4, row=1, sticky=tk.EW)
+
+        fm = pq_frame
+        # PQ buttons
+        bt00 = ttk.Button(fm, text="PQ Info", padding=pad,
+                          command=partial(self.click_PqInfo))
+        bt00.grid(column=0, row=0, sticky=tk.EW)
+        bt10 = ttk.Button(fm, text="Vdec Status", padding=pad, command=partial(self.run_glass_cmd_alias, "VdecStatus"))
+        bt10.grid(column=1, row=0, sticky=tk.EW)
+        bt20 = ttk.Button(fm, text="Vdec Core", padding=pad, command=partial(self.run_glass_cmd_alias, "VdecCore"))
+        bt20.grid(column=2, row=0, sticky=tk.EW)
+        bt30 = ttk.Button(fm, text="Video Format", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getVideoFormat"))
+        bt30.grid(column=3, row=0, sticky=tk.EW)
+        bt40 = ttk.Button(fm, text="Video Frame Rate", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getVideoFrameRate"))
+        bt40.grid(column=4, row=0, sticky=tk.EW)
+        bt01 = ttk.Button(fm, text="Video Resolution", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getVideoResolution"))
+        bt01.grid(column=0, row=1, sticky=tk.EW)
+        bt11 = ttk.Button(fm, text="Picture Mode", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getPictureMode"))
+        bt11.grid(column=1, row=1, sticky=tk.EW)
+        bt21 = ttk.Button(fm, text="Picture Saturation", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getSaturation"))
+        bt21.grid(column=2, row=1, sticky=tk.EW)
+        bt31 = ttk.Button(fm, text="Picture Sharpness", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getSharpness"))
+        bt31.grid(column=3, row=1, sticky=tk.EW)
+
+        fm = display_frame
+        # Display buttons
+        bt00 = ttk.Button(fm, text="Color Space", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getColorSpace"))
+        bt00.grid(column=0, row=0, sticky=tk.EW)
+        bt10 = ttk.Button(fm, text="Color Depth", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getColourDepth"))
+        bt10.grid(column=1, row=0, sticky=tk.EW)
+        bt20 = ttk.Button(fm, text="Colorimetry", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getColorimetry"))
+        bt20.grid(column=2, row=0, sticky=tk.EW)
+        bt30 = ttk.Button(fm, text="Eotf", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getEotf"))
+        bt30.grid(column=3, row=0, sticky=tk.EW)
+        bt40 = ttk.Button(fm, text="Frame Rate", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getFramerate"))
+        bt40.grid(column=4, row=0, sticky=tk.EW)
+        bt01 = ttk.Button(fm, text="Hdr Setting", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getHdrSetting"))
+        bt01.grid(column=0, row=1, sticky=tk.EW)
+        bt11 = ttk.Button(fm, text="Vertical Freq", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getVerticalFreq"))
+        bt11.grid(column=1, row=1, sticky=tk.EW)
+        bt21 = ttk.Button(fm, text="Port Name", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getPortName"))
+        bt21.grid(column=2, row=1, sticky=tk.EW)
+        bt31 = ttk.Button(fm, text="TV Capabilities", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getTvCapabilities"))
+        bt31.grid(column=3, row=1, sticky=tk.EW)
+        bt41 = ttk.Button(fm, text="Quantization Range", padding=pad,
+                          command=partial(self.run_glass_cmd_alias, "getQuantizationRange"))
         bt41.grid(column=4, row=1, sticky=tk.EW)
 
         # Cmds =====
