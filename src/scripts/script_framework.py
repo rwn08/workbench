@@ -11,6 +11,7 @@ from async_reboot_sentry import AsyncRebootSentry
 from datetime_utils import datetime_to_file_friendly
 from log_entry_script import LogEntryScript
 from log_file_script import LogFileScript
+from script_check_time_interval import ScriptCheckTimeInterval
 from script_sniff_websocket import ScriptSniffWebsocket
 from script_healthcheck_logs import ScriptHealthcheckLogs
 from workbench_test_summary import WorkbenchTestSummary, TestState
@@ -87,6 +88,8 @@ script_types = {
                               "params": ["find_step_label", "json_path", "value", "test"]},
     "ScriptCheckRawResult": {"class": ScriptCheckRawResult, "base": "ScriptStep",
                              "params": ["find_step_label", "value", "test"]},
+    "ScriptCheckTimeInterval": {"class": ScriptCheckTimeInterval, "base": "ScriptStep",
+                                "params": ["find_step_label", "value", "test"]},
     "ScriptCheckMonitorState": {"class": ScriptCheckMonitorState, "base": "ScriptStep",
                                 "params": ["key", "value", "test"]},
     "FlashWorker": {"class": FlashWorker,

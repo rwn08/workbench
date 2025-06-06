@@ -1,5 +1,11 @@
 """
 Classes for defining test script steps (see AsyncScript)
+
+To create a script step:
+- Inherit from this class and implement the play() method.
+- Add to script types in script_framework.py
+- Add to add_step_choices in script_view.py
+
 """
 import datetime
 import time

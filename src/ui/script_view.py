@@ -14,6 +14,7 @@ from glassuisettings import GlassUiSettings
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root, FileSystemObject
 from process_utils import Result
+from script_check_time_interval import ScriptCheckTimeInterval
 from script_flash import ScriptFlash
 from script_reboot import ScriptReboot
 from script_sniff_websocket import ScriptSniffWebsocket
@@ -1024,6 +1025,7 @@ class ScriptView(WbWindow):
             "Command Alias": partial(self.add_step, ScriptCommandAlias),
             "Check JSON": partial(self.add_step, ScriptCheckJsonResult),
             "Check Raw": partial(self.add_step, ScriptCheckRawResult),
+            "Check Time Interval": partial(self.add_step, ScriptCheckTimeInterval),
             "Check Monitor": partial(self.add_step, ScriptCheckMonitorState),
             "Reboot Device": partial(self.add_step, ScriptReboot),
             "Flash Device": partial(self.add_step, ScriptFlash),

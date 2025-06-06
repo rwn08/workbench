@@ -92,7 +92,7 @@ class ScriptCheckJsonResult(ScriptStep):
                         self.result.set_error(text=f"Node not found for path: {self.json_path}")
             except:
                 self.result.set_error(text="Result not json")  # This is the error text
-                # TODO: We get the text from the step - so isn't this already set?
+                # This is our result - a direct copy of the text from the step
                 self.result.set_text(text)
 
         return self.result
