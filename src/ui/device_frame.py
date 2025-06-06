@@ -117,6 +117,10 @@ class DeviceFrame(ttk.Frame):
         """
         result = {}
 
+        _ = self.llama.run_glass_command_by_alias("*Moduleactivate:FrameRate")
+
+        result = self.map_command_result_to_json(result, "getDisplayFrameRate", "result.framerate",
+                                                 "Display Frame Rate")
         result = self.map_command_result_to_json(result, "getQuantizationRange", "result", "Quantization Range")
         result = self.map_command_result_to_json(result, "getVideoFormat", "result.currentVideoFormat", "Video Format")
         result = self.map_command_result_to_json(result, "getColorSpace", "result", "Color Space")

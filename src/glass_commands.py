@@ -1585,6 +1585,35 @@ glass_cmds = [
         "format": "json",
     },
     {
+        "title": "* Module activate: FrameRate",
+        "alias": "*Moduleactivate:FrameRate",
+        "cmd": '{"jsonrpc":"2.0","id":"3","method": "Controller.1.activate", "params": {"callsign":"org.rdk.FrameRate"}}',
+        "desc": "Activate the RDK FrameRate module/plugin.",
+        "target": "rdk",
+        "group": "Rdk FrameRate",
+        "format": "json",
+    },
+
+    {
+        "title": "getDisplayFrameRate",
+        "alias": "getDisplayFrameRate",
+        "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.FrameRate.1.getDisplayFrameRate", "params":{}}',
+        "desc": "Get the current display frame rate.",
+        "target": "rdk",
+        "group": "Rdk FrameRate",
+        "format": "json",
+    },
+    {
+        "title": "getFrmMode",
+        "alias": "getFrmMode",
+        "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.FrameRate.1.getFrmMode", "params":{}}',
+        "desc": "Get the current frame rate mode; auto, fixed, passthrough.",
+        "target": "rdk",
+        "group": "Rdk FrameRate",
+        "format": "json",
+    },
+
+    {
         "title": "AVCast connection status",
         "alias": "AVCastconnectionstatus",
         "cmd": '{"jsonrpc":"2.0", "id":1, "method":"org.rdk.AVCast.1.getConnectionStatus", "params":{}}',
