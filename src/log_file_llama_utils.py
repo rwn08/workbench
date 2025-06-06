@@ -106,7 +106,7 @@ def detect_telemetry(log: LogFile):
     return repeats
 
 
-def telemetry_frequency_report(log: LogFile, telemetry_tup, max_interval=None):
+def telemetry_frequency_report(telemetry_tup, max_interval=None):
     """
     Generate a report on the frequency of telemetry uploads.
     """
@@ -115,18 +115,22 @@ def telemetry_frequency_report(log: LogFile, telemetry_tup, max_interval=None):
     count = len(telemetry_tup)
 
     if count == 0:
-        return "No telemetry uploads detected."
+        return {"error": "No telemetry uploads detected."}
+    if count == 1:
+        return {"error": "Only one telemetry upload detected."}
 
     first_time = telemetry_tup[0][1].datetime
     last_time = telemetry_tup[-1][1].datetime
     interval: datetime.timedelta = last_time - first_time
+    ave_interval: datetime.timedelta = interval / count
+    total_seconds = interval.total_seconds()
 
     result["count"] = count
-    result["ave_interval_sec"] = str(interval.total_seconds())
-    result["ave_interval_min"] = str(interval.total_seconds() / 60)
+    result["ave_interval_sec"] = round((total_seconds / count), 3)
+    result["ave_interval_min"] = round(((total_seconds / 60) / count), 3)
 
     if max_interval:
-        if interval > max_interval:
+        if ave_interval > max_interval:
             good = False
 
     result["below_threshold"] = good
@@ -151,6 +155,10 @@ def file_list_for_observations(observations, target) -> [str]:
 
 
 class ObservationCapture:
+    """
+    A class to capture observations (matching log lines) from logs.
+    """
+
     def __init__(self, *, name, target, key, observed=None):
         self.name = name
         self.target = target
@@ -177,6 +185,11 @@ class ObservationCapture:
 
 
 def summerise_observations(obs_capture):
+    """
+    Convert an array of ObservationCapture objects into a dictionary of JSON objects.
+    @param obs_capture:
+    @return:
+    """
     result = {}
 
     for capture in obs_capture:
@@ -187,11 +200,33 @@ def summerise_observations(obs_capture):
     return result
 
 
-def capture_observations(observations, log: LogFile):
-    # Return an array of ObservationCapture objects
+def capture_observations(observations, log: LogFile, target_type="*"):
+    """
+    Return an array of ObservationCapture objects
+
+    {
+        "name": "Crash",
+        "target": "llama",
+        "key": "crash",
+        "file": "core_log.txt",
+        "pattern": r'process crashed ='
+    },
+    """
     result = []
+
+    targets = set()
+    if target_type == "*":
+        targets = {"llama", "cherry"}
+    else:
+        targets.add(target_type)
+
     if log:
         for obs in observations:
+            obs_target = obs.get("target")
+            if obs_target not in targets:
+                continue
+
+            # We have a target match
             key = obs.get("key")
             if key:
                 pattern = obs.get("pattern")

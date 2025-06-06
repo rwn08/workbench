@@ -1,3 +1,4 @@
+import datetime
 import json
 import os.path
 from time import sleep
@@ -6,7 +7,8 @@ import file_utils
 import glass_commands
 import monitor_websocket
 from log_file_llama_utils import file_list_for_observations, observations, summerise_observations, \
-    extract_telemetry_json_from_log, find_ave_and_max_telemetry_field, capture_observations
+    extract_telemetry_json_from_log, find_ave_and_max_telemetry_field, capture_observations, telemetry_frequency_report, \
+    detect_telemetry
 from script_step import ScriptStep
 from process_utils import Result
 from llama_device import LlamaDevice
@@ -86,8 +88,8 @@ class ScriptHealthcheckLogs(ScriptStep, IDescribableProperties):
                 cherry_paths = [os.path.join(cherry_logs_path, name) for name in cherry_files]
                 combined_log_cherry = LogFile.combine_logs(files_list=cherry_paths, log_class=LogFileCherry)
 
-                obs_llama = capture_observations(observations, combined_log_llama)
-                obs_cherry = capture_observations(observations, combined_log_cherry)
+                obs_llama = capture_observations(observations, combined_log_llama, target_type="llama")
+                obs_cherry = capture_observations(observations, combined_log_cherry, target_type="cherry")
 
                 obs_llama_json = summerise_observations(obs_llama)
                 obs_cherry_json = summerise_observations(obs_cherry)
@@ -114,19 +116,34 @@ class ScriptHealthcheckLogs(ScriptStep, IDescribableProperties):
 
                     obs_cherry_json["telemetry"] = node
 
+                telemetry_tups = detect_telemetry(combined_log_cherry)
+                telemetry_json = telemetry_frequency_report(telemetry_tups, datetime.timedelta(minutes=20))
+                obs_cherry_json["telemetry_frequency"] = telemetry_json
+
                 llama_obs_path = os.path.join(wb_temp_path, "summary_llama.json")
                 cherry_obs_path = os.path.join(wb_temp_path, "summary_cherry.json")
 
                 write_json_file(obs_llama_json, llama_obs_path)
                 write_json_file(obs_cherry_json, cherry_obs_path)
 
+                # JSON to result text
+                text = ""
+                json_result = {"llama": obs_llama_json, "cherry": obs_cherry_json}
+                text += json.dumps(json_result, indent=4)
+
                 # FIXME: Have some failing conditions
-                self.result = Result(0, "Logs checked")
+                self.result = Result(0, text)
 
                 print("Waiting...")
                 sleep(0.2)
         except Exception as e:
             print(f"Exception: {e}")
+            # Print call stack for debugging
+            import traceback
+            traceback.print_exc()
+            if hasattr(e, '__traceback__'):
+                print(f"  File: {e.__traceback__.tb_frame.f_code.co_filename}, Line: {e.__traceback__.tb_lineno}")
+
             self.result = Result(1, str(e))
         return self.result
 

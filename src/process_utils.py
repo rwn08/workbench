@@ -46,6 +46,7 @@ class Result:
         self.bool_result = bool_result  # This is NOT the 'success' of the call - it's the result (if it's a boolean type)
 
         # TODO: Consider lazy instantiation of a JSON response... review
+        self.json_result = None  # This is the parsed JSON result (if applicable)
         # self.json_result = loads(result.get_text())
         # self.known_json_failure = False  # Used to flag failure, so we don't repeatedly re-parse
 
@@ -99,6 +100,23 @@ class Result:
             else:
                 self.text = ""
         return self.text
+
+    def get_json(self, force_parse=False, raise_on_error=False):
+        """
+        Returns the parsed JSON result if available, otherwise None.
+        If the result is not JSON, this will return None.
+        """
+        if self.json_result is None or force_parse:
+            try:
+                from json import loads
+                self.json_result = loads(self.get_text())
+            except Exception as e:
+                print(f"Error parsing JSON: {e}")
+                self.json_result = None
+                # Rethrow
+                if raise_on_error:
+                    raise ValueError("Result is not valid JSON") from e
+        return self.json_result
 
     def get_friendly_result(self):
         result = "Ok"

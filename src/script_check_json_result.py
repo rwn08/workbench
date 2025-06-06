@@ -41,7 +41,9 @@ class ScriptCheckJsonResult(ScriptStep):
         if step and step.result:
             text = step.result.get_text()
             try:
-                json = loads(text)
+                # json = loads(text)
+                json = step.result.get_json(raise_on_error=True)
+
                 # Path in comma, slash delimited or dot notation
                 # result.memory
                 # result/
@@ -87,9 +89,10 @@ class ScriptCheckJsonResult(ScriptStep):
                 else:
                     # Node missing - but we only care if we're looking for it
                     if self.test in ["any", "?", "=", "not", "!=", "<", ">"]:
-                        self.result.set_error(text="Node not found")
+                        self.result.set_error(text=f"Node not found for path: {self.json_path}")
             except:
                 self.result.set_error(text="Result not json")  # This is the error text
+                # TODO: We get the text from the step - so isn't this already set?
                 self.result.set_text(text)
 
         return self.result
