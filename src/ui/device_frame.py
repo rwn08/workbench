@@ -89,6 +89,27 @@ class DeviceFrame(ttk.Frame):
             master_json[node_key] = value
         return master_json
 
+    def vdec_status_to_json(self):
+        """
+        Runs the VdecStatus command and maps the result to a JSON object.
+        @param master_json: The master JSON object to update.
+        """
+        result = {}
+        response = self.llama.run_glass_command_by_alias("VdecStatus")
+        if response:
+            text = response.get_text()
+            for line in text.splitlines():
+                if line.startswith("Vdec"):
+                    continue
+
+                kv = line.split(":", 1)
+                key = kv[0].strip()
+                value = kv[1].strip() if len(kv) > 1 else ""
+                if key and value:
+                    result[key] = value
+
+        return result
+
     def click_PqInfo(self):
         ...
         """
@@ -114,6 +135,15 @@ class DeviceFrame(ttk.Frame):
                                                  "Picture Saturation")
         result = self.map_command_result_to_json(result, "getSharpness", "result.Sharpness.Setting",
                                                  "Picture Sharpness")
+
+        vdec_status = self.vdec_status_to_json()
+        if vdec_status:
+            result["Device name"] = vdec_status.get("device name", "")
+            result["Frame width"] = vdec_status.get("frame width", "")
+            result["Frame height"] = vdec_status.get("frame height", "")
+            result["Frame rate"] = vdec_status.get("frame rate", "")
+            result["Bit rate"] = vdec_status.get("bit rate", "")
+            result["Frame count"] = vdec_status.get("frame count", "")
 
         self.output_frame.set_text(json.dumps(result), is_json=True)
 
