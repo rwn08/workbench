@@ -117,6 +117,8 @@ class LogEntryLlama(LogEntry):
         2023 Aug 08 09:23:51.566532 "tr69hostif"[8218]: 230808-09:23:51.565737 [mod=TR69HOSTIF, lvl=ERROR] [tid=8564] refreshInterfaceName: error getting interface name for Device.IP.Interface.8
 
         2025-02-27T09:24:29.433Z com.sky.as.analytics[19360]:  M AnalyticsController.cpp:ThreadMain:851 T:30acd54d Received event ANALYTICS_CONTROLLER_EVENT_TYPE_POST_ANALYTICS, m_deviceInformationPopulated: 1
+        2025-04-04T13:46:38.746Z com.sky.mw.localstore[6882]:  E WebServer.cpp:HandleHttpRequest:185 T:ea5b899b WebServer::HandleHttpRequest failed to execute Localstore action GetRow
+        2025-04-04T13:46:38.746Z com.sky.as.analytics[380]:  E StoreActions.cpp:run:437 T:e7db01dd GetEntriesAction: request failed with code {400}
 
         TODO: pid
         TODO: error
@@ -145,7 +147,7 @@ class LogEntryLlama(LogEntry):
                     if mod.startswith("kernel"):
                         mod = "kernel"
 
-            # FIXME: len isn't a good check
+            # FIXME: len isn't a good check - the module name can be longer than 24 chars AND the PID could be 1-5 digits.
             elif is_at(self.raw, ' ', 24) and len(self.raw) > 55:
                 level = self.raw[55]
 
@@ -176,6 +178,13 @@ class LogEntryLlama(LogEntry):
             return 0
 
         sub_type = 0
+
+        # XXX: Optimisation - sub-type *could* be wrong if we hit a 'T' in a non-canonical line, but this is unlikely.
+        if line[10] == 'T':
+            # This is a T format, so we can skip the signature check
+            sub_type = 11
+            # print("T format: " + line)
+            return sub_type
 
         # REVIEW: This is a bit brute-force, we could be faster using a binary chop.
         scan = line[:18]

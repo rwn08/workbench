@@ -21,7 +21,9 @@ class TestDateConversion(unittest.TestCase):
              "Thu Oct 13 08:30:10 UTC 2022:Arguments - 1st:check-entry, 2nd:vm_cpu_temp-check.sh, 3rd:"],
             ["2022-10-13 08:37:00", "10-13-22-08-37AM-core_log.txt"],
             ["2023-08-10 14:26:17",
-             "10.08.2023_14:26:17: /lib/rdk/swupdate_utility.sh: Looks like previous upgrade failed but flashed image status is showing success"]
+             "10.08.2023_14:26:17: /lib/rdk/swupdate_utility.sh: Looks like previous upgrade failed but flashed image status is showing success"],
+            ["2025-04-04 13:49:32.295000",
+             "2025-04-04T13:49:32.295Z com.sky.as.player[16515]:  M LinchpinClientManager.cpp:RequestPowerModeChange:446 T:8a8b989 Requesting power mode change to 'DEEP_SLEEP'"]
         ]
 
         """
