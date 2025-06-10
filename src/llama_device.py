@@ -28,7 +28,7 @@ class LlamaDevice:
             raise RuntimeError("No Llama instance created!")
         return cls._default_instance
 
-    def __init__(self, ip=None, vpn_check=True):
+    def __init__(self, ip=None, vpn_check=True, quiet=True):
         env_llama_ip = os.environ.get('LLAMA_IP')
         self.callback_ssh_timeout = None
 
@@ -39,7 +39,8 @@ class LlamaDevice:
             print("No IP parameter and no LLAMA_IP environment variable")
             ip = "192.168.1.15"
 
-        print("IP=" + ip)
+        if not quiet:
+            print("IP=" + ip)
 
         self.ip = ip
 
@@ -48,7 +49,8 @@ class LlamaDevice:
             if result:
                 print("*** WARNING: You appear to be on SKY VPN ***")
 
-        print(os.environ.get('HOME'))
+        if not quiet:
+            print(os.environ.get('HOME'))
 
         if not LlamaDevice._default_instance:
             LlamaDevice._default_instance = self
@@ -427,7 +429,7 @@ class LlamaDevice:
                     webbrowser.open_new_tab(cmd_line)
                 else:
                     # RDK
-                    result = self.post_ssh_command_line_callback(cmd_line, line_handler,
+                    result = self.post_ssh_command_line_callback(cmd_line, line_handler, quiet=quiet,
                                                                  callback_ssh_timeout=callback_ssh_timeout,
                                                                  switches=switches)
         if output_is_json:

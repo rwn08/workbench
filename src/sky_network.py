@@ -16,7 +16,7 @@ def check_on_vpn():
         64 bytes from 10.72.49.71: icmp_seq=0 ttl=60 time=33.482 ms
     All failures default to concluding NOT on VPN - could be a source of false negatives.
     """
-    # REVIEW: Changed to our.intranet.sky (but has expired cert)
+    # FIXME: Changed to our.intranet.sky (but has expired cert) + now seems to timeout
     # today.at.sky AND wiki.at.sky are now accessible outside of VPN
     command_array = ['ping', '-c', '1', 'our.intranet.sky']
     response = process_command_neo(command_array, quiet=True)
