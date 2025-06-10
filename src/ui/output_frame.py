@@ -97,6 +97,9 @@ class OutputFrame(ttk.LabelFrame):
         text = self.format_output(output_format)
         self.update_output_panel(text)
 
+        # Reset the search results
+        self.reset_search_results()
+
     def format_output(self, format_type: str):
         result = []
         for item in self.text_entries:  # type: OutputEntry
@@ -315,11 +318,8 @@ class OutputFrame(ttk.LabelFrame):
         @param sv:
         @return:
         """
-        search_term = sv.get()
-        if search_term:
-            self.search_button.config(state=tk.NORMAL)
-        else:
-            self.search_button.config(state=tk.DISABLED)
+        # Reset the search results
+        self.reset_search_results()
 
     def highlight_next_search_result(self, event=None):
         print("Highlight next search result")
@@ -395,3 +395,19 @@ class OutputFrame(ttk.LabelFrame):
         self.text_output.mark_set(tk.INSERT, '1.0')
         self.text_output.see(tk.INSERT)
         return "break"
+
+    def reset_search_results(self):
+        """
+        Reset the search results and highlight.
+        """
+        self.clear_search_all_highlights()
+        self.search_results = []
+        self.search_index = 0
+        self.search_highlight = None
+        self.label_search_hits.config(text=self.no_match_text)
+
+        search_term = self.search_var.get()
+        if search_term:
+            self.search_button.config(state=tk.NORMAL)
+        else:
+            self.search_button.config(state=tk.DISABLED)
