@@ -90,8 +90,8 @@ class LlamaDevice:
     def logs_delete(self) -> Result:
         return self.post_ssh_command_line_callback("rm -rf /opt/logs/*")
 
-    def ensure_adb_connected(self) -> Result:
-        result = self.post_local_command("adb connect " + self.ip)
+    def ensure_adb_connected(self, quiet=False, line_handler=default_line_handler) -> Result:
+        result = self.post_local_command("adb connect " + self.ip, quiet=quiet, line_handler=line_handler)
 
         # ['connected to 192.168.1.19:5555\n']
         # ["failed to connect to '192.168.0.11:5555': Operation timed out\n"]
@@ -410,7 +410,7 @@ class LlamaDevice:
 
         # Option for non-ssh commands (i.e. Cherry/ADB etc)
         if cmd_type == "adb":
-            result = self.ensure_adb_connected()
+            result = self.ensure_adb_connected(quiet=quiet, line_handler=line_handler)
             if result.is_success():
                 result = self.post_local_command(cmd_line, line_handler=line_handler, quiet=quiet,
                                                  callback_ssh_timeout=callback_ssh_timeout)
