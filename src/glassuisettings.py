@@ -1,4 +1,6 @@
 import os as os
+
+import file_utils
 from simple_settings import SimpleSettings
 
 
@@ -47,10 +49,15 @@ class GlassUiSettings(SimpleSettings):
         """
         Follows the iOS/Swift pattern of resource locator for a default instance (first created).
         """
+        if not cls.default:
+            cls.default = GlassUiSettings()
+
         return GlassUiSettings.default
 
     def __init__(self):
-        path = os.path.join(os.getcwd(), "glass_ui_settings.json")
+        path = os.path.join(file_utils.get_project_root(), "src")
+        path = os.path.join(path, "glass_ui_settings.json")
+
         super().__init__(path)
         self.ip = self.get(self.IP, default="192.168.1.20")
 

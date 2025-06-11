@@ -426,6 +426,8 @@ class LlamaDevice:
                     # We're getting \n at the end of our url - remove it
                     cmd_line = cmd_line.replace('\n', '')
                     cmd_line = cmd_line.replace('$LLAMA_IP', self.ip)
+                    if not quiet:
+                        print("Opening URL: " + cmd_line)
                     webbrowser.open_new_tab(cmd_line)
                 else:
                     # RDK

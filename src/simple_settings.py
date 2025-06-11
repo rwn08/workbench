@@ -11,7 +11,7 @@ class SimpleSettings:
         self.path = path
         self.data = {}
 
-        print(path)
+        # print(path)
 
         if os.path.exists(path):
             file = open(path, "r")
