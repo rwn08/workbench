@@ -88,13 +88,29 @@ def verbose_print(message):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run glass command on LlamaDevice and output JSON result.")
+    example = """
+Example usage:
+    python glass_cli.py -l      # List all available glass command aliases
+    python glass_cli.py -l -v   # List all available glass command aliases with verbose output
+    python glass_cli.py -i 10.54.229.73 -a ASPreferences
+    """
+
+    parser = argparse.ArgumentParser(prog="glass_cli",
+                                     epilog=example,
+                                     description="Run glass command on LlamaDevice and output JSON result.",
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     # Add optional arguments for IP address and alias
     parser.add_argument("-i", "--ip", help="IP address of the Llama device", required=False)
     parser.add_argument("-a", "--alias", help="Glass command alias to run", required=False)
     parser.add_argument("-l", "--list", action="store_true", help="List available glass command aliases")
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output")
+    parser.add_help = True  # Enable the default help option
     args = parser.parse_args()
+
+    # If no arguments are provided, show the help message
+    if not any(vars(args).values()):
+        parser.print_help()
+        return
 
     # If list flag is set, list the command aliases and exit
     if args.list:
