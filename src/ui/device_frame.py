@@ -1,4 +1,5 @@
 import json
+import tkinter
 import tkinter as tk
 from datetime import datetime, timezone
 from functools import partial
@@ -225,7 +226,7 @@ class DeviceFrame(ttk.Frame):
         if len(response.get_lines()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
 
-    def run_glass_cmd_alias(self, alias):
+    def run_glass_cmd_alias(self, alias, show_command_details=False):
         """
         Runs the command (via LlamaDevice) and captures output to text window.
         @param alias:
@@ -233,12 +234,34 @@ class DeviceFrame(ttk.Frame):
         """
         self.output_frame.set_text("", False)
 
+        if show_command_details:
+            cmd = self.llama.get_default_commands().get_cmd_by_alias(alias)
+            if cmd:
+                self.commands_frame.show_command(cmd)
+
         response = self.llama.run_glass_command_by_alias(alias, line_handler=None)
 
         if len(response.get_lines()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
 
-    def click_user(self, button_id="Undefined"):
+    def click_shift_glass_cmd_alias(self, evt=None):
+        """
+        Runs the command (via LlamaDevice) and captures output to text window.
+        @param alias:
+        @param evt: The event that triggered this function (unused)
+        """
+        print("Shift Glass Cmd Alias: " + str(evt.widget))
+
+        # Get the widget and get the partial command parameters
+        widget: tkinter.Widget = evt.widget if evt else None
+        if widget:
+            cmd: partial = widget["command"]  # Run the command with the button text
+            # FIXME: Can't get the command alias from the widget - doesn't look possible
+            keywords = cmd.keywords if hasattr(cmd, 'keywords') else {}
+            args = cmd.args if hasattr(cmd, 'args') else []
+            ...
+
+    def click_user(self, button_id="Undefined", show_command_details=False):
         """
         Click user button
         """
@@ -246,12 +269,23 @@ class DeviceFrame(ttk.Frame):
         button = self.user_map.get(button_id)
         cmd = self.get_command_from_settings(button_id)
         if cmd:
+            if show_command_details:
+                self.commands_frame.show_command(cmd)
+
             self.run_glass_cmd(cmd.generate_full_command(), cmd.get_target(), cmd.get_response_is_json(),
                                switches=cmd.get_switches())
         else:
             tk.messagebox.showwarning("Warning",
                                       "No command assigned.\n\n"
                                       "To enable User Commands, select a command and 'Assign' it to a button.")
+
+    def click_shift_user(self, button_id="Undefined", _evt=None):
+        """
+        Click with shift held - user button
+        """
+        print("Shift User: " + button_id)
+
+        self.click_user(button_id, show_command_details=True)
 
     def click_assign(self):
         """
@@ -369,6 +403,8 @@ class DeviceFrame(ttk.Frame):
         bt31.grid(column=3, row=1, sticky=tk.EW)
         bt41 = ttk.Button(fm, text="Live Top", padding=pad, command=self.click_live_top)
         bt41.grid(column=4, row=1, sticky=tk.EW)
+
+        bt00.bind("<Shift-Button-1>", partial(self.click_shift_glass_cmd_alias))
 
         fm = hdmi_frame
 
@@ -531,6 +567,12 @@ class DeviceFrame(ttk.Frame):
         Tooltip(self.bt_user4, text="User button 4")
         Tooltip(self.bt_user5, text="User button 5")
         Tooltip(self.bt_user6, text="User button 6")
+        self.bt_user1.bind("<Shift-Button-1>", partial(self.click_shift_user, "1"))
+        self.bt_user2.bind("<Shift-Button-1>", partial(self.click_shift_user, "2"))
+        self.bt_user3.bind("<Shift-Button-1>", partial(self.click_shift_user, "3"))
+        self.bt_user4.bind("<Shift-Button-1>", partial(self.click_shift_user, "4"))
+        self.bt_user5.bind("<Shift-Button-1>", partial(self.click_shift_user, "5"))
+        self.bt_user6.bind("<Shift-Button-1>", partial(self.click_shift_user, "6"))
 
         assign_frm = ttk.Frame(user_frame)
         lb = ttk.Label(assign_frm, text="Save current command to button...")

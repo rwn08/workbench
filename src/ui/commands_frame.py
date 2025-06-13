@@ -43,32 +43,44 @@ class CommandsFrame(ttk.LabelFrame):
         cmd_title = self.combo_cmd.get()
         if len(cmd_title) > 0:
             cmd = self.glass_commands.get_cmd_by_title(cmd_title)
-            desc = cmd.get_description()
-            alias = cmd.get_alias()
 
-            if self.text_desc is not None:
-                text_desc = self.text_desc
-                text_desc.configure(state='normal')
-                text_desc.delete(1.0, tk.END)
-                text_desc.insert(1.0, desc)
-                if alias:
-                    text_desc.insert(tk.END, '\n\nScripting alias: "', UiPalette.ColorNames.LOWLIGHT)
-                    text_desc.insert(tk.END, alias, UiPalette.ColorNames.ACCENT1)
-                    text_desc.insert(tk.END, '"', UiPalette.ColorNames.LOWLIGHT)
-                text_desc.configure(state='disabled')
+            self.show_command(cmd)
 
-            cmd_type = cmd.get_target()
-            self.combo_cmd_types.set(cmd_type)
-            cmd_format = cmd.get_format()
-            self.combo_cmd_formats.set(cmd_format)
-            cmd_switches = cmd.get_switches()
-            self.text_switches.delete(1.0, tk.END)
-            if cmd_switches:
-                self.text_switches.insert(1.0, cmd_switches)
+    def show_command(self, cmd):
+        """
+        Show the command details in the UI.
+        @param cmd:
+        """
+        if not cmd:
+            print("Command == None - nothing to show")
+            return
 
-            command_string = cmd.generate_full_command()
-            self.text_command.delete(1.0, tk.END)
-            self.text_command.insert(1.0, command_string)
+        desc = cmd.get_description()
+        alias = cmd.get_alias()
+
+        if self.text_desc is not None:
+            text_desc = self.text_desc
+            text_desc.configure(state='normal')
+            text_desc.delete(1.0, tk.END)
+            text_desc.insert(1.0, desc)
+            if alias:
+                text_desc.insert(tk.END, '\n\nScripting alias: "', UiPalette.ColorNames.LOWLIGHT)
+                text_desc.insert(tk.END, alias, UiPalette.ColorNames.ACCENT1)
+                text_desc.insert(tk.END, '"', UiPalette.ColorNames.LOWLIGHT)
+            text_desc.configure(state='disabled')
+
+        cmd_type = cmd.get_target()
+        self.combo_cmd_types.set(cmd_type)
+        cmd_format = cmd.get_format()
+        self.combo_cmd_formats.set(cmd_format)
+        cmd_switches = cmd.get_switches()
+        self.text_switches.delete(1.0, tk.END)
+        if cmd_switches:
+            self.text_switches.insert(1.0, cmd_switches)
+
+        command_string = cmd.generate_full_command()
+        self.text_command.delete(1.0, tk.END)
+        self.text_command.insert(1.0, command_string)
 
     def run_visible_command(self):
         """
