@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from functools import partial
 from tkinter import ttk, messagebox
 
+import file_utils
 import glass_commands as glass
 import string_utils
 from glassuisettings import GlassUiSettings
@@ -149,6 +150,15 @@ class DeviceFrame(ttk.Frame):
             result["Frame rate"] = vdec_status.get("frame rate", "")
             result["Bit rate"] = vdec_status.get("bit rate", "")
             result["Frame count"] = vdec_status.get("frame count", "")
+
+        # Save result to temp pq_info.json file
+        import os
+        path = os.path.join(file_utils.get_user_home(), "pq_info.json")
+        from json_utils import write_json_file
+        write_json_file(result, path)
+
+        # XXX: PQ file upload
+        self.llama.scp_upload(path, "/opt/pq_info.json")
 
         self.output_frame.set_text(json.dumps(result), is_json=True)
 
