@@ -4,7 +4,7 @@
 #   source: https://stackoverflow.com/questions/3349105/how-can-i-set-the-current-working-directory-to-the-directory-of-the-script-in-ba
 cd "$(dirname "$0")"
 
-python -m venv venv
+python3 -m venv venv
 . venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
