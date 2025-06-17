@@ -108,8 +108,8 @@ class StateTrigger(DictSerialisable, IDescribableProperties):
         super().describe_properties(property_table)
         # XXX: Change "highlight" to "accent" for the state_key and state_value
         props = [
-            PropertyDescriptor("find", style="highlight", annotation="Use regex capture: (?P<app>[\S]*)",
-                               tip_text="A named capture group provides key (name) and value.\ne.g.\nGoing to set FOREGROUND for (?P<app>[\S]*)"),
+            PropertyDescriptor("find", style="highlight", annotation="Use regex capture: (?P<app>[\\S]*)",
+                               tip_text="A named capture group provides key (name) and value.\ne.g.\nGoing to set FOREGROUND for (?P<app>[\\S]*)"),
             PropertyDescriptor("state_key", style="highlight",
                                tip_text="The key to set in the monitor's state dictionary when the trigger fires."),
             PropertyDescriptor("state_value", style="highlight",

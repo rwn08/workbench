@@ -434,8 +434,8 @@ class PropertySheet(ttk.Frame):
         item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(pad_x_trim, 2), pady=pad_y_edit)
 
         # Trace writes to BOTH string and int values (although only one will be changing)
-        item.value.trace('w', item.on_changed_text_handler)
-        item.int_value.trace('w', item.on_changed_int_handler)
+        item.value.trace_add('write', item.on_changed_text_handler)
+        item.int_value.trace_add('write', item.on_changed_int_handler)
 
         if annotation:
             # Wire-in Description annotation_color

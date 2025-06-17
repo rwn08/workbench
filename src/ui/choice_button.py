@@ -39,7 +39,7 @@ class ChoiceButton(ttk.Frame):
         edit.grid(column=1, row=0, sticky=tk.EW, padx=(2, 2))
         self.button.grid(column=2, row=0, sticky=tk.E, padx=(0, 2))
 
-        self.value.trace('w', self.on_changed_handler)
+        self.value.trace_add('write', self.on_changed_handler)
         set_buttons_enable([self.button], False)
 
     def on_changed_handler(self, idx, val, op):
