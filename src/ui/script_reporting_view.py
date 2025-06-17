@@ -74,7 +74,7 @@ class ScriptReportingView(WbWindow):
         self.on_close_command = on_close_command
         self.test_run = test_run
         self.use_test_run_path = tk.BooleanVar(value=False)
-        self.use_test_run_path.trace("w",
+        self.use_test_run_path.trace_add("write",
                                      lambda name, index, mode, sv=self.use_test_run_path: self.on_path_check_changed(
                                          sv))
 
@@ -109,7 +109,7 @@ class ScriptReportingView(WbWindow):
         self.template = tk.StringVar(value="%d_%n")
         self.text_template = ttk.Entry(fm, textvariable=self.template)
         self.text_template.pack(side=tk.TOP, pady=10)
-        self.template.trace('w', self.on_template_changed_handler)
+        self.template.trace_add('write', self.on_template_changed_handler)
 
         l1 = ttk.Label(fm, text="%d = Local time")
         l1.pack(side=tk.TOP, padx=20, fill=tk.X)

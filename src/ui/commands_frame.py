@@ -114,7 +114,8 @@ class CommandsFrame(ttk.LabelFrame):
         self.group_list.sort()
         self.group_list.insert(0, 'All')
         self.filter_var = tk.StringVar()
-        self.filter_var.trace('w', self.chosen_group_changed)
+        # trace is deprecated, needs trace_add instead, param becomes 'write'
+        self.filter_var.trace_add('write', self.chosen_group_changed)
         self.group_combo = ttk.Combobox(group_frame, values=self.group_list, textvariable=self.filter_var)
         self.group_combo.bind("<<ComboboxSelected>>", self.pick_chosen_group)
         self.group_combo.pack(side=tk.RIGHT, anchor=tk.E)

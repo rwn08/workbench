@@ -81,7 +81,7 @@ class PathWidget(ttk.Frame):
         label_path = ttk.Label(self, text=text)
         label_path.pack(side=tk.LEFT, padx=(0, 10))
 
-        self.path.trace("w", lambda name, index, mode, sv=self.path: self.on_text_changed(sv))
+        self.path.trace_add("write", lambda name, index, mode, sv=self.path: self.on_text_changed(sv))
 
         self.text_path = tkinter.Entry(self, borderwidth=1, textvariable=self.path, width=30)
         self.text_path.insert(0, path)

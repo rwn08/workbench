@@ -84,7 +84,7 @@ class DateTimeWidget(ttk.Frame):
         label_prompt = ttk.Label(self, text=prompt_text)
         label_prompt.pack(side=tk.LEFT, padx=(0, 10))
 
-        self.time_text.trace("w", lambda name, index, mode, sv=self.time_text: self.on_text_changed(sv))
+        self.time_text.trace_add("write", lambda name, index, mode, sv=self.time_text: self.on_text_changed(sv))
 
         self.text_entry = ttk.Entry(self, textvariable=self.time_text, width=30)
         self.text_entry.insert(0, time_text)

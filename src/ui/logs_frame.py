@@ -238,7 +238,7 @@ class LogOpsFrame(ttk.LabelFrame):
         lb_folder_name.grid(column=0, row=2, padx=(0, 5))
         text_folder_name = ttk.Entry(self, textvariable=self.folder_name)
         text_folder_name.grid(column=1, row=2, columnspan=2)
-        self.folder_name.trace("w", lambda name, index, mode, sv=self.folder_name: self.on_text_changed(sv))
+        self.folder_name.trace_add("write", lambda name, index, mode, sv=self.folder_name: self.on_text_changed(sv))
 
         delete_logs = ttk.Button(self, text="Delete", command=self.fn_delete, style=warning_style)
         Tooltip(delete_logs, text="Deletes logs from the device. Afterwards a restart device is recommended.")
