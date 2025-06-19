@@ -75,7 +75,8 @@ class GlassUI:
         """
         On app exit - check and save settings
         """
-        if tk.messagebox.askokcancel("Quit", "Do you want to quit?"):
+        # Use of parent centers the dialog
+        if tk.messagebox.askokcancel("Quit", "Do you want to quit?", parent=self.root):
             # There is now an exit handler on Program (covers saving settings)
             self.root.destroy()
 
@@ -116,8 +117,11 @@ class GlassUI:
 
     @staticmethod
     def dialog_about():
-        tk.messagebox.showinfo("About",
-                               "Glass Workbench\n2024\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench")
+        import sys
+        python_version = f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+        tk_version = f"TkInter version {tk.TkVersion}"
+        message = f"Glass Workbench\n2025\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench\n\n{python_version}\n{tk_version}"
+        tk.messagebox.showinfo("About", message)
 
     def restart_glass(self):
         self.llama.restart()
@@ -385,6 +389,11 @@ class Program:
         self.llama = ll.LlamaDevice(self.settings.ip, vpn_check=False)
 
         self.glass_ui = GlassUI(self.settings, self.root, self.llama)
+
+        import sys
+        print(f"Python version: {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}", flush=True)
+        print(f"Tkinter version: {tk.TkVersion}", flush=True)
+        ...
 
         # Exit handler - doesn't get around the Pycharm stop/restart instantly stopping program.
         atexit.register(self.exit_handler)
