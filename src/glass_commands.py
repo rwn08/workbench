@@ -267,6 +267,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "EPGWidget",
+        "alias": "EPGWidget",
+        "cmd": "grep -o 'epg.*wgt' /opt/logs/sky-messages.log",
+        "desc": "EPG/IUI/IMMUI widget name. This captures the EPG widget from the sky-messages.log file.\nThis is likely to ONLY be applicable to RDKe devices.",
+        "target": "ssh",
+        "group": "AS",
+        "format": "raw",
+    },
+    {
         "title": "AS Information",
         "alias": "ASInformation",
         "cmd": 'curl -s http://127.0.0.1:9001/as/system/information',
