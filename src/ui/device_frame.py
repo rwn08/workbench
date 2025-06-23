@@ -19,14 +19,28 @@ from .video_frame import VideoFrame
 
 
 class DeviceFrame(ttk.Frame):
+    class InfoAliasButton(ttk.Button):
+        """
+        A button that runs a Glass command when clicked.
+        But also shows the command details when shift-clicked.
+        """
 
-    def click_glass_version(self):
-        """
-        Dump the /opt/logs/version.txt file
-        """
-        print("Glass version")
-        result = self.llama.run_glass_command_by_alias("GlassVersion")
-        self.output_frame.set_text(result.get_text(), is_json=False)
+        def __init__(self, parent, delegate: "DeviceFrame", alias, *args, **kwargs):
+            """
+            Constructor for InfoAliasButton.
+            @param parent:
+            @param delegate: The DeviceFrame instance that will handle the commands.
+            @param alias:
+            @param args:
+            @param kwargs:
+            """
+            super().__init__(parent, *args, **kwargs)
+            self.alias = alias
+            self.configure(command=partial(delegate.run_glass_cmd_alias, alias))
+            self.tooltip = Tooltip(self, text=f"Run command: {alias}\n[Shift-click] to show command details")
+
+            # Bind shift click to show command details
+            self.bind("<Shift-Button-1>", partial(delegate.click_shift_glass_cmd_alias, alias))
 
     @staticmethod
     def string_to_json(text):
@@ -197,29 +211,6 @@ class DeviceFrame(ttk.Frame):
                 result.append(str(e))
         self.output_frame.set_text("\n".join(result), is_json=False)
 
-    def click_as_info(self):
-        print("AS Info")
-        result = self.llama.run_glass_command_by_alias("ASInformation")
-        self.output_frame.set_text(result.get_text(), is_json=False)
-
-    def click_entitlements(self):
-        print("Entitlements")
-        result = self.llama.run_glass_command_by_alias("ASEntitlements")
-        self.output_frame.set_text(result.get_text(), is_json=False)
-
-    def click_glass_top(self):
-        print("Glass top")
-        result = self.llama.run_glass_command_by_alias("LlamaTop")
-        self.output_frame.set_text(result.get_text(), is_json=False)
-
-    def click_live_top(self):
-        """
-        Cherry Top processes
-        """
-        print("Live top")
-        result = self.llama.run_glass_command_by_alias("CherryTop")
-        self.output_frame.set_text(result.get_text(), is_json=False)
-
     def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True, switches=None):
         """
         Runs the command (via LlamaDevice) and captures output to text window.
@@ -240,12 +231,13 @@ class DeviceFrame(ttk.Frame):
         """
         Runs the command (via LlamaDevice) and captures output to text window.
         @param alias:
+        @param show_command_details:
         @return:
         """
         self.output_frame.set_text("", False)
 
         if show_command_details:
-            cmd = self.llama.get_default_commands().get_cmd_by_alias(alias)
+            cmd = glass.get_default_commands().get_cmd_by_alias(alias)
             if cmd:
                 self.commands_frame.show_command(cmd)
 
@@ -254,7 +246,7 @@ class DeviceFrame(ttk.Frame):
         if len(response.get_lines()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
 
-    def click_shift_glass_cmd_alias(self, evt=None):
+    def click_shift_glass_cmd_alias(self, alias, evt=None):
         """
         Runs the command (via LlamaDevice) and captures output to text window.
         @param alias:
@@ -262,14 +254,7 @@ class DeviceFrame(ttk.Frame):
         """
         print("Shift Glass Cmd Alias: " + str(evt.widget))
 
-        # Get the widget and get the partial command parameters
-        widget: tkinter.Widget = evt.widget if evt else None
-        if widget:
-            cmd: partial = widget["command"]  # Run the command with the button text
-            # FIXME: Can't get the command alias from the widget - doesn't look possible
-            keywords = cmd.keywords if hasattr(cmd, 'keywords') else {}
-            args = cmd.args if hasattr(cmd, 'args') else []
-            ...
+        self.run_glass_cmd_alias(alias, show_command_details=True)
 
     def click_user(self, button_id="Undefined", show_command_details=False):
         """
@@ -391,159 +376,129 @@ class DeviceFrame(ttk.Frame):
         pad = 5
 
         # Common quick buttons
-        bt00 = ttk.Button(fm, text="System info", padding=pad, command=partial(self.run_glass_cmd_alias, "SystemInfo"))
+        bt00 = self.InfoAliasButton(fm, text="System info", padding=pad, delegate=self, alias="SystemInfo")
         bt00.grid(column=0, row=0, sticky=tk.EW)
-        bt10 = ttk.Button(fm, text="Glass Version", padding=pad, command=self.click_glass_version)
+        bt10 = self.InfoAliasButton(fm, text="Glass Version", padding=pad, delegate=self, alias="GlassVersion")
         bt10.grid(column=1, row=0, sticky=tk.EW)
         bt20 = ttk.Button(fm, text="Who am i", padding=pad, command=self.click_whoami)
         bt20.grid(column=2, row=0, sticky=tk.EW)
-        bt30 = ttk.Button(fm, text="Glass Process Tree", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "LlamaTree"))
+        bt30 = self.InfoAliasButton(fm, text="Glass Process Tree", padding=pad, delegate=self, alias="LlamaTree")
         bt30.grid(column=3, row=0, sticky=tk.EW)
-        bt40 = ttk.Button(fm, text="Glass Top", padding=pad, command=self.click_glass_top)
+        bt40 = self.InfoAliasButton(fm, text="Glass Top", padding=pad, delegate=self, alias="LlamaTop")
         bt40.grid(column=4, row=0, sticky=tk.EW)
 
         bt01 = ttk.Button(fm, text="Summary", padding=pad, command=self.click_summary)
         bt01.grid(column=0, row=1, sticky=tk.EW)
-        bt11 = ttk.Button(fm, text="AS Information", padding=pad, command=self.click_as_info)
+        bt11 = self.InfoAliasButton(fm, text="AS Information", padding=pad, delegate=self, alias="ASInformation")
         bt11.grid(column=1, row=1, sticky=tk.EW)
-        bt21 = ttk.Button(fm, text="Entitlements", padding=pad, command=self.click_entitlements)
+        bt21 = self.InfoAliasButton(fm, text="Entitlements", padding=pad, delegate=self, alias="ASEntitlements")
         bt21.grid(column=2, row=1, sticky=tk.EW)
-        bt31 = ttk.Button(fm, text="AS Inputs", padding=pad, command=partial(self.run_glass_cmd_alias, "ASInputs"))
+        bt31 = self.InfoAliasButton(fm, text="AS Inputs", padding=pad, delegate=self, alias="ASInputs")
         bt31.grid(column=3, row=1, sticky=tk.EW)
-        bt41 = ttk.Button(fm, text="Live Top", padding=pad, command=self.click_live_top)
+        bt41 = self.InfoAliasButton(fm, text="Live Top", padding=pad, delegate=self, alias="CherryTop")
         bt41.grid(column=4, row=1, sticky=tk.EW)
-
-        bt00.bind("<Shift-Button-1>", partial(self.click_shift_glass_cmd_alias))
 
         fm = hdmi_frame
 
         # HDMI buttons
-        bt00 = ttk.Button(fm, text="Player 1 Stop", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "ASPlayer1Stop"))
+        bt00 = self.InfoAliasButton(fm, text="Player 1 Stop", padding=pad, delegate=self, alias="ASPlayer1Stop")
         bt00.grid(column=0, row=0, sticky=tk.EW)
-        bt10 = ttk.Button(fm, text="Player 1 HDMI1", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "ASPlayer1WatchHdmi1"))
+        bt10 = self.InfoAliasButton(fm, text="Player 1 HDMI1", padding=pad, delegate=self, alias="ASPlayer1WatchHdmi1")
         bt10.grid(column=1, row=0, sticky=tk.EW)
-        bt20 = ttk.Button(fm, text="Player 1 HDMI2", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "ASPlayer1WatchHdmi2"))
+        bt20 = self.InfoAliasButton(fm, text="Player 1 HDMI2", padding=pad, delegate=self, alias="ASPlayer1WatchHdmi2")
         bt20.grid(column=2, row=0, sticky=tk.EW)
-        bt30 = ttk.Button(fm, text="Player 1 HDMI3", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "ASPlayer1WatchHdmi3"))
+        bt30 = self.InfoAliasButton(fm, text="Player 1 HDMI3", padding=pad, delegate=self, alias="ASPlayer1WatchHdmi3")
         bt30.grid(column=3, row=0, sticky=tk.EW)
-        bt40 = ttk.Button(fm, text="HDMI CEC Devices", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "HdmiCecSink.getDeviceList"))
+        bt40 = self.InfoAliasButton(fm, text="HDMI CEC Devices", padding=pad, delegate=self,
+                                    alias="HdmiCecSink.getDeviceList")
         bt40.grid(column=4, row=0, sticky=tk.EW)
 
-        bt01 = ttk.Button(fm, text="Player 2 Stop", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "ASPlayer2Stop"))
+        bt01 = self.InfoAliasButton(fm, text="Player 2 Stop", padding=pad, delegate=self, alias="ASPlayer2Stop")
         bt01.grid(column=0, row=1, sticky=tk.EW)
-        bt11 = ttk.Button(fm, text="Player 2 HDMI1", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "ASPlayer2WatchHdmi1"))
+        bt11 = self.InfoAliasButton(fm, text="Player 2 HDMI1", padding=pad, delegate=self, alias="ASPlayer2WatchHdmi1")
         bt11.grid(column=1, row=1, sticky=tk.EW)
-        bt21 = ttk.Button(fm, text="Player 2 HDMI2", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "ASPlayer2WatchHdmi2"))
+        bt21 = self.InfoAliasButton(fm, text="Player 2 HDMI2", padding=pad, delegate=self, alias="ASPlayer2WatchHdmi2")
         bt21.grid(column=2, row=1, sticky=tk.EW)
-        bt31 = ttk.Button(fm, text="Player 2 HDMI3", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "ASPlayer2WatchHdmi3"))
+        bt31 = self.InfoAliasButton(fm, text="Player 2 HDMI3", padding=pad, delegate=self, alias="ASPlayer2WatchHdmi3")
         bt31.grid(column=3, row=1, sticky=tk.EW)
-        bt41 = ttk.Button(fm, text="AS Inputs", padding=pad, command=partial(self.run_glass_cmd_alias, "ASInputs"))
+        bt41 = self.InfoAliasButton(fm, text="AS Inputs", padding=pad, delegate=self, alias="ASInputs")
         bt41.grid(column=4, row=1, sticky=tk.EW)
 
         fm = service_frame
 
         # Service buttons
-        bt00 = ttk.Button(fm, text="All", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpAll"))
+        bt00 = self.InfoAliasButton(fm, text="All", padding=pad, delegate=self, alias="AppServiceDumpAll")
         bt00.grid(column=0, row=0, sticky=tk.EW)
-        bt10 = ttk.Button(fm, text="Package Manager", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpPackageManager"))
+        bt10 = self.InfoAliasButton(fm, text="Package Manager", padding=pad, delegate=self,
+                                    alias="AppServiceDumpPackageManager")
         bt10.grid(column=1, row=0, sticky=tk.EW)
-        bt20 = ttk.Button(fm, text="SoftCat", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpSoftCat"))
+        bt20 = self.InfoAliasButton(fm, text="SoftCat", padding=pad, delegate=self, alias="AppServiceDumpSoftCat")
         bt20.grid(column=2, row=0, sticky=tk.EW)
-        bt30 = ttk.Button(fm, text="Apps Manager", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpSystemAppsManager"))
+        bt30 = self.InfoAliasButton(fm, text="Apps Manager", padding=pad, delegate=self,
+                                    alias="AppServiceDumpSystemAppsManager")
         bt30.grid(column=3, row=0, sticky=tk.EW)
-        bt40 = ttk.Button(fm, text="Thunder Services", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpThunderServiceManager"))
+        bt40 = self.InfoAliasButton(fm, text="Thunder Services", padding=pad, delegate=self,
+                                    alias="AppServiceDumpThunderServiceManager")
         bt40.grid(column=4, row=0, sticky=tk.EW)
 
-        bt01 = ttk.Button(fm, text="Window Manager", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpWindowManager"))
+        bt01 = self.InfoAliasButton(fm, text="Window Manager", padding=pad, delegate=self,
+                                    alias="AppServiceDumpWindowManager")
         bt01.grid(column=0, row=1, sticky=tk.EW)
-        bt11 = ttk.Button(fm, text="Runtime Manager", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpRuntimeManager"))
+        bt11 = self.InfoAliasButton(fm, text="Runtime Manager", padding=pad, delegate=self,
+                                    alias="AppServiceDumpRuntimeManager")
         bt11.grid(column=1, row=1, sticky=tk.EW)
-        bt21 = ttk.Button(fm, text="Platform", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpPlatform"))
+        bt21 = self.InfoAliasButton(fm, text="Platform", padding=pad, delegate=self, alias="AppServiceDumpPlatform")
         bt21.grid(column=2, row=1, sticky=tk.EW)
-        bt31 = ttk.Button(fm, text="Power State Mgr", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpPowerStateManager"))
+        bt31 = self.InfoAliasButton(fm, text="Power State Mgr", padding=pad, delegate=self,
+                                    alias="AppServiceDumpPowerStateManager")
         bt31.grid(column=3, row=1, sticky=tk.EW)
-        bt41 = ttk.Button(fm, text="Input Handler", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "AppServiceDumpInputHandler"))
+        bt41 = self.InfoAliasButton(fm, text="Input Handler", padding=pad, delegate=self,
+                                    alias="AppServiceDumpInputHandler")
         bt41.grid(column=4, row=1, sticky=tk.EW)
 
         fm = pq_frame
         # PQ buttons
-        bt00 = ttk.Button(fm, text="PQ Info", padding=pad,
-                          command=partial(self.click_PqInfo))
+        bt00 = ttk.Button(fm, text="PQ Info", padding=pad, command=partial(self.click_PqInfo))
         bt00.grid(column=0, row=0, sticky=tk.EW)
-        bt10 = ttk.Button(fm, text="Vdec Status", padding=pad, command=partial(self.run_glass_cmd_alias, "VdecStatus"))
+        bt10 = self.InfoAliasButton(fm, text="Vdec Status", padding=pad, delegate=self, alias="VdecStatus")
         bt10.grid(column=1, row=0, sticky=tk.EW)
-        bt20 = ttk.Button(fm, text="Vdec Core", padding=pad, command=partial(self.run_glass_cmd_alias, "VdecCore"))
+        bt20 = self.InfoAliasButton(fm, text="Vdec Core", padding=pad, delegate=self, alias="VdecCore")
         bt20.grid(column=2, row=0, sticky=tk.EW)
-        bt30 = ttk.Button(fm, text="Video Format", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getVideoFormat"))
+        bt30 = self.InfoAliasButton(fm, text="Video Format", padding=pad, delegate=self, alias="getVideoFormat")
         bt30.grid(column=3, row=0, sticky=tk.EW)
-        bt40 = ttk.Button(fm, text="Video Frame Rate", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getVideoFrameRate"))
+        bt40 = self.InfoAliasButton(fm, text="Video Frame Rate", padding=pad, delegate=self, alias="getVideoFrameRate")
         bt40.grid(column=4, row=0, sticky=tk.EW)
-        bt01 = ttk.Button(fm, text="Video Resolution", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getVideoResolution"))
+        bt01 = self.InfoAliasButton(fm, text="Video Resolution", padding=pad, delegate=self, alias="getVideoResolution")
         bt01.grid(column=0, row=1, sticky=tk.EW)
-        bt11 = ttk.Button(fm, text="Picture Mode", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getPictureMode"))
+        bt11 = self.InfoAliasButton(fm, text="Picture Mode", padding=pad, delegate=self, alias="getPictureMode")
         bt11.grid(column=1, row=1, sticky=tk.EW)
-        bt21 = ttk.Button(fm, text="Picture Saturation", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getSaturation"))
+        bt21 = self.InfoAliasButton(fm, text="Picture Saturation", padding=pad, delegate=self, alias="getSaturation")
         bt21.grid(column=2, row=1, sticky=tk.EW)
-        bt31 = ttk.Button(fm, text="Picture Sharpness", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getSharpness"))
+        bt31 = self.InfoAliasButton(fm, text="Picture Sharpness", padding=pad, delegate=self, alias="getSharpness")
         bt31.grid(column=3, row=1, sticky=tk.EW)
 
         fm = display_frame
         # Display buttons
-        bt00 = ttk.Button(fm, text="Color Space", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getColorSpace"))
+        bt00 = self.InfoAliasButton(fm, text="Color Space", padding=pad, delegate=self, alias="getColorSpace")
         bt00.grid(column=0, row=0, sticky=tk.EW)
-        bt10 = ttk.Button(fm, text="Color Depth", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getColourDepth"))
+        bt10 = self.InfoAliasButton(fm, text="Color Depth", padding=pad, delegate=self, alias="getColourDepth")
         bt10.grid(column=1, row=0, sticky=tk.EW)
-        bt20 = ttk.Button(fm, text="Colorimetry", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getColorimetry"))
+        bt20 = self.InfoAliasButton(fm, text="Colorimetry", padding=pad, delegate=self, alias="getColorimetry")
         bt20.grid(column=2, row=0, sticky=tk.EW)
-        bt30 = ttk.Button(fm, text="Eotf", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getEotf"))
+        bt30 = self.InfoAliasButton(fm, text="Eotf", padding=pad, delegate=self, alias="getEotf")
         bt30.grid(column=3, row=0, sticky=tk.EW)
-        bt40 = ttk.Button(fm, text="Frame Rate", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getFramerate"))
+        bt40 = self.InfoAliasButton(fm, text="Frame Rate", padding=pad, delegate=self, alias="getFramerate")
         bt40.grid(column=4, row=0, sticky=tk.EW)
-        bt01 = ttk.Button(fm, text="Hdr Setting", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getHdrSetting"))
+        bt01 = self.InfoAliasButton(fm, text="Hdr Setting", padding=pad, delegate=self, alias="getHdrSetting")
         bt01.grid(column=0, row=1, sticky=tk.EW)
-        bt11 = ttk.Button(fm, text="Vertical Freq", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getVerticalFreq"))
+        bt11 = self.InfoAliasButton(fm, text="Vertical Freq", padding=pad, delegate=self, alias="getVerticalFreq")
         bt11.grid(column=1, row=1, sticky=tk.EW)
-        bt21 = ttk.Button(fm, text="Port Name", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getPortName"))
+        bt21 = self.InfoAliasButton(fm, text="Port Name", padding=pad, delegate=self, alias="getPortName")
         bt21.grid(column=2, row=1, sticky=tk.EW)
-        bt31 = ttk.Button(fm, text="TV Capabilities", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getTvCapabilities"))
+        bt31 = self.InfoAliasButton(fm, text="TV Capabilities", padding=pad, delegate=self, alias="getTvCapabilities")
         bt31.grid(column=3, row=1, sticky=tk.EW)
-        bt41 = ttk.Button(fm, text="Quantization Range", padding=pad,
-                          command=partial(self.run_glass_cmd_alias, "getQuantizationRange"))
+        bt41 = self.InfoAliasButton(fm, text="Quantization Range", padding=pad, delegate=self,
+                                    alias="getQuantizationRange")
         bt41.grid(column=4, row=1, sticky=tk.EW)
 
         # Cmds =====
