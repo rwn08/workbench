@@ -1,5 +1,6 @@
 import os
 import tkinter as tk
+from functools import partial
 from tkinter import filedialog, Listbox, Label, ttk
 
 import PIL
@@ -27,7 +28,7 @@ def convert_png_to_jpeg(file_path, quality=20):
     output_file_path = os.path.splitext(file_path)[0] + '.jpg'
 
     # Save the image as JPEG
-    rgb_image.save(output_file_path, "jpeg", quality=20)
+    rgb_image.save(output_file_path, "jpeg", quality=quality)
 
     return output_file_path
 
@@ -175,8 +176,15 @@ class ImageFileViewer:
         self.file_listbox.pack(pady=10, fill=tk.BOTH, expand=True)
         self.file_listbox.bind('<<ListboxSelect>>', self.show_image_preview)
 
-        self.convert_button = ttk.Button(self.left_frame, text="Convert to JPEG", command=self.convert_to_jpeg)
-        self.convert_button.pack(pady=5)
+        self.convert_button_low = ttk.Button(self.left_frame, text="Convert to JPEG (q=20)",
+                                             command=partial(self.convert_to_jpeg, quality=20))
+        self.convert_button_low.pack(pady=5)
+        self.convert_button_med = ttk.Button(self.left_frame, text="Convert to JPEG (q=40)",
+                                             command=partial(self.convert_to_jpeg, quality=60))
+        self.convert_button_med.pack(pady=5)
+        self.convert_button_hi = ttk.Button(self.left_frame, text="Convert to JPEG (q=80)",
+                                            command=partial(self.convert_to_jpeg, quality=80))
+        self.convert_button_hi.pack(pady=5)
         self.open_folder_button = ttk.Button(self.left_frame, text="Open folder...", command=self.open_folder)
         self.open_folder_button.pack(pady=5)
 
@@ -194,13 +202,13 @@ class ImageFileViewer:
         self.file_listbox.set_path(self.folder_path)
         self.list_image_files()
 
-    def convert_to_jpeg(self):
+    def convert_to_jpeg(self, quality=20):
         selected_file = self.file_listbox.get_objects(self.file_listbox.curselection())
         if not selected_file:
             return
         image_path = os.path.join(self.file_listbox.path, selected_file[0])
 
-        jpeg_path = convert_png_to_jpeg(image_path)
+        jpeg_path = convert_png_to_jpeg(image_path, quality=quality)
         self.list_image_files()
         self.file_listbox.select_clear(0, tk.END)
         # FIXME: AI junk
