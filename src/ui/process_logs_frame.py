@@ -20,6 +20,7 @@ from time_range import TimeRange
 from .style_utils import set_buttons_enable, STYLE_TOGGLE_BUTTON
 from ui.bridge_rpc_view import BridgeRpcView
 from .tk_utils import TkUtils
+from .wbscrolledtext import WbScrolledText
 
 
 class ProcessLogsFrame(ttk.Frame):
@@ -421,7 +422,7 @@ class ProcessLogsFrame(ttk.Frame):
         self.frm_output = ttk.LabelFrame(self, text="Output")
         # self.frm_output.grid(column=2, row=0, padx=10, sticky=tk.NSEW)
         self.frm_output.pack(side=tk.LEFT, padx=10, fill=tk.BOTH, expand=True)
-        self.text_output = tkinter.Text(self.frm_output, height=20)
+        self.text_output = WbScrolledText(self.frm_output, height=20)
         self.text_output.pack(fill=tk.BOTH)
 
         self.module_entry = ttk.Entry(self.frm_output)
@@ -429,7 +430,7 @@ class ProcessLogsFrame(ttk.Frame):
         self.filter_module = ttk.Button(self.frm_output, text="Filter", command=self.click_filter_modules,
                                         style=button_style)
         self.filter_module.pack()
-        self.text_modules = tkinter.Text(self.frm_output, height=20)
+        self.text_modules = WbScrolledText(self.frm_output, height=20)
         self.text_modules.pack(fill=tk.BOTH, expand=True)
 
         # frm TIMES -------------
