@@ -41,7 +41,7 @@ def convert_to_opaque(image, bk_rgb=(255, 255, 255)):
     """
     if image.mode != "RGBA":
         print("The image is not in RGBA mode")
-        return
+        return image
 
     # Create a new image with the same size and a white background
     opaque_image = Image.new("RGBA", image.size, bk_rgb)
@@ -62,7 +62,7 @@ def crop_to_opaque(image, alpha_threshold=128):
 
     if image.mode != "RGBA":
         print("The image is not in RGBA mode")
-        return
+        return image
     alpha = image.split()[3]  # Get the alpha channel
 
     # Create a binary mask where opaque pixels are 1 and transparent/semi-transparent are 0
@@ -153,6 +153,10 @@ class ImageFileViewer:
 
         self.folder_path = ""
 
+        # Show the folder path at the top of the screen
+        self.folder_label = Label(root, text="Folder: Not selected", anchor='w')
+        self.folder_label.pack(fill=tk.X, padx=10, pady=5)
+
         # Create a PanedWindow
         self.paned_window = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
         self.paned_window.pack(fill=tk.BOTH, expand=True)
@@ -175,15 +179,16 @@ class ImageFileViewer:
         self.file_listbox = FileFolderListBox(self.left_frame, width=1, folder_color='gray')
         self.file_listbox.pack(pady=10, fill=tk.BOTH, expand=True)
         self.file_listbox.bind('<<ListboxSelect>>', self.show_image_preview)
+        self.file_listbox.set_on_folder_changed(self.on_folder_selected)
 
         self.convert_button_low = ttk.Button(self.left_frame, text="Convert to JPEG (q=20)",
-                                             command=partial(self.convert_to_jpeg, quality=20))
+                                             command=partial(self.click_convert_to_jpeg, quality=20))
         self.convert_button_low.pack(pady=5)
         self.convert_button_med = ttk.Button(self.left_frame, text="Convert to JPEG (q=40)",
-                                             command=partial(self.convert_to_jpeg, quality=60))
+                                             command=partial(self.click_convert_to_jpeg, quality=60))
         self.convert_button_med.pack(pady=5)
         self.convert_button_hi = ttk.Button(self.left_frame, text="Convert to JPEG (q=80)",
-                                            command=partial(self.convert_to_jpeg, quality=80))
+                                            command=partial(self.click_convert_to_jpeg, quality=80))
         self.convert_button_hi.pack(pady=5)
         self.open_folder_button = ttk.Button(self.left_frame, text="Open folder...", command=self.open_folder)
         self.open_folder_button.pack(pady=5)
@@ -202,19 +207,24 @@ class ImageFileViewer:
         self.file_listbox.set_path(self.folder_path)
         self.list_image_files()
 
-    def convert_to_jpeg(self, quality=20):
-        selected_file = self.file_listbox.get_objects(self.file_listbox.curselection())
-        if not selected_file:
+    def click_convert_to_jpeg(self, quality=20):
+        """
+        Convert the selected PNG image to JPEG with the specified quality. And update the file listbox.
+        @param quality:
+        @return:
+        """
+        selected_files = self.file_listbox.get_objects(self.file_listbox.curselection())
+        if not selected_files:
             return
-        image_path = os.path.join(self.file_listbox.path, selected_file[0])
+        image_path = os.path.join(self.file_listbox.path, selected_files[0])
 
         jpeg_path = convert_png_to_jpeg(image_path, quality=quality)
         self.list_image_files()
         self.file_listbox.select_clear(0, tk.END)
-        # FIXME: AI junk
 
-        self.file_listbox.insert(tk.END, os.path.basename(jpeg_path))
-        self.file_listbox.select_set(self.file_listbox.get_objects(0, tk.END).index(os.path.basename(jpeg_path)))
+        idx = self.file_listbox.index_of_text(os.path.basename(jpeg_path))
+        if idx != -1:
+            self.file_listbox.select_set(idx)
         self.show_image_preview(None)
 
     def open_folder(self):
@@ -228,7 +238,15 @@ class ImageFileViewer:
         print(f"Selected folder: {self.folder_path}")
         if self.folder_path:
             self.file_listbox.set_path(self.folder_path)
-            self.list_image_files()
+
+    def on_folder_selected(self, path):
+        """
+        Callback for when a folder is selected in the file listbox.
+        Updates the folder label and lists image files.
+        """
+        self.folder_path = path
+        self.folder_label.config(text=f"Folder: {self.folder_path}")
+        self.list_image_files()
 
     def list_image_files(self):
         return
