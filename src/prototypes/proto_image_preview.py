@@ -8,6 +8,7 @@ from PIL import Image, ImageTk
 
 from src import file_size_to_string
 from ui.file_folder_listbox import FileFolderListBox
+from ui.path_widget import PathWidget
 
 
 def convert_png_to_jpeg(file_path, quality=20):
@@ -154,12 +155,12 @@ class ImageFileViewer:
         self.folder_path = ""
 
         # Show the folder path at the top of the screen
-        self.folder_label = Label(root, text="Folder: Not selected", anchor='w')
-        self.folder_label.pack(fill=tk.X, padx=10, pady=5)
+        self.folder_path_select = PathWidget(root, text="Folder", on_changed=self.on_folder_selected)
+        self.folder_path_select.pack(fill=tk.X, padx=10, pady=5)
 
         # Create a PanedWindow
         self.paned_window = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
-        self.paned_window.pack(fill=tk.BOTH, expand=True)
+        self.paned_window.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
 
         # Create left and right frames
         self.left_frame = ttk.Frame(self.paned_window, width=250)
@@ -170,12 +171,6 @@ class ImageFileViewer:
         self.paned_window.add(self.right_frame, weight=1)
 
         # Create UI elements in the left frame
-        self.label = Label(self.left_frame, text="Select a folder to view image files")
-        self.label.pack(pady=10)
-
-        self.browse_button = ttk.Button(self.left_frame, text="Browse Folder", command=self.browse_folder)
-        self.browse_button.pack(pady=5)
-
         self.file_listbox = FileFolderListBox(self.left_frame, width=1, folder_color='gray')
         self.file_listbox.pack(pady=10, fill=tk.BOTH, expand=True)
         self.file_listbox.bind('<<ListboxSelect>>', self.show_image_preview)
@@ -245,7 +240,7 @@ class ImageFileViewer:
         Updates the folder label and lists image files.
         """
         self.folder_path = path
-        self.folder_label.config(text=f"Folder: {self.folder_path}")
+        self.folder_path_select.set_folder(self.folder_path)
         self.list_image_files()
 
     def list_image_files(self):
