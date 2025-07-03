@@ -11,8 +11,6 @@ class Result:
     Contains an error parameter, OK == 0, error != 0
 
     We could extend the payloads for this class, but it may be better to sub-class.
-
-
     """
 
     # If the 'text' field is of a known format, we can describe it. This could expand into an enum

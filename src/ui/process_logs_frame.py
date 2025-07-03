@@ -415,12 +415,10 @@ class ProcessLogsFrame(ttk.Frame):
                                                 summary_delegate=self)
         self.frm_logs_list.pack(side=tk.TOP, pady=10)
 
-        # self.frm_imports.grid(column=0, row=0)
         self.frm_imports.pack(side=tk.LEFT, anchor=tk.NW)
         # ---------------
 
         self.frm_output = ttk.LabelFrame(self, text="Output")
-        # self.frm_output.grid(column=2, row=0, padx=10, sticky=tk.NSEW)
         self.frm_output.pack(side=tk.LEFT, padx=10, fill=tk.BOTH, expand=True)
         self.text_output = WbScrolledText(self.frm_output, height=20)
         self.text_output.pack(fill=tk.BOTH)
