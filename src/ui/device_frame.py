@@ -224,7 +224,7 @@ class DeviceFrame(ttk.Frame):
 
         response = self.llama.run_command(cmd_line, cmd_type, output_is_json, line_handler=None, switches=switches)
 
-        if len(response.get_lines()) > 0:
+        if len(response.get_text()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
 
     def run_glass_cmd_alias(self, alias, show_command_details=False):
@@ -243,7 +243,7 @@ class DeviceFrame(ttk.Frame):
 
         response = self.llama.run_glass_command_by_alias(alias, line_handler=None)
 
-        if len(response.get_lines()) > 0:
+        if len(response.get_text()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
 
     def click_shift_glass_cmd_alias(self, alias, evt=None):

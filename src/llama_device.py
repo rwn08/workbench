@@ -151,9 +151,10 @@ class LlamaDevice:
             result = self.post_local_command("adb shell rm -rf " + log_path + "*")
         return result
 
-    def cherry_logs_copy(self, local_target=".", line_handler=None, clean_folder=False) -> Result:
+    def cherry_logs_copy(self, local_target=".", file=None, line_handler=None, clean_folder=False) -> Result:
         """
         adb pull /opt/logs/ <target>
+        File is optional, if not provided all logs are copied.
         """
 
         result = self.ensure_adb_connected()
@@ -161,6 +162,11 @@ class LlamaDevice:
             ensure_folder_exists(local_target, clean_folder)
 
             log_path = self._resolve_log_path()
+
+            if file:
+                # If a specific file is requested, use it
+                log_path = os.path.join(log_path, file)
+                # local_target = os.path.join(local_target, file)
 
             command_array = ['adb', 'pull', log_path, local_target]
             result = process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
@@ -350,6 +356,11 @@ class LlamaDevice:
                          '-o BatchMode=yes', '-o StrictHostKeyChecking=no',
                          '-P', '10022', '-r', '-v',
                          self.ssh_address() + ":" + remote_source, local_target]
+
+        # optionally remove in the '-r' (recursive) switch if the remote source is not a directory
+        if not remote_source.endswith('/'):
+            command_array.remove('-r')
+
         return process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                    line_handler=line_handler)
 
