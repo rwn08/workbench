@@ -69,6 +69,14 @@ def get_user_home() -> str:
     return os.path.expanduser("~")
 
 
+def get_temp_folder() -> str:
+    """
+    Get the system temporary folder path
+    @return: str full path of the system temporary folder
+    """
+    return os.path.join(get_user_home(), "tmp", "workbench")
+
+
 def is_folder_empty(path):
     """
     Check if folder is empty

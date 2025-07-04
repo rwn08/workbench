@@ -342,7 +342,7 @@ class LlamaDevice:
 
     def scp_download(self, remote_source="/opt/logs/", local_target=".", line_handler=None) -> Result:
         """
-        Download Llama files to the local filesystem.
+        Download Llama file(s) to the local filesystem.
         scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
 
         After Mac OS update created
@@ -441,11 +441,46 @@ class LlamaDevice:
                         print("Opening URL: " + cmd_line)
                     webbrowser.open_new_tab(cmd_line)
                 else:
-                    # RDK
-                    result = self.post_ssh_command_line_callback(cmd_line, line_handler, quiet=quiet,
-                                                                 callback_ssh_timeout=callback_ssh_timeout,
-                                                                 switches=switches)
+                    if cmd_type == "builtin":
+                        # Test
+                        result = self.run_builtin(cmd_line)
+                    else:
+                        # rdk/ssh
+                        result = self.post_ssh_command_line_callback(cmd_line, line_handler, quiet=quiet,
+                                                                     callback_ssh_timeout=callback_ssh_timeout,
+                                                                     switches=switches)
         if output_is_json:
             result.set_is_json()
+
+        return result
+
+    def test_command(self, cmd):
+        """
+        Test command to run a custom command.
+        """
+        result = Result()
+        result.set_text(f"Test command {cmd} executed successfully")
+        return result
+
+    def run_builtin(self, cmd_text: str) -> Result:
+        """
+        Run a builtin command by its command text.
+        """
+        from builtin_commands import capture_telemetry, capture_first_telemetry, capture_last_telemetry
+
+        commands = {
+            "Test command": self.test_command,
+            "All telemetry": capture_telemetry,
+            "First telemetry": capture_first_telemetry,
+            "Last telemetry": capture_last_telemetry,
+        }
+
+        funct = commands.get(cmd_text.strip())
+
+        if funct:
+            result = funct(self)
+        else:
+            print(f"Builtin command '{cmd_text}' not found.")
+            result = Result(error_num=-1, error_text=f"Builtin command '{cmd_text}' not found.")
 
         return result

@@ -43,10 +43,7 @@ class Result:
         self.format = Result.FORMAT_RAW  # The format of the text
         self.bool_result = bool_result  # This is NOT the 'success' of the call - it's the result (if it's a boolean type)
 
-        # TODO: Consider lazy instantiation of a JSON response... review
         self.json_result = None  # This is the parsed JSON result (if applicable)
-        # self.json_result = loads(result.get_text())
-        # self.known_json_failure = False  # Used to flag failure, so we don't repeatedly re-parse
 
         # An 'inner result' can optionally be added with detail of a dependent result (used in process_command_neo
         # where the line_handler fn CAN force a command to return *BEFORE* the process has terminated)

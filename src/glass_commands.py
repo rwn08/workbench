@@ -2065,6 +2065,42 @@ glass_cmds = [
         "target": "adb",
         "group": "[UTILITIES]",
         "format": "raw",
+    },
+    {
+        "title": "Test internal command",
+        "alias": "TestCommand",
+        "cmd": 'Test command',
+        "desc": "A test to run an internal function. See llama_device.py & builtin_commands.py for details.",
+        "target": "builtin",
+        "group": "[builtin]",
+        "format": "raw",
+    },
+    {
+        "title": "All telemetry",
+        "alias": "AllTelemetry",
+        "cmd": 'All telemetry',
+        "desc": "Capture the telemetry from Cherry.",
+        "target": "builtin",
+        "group": "[builtin]",
+        "format": "json",
+    },
+    {
+        "title": "First telemetry",
+        "alias": "FirstTelemetry",
+        "cmd": 'First telemetry',
+        "desc": "Capture the first telemetry entry from Cherry.",
+        "target": "builtin",
+        "group": "[builtin]",
+        "format": "json",
+    },
+    {
+        "title": "Last telemetry",
+        "alias": "LastTelemetry",
+        "cmd": 'Last telemetry',
+        "desc": "Capture the telemetry from Cherry.",
+        "target": "builtin",
+        "group": "[builtin]",
+        "format": "json",
     }
 
 ]
