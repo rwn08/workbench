@@ -19,7 +19,6 @@ class DateTimeWidget(ttk.Frame):
         """
         We should only send an update if the value has changed.
         """
-        print("Check")
         if self.on_changed is not None:
             value = self.text_entry.get()
             if value != self.last_updated_value:

@@ -21,7 +21,6 @@ class PathWidget(ttk.Frame):
         """
         We should only send an update if the path has changed.
         """
-        print("Check")
         if self.on_changed is not None:
             path = self.text_path.get()
             if path != self.last_updated_path:

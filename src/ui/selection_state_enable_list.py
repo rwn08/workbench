@@ -9,6 +9,7 @@ class SelectionStateEntry:
     !1
     =2
     """
+
     def __init__(self, button: ttk.Button, rule: str = ">0"):
         self.button: ttk.Button = button
         self.op = rule[0]
@@ -46,11 +47,9 @@ class SelectionStateEnableList:
         if self.parent_list:
             selections = self.parent_list.curselection()
             count = len(selections)
-            print("List sel changed: " + str(count))
             self.update_states(count)
         else:
             print("auto_update_states requires a parent_list to read selections from")
-
 
     def update_states(self, selection_count):
         for item in self.items:  # type: SelectionStateEntry

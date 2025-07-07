@@ -46,7 +46,7 @@ def get_modal_image_resource(resource_file_name, modal=True):
     if modal:
         # See if we need the dark version of a resource (light ui -> dark resource)
         is_dark = TkUtils.is_ui_dark_mode()
-        print(f"UI dark mode: {is_dark}")
+        # print(f"UI dark mode: {is_dark}")
         if not is_dark:
             dark_file_name = resource_file_name.replace(".", "_dark.")
             result = get_image_resource(dark_file_name)
@@ -65,7 +65,7 @@ def get_image_resource(resource_file_name):
     result = None
     resource_path = get_resource_path(resource_file_name)
     if os.path.exists(resource_path):
-        print(f"Image resource found: {resource_path}")
+        # print(f"Image resource found: {resource_path}")
         result = tk.PhotoImage(file=resource_path)
     else:
         print(f"Image resource NOT found: {resource_path}")

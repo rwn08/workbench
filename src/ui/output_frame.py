@@ -170,8 +170,9 @@ class OutputFrame(ttk.LabelFrame):
                                            values=('raw', 'pretty', 'pretty2'), state='readonly', width=8)
         combo_output_format.pack(side=tk.LEFT, anchor=tk.W)
         self.output_format_var.trace_add("write",
-                                     lambda name, index, mode, var=self.output_format_var: self.changed_output_format(
-                                         var))
+                                         lambda name, index, mode,
+                                                var=self.output_format_var: self.changed_output_format(
+                                             var))
 
         self.label_title = ttk.Label(fm, text="Font size")
         self.label_title.pack(side=tk.LEFT, padx=(16, 5))
@@ -183,7 +184,8 @@ class OutputFrame(ttk.LabelFrame):
                                          values=('9', '10', '11', '12', '14', '16'), state='readonly', width=2)
         combo_output_font.pack(side=tk.LEFT, anchor=tk.W, padx=(0, 0))
         self.output_font_var.trace_add("write",
-                                   lambda name, index, mode, var=self.output_font_var: self.changed_output_font(var))
+                                       lambda name, index, mode, var=self.output_font_var: self.changed_output_font(
+                                           var))
 
         button_copy = ttk.Button(fm, text="Copy", command=self.click_copy)
         button_copy.pack(side=tk.RIGHT)
@@ -198,7 +200,8 @@ class OutputFrame(ttk.LabelFrame):
         self.search_entry = ttk.Entry(fm, textvariable=self.search_var, width=8)
         self.search_entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
         self.search_entry.bind("<Return>", self.search_text)
-        self.search_var.trace_add("write", lambda name, index, mode, sv=self.search_var: self.on_search_text_changed(sv))
+        self.search_var.trace_add("write",
+                                  lambda name, index, mode, sv=self.search_var: self.on_search_text_changed(sv))
 
         image_search = TkUtils.image_from_cache("search14.png")
         image_search_disabled = TkUtils.image_from_cache("search14_disabled.png")
@@ -307,8 +310,6 @@ class OutputFrame(ttk.LabelFrame):
             self.search_highlight = None
             self.highlight_next_search_result()
         else:
-            # XXX: Remove
-            # tkinter.messagebox.showinfo("Search", "No matches found.")
             self.label_search_hits.config(text=self.no_match_text)
         return "break"
 
