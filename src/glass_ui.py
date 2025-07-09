@@ -113,7 +113,7 @@ class GlassUI:
             win.lift()
         else:
             _ = UploadRunResultsView(self.root, llama=self.llama, settings=self.settings,
-                                     win_id=TestRailConfigView.TAG_NAME)
+                                     win_id=UploadRunResultsView.TAG_NAME)
 
     @staticmethod
     def dialog_about():
