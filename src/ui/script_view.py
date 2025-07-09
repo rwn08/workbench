@@ -10,7 +10,7 @@ from tkinter import ttk, filedialog, messagebox
 import file_utils
 import string_utils
 from dict_serialisable import DictSerialisable
-from glassuisettings import GlassUiSettings
+from glassuisettings import GlassUiSettings, get_testrail_config_from_settings
 from log_monitor import LogMonitor, StateTrigger
 from file_utils import get_project_root, FileSystemObject
 from process_utils import Result
@@ -378,7 +378,6 @@ class ScriptView(WbWindow):
         # FIXME: Should we save to a tmp file (enforcing filename)?
         self.click_save()
 
-        from ui.testrail_config_view import get_testrail_config_from_settings
         url, user, key = get_testrail_config_from_settings(self.settings)
 
         client = TestRailApis(url, user, key)

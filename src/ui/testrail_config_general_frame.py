@@ -1,11 +1,10 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from glassuisettings import GlassUiSettings
+from glassuisettings import GlassUiSettings, get_testrail_config_from_settings
 from testrail_utils import TestRailApis
 from ui.property_sheet import PropertyItem, PropertySheet, PropertyDescriptor
 from ui.style_utils import UiPalette
-from ui.testrail_config_view import get_testrail_config_from_settings
 from ui.tk_utils import TkUtils
 
 

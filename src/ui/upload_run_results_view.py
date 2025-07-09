@@ -136,7 +136,7 @@ class UploadRunResultsView(WbWindow):
             messagebox.showerror("TestRail error", "No valid test case ID set.")
             return True
 
-        from ui.testrail_config_view import get_testrail_config_from_settings
+        from glassuisettings import get_testrail_config_from_settings
         url, user, key = get_testrail_config_from_settings(self.settings)
 
         client = TestRailApis(url, user, key)

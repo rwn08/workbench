@@ -1,3 +1,4 @@
+import base64
 import os as os
 
 import file_utils
@@ -63,3 +64,17 @@ class GlassUiSettings(SimpleSettings):
 
         if not GlassUiSettings.default:
             GlassUiSettings.default = self
+
+
+def get_testrail_config_from_settings(settings: GlassUiSettings):
+    """
+    Utility to get the TestRail configuration from the settings.
+    @param settings:
+    @return: tuple of url, user, key
+    """
+    url = settings.get(GlassUiSettings.TESTRAIL_URL, "https://testrail.slb.sky/")
+    user = settings.get(GlassUiSettings.TESTRAIL_USER, "")
+    key = settings.get(GlassUiSettings.TESTRAIL_KEY, "")
+    if key:
+        key = base64.b64decode(key).decode("utf-8", errors="ignore")
+    return url, user, key
