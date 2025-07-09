@@ -17,8 +17,8 @@ from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
 from ui.script_view import ScriptView
-from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, UiPalette
-from ui.tk_utils import TkUtils
+from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
+from ui.testrail_config_general_frame import TestRailGeneralSettingsFrame
 from ui.ui_components import WbWindow
 from ui.ui_ids import WinIds
 
@@ -40,54 +40,14 @@ def get_testrail_config_from_settings(settings: GlassUiSettings):
 class TestRailConfigView(WbWindow):
     TAG_NAME = WinIds.TestRailConfigView
 
-    def on_changed_property(self, prop: PropertyItem):
-        if prop.tag == "url":
-            prop_url = prop.get_value()
-        if prop.tag == "user":
-            prop_user = prop.get_value()
-        if prop.tag == "key":
-            prop_key = prop.get_value()
-
-        # If anything changes we need to invalidate the projects_cache list
-        self.projects_cache = []
-
-    def get_testrail_config_from_edits(self):
-        """
-        Utility to get the TestRail configuration from the edit controls (does NOT require that the settings are saved).
-        @return: tuple of url, user, key
-        """
-        url = self.prop_url.get_value()
-        user = self.prop_user.get_value()
-        key = self.prop_key.get_value()
-        return url, user, key
-
-    def click_test(self):
-        print("Test connection")
-        url, user, key = self.get_testrail_config_from_edits()
-
-        print("Test connection to: " + url)
-        print("User: " + user)
-        print("Key: " + key)
-
-        client = TestRailApis(url, user, key)
-        result = client.is_accessible()
-        if result:
-            print("Connected")
-            messagebox.showinfo("Test connection", "Test connection - Success")
-        else:
-            print("Failed")
-            copy = "Please check the URL, user and key are correct.\n\nAlso check VPN connection - you may wish to check the url in a browser.\n\n"
-            error = client.get_access_error()
-            messagebox.showerror("Test connection", "Test connection - Failed\n\n" + copy + str(error))
-
-    def generate_projects(self, prop_item: PropertyItem):
+    def generate_projects(self, _: PropertyItem):
         """
         Populate the project list.
         """
         if len(self.projects_cache) > 0:
             return self.projects_cache
 
-        url, user, key = self.get_testrail_config_from_edits()
+        url, user, key = self.frm_general.get_testrail_config_from_edits()
         client = TestRailApis(url, user, key)
 
         try:
@@ -102,14 +62,14 @@ class TestRailConfigView(WbWindow):
             messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
         return []
 
-    def generate_runs(self, prop_item: PropertyItem):
+    def generate_runs(self, _: PropertyItem):
         """
         Populate the runs list.
         """
         if len(self.runs_cache) > 0:
             return self.runs_cache
 
-        url, user, key = self.get_testrail_config_from_edits()
+        url, user, key = self.frm_general.get_testrail_config_from_edits()
         client = TestRailApis(url, user, key)
 
         try:
@@ -125,6 +85,10 @@ class TestRailConfigView(WbWindow):
             print("Error: " + str(e))
             messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
         return []
+
+    def on_changed_property(self, _: PropertyItem):
+        # If anything changes we need to invalidate the projects_cache list
+        self.projects_cache = []
 
     def on_changed_project(self, prop: PropertyItem):
         """
@@ -182,7 +146,7 @@ class TestRailConfigView(WbWindow):
                     suite_id = run.get("suite_id")
 
                     # Test the run id
-                    url, user, key = self.get_testrail_config_from_edits()
+                    url, user, key = self.frm_general.get_testrail_config_from_edits()
                     client = TestRailApis(url, user, key)
                     try:
                         tests_raw = client.get_tests(self.selected_run_id)
@@ -215,7 +179,7 @@ class TestRailConfigView(WbWindow):
         self.settings.set(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, path)
 
         # Download test cases
-        url, user, key = self.get_testrail_config_from_edits()
+        url, user, key = self.frm_general.get_testrail_config_from_edits()
         client = TestRailApis(url, user, key)
         try:
             tests_raw = client.get_tests(self.selected_run_id)
@@ -294,10 +258,12 @@ class TestRailConfigView(WbWindow):
 
         # Save settings
         # General tab
-        encoded_key = base64.b64encode(bytes(self.prop_key.get_value(), "utf-8")).decode("utf-8")
+        url, user, key = self.frm_general.get_testrail_config_from_edits()
 
-        self.settings.set(GlassUiSettings.TESTRAIL_URL, self.prop_url.get_value())
-        self.settings.set(GlassUiSettings.TESTRAIL_USER, self.prop_user.get_value())
+        encoded_key = base64.b64encode(bytes(key, "utf-8")).decode("utf-8")
+
+        self.settings.set(GlassUiSettings.TESTRAIL_URL, url)
+        self.settings.set(GlassUiSettings.TESTRAIL_USER, user)
         self.settings.set(GlassUiSettings.TESTRAIL_KEY, encoded_key)
 
         # Project/run tab
@@ -343,40 +309,18 @@ class TestRailConfigView(WbWindow):
 
         warning_style = STYLE_WARNING_BUTTON
         toggle_style = STYLE_TOGGLE_BUTTON
-        pal: UiPalette = TkUtils.get_default_palette()
-        warning_color = pal.label_highlight
 
         self.pane = ttk.Notebook(self)
         pane = self.pane
 
         pane.pack(fill=tk.BOTH, expand=True, padx=10, pady=(10, 0))
 
-        frm_left = ttk.Frame(pane)
-        frm_left.pack(side=tk.TOP, fill=tk.BOTH)
-
         # General pane =================================================================================================
+        self.frm_general = TestRailGeneralSettingsFrame(pane, settings=self.settings, padding=10)
 
-        pane.add(frm_left, text="General")
-
-        fm = frm_left
-        self.properties = PropertySheet(fm, padding=10, on_changed=self.on_changed_property)
-        self.prop_url = self.properties.add_entry("Url", value="", tag="url")
-        self.prop_user = self.properties.add_entry("User name", value="", tag="user", v_space=15)
-        descriptor = PropertyDescriptor(attribute="",
-                                        annotation="You are advised to use a TestRail API Key rather than your password.\nTo create a key, visit your TestRails website -> My Settings -> API Key.",
-                                        annotation_color=warning_color)
-        self.prop_key = self.properties.add_entry("Key", value="", tag="key", mask=True, descriptor=descriptor)
-
-        self.properties.pack(side=tk.TOP, padx=10, expand=True, fill=tk.X)
-
-        url, user, key = get_testrail_config_from_settings(self.settings)
-
-        self.prop_url.set_value(url)
-        self.prop_user.set_value(user)
-        self.prop_key.set_value(key)
-
-        test_button = ttk.Button(fm, text="Test connection", command=self.click_test)
-        test_button.pack(side=tk.TOP, padx=10, pady=10, anchor=tk.E)
+        # ----------------
+        self.frm_general.pack(side=tk.TOP, fill=tk.BOTH)
+        pane.add(self.frm_general, text="General")
 
         # Project/run pane =============================================================================================
 
