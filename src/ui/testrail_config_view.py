@@ -1,7 +1,6 @@
 """
 A form to allow preset devices (name + ip) to be managed.
 """
-import base64
 import os
 import tkinter as tk
 from pprint import pprint
@@ -10,15 +9,15 @@ from tkinter import ttk, messagebox
 import requests
 
 import testrail
-from glassuisettings import GlassUiSettings
 from file_utils import is_folder_empty, delete_folder_contents
+from glassuisettings import GlassUiSettings
 from test_run import TestRun
-from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name
+from testrail_utils import TestRailApis
 from ui.path_widget import PathWidget
-from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
+from ui.property_sheet import PropertyItem
 from ui.script_view import ScriptView
-from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
 from ui.testrail_config_general_frame import TestRailGeneralSettingsFrame
+from ui.testrail_config_project_run_frame import TestRailConfigProjectRunFrame
 from ui.ui_components import WbWindow
 from ui.ui_ids import WinIds
 
@@ -28,7 +27,7 @@ class TestRailConfigView(WbWindow):
 
     def on_changed_property(self, property_item: PropertyItem):
         # If anything changes we need to invalidate the projects_cache list
-        self.frm_right.on_changed_property(property_item)
+        self.frm_project_run.on_changed_property(property_item)
 
     def click_download_test_cases(self):
         path = self.download_path_widget.get_folder()
@@ -53,7 +52,7 @@ class TestRailConfigView(WbWindow):
         url, user, key = self.frm_general.get_testrail_config_from_edits()
         client = TestRailApis(url, user, key)
         try:
-            tests_raw = client.get_tests(self.selected_run_id)
+            tests_raw = client.get_tests(self.frm_project_run.get_selected_run_id())
             print(f"Tests -------> {len(tests_raw)}")
             pprint(tests_raw)
             test_count = len(tests_raw)
@@ -92,10 +91,10 @@ class TestRailConfigView(WbWindow):
 
         # Save a run config file with the scripts
         test_run = self.test_run
-        test_run.project_name = self.selected_project
-        test_run.project_id = self.selected_project_id
-        test_run.test_run_name = self.selected_run
-        test_run.test_run_id = self.selected_run_id
+        test_run.project_name = self.frm_project_run.get_selected_project()
+        test_run.project_id = self.frm_project_run.get_selected_project_id()
+        test_run.test_run_name = self.frm_project_run.get_selected_run()
+        test_run.test_run_id = self.frm_project_run.get_selected_run_id()
         test_run.path = path
         test_run.save()
         test_run.notify_observers()
@@ -131,17 +130,15 @@ class TestRailConfigView(WbWindow):
         # General tab
         url, user, key = self.frm_general.get_testrail_config_from_edits()
 
-        encoded_key = base64.b64encode(bytes(key, "utf-8")).decode("utf-8")
-
         self.settings.set(GlassUiSettings.TESTRAIL_URL, url)
         self.settings.set(GlassUiSettings.TESTRAIL_USER, user)
-        self.settings.set(GlassUiSettings.TESTRAIL_KEY, encoded_key)
+        self.settings.set_encoded(GlassUiSettings.TESTRAIL_KEY, key)
 
         # Project/run tab
-        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT, self.selected_project)
-        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT_ID, self.selected_project_id)
-        self.settings.set(GlassUiSettings.TESTRAIL_RUN, self.selected_run)
-        self.settings.set(GlassUiSettings.TESTRAIL_RUN_ID, self.selected_run_id)
+        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT, self.frm_project_run.get_selected_project())
+        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT_ID, self.frm_project_run.get_selected_project_id())
+        self.settings.set(GlassUiSettings.TESTRAIL_RUN, self.frm_project_run.get_selected_run())
+        self.settings.set(GlassUiSettings.TESTRAIL_RUN_ID, self.frm_project_run.get_selected_run_id())
 
         path = self.download_path_widget.get_folder()
         self.settings.set(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, path)
@@ -167,9 +164,6 @@ class TestRailConfigView(WbWindow):
         if not self.test_run:
             self.test_run = TestRun()
 
-        warning_style = STYLE_WARNING_BUTTON
-        toggle_style = STYLE_TOGGLE_BUTTON
-
         self.pane = ttk.Notebook(self)
         pane = self.pane
 
@@ -177,22 +171,21 @@ class TestRailConfigView(WbWindow):
 
         # General pane =================================================================================================
         self.frm_general = TestRailGeneralSettingsFrame(pane, settings=self.settings, padding=10)
-
         # ----------------
         self.frm_general.pack(side=tk.TOP, fill=tk.BOTH)
         pane.add(self.frm_general, text="General")
+        # --------------------------------------------------------------------------------------------------------------
 
         # Project/run pane =============================================================================================
-
-        self.frm_right = TestRailConfigProjectRunFrame(
-            pane, settings=self.settings, testrails_config_delegate_fn=self.frm_general.get_testrail_config_from_edits)
-
+        self.frm_project_run = TestRailConfigProjectRunFrame(
+            pane, settings=self.settings, testrails_config_delegate_fn=self.frm_general.get_testrail_config_from_edits,
+            on_run_changed=self.update_and_save_test_run)
         # --------
-        self.frm_right.pack(side=tk.TOP, fill=tk.X, expand=True)
-        pane.add(self.frm_right, text="Project/Run")
-        # -------------------------------------------------------------------------------------------------------------
+        self.frm_project_run.pack(side=tk.TOP, fill=tk.X, expand=True)
+        pane.add(self.frm_project_run, text="Project/Run")
+        # --------------------------------------------------------------------------------------------------------------
 
-        fm = self.frm_right
+        fm = self.frm_project_run
         download_frame = ttk.LabelFrame(fm, text="Download Test Cases from Run")
         download_frame.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False)
         fm = download_frame
@@ -212,16 +205,16 @@ class TestRailConfigView(WbWindow):
         configure_run_button.pack(side=tk.RIGHT, padx=0, pady=10, anchor=tk.E)
 
         # Populate the combos with any saved settings ------------------------------------------------------------------
-        self.selected_project = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT, "")
-        self.selected_project_id = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT_ID, "")
-        self.selected_run = self.settings.get(GlassUiSettings.TESTRAIL_RUN, "")
-        self.selected_run_id = self.settings.get(GlassUiSettings.TESTRAIL_RUN_ID, "")
+        selected_project = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT, "")
+        selected_project_id = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT_ID, "")
+        selected_run = self.settings.get(GlassUiSettings.TESTRAIL_RUN, "")
+        selected_run_id = self.settings.get(GlassUiSettings.TESTRAIL_RUN_ID, "")
         self.selected_download_path = self.settings.get(GlassUiSettings.TESTRAIL_SCRIPTS_DOWNLOAD_PATH, "")
 
-        # self.prop_project.set_value(self.selected_project)
-        # self.prop_project_id.set_value(self.selected_project_id)
-        # self.prop_runs.set_value(self.selected_run)
-        # self.prop_run_id.set_value(self.selected_run_id)
+        self.frm_project_run.set_selected_project(selected_project)
+        self.frm_project_run.set_selected_project_id(selected_project_id)
+        self.frm_project_run.set_selected_run(selected_run)
+        self.frm_project_run.set_selected_run_id(selected_run_id)
 
         self.download_path_widget.set_folder(self.selected_download_path)
 
@@ -232,173 +225,3 @@ class TestRailConfigView(WbWindow):
         self.button_cancel.pack(side=tk.RIGHT, padx=10, pady=10)
 
         self.protocol("WM_DELETE_WINDOW", self.on_ok)
-
-
-class TestRailConfigProjectRunFrame(ttk.Frame):
-
-    def on_changed_property(self, _: PropertyItem):
-        # If anything changes we need to invalidate the projects_cache list
-        self.projects_cache = []
-
-    def on_changed_project(self, prop: PropertyItem):
-        """
-        When the project changes, we need to update the runs list.
-        """
-        print("Project changed: " + prop.get_value())
-
-        # Do we want to refresh the runs list - here or in the generate_runs?
-
-        project_name = prop.get_value()
-        if project_name != self.selected_project:
-            self.selected_project = project_name
-
-            # Clear the run list
-            self.runs_cache = []
-            self.raw_runs = None
-            self.prop_runs.set_value("")
-            self.prop_run_id.set_value(-1)
-
-        project = find_project_by_name(self.raw_projects, project_name)
-        if project:
-            project_id = project.get("id")
-            if project_id:
-                self.selected_project_id = project_id
-            else:
-                self.selected_project_id = -1
-
-            self.prop_project_id.set_value(self.selected_project_id)
-
-            # runs = client.get_runs(project_id)
-            # print("Runs: " + str(runs))
-
-    def on_changed_runs(self, prop: PropertyItem):
-        """
-        When the runs change, we need to update the runs list.
-        """
-        run_name = prop.get_value()
-
-        print("Runs changed: " + run_name)
-
-        if run_name != self.selected_run:
-            self.selected_run = run_name
-
-            # Clear the run id
-            self.selected_run_id = -1
-
-            run = find_run_by_name(self.raw_runs, run_name)
-            if run:
-                pprint(run)
-                run_id = run.get("id")
-                if run_id:
-                    self.selected_run_id = run_id
-                    self.update_and_save_test_run()
-
-                    # suite_id = run.get("suite_id")
-
-                    # Test the run id
-                    url, user, key = self.testrails_config_delegate()
-                    client = TestRailApis(url, user, key)
-                    try:
-                        tests_raw = client.get_tests(self.selected_run_id)
-                        print(f"Tests -------> {len(tests_raw)}")
-                        pprint(tests_raw)
-
-                    except (requests.exceptions.ConnectionError, testrail.APIError) as e:
-                        print("Error: " + str(e))
-                        messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
-
-            self.prop_run_id.set_value(self.selected_run_id)
-
-    def generate_projects(self, _: PropertyItem):
-        """
-        Populate the project list.
-        """
-        if len(self.projects_cache) > 0:
-            return self.projects_cache
-
-        url, user, key = self.testrails_config_delegate()
-        client = TestRailApis(url, user, key)
-
-        try:
-            self.raw_projects = client.get_projects()
-            if self.raw_projects:
-                for project in self.raw_projects:
-                    self.projects_cache.append(project["name"])
-            return self.projects_cache
-
-        except (requests.exceptions.ConnectionError, testrail.APIError) as e:
-            print("Error: " + str(e))
-            messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
-        return []
-
-    def generate_runs(self, _: PropertyItem):
-        """
-        Populate the runs list.
-        """
-        if len(self.runs_cache) > 0:
-            return self.runs_cache
-
-        url, user, key = self.testrails_config_delegate()
-        client = TestRailApis(url, user, key)
-
-        try:
-            project_id = self.selected_project_id
-            if project_id != -1:
-                self.raw_runs = client.get_runs(project_id)
-                if self.raw_runs:
-                    self.runs_cache = []
-                    for run in self.raw_runs:
-                        self.runs_cache.append(run["name"])
-                    return self.runs_cache
-        except (requests.exceptions.ConnectionError, testrail.APIError) as e:
-            print("Error: " + str(e))
-            messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
-        return []
-
-    """
-    A frame to allow the user to select a TestRail project and run.
-    """
-
-    def __init__(self, parent, settings: GlassUiSettings, testrails_config_delegate_fn, **kwargs):
-        super().__init__(parent, **kwargs)
-
-        self.settings = settings
-        self.testrails_config_delegate = testrails_config_delegate_fn
-
-        # raw variables are json responses from TestRails
-        self.raw_projects = None  # Full response to the projects REST call
-        self.raw_runs = None  # Full response to the runs REST call
-        self.projects_cache = []  # List of project names
-        self.runs_cache = []  # List of run names
-
-        self.selected_project = None
-        self.selected_run = None
-        self.selected_project_id = -1
-        self.selected_run_id = -1
-
-        fm = self
-
-        self.proj_properties = PropertySheet(fm, padding=10, on_changed=self.on_changed_property)
-        self.proj_properties.left_column_pad = (0, 10)
-        projects_descriptor = PropertyDescriptor("", force_type=list,
-                                                 options_generator=self.generate_projects, options_filter=True,
-                                                 tip_text="The list of TestRails projects.")
-        self.prop_project = self.proj_properties.add_combo("Project", value="", editable=True,
-                                                           descriptor=projects_descriptor,
-                                                           on_changed=self.on_changed_project)
-
-        project_id_descriptor = PropertyDescriptor("", read_only=True, force_type=int, style="gray",
-                                                   tip_text="The id of the selected project.")
-        self.prop_project_id = self.proj_properties.add_label("Project id", value="", descriptor=project_id_descriptor)
-
-        runs_descriptor = PropertyDescriptor("", force_type=list,
-                                             options_generator=self.generate_runs, options_filter=True,
-                                             tip_text="The list of TestRails runs for this project.")
-        self.prop_runs = self.proj_properties.add_combo("Run", value="", editable=True, descriptor=runs_descriptor,
-                                                        on_changed=self.on_changed_runs, v_space=10)
-
-        run_id_descriptor = PropertyDescriptor("", read_only=True, force_type=int,
-                                               tip_text="The id of the selected run.", style="gray")
-        self.prop_run_id = self.proj_properties.add_label("Run id", value="", descriptor=run_id_descriptor)
-
-        self.proj_properties.pack(side=tk.TOP, padx=10, expand=False, fill=tk.X, anchor=tk.N)

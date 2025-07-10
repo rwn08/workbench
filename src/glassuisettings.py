@@ -74,7 +74,5 @@ def get_testrail_config_from_settings(settings: GlassUiSettings):
     """
     url = settings.get(GlassUiSettings.TESTRAIL_URL, "https://testrail.slb.sky/")
     user = settings.get(GlassUiSettings.TESTRAIL_USER, "")
-    key = settings.get(GlassUiSettings.TESTRAIL_KEY, "")
-    if key:
-        key = base64.b64decode(key).decode("utf-8", errors="ignore")
+    key = settings.get_decoded(GlassUiSettings.TESTRAIL_KEY, "")
     return url, user, key
