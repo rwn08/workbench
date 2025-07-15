@@ -1,0 +1,323 @@
+
+Group: AAMP
+===========
+- AAMPconfig  ............................: List the contents of the aamp.cfg file.
+- AAMPconfig_info  .......................: Set aamp.cfg file for info only.
+                                            **Restart Glass to apply**
+- AAMPconfig_info_debug_trace  ...........: Set aamp.cfg file for info, debug and trace.
+                                            **Restart Glass to apply**
+
+Group: AS
+=========
+- ASAPIVersions  .........................: The versions of AS APIs
+- ASAppCatalogue  ........................: The appCatalogue URI
+- ASAppIds  ..............................: AS application ids only. See AS Apps for complete (unfiltered) info.
+- ASApps  ................................: AS application information, including enablements, certificates, blocked, pin locked...
+- ASAudio  ...............................: AS HDMI audio capabilities
+- ASBluetoothpaireddevices  ..............: Lists Bluetooth devices and their status
+- ASBootstate  ...........................: Bootstate - TODO: More detail, NORMAL is the only output I've seen
+- ASCEC  .................................: CEC version
+- ASCapabilities  ........................: Capabilities; hdr, uhd...
+- ASCurrentbuildconfig  ..................: Configuration of the current build
+- ASCurrentdynamicconfig  ................: Current dynamic config info (verbose)
+- ASDeviceInformation  ...................: Brief information, including ASVersion, Serial, IP
+- ASDisplay  .............................: Display bit depth and pixel width
+- ASEntitlements  ........................: Lists the active entitlements
+- ASGetstubbed  ..........................: Looks like AS calls which are stubbed. You can try them (change the URL keeping /as/).
+- ASHDMI  ................................: HDMI configuration
+- ASIPConfig  ............................: IPConfig status
+- ASInformation  .........................: AS information, including: IP, serial, f/w version, uptime, ram, cpu load.
+- ASInputs  ..............................: Status of HDMI inputs
+- ASLogTest  .............................: FIXME - looks like this doesn't work
+- ASMaintenancestatus  ...................: *Might* be the countdown to the next maintenance window.
+- ASMethods  .............................: Get AS to list available methods
+- ASOTT  .................................: Sign in status
+- ASPin  .................................: Status of PIN retries
+- ASPlayer1Stop  .........................: Player 1 stop playback
+- ASPlayer1WatchHdmi1  ...................: Player 1 watch HDMI1
+- ASPlayer1WatchHdmi2  ...................: Player 1 watch HDMI2
+- ASPlayer1WatchHdmi3  ...................: Player 1 watch HDMI3
+- ASPlayer2Stop  .........................: Player 2 stop playback
+- ASPlayer2WatchHdmi1  ...................: Player 2 watch HDMI1
+- ASPlayer2WatchHdmi2  ...................: Player 2 watch HDMI2
+- ASPlayer2WatchHdmi3  ...................: Player 2 watch HDMI3
+- ASPlayerpreferences  ...................: jspp player prefs.
+- ASPreferences  .........................: Preferences inc accountId and DeviceID
+- ASServices  ............................: Not supported on Glass???
+- ASSleep  ...............................: FIXME - looks like this doesn't work
+- ASState  ...............................: Power related states, including last known state and resume reason.
+- ASTime  ................................: Time and UTC offset (BST=3600)
+- ASVoiceFarfield  .......................: Returns the farfield voice setting.
+- LaunchApp  .............................: Launch an App (in this case FruitNinja).
+                                             pointer.cherry.team.nex.luminous
+                                             pointer.cherry.com.halfbrick.fruitninjasky
+                                             pointer.cherry.team.nex.starri
+                                             com.sky.trials.app
+                                             pointer.cherry.us.zoom.tv
+
+Group: AppService
+=================
+- AppServiceDumpAll  .....................: Dump of all AppService service/components. Comprehensive, but long.
+- AppServiceDumpDialService  .............: Dump of DialService
+- AppServiceDumpForwardedLaunchManager  ..: Dump of ForwardedLaunchManager
+- AppServiceDumpInputHandler  ............: Dump of InputHandler including keymappers.
+- AppServiceDumpPackageManager  ..........: Dump of PackageManager including; installer activity, apps, versions and UserIDs.
+- AppServiceDumpPlatform  ................: Dump of Platform SystemInfo including s/w version, build time and country code.
+- AppServiceDumpPowerStateManager  .......: Dump of PowerStateManager, current and previous state.
+- AppServiceDumpRuntimeManager  ..........: Dump of RuntimeManager; GUIAppManager and FireboltLifecycle... 
+                                            TODO: more detail needed.
+- AppServiceDumpSoftCat  .................: Dump of SoftCat including; location, refresh time, apps, their state (UpToDate)
+- AppServiceDumpStartupAppLauncher  ......: Dump of StartupAppLauncher, including apps launched inactive and last used apps.
+- AppServiceDumpSystemAppsManager  .......: Dump of SystemAppsManager
+- AppServiceDumpThunderServiceManager  ...: Dump of ThunderServiceManager
+- AppServiceDumpWindowManager  ...........: Dump of WindowManager state. Window; location, size, z-order. OpenGl surfaces. VNC status...
+- AppServicecompositorbkcolorBLACK(default)  : Sets the compositor background color to the default BLACK
+- AppServicecompositorbkcolorMAGENTA  ....: Sets the compositor background color to magenta
+- AppServicecompositorbkcolorRED  ........: Sets the compositor background color to red
+- AppServicecompositorlayersOFF  .........: Turns off the video compositor layers mode.
+- AppServicecompositorlayersON  ..........: Turns on the video compositor layers mode.
+- AppServicecompositortilesOFF  ..........: Turns off the video compositor tiles mode.
+- AppServicecompositortilesON  ...........: Turns on the video compositor tiles mode.
+- AppServicehelp  ........................: Print help for appservicectl module (appsserviced manager)
+- AppServiceloglevelDEBUG  ...............: Sets DEBUG level logging
+- AppServiceloglevelERROR  ...............: Sets ERROR level logging
+- AppServiceloglevelFATAL  ...............: Sets FATAL level logging
+- AppServiceloglevelINFO(highest?)  ......: Sets INFO level logging
+- AppServiceloglevelMILESTONE  ...........: Sets MILESTONE level logging
+- AppServiceloglevelWARNING  .............: Sets WARNING level logging
+- AppServicevideooverlayOFF  .............: Removes the compositor video overlay descriptions.
+- AppServicevideooverlayON  ..............: Adds the compositor video overlay describing each window.
+
+Group: Bridge
+=============
+- RebootCherry  ..........................: DeviceBridge requesting the Cherry reboot.
+- Wipedeviceforpairing  ..................: Wipe Cherry for (re)pairing
+- deviceMAC  .............................: DeviceBridge deviceMAC is the Live (Cherry) MAC
+- firmwareVersion  .......................: DeviceBridge firmwareVersion is the Live (Cherry) version
+- getAppMuteState  .......................: DeviceBridge - gets the current app mute state for microphone and camera
+- getFirmwareUpdateState  ................: DeviceBridge - gets the firmware update state of the Live/Cherry.
+- getMuteControl  ........................: DeviceBridge - Gets the current device mute state for microphone and camera
+- getconnectionstatus  ...................: DeviceBridge requesting the connection status.
+- hdmiMode  ..............................: DeviceBridge requesting how Cherry is set to use HDMI (off/normal/allm). Note this is ONLY updated when a new Cherry app is run.
+- hdmiPhysicalAddress  ...................: DeviceBridge reporting the HDMI id of the Cherry
+- networkedStandbyMode  ..................: DeviceBridge networkedStandbyMode
+- pairedDeviceMAC  .......................: DeviceBridge pairedDeviceMAC is the Glass MAC
+- pairedFirmwareVersion  .................: DeviceBridge pairedFirmwareVersion is the Glass version
+- pairedHostFirmwareVersion  .............: FIXME - returns false,
+- pairedHostMAC  .........................: FIXME - returns false
+- pairedHostSerialNumber  ................: FIXME - returns false
+
+Group: Cherry
+=============
+- CherryAppVersions  .....................: Shows Cherry app versions. versionName of APKs. This is pulled from the logs and is more verbose than the 'short' version.
+- CherryAppVersionsShort  ................: Shows Cherry app versions. These are the short versions of APKs.
+- CherryMAC  .............................: The Cherry MAC address
+- CherryTop  .............................: The Cherry process list as shown by 'top' (default to 20 - change or remove m parameter). NOTE: sh will appear high in the list as the command is processed through ssh.
+- CherrycheckXConfexclusion  .............: Checks if the Cherry XConf exclusion file is present.
+- Cherryhardwaremodel  ...................: The Cherry model
+- CherryremoveXConfexclusion  ............: Removes the Cherry XConf exclusion file.
+- CherrysetXConfexclusion(DISABLEXConf)  .: Creates the Cherry XConf exclusion file.
+- Cherryswversion  .......................: The Cherry release version (short name)
+- Cherryversion(image)  ..................: The Cherry firmware version (image name)
+- EnforceMode  ...........................: This prints the global SELinux mode: either Enforcing or Permissive.
+
+Group: Comcast
+==============
+- DeviceDetails  .........................: The contents of /tmp/.deviceDetails.cache including bluetooth_mac, imageVersion and mac addresses.
+- DeviceProvisioningSOCId  ...............: This is an unusual call - check the method url - getSOCId
+
+Group: ControlManager
+=====================
+- BTSettings  ............................: BlueTooth settings including RCU (remote control) sw version./nDEPRECATED/nsee Remote proxy params: RCU.
+- ControlManagerHelp  ....................: Control Manager full syntax
+
+Group: Llama
+============
+- DEEP_SLEEP  ............................: Puts the Glass into DEEP_SLEEP
+- GlassVersion  ..........................: Show the log version.txt file
+- LIGHT_SLEEP  ...........................: Puts the Glass into LIGHT_SLEEP
+- LlamaCheckXConfExclusion  ..............: Checks if the Llama XConf exclusion file is present.
+- LlamaRemoveXConfExclusion  .............: Removes the Llama XConf exclusion file.
+- LlamaRestart  ..........................: Llama restart/shutdown.
+                                            Note: The 'shutdown -r now' is sufficient on device, the rest is to ensure the ssh session is closed and the process can exit.
+- LlamaSetXConfExclusion(DISABLEXConf)  ..: Creates the Llama XConf exclusion file.
+- LlamaTop  ..............................: Snapshot of top processes CPU use
+- LlamaTree  .............................: The process tree, including PIDs
+- ON  ....................................: Turns the Glass ON
+- STANDBY  ...............................: Puts the Glass into STANDBY
+
+Group: Rdk
+==========
+- BluetoothConnectedDevices  .............: Gets details of bluetooth connected devices; deviceID, name, deviceType, activeState...
+- BluetoothDeviceInfo  ...................: Gets device information for a specific bluetooth connected device. You need to replace the xxxxx with the deviceID (see BluetoothConnectedDevices).
+- Controller.1.status  ...................: All RDK controllers (modules/plugins), their status, libraries, environment variables... verbose.
+                                            See: https://rdkcentral.github.io/rdkservices/#/README
+- DeviceAppManager  ......................: RDK installed apps with their versions.
+- SerialNumber  ..........................: Get the device serial number.
+- SystemInfo  ............................: System info, including: name, RAM, uptime, CPU load and RDK version
+
+Group: Rdk AVCast
+=================
+- AVCastaudiocapabilities  ...............: AVCast audio capabilities including low latency and onExternalMicEvent
+- AVCastconnectionstatus  ................: AVCast connection details including, ip, audioport and videoport.
+- AVCastdevicestatus  ....................: AVCast device status including, region, encoder iFrameInterval, bitrate, fps and microphone connection status.
+- AVCastvideocapabilities  ...............: AVCast video capabilities including setEncoderParameters.
+
+Group: Rdk AVInput
+==================
+- *AVInput.startInput->1  ................: Activates the specified HDMI/Composite Input port as the primary video source.
+- *AVInput.startInput->1-top  ............: Activates the specified HDMI/Composite Input port as the primary video source. Requesting the window is topmost in the z-order.
+- *AVInput.startInput->2  ................: Activates the specified HDMI/Composite Input port as the primary video source.
+- *AVInput.startInput->2-top  ............: Activates the specified HDMI/Composite Input port as the primary video source. Requesting the window is topmost in the z-order.
+- *AVInput.startInput->3  ................: Activates the specified HDMI/Composite Input port as the primary video source.
+- *AVInput.startInput->3-top  ............: Activates the specified HDMI/Composite Input port as the primary video source. Requesting the window is topmost in the z-order.
+- *AVInput.stopInput  ....................: Deactivates the HDMI/Composite Input port currently selected as the primary video source.
+- *Moduleactivate:AVInput  ...............: Activate the RDK AVInput module/plugin.
+- AVInput.getGameFeatureStatusALLM,HDMI1  : Returns the Game Feature Status. For example: ALLM.
+- AVInput.getGameFeatureStatusALLM,HDMI2  : Returns the Game Feature Status. For example: ALLM.
+- AVInput.getGameFeatureStatusALLM,HDMI3  : Returns the Game Feature Status. For example: ALLM.
+- AVInput.getInputDevices  ...............: Status of HDMI input devices.
+- AVInput.getSupportedGameFeatures  ......: Returns the list of supported game features. Inc. ALLM
+- AVInput.readEDID  ......................: Reads the EDID of port 0
+
+Group: Rdk DisplayInfo
+======================
+- getColorSpace  .........................: The color space of the current video; FormatRgb444...
+- getColorimetry  ........................: The colorimetry of the current video; ColorimetryBt2020Yccbcbrc...
+- getColourDepth  ........................: The colour depth of the current video; 8, 10, 12...
+- getEotf  ...............................: ???
+- getFramerate  ..........................: The framerate of the current video; Framerate5994...
+- getHdrSetting  .........................: The HDR setting of the current video; Hdr10, HdrHlg...
+- getPortName  ...........................: The port name of the current video; Internal0, HDMI0, HDMI1, HDMI2...
+- getQuantizationRange  ..................: The quantization range of the current video; QuantizationrangeFull...
+- getStbCapabilities  ....................: The STB capabilities; DolbyVision, Hdr10...
+- getTvCapabilities  .....................: The TV capabilities; DolbyVision, Hdr10, HdrHlg...
+- getVerticalFreq  .......................: The vertical frequency of the current video; 50, 60, 120...
+                                            Note: May not be working - only returns 0?
+
+Group: Rdk DisplaySettings
+==========================
+- *Moduleactivate:DisplaySettings  .......: Activate the RDK DisplaySettings module/plugin.
+- DisplaySettings.getActiveInputHDMI0(None)  : Returns true if the STB HDMI output is currently connected to the active input of the sink device.
+- DisplaySettings.getActiveInputHDMI1  ...: Returns true if the STB HDMI output is currently connected to the active input of the sink device.
+- DisplaySettings.getActiveInputHDMI2  ...: Returns true if the STB HDMI output is currently connected to the active input of the sink device.
+- DisplaySettings.getActiveInputHDMI3  ...: Returns true if the STB HDMI output is currently connected to the active input of the sink device.
+- getConnectedVideoDisplays  .............: Returns connected video displays.
+
+Group: Rdk FrameRate
+====================
+- *Moduleactivate:FrameRate  .............: Activate the RDK FrameRate module/plugin.
+- getDisplayFrameRate  ...................: Get the current display frame rate.
+- getFrmMode  ............................: Get the current frame rate mode; auto, fixed, passthrough.
+
+Group: Rdk FrontPanel
+=====================
+- FrontPanel.getBrightness  ..............: Get the brightness of the front panel LED.
+- FrontPanel.getFrontPanelLights  ........: Get the status of the front panel LED lights.
+- FrontPanel.powerLedOff  ................: Turns off the power LED.
+- FrontPanel.powerLedOn  .................: Turns on the power LED.
+- FrontPanel.setBrightness  ..............: Set the brightness of the front panel LED.
+
+Group: Rdk HdmiCec
+==================
+- HdmiCecSink.getActiveSource  ...........: Gets details for the current active source. physicalAddress, deviceType, osdName...
+- HdmiCecSink.getDeviceList  .............: List CEC devices along with their addresses, type and friendly name (including Cherry/Live)
+
+Group: Rdk HdmiInput
+====================
+- *HdmiInput.startHdmiInputHDMI1  ........: Activates the specified HDMI Input port as the primary video source.
+                                            This API is deprecated and may be removed in the future.
+                                            See AVInput.startInput
+- *HdmiInput.startHdmiInputHDMI2  ........: Activates the specified HDMI Input port as the primary video source.
+                                            This API is deprecated and may be removed in the future.
+                                            See AVInput.startInput
+- *Moduleactivate:HdmiInput  .............: Activate the RDK HdmiInput module/plugin. This module is deprecated.
+- HdmiInput.getHdmiGameFeatureStatusALLM,HDMI1  : Returns a boolean for the Game Feature Status of ALLM on the requested port.
+- HdmiInput.getHdmiGameFeatureStatusALLM,HDMI2  : Returns a boolean for the Game Feature Status of ALLM on the requested port.
+- HdmiInput.getHdmiGameFeatureStatusALLM,HDMI3  : Returns a boolean for the Game Feature Status of ALLM on the requested port.
+- HdmiInput.getSupportedGameFeatures  ....: Returns the list of supported game features.
+
+Group: Rdk TV
+=============
+- *setLowLatencyState=0  .................: Sets the TV control low latency state to 0 = OFF
+- *setLowLatencyState=1  .................: Sets the TV control low latency state to 1 = ON
+- getLowLatencyState  ....................: The low latency state of the Glass panel. NOT the ALLM state of the Cherry.
+
+Group: Rdk tv.ControlSettings
+=============================
+- getAllBacklightDimmingModes  ...........: List the dimming modes; local, fixed
+- getPictureMode  ........................: The picture mode; entertainment, movie, sports...
+- getPictureMode  ........................: The picture mode; entertainment, movie, sports...
+- getSaturation  .........................: The saturation level of the picture mode; 0-100
+- getSharpness  ..........................: The sharpness level of the picture mode; 0-100
+- getSupportedPictureModes  ..............: List the supported picture modes; entertainment, dynamic, expert, movie...
+- getVideoFormat  ........................: Supported and current video format; none, sdr, hlg...
+- getVideoFrameRate  .....................: Supported and current frame rates; 24, 25, 30...
+- getVideoResolution  ....................: Supported and current video resolutions; 720*240p...
+
+Group: Remote
+=============
+- RCUParams  .............................: RCU (remote control) sw version
+
+Group: Stem
+===========
+- StemVersion  ...........................: Version of Stem cable firmware. This works on Cherry versions <=40.
+- StemVersionData  .......................: Version of Stem cable firmware This works on Cherry versions >=41.
+
+Group: Test
+===========
+- Fail  ..................................: A command that returns a fail code.
+                                            Provided to test script failures.
+- Succeed  ...............................: A command that returns a success code.
+                                            Provided to test scripts.
+- TestSsh  ...............................: Test ssh using -vv (very verbose) setting to debug connection issues.
+                                            If ssh connection is established ls is performed in Llama root.
+
+Group: Thunder
+==============
+- ThunderService  ........................: Comprehensive info on services and their state. Looks like a wrapper for RDK controller status.
+
+Group: Video codec
+==================
+- CodecMMDump  ...........................: Codec mem dump
+- VdecCore  ..............................: Video codec core
+- VdecStatus  ............................: Video codec status
+
+Group: [TIPS]
+=============
+- TIP:CugSoftcat  ........................: Launch the Cherry Trails (Minions) app and enter:
+                                            284555 CUG
+                                            284444 Pre-CUG
+- TIP:EngSettings  .......................: Move the focus to the 'Settings' button and enter:
+                                            78253 ENTER
+- TIP:SecretCAL/APPscene  ................: Launch any Cherry/CAL app and enter:
+                                            PLAY + 7327
+                                            ... to exit press 0
+
+Group: [UTILITIES]
+==================
+- ASDAQ  .................................: Launch ASDAQ in a web browser.
+- AppservicedGateway  ....................: Launch the Appserviced Gateway in web browser.
+- FixSshKey  .............................: A fix for a changed SSH key. Remove the SSH key from your .ssh/known_hosts file.
+- LaunchComcastRcuReleases  ..............: Search Comcasts issues for possible RCU release pages (download image .tgz files).
+- LaunchOmnia  ...........................: Home of Logs and Cherry/Live firmware images.
+- LaunchRdkPortal  .......................: Home of Llama/Glass firmware images. (URL defaults to Llama UK images)
+- LaunchRdkPortalG2Releases  .............: Home of Llama/Glass v2 firmware images. (URL defaults to Llama UK release images)
+- LaunchRdkPortalReleases  ...............: Home of Llama/Glass v1 firmware images. (URL defaults to Llama UK release images)
+- LiveDeviceManager  .....................: Launch the Sky Live Device Manager app on the Cherry (you need to be viewing Cherry output).
+- MediariteWeb  ..........................: Launch the Mediarite Web interface in web browser. When the browser loads About->double click 'Build Number' title for more options. See https://www.stb.bskyb.com/confluence/display/SI/Mediarite
+- MonitoringDashboard  ...................: Launch Monitoring and Support Dashboard in a web browser. This may be defunct as it mostly links to other services.
+- Pathway  ...............................: Launch Pathway in a web browser.
+- QMS3  ..................................: Launch QMS3 in a web browser.
+- QServicesBrowser  ......................: Launch Q Services Browser download page in a web browser.
+- RDKAPIDocumentation  ...................: RDK API documentation.
+- RDKAnalyticsPortal  ....................: Home of Llama/Glass logs. (See also Omnia)
+- RdkCrashReport  ........................: Launch RDK crash stack trace page in a web browser.
+- ScreenGateway  .........................: Launch the Screen Gateway app in a web browser. Realtime screen (OST) viewing.
+- StemReleasePage  .......................: Launch STEM firmware release page in a web browser.
+- WebInspector  ..........................: Launch the Web inspector in web browser. When the browser loads click 'Inspect' button.
+                                            Documentation here:
+                                            https://developer.comcast.com/docs/documentation/develop/testing--debugging/remote-web-inspector
+- WorkbenchHome  .........................: Launch Glass Workbench wiki home page in a web browser.
+
+Total glass command aliases: 218

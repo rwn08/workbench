@@ -89,6 +89,49 @@ def find_run_by_id(runs, id):
     return None
 
 
+def find_test_by_field(cases_list, field, value):
+    """
+    Find a test case in the list by a specific field and value.
+    @param cases_list: List of cases to search
+    @param field: The field to match (e.g., 'custom_automation_id')
+    @param value: The value to match
+    @return: The first matching case or None if not found
+    """
+    for case in cases_list:
+        if case.get(field) == value:
+            return case
+    return None
+
+
+def find_test_by_custom_automation_id(cases_list, custom_automation_id):
+    """
+    Find a test case by its custom automation ID.
+    @param cases_list: List of cases to search
+    @param custom_automation_id: The custom automation ID to match
+    @return: The first matching case or None if not found
+    """
+    return find_test_by_field(cases_list, 'custom_automation_id', custom_automation_id)
+
+
+def find_test_by_id(cases_list, case_id):
+    """
+    Find a test case by its ID.
+    @param cases_list: List of cases to search
+    @param case_id: The ID of the case to match
+    @return: The first matching case or None if not found
+    """
+    return find_test_by_field(cases_list, 'id', case_id)
+
+
+def get_case_id(case):
+    """
+    Get the case ID from a case object (cases dict JSON response).
+    :param case:
+    :return: id: int or None
+    """
+    return case.get('id', None) if isinstance(case, dict) else None
+
+
 class TestRailResult:
     """
     TestRail result payload data structure to add a result to TestRails.

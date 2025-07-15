@@ -2,7 +2,7 @@ from unittest import TestCase
 from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any, \
     find_after_text, find_at, find_nearest_split, extract_after_text, split_string_ignore_brackets, \
     split_string_ignore_nested_terms, replace_ignore_nested_terms, map_matching_delimiters, first_matched_delimiters, \
-    to_int
+    to_int, split_string_on_any
 
 
 class Test(TestCase):
@@ -114,3 +114,10 @@ class Test(TestCase):
 
     def test_replace_ignore_nested_terms(self):
         self.assertEqual(replace_ignore_nested_terms("a,b[c,d],e", ",", "X"), "aXb[c,d]Xe")
+
+    def test_split_string_on_any(self):
+        self.assertEqual(split_string_on_any(None, [",", ";"]), [])
+        self.assertEqual(split_string_on_any("", [",", ";"]), [""])
+        self.assertEqual(split_string_on_any("case:123", ["=", ":"]), ["case", "123"])
+        self.assertEqual(split_string_on_any("case=1234", ["=", ";"]), ["case", "1234"])
+        self.assertEqual(split_string_on_any("case-12345", [",", ";"]), ["case-12345"])

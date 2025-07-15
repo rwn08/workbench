@@ -452,7 +452,7 @@ def to_int(text: str | None) -> int | None:
     return result
 
 
-def find_nearest_split(text: str, delimiters: [str]) -> (int, str or None):
+def find_nearest_split(text: str, delimiters: list[str]) -> (int, str or None):
     """
     From a set of delimiters finds the one closest to the start of the string.
     e.g
@@ -474,6 +474,28 @@ def find_nearest_split(text: str, delimiters: [str]) -> (int, str or None):
     if nearest_idx != -1:
         return nearest_idx, nearest_delimiter
     return -1, None
+
+
+def split_string_on_any(text: str, delimiters: list[str]) -> list[str]:
+    """
+    Split a string on any of the delimiters in the list.
+    e.g.
+        split_string_on_any("Hello[world] again", [']', '[']) => ["Hello", "world", " again"]
+    @param text: The string to split
+    @param delimiters: A list of delimiters to split on
+    @return: List of 2 strings or [text]
+    """
+    if text is None:
+        return []
+
+    if not delimiters:
+        return [text]
+
+    split_idx, split_char = find_nearest_split(text, delimiters)
+    if split_idx == -1:
+        return [text]
+
+    return text.split(split_char, maxsplit=1)
 
 
 def str_to_bool(val: str, default: bool or None = None):
