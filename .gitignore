@@ -28,3 +28,5 @@ screen*.png
 glass_ui_settings copy.json
 junk_scripts
 *.zip
+output.xml
+* copy.py
