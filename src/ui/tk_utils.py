@@ -3,7 +3,6 @@ from tkinter import ttk
 
 from _tkinter import TclError
 
-import ui.ui_components
 from color_utils import is_dark_theme
 from ui.style_utils import UiPalette, configure_styles
 

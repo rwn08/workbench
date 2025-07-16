@@ -9,7 +9,7 @@ from glassuisettings import GlassUiSettings
 from ui.tk_utils import TkUtils
 
 
-class TemplateUI:
+class MainUI(tk.Toplevel):
     """
     Template UI program using Tkinter/Workbench framework.
     """
@@ -19,7 +19,7 @@ class TemplateUI:
         On app exit - check and save settings
         """
         # Use of parent centers the dialog
-        if tk.messagebox.askokcancel("Quit", "Do you want to quit?", parent=self.root):
+        if tk.messagebox.askokcancel("Quit", "Do you want to quit?", parent=self):
             # There is now an exit handler on Program (covers saving settings)
             self.root.destroy()
 
@@ -31,18 +31,18 @@ class TemplateUI:
         message = f"Template App\n2025\n\n{python_version}\n{tk_version}"
         tk.messagebox.showinfo("About", message)
 
-    def __init__(self, settings, root, llama):
+    def __init__(self, master=None, settings=None):
+        super().__init__(master=None)
         self.settings = settings
-        self.root = root
-        self.llama = llama
+        self.root = master
 
         # UI =======================================================
-        root.title("Template App")
-        root.protocol("WM_DELETE_WINDOW", self.on_closing)
-        root.geometry("800x600")
+        self.title("Template App")
+        self.protocol("WM_DELETE_WINDOW", self.on_closing)
+        self.geometry("800x600")
 
         # Menu ======================
-        menubar = Menu(root)
+        menubar = Menu(self)
 
         file_menu = Menu(menubar, tearoff=0)
         menu = file_menu
@@ -61,9 +61,9 @@ class TemplateUI:
         menu.add_command(label="About...", command=self.dialog_about)
         menubar.add_cascade(label="Help", menu=help_menu)
 
-        root.config(menu=menubar)
+        self.config(menu=menubar)
 
-        frm_main = ttk.Frame(root, padding=10)
+        frm_main = ttk.Frame(self, padding=10)
         frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
         # Menu end ------------------
 
@@ -90,13 +90,12 @@ class Program:
 
     def __init__(self):
         self.root = Tk()
+        self.root.withdraw()
         TkUtils(self.root)  # Ensures service locator is populated
 
-        # Optional tie-in the settings and create a LlamaDevice instance.
         self.settings = GlassUiSettings()
-        self.llama = ll.LlamaDevice(self.settings.ip, vpn_check=False)
 
-        self.template_ui = TemplateUI(self.settings, self.root, self.llama)
+        self.ui = MainUI(self.root, self.settings)
 
         # Exit handler - doesn't get around the Pycharm stop/restart instantly stopping program.
         atexit.register(self.exit_handler)
@@ -105,7 +104,7 @@ class Program:
         """
         Trigger the tk event loop.
         """
-        self.root.mainloop()
+        self.ui.mainloop()
 
     def exit_handler(self):
         print("Exit - save settings")
