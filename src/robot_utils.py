@@ -121,7 +121,10 @@ Process returned code: 0
 
 
 """
-from src import split_string_on_any
+import os.path
+
+from string_utils import split_string_on_any
+from testrail_utils import find_test_by_custom_automation_id, find_test_by_id
 from xpath_utils import simple_xpath_get_value
 import xml.etree.ElementTree as ET
 
@@ -216,7 +219,8 @@ class RobotTestOutputResults(RobotSuiteContainer):
         """
         Create a RobotTestOutputResults instance from an XML file.
         """
-        tree = ET.parse(xml_file)
+        path = os.path.expanduser(xml_file)
+        tree = ET.parse(path)
         root = tree.getroot()
         result = RobotTestOutputResults()
         result.populate_from_xml_element(root)
@@ -299,7 +303,6 @@ class RobotTestCaseResult(RobotTestBase):
     def get_case_id(self):
         """
         Get the case ID for the test case.
-        This is a placeholder function; implement the actual logic as needed.
         """
         if self.case_id != 0:
             return self.case_id
@@ -409,3 +412,32 @@ def extract_test_suites(xml_element: ET.Element) -> list:
         suite_result.populate_from_xml_element(suite)
         suites.append(suite_result)
     return suites
+
+
+def match_result_to_run_case_id(case_result: RobotTestCaseResult, run_cases: dict) -> int:
+    """
+    Match a RobotTestCaseResult to a TestRail run case, returning:
+        case ID
+        0 == no case ID found nor automation ID
+        <0 == case ID found but not in run cases
+
+    Match is done by (in order):
+        - Case ID tag, e.g. case:C123456
+        - Automation ID, e.g. Workbench.ASInfo
+    """
+    case_id = case_result.get_case_id()
+    if case_id <= 0:
+        automation_id = case_result.get_automation_id()
+        if automation_id:
+            test_case = find_test_by_custom_automation_id(run_cases, automation_id)
+            if test_case:
+                case_id = test_case['id']
+            else:
+                case_id = 0
+        else:
+            case_id = 0
+    else:
+        verify_case = find_test_by_id(run_cases, case_id)
+        if not verify_case:
+            case_id = 0 - case_id
+    return case_id

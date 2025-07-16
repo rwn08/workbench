@@ -359,3 +359,13 @@ class TestRailApis(APIClient):
         @return:
         """
         return self.send_post('update_case/' + str(case_id), data)
+
+    def get_project_id_from_project_name(self, project_name):
+        """
+        Get the project ID from the project name.
+        @param project_name: The name of the project
+        @return: The project ID or None if not found
+        """
+        projects = self.get_projects()
+        project = find_project_by_name(projects, project_name)
+        return project['id'] if project else None
