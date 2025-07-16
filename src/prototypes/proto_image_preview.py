@@ -6,7 +6,12 @@ from tkinter import filedialog, Listbox, Label, ttk
 import PIL
 from PIL import Image, ImageTk
 
-from src import file_size_to_string
+# Permit import from parent directory
+import sys
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from string_utils import file_size_to_string
 from ui.file_folder_listbox import FileFolderListBox
 from ui.path_widget import PathWidget
 
