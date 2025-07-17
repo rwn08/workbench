@@ -30,8 +30,8 @@ from ui.edit_text import EditText
 # class WbScrolledText(Text):
 class WbScrolledText(EditText):
 
-    def __init__(self, master=None, **kw):
-        self.frame = ttk.Frame(master)
+    def __init__(self, master=None, padding=0, **kw):
+        self.frame = ttk.Frame(master, padding=padding)
         self.vbar = ttk.Scrollbar(self.frame)
         self.vbar.pack(side=RIGHT, fill=Y)
 

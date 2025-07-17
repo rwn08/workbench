@@ -43,6 +43,20 @@ class PathWidget(ttk.Frame):
 
         self.check_for_update()
 
+    def click_select_file(self):
+        """
+        Open a file select dialog
+        """
+        file_selected = filedialog.askopenfilename(initialdir=self.path.get())
+
+        # Cancel is None
+        if not file_selected:
+            return
+        self.text_path.delete(0, tk.END)
+        self.text_path.insert(0, file_selected)
+
+        self.check_for_update()
+
     def on_text_changed(self, str_var):
         """
         Fired every time the text is edited
@@ -67,7 +81,20 @@ class PathWidget(ttk.Frame):
         """
         self.path.set(path)
 
-    def __init__(self, parent, text="", path="", on_changed=None):
+    # Aliases for the 'folder' methods which Copilot doesn't predict and (on reflection) are poorly named.
+    def get_path(self):
+        """
+        Gets the selected text (path). The path does NOT have to exist at this point.
+        """
+        return self.text_path.get()
+
+    def set_path(self, path):
+        """
+        Sets the selected text (path). The path does NOT have to exist at this point.
+        """
+        self.path.set(path)
+
+    def __init__(self, parent, text="", path="", on_changed=None, select_file=False):
         super().__init__(parent)
         if path is None:
             path = ""
@@ -87,7 +114,9 @@ class PathWidget(ttk.Frame):
         self.text_path.pack(side=tk.LEFT, fill="x", expand=100)
         self.text_path.bind('<Return>', self.check_for_update)
 
-        button_dir = ttk.Button(self, text="...", command=self.click_select_dir, width=0, padding=0)
+        open_command = self.click_select_file if select_file else self.click_select_dir
+
+        button_dir = ttk.Button(self, text="...", command=open_command, width=0, padding=0)
         button_dir.pack(side=tk.RIGHT, padx=(10, 0))
 
         # If a path is set, we should trigger an update, BUT don't do it synchronously as the caller may not have
