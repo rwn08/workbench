@@ -4,6 +4,7 @@ from tkinter import ttk, messagebox
 
 import requests
 
+import string_utils
 import testrail
 from glassuisettings import GlassUiSettings
 from testrail_utils import find_project_by_name, find_run_by_name, TestRailApis
@@ -67,6 +68,8 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
                 run_id = run.get("id")
                 if run_id:
                     self.selected_run_id = run_id
+                    self.prop_run_id.set_value(self.selected_run_id)
+
                     if self._on_run_changed:
                         self._on_run_changed()
 
@@ -83,8 +86,6 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
                     except (requests.exceptions.ConnectionError, testrail.APIError) as e:
                         print("Error: " + str(e))
                         messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
-
-            self.prop_run_id.set_value(self.selected_run_id)
 
     def generate_projects(self, _: PropertyItem):
         """
@@ -112,6 +113,7 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
         """
         Populate the runs list.
         """
+        print("Generating runs for project: " + str(self.selected_project_id))
         if len(self.runs_cache) > 0:
             return self.runs_cache
 
@@ -169,13 +171,13 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
         """
         Get the currently selected project id.
         """
-        return self.prop_project_id.get_value()
+        return string_utils.to_int(self.prop_project_id.get_value())
 
     def get_selected_run_id(self) -> int:
         """
         Get the currently selected run id.
         """
-        return self.prop_run_id.get_value()
+        return string_utils.to_int(self.prop_run_id.get_value())
 
     """
     A frame to allow the user to select a TestRail project and run.

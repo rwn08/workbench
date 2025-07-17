@@ -40,7 +40,7 @@ if __name__ == '__main__':
     statuses = client.get_statuses()
     pprint(statuses)
 
-    # HACK: Delete a run - DISABLE after testing!
+    # ****** Delete a run - DISABLE after testing! ******
     # result = client.delete_run(18840)
     # print(f"Deleted run 19102: {result}")
     # exit()
@@ -51,10 +51,12 @@ if __name__ == '__main__':
     # pprint(case_fields)
 
     runs = client.get_runs(cherry_project_id)
-    automation_run = find_run_by_name(runs, "Rich automation experiments 09/12/2024")
+    automation_run = find_run_by_name(runs, "Rich Robot Tests")
     pprint(automation_run)
 
     suite_id = automation_run['suite_id']
+
+    suites = client.get_suites(cherry_project_id)
 
     #
     """

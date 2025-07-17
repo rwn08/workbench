@@ -3,18 +3,15 @@ import os.path
 
 import urllib3
 
-from robot_utils import RobotTestOutputResults, match_result_to_run_case_id
-from testrail_utils import TestRailApis, find_run_by_name, TestRailResult, TestRailStatus
+from robot_testrails_utils import upload_robot_results_to_testrail, rename_output_file, check_file_exists_and_readable
+from robot_utils import RobotTestOutputResults
+from testrail_utils import TestRailApis, find_run_by_name
 
-# XXX: UI version
-# XXX: Use a form to accept the testrail url, username, password, project, run and path to robot output.xml file
-
-# Config
+# Config defaults
 TESTRAIL_URL = 'https://testrail.slb.sky/'
 PROJECT_NAME = 'Cherry'
 
 
-# Create a form to accept username, password, testrails url, project, run and the path to a robot output.xml file.
 def main():
     example = """
     Example usage:
@@ -109,33 +106,7 @@ def main():
     if not args.norename:
         # Rename the output file to indicate it has been uploaded
         new_path = rename_output_file(path)
-
-
-def rename_output_file(path, new_suffix="_uploaded"):
-    """
-    Renames the output file by appending a suffix before the file extension.
-    """
-    base, ext = os.path.splitext(path)
-    new_path = f"{base}{new_suffix}{ext}"
-    os.rename(path, new_path)
-    print(f"Output file renamed to: {new_path}")
-    return new_path
-
-
-def check_file_exists_and_readable(path):
-    """
-    Checks if the specified file exists and is readable.
-    """
-    if not os.path.exists(path):
-        print(f"  Error: The specified file does not exist: {path}")
-        return False
-    if not os.path.isfile(path):
-        print(f"  Error: The specified path is not a file: {path}")
-        return False
-    if not os.access(path, os.R_OK):
-        print(f"  Error: The specified file is not readable: {path}")
-        return False
-    return True
+        print(f"Renamed output file: {new_path}")
 
 
 def populate_missing_testrails_params(url, user, key) -> (str, str, str):
@@ -156,18 +127,6 @@ def populate_missing_testrails_params(url, user, key) -> (str, str, str):
     if not key:
         key = key1
     return url, user, key
-
-
-def upload_robot_results_to_testrail(test_result_cases, project_cases, client, run_id):
-    """
-    Uploads the robot test results to TestRail.
-    """
-    for case in test_result_cases:
-        case_id = match_result_to_run_case_id(case, project_cases)
-
-        case_result = TestRailResult(status_id=TestRailStatus.Failed, comment=f">>> {case}")
-        upload_result = client.add_result_for_case(run_id=run_id, case_id=case_id, test_result=case_result)
-        ...
 
 
 if __name__ == '__main__':

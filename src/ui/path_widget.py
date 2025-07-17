@@ -98,7 +98,7 @@ class PathWidget(ttk.Frame):
         super().__init__(parent)
         if path is None:
             path = ""
-        self.path = StringVar()
+        self.path = StringVar(value=path)
         self.on_changed = on_changed
         self.last_updated_path = None  # The last path we've sent an update for
         self.after_id = None  # The last timer ID (used to cancel/refresh idle timeout)
@@ -107,10 +107,11 @@ class PathWidget(ttk.Frame):
         label_path = ttk.Label(self, text=text)
         label_path.pack(side=tk.LEFT, padx=(0, 10))
 
+        # FIXME: It MAY be better to initialise the StringVar with the path, AND delay this trace.
+        #   If the callback references this widget it may not be fully initialised.
         self.path.trace_add("write", lambda name, index, mode, sv=self.path: self.on_text_changed(sv))
 
         self.text_path = tkinter.Entry(self, borderwidth=1, textvariable=self.path, width=30)
-        self.text_path.insert(0, path)
         self.text_path.pack(side=tk.LEFT, fill="x", expand=100)
         self.text_path.bind('<Return>', self.check_for_update)
 

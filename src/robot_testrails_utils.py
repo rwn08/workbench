@@ -1,0 +1,56 @@
+"""
+Robot and TestRails integration utility functions.
+"""
+import os
+
+from robot_utils import match_result_to_run_case_id
+from testrail_utils import TestRailResult, TestRailStatus
+
+
+def upload_robot_results_to_testrail(test_result_cases, project_cases, client, run_id, print_delegate=print,
+                                     progress_delegate=None):
+    """
+    Uploads the robot test results to TestRail.
+    """
+    from time import sleep
+
+    count = 0
+    total = len(test_result_cases)
+
+    for case in test_result_cases:
+        count += 1
+        case_id = match_result_to_run_case_id(case, project_cases)
+
+        case_result = TestRailResult(status_id=TestRailStatus.Failed, comment=f">>> {case}")
+        upload_result = client.add_result_for_case(run_id=run_id, case_id=case_id, test_result=case_result)
+        ...
+        if progress_delegate:
+            progress_delegate(count, total, f"Uploading results for case {case_id}")
+            sleep(0.1)  # Simulate some delay for progress update
+
+
+def rename_output_file(path, new_suffix="_uploaded", print_delegate=print):
+    """
+    Renames the output file by appending a suffix before the file extension.
+    """
+    base, ext = os.path.splitext(path)
+    new_path = f"{base}{new_suffix}{ext}"
+    os.rename(path, new_path)
+    print_delegate(f"Output file renamed to: {new_path}")
+    return new_path
+
+
+def check_file_exists_and_readable(path, print_delegate=print):
+    """
+    Checks if the specified file exists and is readable.
+    """
+    if not os.path.exists(path):
+        print_delegate(f"  Error: The specified file does not exist: {path}")
+        return False
+    if not os.path.isfile(path):
+        print_delegate(f"  Error: The specified path is not a file: {path}")
+        return False
+    if not os.access(path, os.R_OK):
+        print_delegate(f"  Error: The specified file is not readable: {path}")
+        return False
+    return True

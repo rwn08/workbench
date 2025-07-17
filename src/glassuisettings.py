@@ -43,6 +43,9 @@ class GlassUiSettings(SimpleSettings):
 
     TESTRAIL_SCRIPTS_DOWNLOAD_PATH = "testrail_scripts_download_path"
 
+    ROBOT_OUTPUT_FILE_RENAME = "robot_output_file_rename"
+    ROBOT_OUTPUT_PATH = "robot_output_file_path"
+
     default = None
 
     @classmethod

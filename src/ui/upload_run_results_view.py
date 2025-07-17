@@ -297,7 +297,7 @@ class UploadRunResultsView(WbWindow):
 
         fm.pack(side=tk.TOP, fill=tk.X, padx=10, expand=False, anchor=tk.N)
 
-        self.progress_bar = ttk.Progressbar(self, orient=tk.HORIZONTAL, length=200, mode='determinate')
+        self.progress_bar = ttk.Progressbar(self, orient=tk.HORIZONTAL, length=200, maximum=100, mode='determinate')
         self.progress_bar.pack(side=tk.TOP, fill=tk.X, padx=10, pady=5)
 
         self.output_window = WbScrolledText(self, width=80, height=6)

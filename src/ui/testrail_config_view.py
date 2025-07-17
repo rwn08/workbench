@@ -86,6 +86,20 @@ class TestRailConfigView(WbWindow):
 
         self.update_and_save_test_run()
 
+    def on_run_changed(self):
+        """
+        Callback when the run is changed in the frm_project_run.
+        This will update the test_run object with the new run details.
+        """
+        print("Run changed")
+        self.update_and_save_test_run()
+        # Save project and run to settings
+        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT, self.frm_project_run.get_selected_project())
+        self.settings.set(GlassUiSettings.TESTRAIL_PROJECT_ID, self.frm_project_run.get_selected_project_id())
+        self.settings.set(GlassUiSettings.TESTRAIL_RUN, self.frm_project_run.get_selected_run())
+        self.settings.set(GlassUiSettings.TESTRAIL_RUN_ID, self.frm_project_run.get_selected_run_id())
+        self.settings.save()
+
     def update_and_save_test_run(self):
         path = self.download_path_widget.get_folder()
 
@@ -179,7 +193,7 @@ class TestRailConfigView(WbWindow):
         # Project/run pane =============================================================================================
         self.frm_project_run = TestRailConfigProjectRunFrame(
             pane, settings=self.settings, testrails_config_delegate_fn=self.frm_general.get_testrail_config_from_edits,
-            on_run_changed=self.update_and_save_test_run)
+            on_run_changed=self.on_run_changed)
         # --------
         self.frm_project_run.pack(side=tk.TOP, fill=tk.X, expand=True)
         pane.add(self.frm_project_run, text="Project/Run")

@@ -37,7 +37,7 @@ def find_project_by_name(projects, name):
     return None
 
 
-def find_project_by_id(projects, id):
+def find_project_by_id(projects, id: int):
     """
     Search the raw projects list for a project with the given id.
     @param projects:
@@ -73,7 +73,7 @@ def find_run_by_name(runs, name, exact=False):
     return None
 
 
-def find_run_by_id(runs, id):
+def find_run_by_id(runs, id: str or int):
     """
     Search the raw runs list for a run with the given id.
     @param runs:
@@ -83,10 +83,29 @@ def find_run_by_id(runs, id):
     if not runs:
         return None
 
+    # Stored as an int, but can be passed as a string.
+    if not isinstance(id, int):
+        id = int(id)
+
     for run in runs:
         if run.get('id') == id:
             return run
     return None
+
+
+def get_project_and_suite_id_from_run(run):
+    """
+    Get the project and suite ID from a run object.
+    @param run: The run object
+    @return: tuple of (project_id, suite_id) or (None, None) if not found
+    """
+    if not run:
+        return None, None
+
+    project_id = run.get('id')
+    suite_id = run.get('suite_id')
+
+    return project_id, suite_id
 
 
 def find_test_by_field(cases_list, field, value):
@@ -217,7 +236,7 @@ class TestRailApis(APIClient):
 
     def get_variables(self, project_id):
         """
-        TODO: Not working - not the right end-point? I think it may be a user permission or TestRails configuration issue.
+        WARNING: Not working - I think it may be a user permission or TestRails configuration issue.
         @param project_id:
         @return:
         """
@@ -369,3 +388,12 @@ class TestRailApis(APIClient):
         projects = self.get_projects()
         project = find_project_by_name(projects, project_name)
         return project['id'] if project else None
+
+    def get_suites(self, project_id):
+        """
+        Get the suites for a project.
+        *** NOTE: It seems that the Brentwood TestRail instance is running in single suite mode. ***
+        @param project_id: The ID of the project
+        @return: List of suites for the project
+        """
+        return self.send_get('get_suites/' + str(project_id))
