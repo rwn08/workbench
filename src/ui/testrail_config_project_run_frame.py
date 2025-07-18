@@ -87,7 +87,7 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
                         print("Error: " + str(e))
                         messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
 
-    def generate_projects(self, _: PropertyItem):
+    def generate_projects(self, _: PropertyItem or None):
         """
         Populate the project list.
         """
@@ -122,6 +122,17 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
 
         try:
             project_id = self.selected_project_id
+
+            if project_id == -1 and self.selected_project:
+                if not self.raw_projects:
+                    # If we don't have the projects loaded, load them
+                    self.generate_projects(None)
+
+                # If we have a project selected, find its id
+                project = find_project_by_name(self.raw_projects, self.selected_project)
+                if project:
+                    project_id = project.get("id", -1)
+
             if project_id != -1:
                 self.raw_runs = client.get_runs(project_id)
                 if self.raw_runs:
