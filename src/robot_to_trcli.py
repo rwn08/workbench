@@ -30,8 +30,9 @@ def main():
     parser.add_argument("-p", "--project", help="TestRails project name.", required=False,
                         default=PROJECT_NAME)
     parser.add_argument("-r", "--run", help="TestRails run name.", required=False)
-    parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output", required=False)
-    parser.add_argument("-n", "--norename", action="store_true", help="Enable verbose output", required=False)
+    parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output.", required=False)
+    parser.add_argument("-n", "--norename", action="store_true", help="Suppress renaming processed output.xml file.",
+                        required=False)
     parser.add_argument("-f", "--file", help="Path to the Robot output.xml file.", required=False,
                         default="./output.xml")
     parser.add_help = True  # Enable the default help option
