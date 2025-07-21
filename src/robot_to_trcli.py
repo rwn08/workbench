@@ -35,6 +35,7 @@ def main():
                         required=False)
     parser.add_argument("-f", "--file", help="Path to the Robot output.xml file.", required=False,
                         default="./output.xml")
+    parser.add_argument("-d", "--dryrun", action="store_true", help="Dryrun - don't upload.", required=False)
     parser.add_help = True  # Enable the default help option
     args = parser.parse_args()
 
@@ -102,7 +103,7 @@ def main():
     project_cases = client.get_cases(project_id, suite_id=suite_id)
 
     run_id = automation_run['id']
-    upload_robot_results_to_testrail(test_result_cases, project_cases, client, run_id)
+    upload_robot_results_to_testrail(test_result_cases, project_cases, client, run_id, dry_run=args.dryrun)
 
     if not args.norename:
         # Rename the output file to indicate it has been uploaded

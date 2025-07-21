@@ -2,7 +2,7 @@ from unittest import TestCase
 from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any, \
     find_after_text, find_at, find_nearest_split, extract_after_text, split_string_ignore_brackets, \
     split_string_ignore_nested_terms, replace_ignore_nested_terms, map_matching_delimiters, first_matched_delimiters, \
-    to_int, split_string_on_any
+    to_int, split_string_on_any, to_float
 
 
 class Test(TestCase):
@@ -99,6 +99,12 @@ class Test(TestCase):
         self.assertEqual(to_int("1234.5"), None)
         self.assertEqual(to_int("abc"), None)
         self.assertEqual(to_int(None), None)
+
+    def test_to_float(self):
+        self.assertEqual(to_float("1234"), 1234)
+        self.assertEqual(to_float("1234.5"), 1234.5)
+        self.assertEqual(to_float("abc", -1.0), -1.0)
+        self.assertEqual(to_float(None), None)
 
     def test_split_string_ignore_brackets_splits_correctly(self):
         self.assertEqual(split_string_ignore_brackets("a,b[c,d],e", ","), ["a", "b[c,d]", "e"])

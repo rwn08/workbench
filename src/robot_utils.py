@@ -123,7 +123,7 @@ Process returned code: 0
 """
 import os.path
 
-from string_utils import split_string_on_any
+from string_utils import split_string_on_any, to_float
 from testrail_utils import find_test_by_custom_automation_id, find_test_by_id
 from xpath_utils import simple_xpath_get_value
 import xml.etree.ElementTree as ET
@@ -134,6 +134,7 @@ class RobotTestBase:
         self.name = name
         self.status = status
         self.message = message
+        self.elapsed = 0.0  # Placeholder for elapsed time, if needed
         self.parent = parent  # Parent suite or test, if any
         self.automation_id = None  # Placeholder for automation ID, if needed
 
@@ -153,6 +154,9 @@ class RobotTestBase:
         """
         self.status = simple_xpath_get_value(xml_element, "status/@status", "UNKNOWN")
         self.message = simple_xpath_get_value(xml_element, "status", "")
+        elapsed = simple_xpath_get_value(xml_element, "status/@elapsed", "0.0")
+        self.elapsed = to_float(elapsed)
+
         # Unnamed MUST be empty (as opposed to some placeholder) as it is used to create automation IDs.
         self.name = xml_element.get('name', '')
         self.parent = parent
@@ -291,6 +295,22 @@ class RobotTestCaseResult(RobotTestBase):
                 result += f"\n  &#x274C; Keyword: {kw.name}, Owner: {kw.owner}, Status: {kw.status}, Message: {kw.message}"
         return result
 
+    def to_testrails_comment(self):
+        did_pass = self.did_i_pass()
+
+        # Emphasize the test case name based on the pass status
+        em = "" if did_pass else "**"
+
+        result = f"Robot test: {em}{self.name}{em}, status={self.status}.\n>>> {self.message}"
+        if not did_pass:
+            for kw in self.test_kws:
+                if kw.status == 'FAIL':
+                    div = "\n___\n"  # Divider for failed keywords
+                else:
+                    div = "\n"
+                result += f"{div}>>>  Keyword: {kw.name}, Owner: {kw.owner}, Status: {kw.status}.\n>>>  {kw.message}{div}"
+        return result
+
     def populate_from_xml_element(self, xml_element: ET.Element, parent=None):
         """
         Populate the RobotTestCaseResult instance from an XML element.
@@ -319,6 +339,7 @@ class RobotTestCaseResult(RobotTestBase):
                             case_val = case_val[1:]
 
                         self.case_id = int(case_val)
+                        break
                     except ValueError:
                         self.case_id = -1
         if self.case_id == 0:

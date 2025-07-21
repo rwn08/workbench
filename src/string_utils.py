@@ -452,6 +452,21 @@ def to_int(text: str | None) -> int | None:
     return result
 
 
+def to_float(text: str | None, default=None) -> int | None:
+    """
+    Convert text to float, return default on failure.
+    Can take None as input to gracefully handle nested calls.
+    @param text:
+    @return: float or default if failed
+    """
+    result = default
+    try:
+        result = float(text)
+    except (TypeError, ValueError):
+        ...
+    return result
+
+
 def find_nearest_split(text: str, delimiters: list[str]) -> (int, str or None):
     """
     From a set of delimiters finds the one closest to the start of the string.

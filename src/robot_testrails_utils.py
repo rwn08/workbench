@@ -8,7 +8,7 @@ from testrail_utils import TestRailResult, TestRailStatus
 
 
 def upload_robot_results_to_testrail(test_result_cases, project_cases, client, run_id, print_delegate=print,
-                                     progress_delegate=None):
+                                     progress_delegate=None, dry_run=False):
     """
     Uploads the robot test results to TestRail.
     """
@@ -21,8 +21,21 @@ def upload_robot_results_to_testrail(test_result_cases, project_cases, client, r
         count += 1
         case_id = match_result_to_run_case_id(case, project_cases)
 
-        case_result = TestRailResult(status_id=TestRailStatus.Failed, comment=f">>> {case}")
-        upload_result = client.add_result_for_case(run_id=run_id, case_id=case_id, test_result=case_result)
+        elapsed_time_int = int(case.elapsed) if case.elapsed else None
+        elapsed_time = f"{elapsed_time_int}" + "s" if case.elapsed else None
+        if elapsed_time_int is None or elapsed_time_int <= 0:
+            elapsed_time = None
+        # elapsed_time = f"{case.elapsed:.2f}" + "s" if case.elapsed else None
+        print(f"Time={elapsed_time}")
+
+        # Format the case result
+        case_text = case.to_testrails_comment()
+
+        case_result = TestRailResult(status_id=TestRailStatus.Failed, comment=case_text, elapsed=elapsed_time)
+        if dry_run:
+            print_delegate(f"Dry run: skipping upload result for case {case_id}:\n{case_result}")
+        else:
+            upload_result = client.add_result_for_case(run_id=run_id, case_id=case_id, test_result=case_result)
         ...
         if progress_delegate:
             progress_delegate(count, total, f"Uploading results for case {case_id}")
