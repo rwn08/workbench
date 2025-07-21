@@ -306,9 +306,11 @@ class RobotTestCaseResult(RobotTestBase):
             for kw in self.test_kws:
                 if kw.status == 'FAIL':
                     div = "\n___\n"  # Divider for failed keywords
+                    em = "**"
                 else:
                     div = "\n"
-                result += f"{div}>>>  Keyword: {kw.name}, Owner: {kw.owner}, Status: {kw.status}.\n>>>  {kw.message}{div}"
+                    em = ""
+                result += f"{div}>>>  Keyword: {kw.name}, Owner: {kw.owner}, Status: {em}{kw.status}{em}.\n>>>  {kw.message}{div}"
         return result
 
     def populate_from_xml_element(self, xml_element: ET.Element, parent=None):

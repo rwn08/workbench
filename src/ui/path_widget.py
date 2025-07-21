@@ -120,6 +120,13 @@ class PathWidget(ttk.Frame):
         button_dir = ttk.Button(self, text="...", command=open_command, width=0, padding=0)
         button_dir.pack(side=tk.RIGHT, padx=(10, 0))
 
+        # FIXME: Test for DnD support - needs tkinterDnD2 installed AND you start tkinter with the derived method.
+        # try:
+        #     self.text_path.drop_target_register(tkinter.DND_FILES)
+        #     self.text_path.dnd_bind('<<Drop>>', self.on_text_changed)
+        # except (tkinter.TclError, AttributeError):
+        #     print("DnD not supported in this environment, ignoring.")
+
         # If a path is set, we should trigger an update, BUT don't do it synchronously as the caller may not have
         # finished creating the UI.
         self.after_id = self.after(20, self.check_for_update)
