@@ -41,6 +41,9 @@ def upload_robot_results_to_testrail(test_result_cases, project_cases, client, r
             progress_delegate(count, total, f"Uploading results for case {case_id}")
             sleep(0.1)  # Simulate some delay for progress update
 
+    if progress_delegate:
+        progress_delegate(count, total, f"Done")
+
 
 def rename_output_file(path, new_suffix="_uploaded", print_delegate=print):
     """
