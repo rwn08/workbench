@@ -289,7 +289,7 @@ class LlamaDevice:
         result.set_text(download_path)
         return result
 
-    def post_ssh_command_DEPRECATE(self, command) -> [str]:
+    def post_ssh_command_DEPRECATE(self, command) -> list[str]:
         # Discussion here:
         # https://stackoverflow.com/questions/4936807/how-to-set-ssh-timeout
         # regarding accepting SSH keys

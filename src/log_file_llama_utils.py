@@ -138,7 +138,7 @@ def telemetry_frequency_report(telemetry_tup, max_interval=None):
     return result
 
 
-def file_list_for_observations(observations, target) -> [str]:
+def file_list_for_observations(observations, target) -> list[str]:
     """
     Generate a list of files that are relevant to the target (llama/cherry) - just file names (not paths).
     @param observations:

@@ -1,8 +1,8 @@
 import html
 
 
-def obj_to_html_row_data(obj: object, fields: dict) -> [str]:
-    result: [str] = []
+def obj_to_html_row_data(obj: object, fields: dict) -> list[str]:
+    result: list[str] = []
     for key, value in fields.items():
         token = obj.get(key)
         if not token:

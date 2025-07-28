@@ -364,7 +364,7 @@ class ScriptFramework(DictSerialisable):
         @param factory_defs:
         @param cls_name:
         @param factory_info:
-        @return: [str]
+        @return: list[str]
         """
         result = []
         # factory_info = factory_defs.get(cls_name)

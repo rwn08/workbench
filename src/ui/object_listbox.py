@@ -41,7 +41,7 @@ class ObjectListBox(tk.Listbox):
 
     def get(self, first: str | int | tuple, last: str | int | None = None, warning=True):
         """
-        Maps to super().get() -> str or [str] or None.
+        Maps to super().get() -> str or list[str] or None.
         NOTE: Implementation change - this used to map onto get_objects, but that's a bit dangerous because of the
         change in contract - the return is [obj]. Could cause problems if ListBox internally invokes get.
         NOTE2: Porting client code from ListBox - ListBox can return None or a single string,

@@ -29,6 +29,7 @@ class Lml:
     """
     A list of data objects
     """
+
     @staticmethod
     def add_short_string(name: str, value: str):
         return ">" + name + ": " + value
@@ -46,7 +47,7 @@ class Lml:
         return ">" + name + "= " + str(value)
 
     @staticmethod
-    def add_list(name: str, value: [str]):
+    def add_list(name: str, value: list[str]):
         result = [">" + name + "-" + str(value)]
         for line in value:
             result.append(line)
@@ -135,7 +136,6 @@ class Lml:
             else:
                 return int(raw_value)
 
-
     def add_fields(self, target, dictionary, start_depth=0, end_depth=-1):
         """
         Traverse nodes (optionally between start and end [tree] depths)
@@ -178,4 +178,3 @@ class Lml:
         @return: str
         """
         return array_to_html_table(self.data, fields)
-

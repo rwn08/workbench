@@ -27,7 +27,7 @@ def get_2d_index(array2d, x, y):
         return None
 
 
-def text_to_2d_array(text: str) -> [[str]]:
+def text_to_2d_array(text: str) -> list[list[str]]:
     result = []
     lines = text.splitlines()
     delimiter = '|'
@@ -44,7 +44,7 @@ def text_to_2d_array(text: str) -> [[str]]:
     return result
 
 
-def array_2d_to_string(array_2d: [[str]], use_header):
+def array_2d_to_string(array_2d: list[list[str]], use_header):
     result_array = []
     delimiter = '|'
     if use_header:
@@ -221,9 +221,11 @@ class Table(ttk.Frame):
             for j in range(height):
                 text = str(i) + ", " + str(j)
                 self.set_cell_text(column=i, row=j, text=text)
+
     def move_cell_right(self, x, y):
         text = self.get_cell_text(x, y)
         self.set_cell_text(column=x + 1, row=y, text=text)
+
     def move_columns_right(self, col):
         columns = range(self.columns - 1, col - 1, -1)
         for x in columns:
@@ -239,6 +241,7 @@ class Table(ttk.Frame):
         if not before:
             col += 1
         self.move_columns_right(col)
+
 
 class JiraTableEditor(WbWindow):
     TAG_NAME = "JiraTableEditor"
@@ -280,7 +283,6 @@ class JiraTableEditor(WbWindow):
         column = menu.cell_column
         row = menu.cell_row
         self.table.insert_column(column, before=False)
-
 
     def __init__(self, root, llama, win_id, **kwargs):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)
@@ -338,7 +340,6 @@ class JiraTableEditor(WbWindow):
         button.pack(side=tk.LEFT)
         self.bt_pop = ttk.Button(frm, text="Pop")
         self.bt_pop.pack(side=tk.LEFT)
-
 
         m = tk.Menu(root, tearoff=0)
         self.m = m

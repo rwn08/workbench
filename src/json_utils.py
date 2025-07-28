@@ -198,7 +198,7 @@ array
 """
 
 
-def _pretty_print_dict(node: dict, num_spaces: int = 4, indent_level: int = 0) -> [str]:
+def _pretty_print_dict(node: dict, num_spaces: int = 4, indent_level: int = 0) -> list[str]:
     lines = []
     spaces = " " * num_spaces * indent_level
     item_count = len(node.items())
@@ -222,7 +222,7 @@ def _pretty_print_dict(node: dict, num_spaces: int = 4, indent_level: int = 0) -
     return lines
 
 
-def _pretty_print_list(node: list, num_spaces: int = 4, indent_level: int = 0) -> [str]:
+def _pretty_print_list(node: list, num_spaces: int = 4, indent_level: int = 0) -> list[str]:
     lines = []
     spaces = " " * num_spaces * indent_level
     item_count = len(node)
@@ -246,7 +246,7 @@ def _pretty_print_list(node: list, num_spaces: int = 4, indent_level: int = 0) -
 
 
 def _pretty_print(key: str | None = None, value: object = None, num_spaces: int = 4, indent_level: int = 0,
-                  delimiter: str = "") -> [str]:
+                  delimiter: str = "") -> list[str]:
     lines = []
     spaces = " " * num_spaces * indent_level
 

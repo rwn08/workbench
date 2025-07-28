@@ -10,8 +10,8 @@ from ui.vertical_scroll_frame import CheckboxList, ObjectCheckbox
 # FEATURE: Reorder scripts
 
 class CheckedFileList(ttk.Frame):
-    def __init__(self, parent, path=None, on_path_changed=None, exclude: str or [str] = None,
-                 extensions: str or [str] = None, fs_cls=None, **kwargs):
+    def __init__(self, parent, path=None, on_path_changed=None, exclude: str or list[str] = None,
+                 extensions: str or list[str] = None, fs_cls=None, **kwargs):
         """
         A list of files with checkboxes to select them. There is a path entry field to set the path to the files.
         @param parent:

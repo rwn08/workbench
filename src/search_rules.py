@@ -12,7 +12,7 @@ master_rules = ["SearchRule"]
 class SearchRule:
     def __init__(self, rule: str, is_grep: bool | None = None):
         self.rule = ""
-        self.files: [str] or None = None
+        self.files: list[str] or None = None
         self.log_type = LogType.unknown
         self.severity = EntryType.unknown
 

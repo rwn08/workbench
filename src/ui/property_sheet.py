@@ -303,7 +303,7 @@ class PropertySheet(ttk.Frame):
     A property sheet (after MS .NET property sheet). A 2 column grid of NV pairs, where the values can be typed.
     """
 
-    def __init__(self, parent, entries: [str] or None = None, on_changed=None, tag=None, **kwargs):
+    def __init__(self, parent, entries: list[str] or None = None, on_changed=None, tag=None, **kwargs):
         super().__init__(parent, **kwargs)
 
         self.on_changed = on_changed
@@ -327,7 +327,7 @@ class PropertySheet(ttk.Frame):
         item = PropertyItem(self, name, value=value, on_changed=on_changed, tag=tag, descriptor=descriptor, mask=mask)
         return self.add_item(item, v_space=v_space)
 
-    def add_combo(self, name, value: str = "", choices: [str] or None = None, on_changed=None, editable=False,
+    def add_combo(self, name, value: str = "", choices: list[str] or None = None, on_changed=None, editable=False,
                   v_space=2, descriptor=None):
         item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO,
                             descriptor=descriptor)

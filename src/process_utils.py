@@ -166,7 +166,7 @@ class Result:
         return self.inner_result
 
 
-def process_command_array_DEPRECATE(command_array, quiet=False, callback_ssh_timeout=None) -> [str]:
+def process_command_array_DEPRECATE(command_array, quiet=False, callback_ssh_timeout=None) -> list[str]:
     """
     Creates a new process, runs commands (synchronously)
     returns array stdout + stderr
@@ -200,7 +200,7 @@ def process_command_array_DEPRECATE(command_array, quiet=False, callback_ssh_tim
     return result
 
 
-def process_command_neo(cmd: [str], line_handler=None, quiet=False, callback_ssh_timeout=None):
+def process_command_neo(cmd: list[str], line_handler=None, quiet=False, callback_ssh_timeout=None):
     """
     Reads lines from both stdout and stderr (feeding them to an optional line handler) until the
     process completes, then returns a Result (containing all lines) and process error code.
