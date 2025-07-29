@@ -1012,7 +1012,7 @@ class LogFile:
         print("No match found.")
         return None
 
-    def extract_lines_matching_regex(self, regex_pattern):
+    def extract_lines_matching_regex(self, regex_pattern) -> list[tuple]:
         """
         Extracts the matching term (group) text from the log items using the given regular
         expression.
