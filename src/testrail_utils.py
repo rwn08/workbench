@@ -397,3 +397,11 @@ class TestRailApis(APIClient):
         @return: List of suites for the project
         """
         return self.send_get('get_suites/' + str(project_id))
+
+    def get_plans(self, project_id):
+        """
+        Get the plans for a project.
+        @param project_id: The ID of the project
+        @return: List of plans for the project
+        """
+        return self.send_get('get_plans/' + str(project_id))
