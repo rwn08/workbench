@@ -131,7 +131,7 @@ class CommandsFrame(ttk.LabelFrame):
 
         desc_label = ttk.Label(self, text="Description")
         desc_label.pack(side="top", anchor=tk.W)
-        self.text_desc = tkinter.Text(self, wrap="word", height=5, state="normal")
+        self.text_desc = WbScrolledText(self, wrap="word", height=5, state="normal")
         self.text_desc.pack(fill="x", expand=True, pady=(0, 10))
         TkUtils.default_text_styles(self.text_desc)
 
