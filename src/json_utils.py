@@ -8,6 +8,7 @@
 Misc functions for dealing with JSON objects (trees of lists/dictionaries)
 """
 import json
+import unicodedata
 
 import string_utils
 from string_utils import *
@@ -281,3 +282,26 @@ def write_json_file(json_obj, path):
     """
     with open(path, 'w') as f:
         f.write(json.dumps(json_obj, indent=4))
+
+
+def to_safe_json_string(s: str) -> str:
+    """
+    Ensures a string is safe for JSON serialization by removing non-printable characters.
+
+    :param s: The input string to check.
+    :return: A sanitized string that is safe for JSON serialization.
+    """
+    return ''.join(c for c in s if unicodedata.category(c) != 'Cc')  # Remove control characters
+
+
+def find_unsafe_json_chars(s: str):
+    """
+    Finds non-printable characters in a string that are unsafe for JSON serialization.
+    """
+
+    import unicodedata
+    unsafe_chars = [c for c in s if unicodedata.category(c) == 'Cc']
+    for c in unsafe_chars:
+        # Get the unicode number of the character
+
+        print(f"Unsafe character found: {c} {ord(c)} (Unicode category: {unicodedata.category(c)})")
