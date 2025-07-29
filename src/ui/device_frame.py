@@ -222,7 +222,8 @@ class DeviceFrame(ttk.Frame):
         """
         self.output_frame.set_text("", False)
 
-        response = self.llama.run_command(cmd_line, cmd_type, output_is_json, line_handler=None, switches=switches)
+        response = self.llama.run_command(cmd_line, cmd_type=cmd_type, output_is_json=output_is_json,
+                                          line_handler=None, switches=switches)
 
         if len(response.get_text()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())

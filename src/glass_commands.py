@@ -2101,6 +2101,33 @@ glass_cmds = [
         "target": "builtin",
         "group": "[builtin]",
         "format": "json",
+    },
+    {
+        "title": "Telemetry frequency",
+        "alias": "TelemetryFrequency",
+        "cmd": 'Telemetry frequency',
+        "desc": "Capture the telemetry and summerize the frequency from Cherry.",
+        "target": "builtin",
+        "group": "[builtin]",
+        "format": "json",
+    },
+    {
+        "title": "Pull log and search",
+        "alias": "PullLogAndSearch",
+        "cmd": 'Pull log and search',
+        "desc": "Pull a log from the llama and search for the given term.",
+        "target": "builtin",
+        "group": "[builtin]",
+        "format": "json",
+    },
+    {
+        "title": "Pull cherry log and search",
+        "alias": "PullCherryLogAndSearch",
+        "cmd": 'Pull cherry log and search',
+        "desc": "Pull a log from the cherry and search for the given term.",
+        "target": "builtin",
+        "group": "[builtin]",
+        "format": "json",
     }
 
 ]

@@ -377,7 +377,7 @@ class LlamaDevice:
         return process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
                                    line_handler=line_handler)
 
-    def run_glass_command_by_alias(self, glass_cmd_alias: str, line_handler=default_line_handler, quiet=False,
+    def run_glass_command_by_alias(self, glass_cmd_alias: str, *args, line_handler=default_line_handler, quiet=False,
                                    callback_ssh_timeout=None) -> Result:
         """
         Wrapper to run a glass command from an alias.
@@ -390,11 +390,13 @@ class LlamaDevice:
         commands = get_default_commands()
         cmd = commands.get_cmd_by_alias(glass_cmd_alias)
         if cmd:
-            return self.run_glass_command(cmd, line_handler, quiet, callback_ssh_timeout)
+            print(f"Running GlassCommand: {cmd.get_alias()} - {args}")
+            return self.run_glass_command(cmd, *args, line_handler=line_handler, quiet=quiet,
+                                          callback_ssh_timeout=callback_ssh_timeout)
 
         return Result(error_num=-1, error_text="Command not found")
 
-    def run_glass_command(self, glass_cmd: Command, line_handler=default_line_handler, quiet=False,
+    def run_glass_command(self, glass_cmd: Command, *args, line_handler=default_line_handler, quiet=False,
                           callback_ssh_timeout=None) -> Result:
         """
         Run a GlassCommand with options for having a line handler.
@@ -404,10 +406,12 @@ class LlamaDevice:
         output_is_json = glass_cmd.get_response_is_json()
         switches = glass_cmd.get_switches()
 
-        return self.run_command(cmd_line, cmd_type, output_is_json, line_handler,
-                                quiet, callback_ssh_timeout, switches)
+        return self.run_command(cmd_line, *args, cmd_type=cmd_type, output_is_json=output_is_json,
+                                line_handler=line_handler, quiet=quiet, callback_ssh_timeout=callback_ssh_timeout,
+                                switches=switches)
 
-    def run_command(self, cmd_line: str, cmd_type: str, output_is_json=True, line_handler=default_line_handler,
+    def run_command(self, cmd_line: str, *args, cmd_type: str = "", output_is_json=True,
+                    line_handler=default_line_handler,
                     quiet=False, callback_ssh_timeout=None, switches=None) -> Result:
         """
         Run a command (command line text) with options for having a line handler.
@@ -418,6 +422,14 @@ class LlamaDevice:
         # If None - use the default, you can also use False to disable.
         if callback_ssh_timeout is None:
             callback_ssh_timeout = self.callback_ssh_timeout
+
+        # Experimental... Expand any args in the command line $1, $2 etc.
+        if cmd_line and cmd_type != "builtin":
+            cmd_line = cmd_line.replace('$1', str(args[0]) if len(args) > 0 else '')
+            cmd_line = cmd_line.replace('$2', str(args[1]) if len(args) > 1 else '')
+            cmd_line = cmd_line.replace('$3', str(args[2]) if len(args) > 2 else '')
+            cmd_line = cmd_line.replace('$4', str(args[3]) if len(args) > 3 else '')
+            cmd_line = cmd_line.replace('$LLAMA_IP', self.ip)
 
         # Option for non-ssh commands (i.e. Cherry/ADB etc)
         if cmd_type == "adb":
@@ -443,7 +455,7 @@ class LlamaDevice:
                 else:
                     if cmd_type == "builtin":
                         # Test
-                        result = self.run_builtin(cmd_line)
+                        result = self.run_builtin(cmd_line, *args)
                     else:
                         # rdk/ssh
                         result = self.post_ssh_command_line_callback(cmd_line, line_handler, quiet=quiet,
@@ -454,31 +466,36 @@ class LlamaDevice:
 
         return result
 
-    def test_command(self, cmd):
+    def test_command(self, cmd, *args):
         """
         Test command to run a custom command.
         """
         result = Result()
-        result.set_text(f"Test command {cmd} executed successfully")
+        result.set_text(f"Test command {cmd} executed successfully with args: {args}")
         return result
 
-    def run_builtin(self, cmd_text: str) -> Result:
+    def run_builtin(self, cmd_text: str, *args) -> Result:
         """
         Run a builtin command by its command text.
         """
-        from builtin_commands import capture_telemetry, capture_first_telemetry, capture_last_telemetry
+        from builtin_commands import capture_telemetry, capture_first_telemetry, capture_last_telemetry, \
+            telemetry_frequency, pull_log_and_search, pull_cherry_log_and_search
 
         commands = {
             "Test command": self.test_command,
             "All telemetry": capture_telemetry,
             "First telemetry": capture_first_telemetry,
             "Last telemetry": capture_last_telemetry,
+            "Telemetry frequency": telemetry_frequency,
+            "Pull log and search": pull_log_and_search,
+            "Pull cherry log and search": pull_cherry_log_and_search,
         }
 
         funct = commands.get(cmd_text.strip())
 
         if funct:
-            result = funct(self)
+            print(f"Running builtin command: {cmd_text} with args: {args}")
+            result = funct(self, *args)
         else:
             print(f"Builtin command '{cmd_text}' not found.")
             result = Result(error_num=-1, error_text=f"Builtin command '{cmd_text}' not found.")
