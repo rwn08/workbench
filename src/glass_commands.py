@@ -2150,9 +2150,12 @@ class GlassCommands:
     def get_cmd_by_alias(self, alias):
         return self.get_cmd_by_attribute('alias', alias)
 
-    def get_cmd_name_list(self, attribute=None, value=None, exact_match=True):
+    def get_cmd_name_list(self, attribute=None, value=None, exact_match=True) -> list[str]:
         """
         attribute string or array of strings
+        value: string or 'All' to match all commands
+        exact_match: if True, the value must match exactly, otherwise it can be a substring
+        @return: list of command titles that match the attribute and value
         """
         cmd_list = []
         count = 0
@@ -2160,23 +2163,26 @@ class GlassCommands:
         if value == 'All':
             attribute = None
 
-        is_list = False
-        if attribute:
-            is_list = type(attribute) is list
+        if attribute and type(attribute) is str:
+            # If a single attribute is given, convert it to a list for consistency
+            attribute = [attribute]
+
+        values = value.split(" ") if type(value) is str else value
 
         for cmd in self.commands:
             match = True
+            matched_words = 0
             if attribute:
-                if is_list:
+                for word in values:
                     match = False
+
                     for attribute_n in attribute:
                         attribute_value = getattr(cmd, attribute_n, "")
-                        match = is_match(attribute_value, value, exact_match)
+                        match = is_match(attribute_value, word, exact_match)
                         if match:
+                            matched_words += 1
                             break
-                else:
-                    attribute_value = getattr(cmd, attribute, "")
-                    match = is_match(attribute_value, value, exact_match)
+                match = (matched_words == len(values))
             if match:
                 count += 1
                 title = cmd.get_title()
