@@ -151,6 +151,33 @@ def get_case_id(case):
     return case.get('id', None) if isinstance(case, dict) else None
 
 
+def find_named_section_id_from_sections(sections, section_name, depth=None):
+    """
+    Find the ID of a section by its name.
+    @param sections: List of sections
+    @param section_name: The name of the section to find
+    @return: The ID of the section or None if not found
+    """
+    for section in sections:
+        if depth is not None and section.get('depth') != depth:
+            continue
+
+        # Check if the section name matches
+        if section.get('name') == section_name:
+            return section.get('id')
+    return None
+
+
+def find_child_sections_by_parent_id(sections, parent_id):
+    """
+    Find all child sections of a given parent section ID.
+    @param sections: List of sections
+    @param parent_id: The ID of the parent section
+    @return: List of child sections
+    """
+    return [section for section in sections if section.get('parent_id') == parent_id]
+
+
 class TestRailResult:
     """
     TestRail result payload data structure to add a result to TestRails.
@@ -405,3 +432,15 @@ class TestRailApis(APIClient):
         @return: List of plans for the project
         """
         return self.send_get('get_plans/' + str(project_id))
+
+    def get_sections(self, project_id, suite_id=None):
+        """
+        Get the sections for a project or suite.
+        @param project_id: The ID of the project
+        @param suite_id: The ID of the suite (optional)
+        @return: List of sections for the project or suite
+        """
+        if suite_id:
+            return self.send_get(f'get_sections/{project_id}&suite_id={suite_id}')
+        else:
+            return self.send_get(f'get_sections/{project_id}')
