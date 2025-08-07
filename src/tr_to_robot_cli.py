@@ -84,19 +84,30 @@ class RobotSuiteFile:
     def __str__(self):
         return f"RobotSuiteFile(header={len(self.header_lines)} lines, test_cases={len(self.test_case_lines)} lines)"
 
-    @staticmethod
-    def load_robot_template(template_path):
+    def line_landler(self, line):
         """
-        Loads a Robot Framework from a file.
+        FIXME: Handles a line of text to extract information from the Robot Framework file.
 
-        :param template_path: Path to the template file.
+        :param line: A line of text from the Robot Framework file.
+        :return: The processed line.
+        """
+        # This method can be extended to parse specific lines and extract information
+        # For now, it just returns the line as is
+        return line.strip()
+
+    @staticmethod
+    def load_robot_file(file_path):
+        """
+        Loads a Robot Framework suite from a file.
+
+        :param file_path: Path to the template file.
         :return: RobotSuiteFile object containing header and test case lines.
         """
         header_lines = []
         test_case_lines = []
         in_test_case = False
 
-        with codecs.open(template_path, 'r', encoding='utf-8') as f:
+        with codecs.open(file_path, 'r', encoding='utf-8') as f:
             lines = f.readlines()
             for line in lines:
                 if in_test_case:
@@ -214,13 +225,15 @@ def main():
     parser.add_argument("-k", "--key", help="TestRails API key.", required=False)
     parser.add_argument("-p", "--project", help=f"TestRails project name. (default: {PROJECT_NAME})", required=False,
                         default=PROJECT_NAME)
-    parser.add_argument("-r", "--run", help="TestRails run name.", required=False)
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output.", required=False)
     parser.add_argument("-f", "--folder", help="Path to create any new Robot test files.", required=False,
                         default=".")
     parser.add_argument("-t", "--template", help="Path to Robot template files (to base new tests upon).",
                         required=False,
                         default="./_template.robot")
+    parser.add_argument("-s", "--section",
+                        help="The (top level) section name from the TestRails test tree to extract tests (e.g. 'Cherry sanity test plan').",
+                        required=True)
     parser.add_argument("-d", "--dryrun", action="store_true", help="Dryrun - don't upload.", required=False)
     parser.add_help = True  # Enable the default help option
     args = parser.parse_args()
@@ -258,8 +271,7 @@ def main():
     key = args.key
 
     project_name = args.project
-    run_name = args.run
-    section_name = "Cherry sanity test plan"
+    section_name = args.section
 
     if not url or not user or not key:
         # Load config from environment variables or settings
@@ -287,19 +299,9 @@ def main():
     cherry_project = find_project_by_name(projects, project_name)
     cherry_project_id = cherry_project['id']
 
-    # statuses = client.get_statuses()
-    # pprint(statuses)
-
-    runs = client.get_runs(cherry_project_id)
-    automation_run = find_run_by_name(runs, run_name)
-    pprint(automation_run)
-
-    suite_id = automation_run['suite_id']
-
-    suites = client.get_suites(cherry_project_id)
-
-    sections = client.get_sections(cherry_project_id, suite_id=suite_id)
-    pprint(sections)
+    sections = client.get_sections(cherry_project_id)
+    if args.verbose:
+        pprint(sections)
 
     target_top_level_section = section_name
 
@@ -315,10 +317,18 @@ def main():
 
     # Load robot template file
     template = None
-    template_path = '/Users/rwn08/dev/robot_dev_qa/Tests/_template.robot'
+    template_path = args.template
+    if not os.path.isabs(template_path):
+        # If the template path is not absolute, make it relative to the script directory
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        template_path = os.path.join(script_dir, template_path)
+    template_path = os.path.expanduser(template_path)
+    template_path = os.path.normpath(template_path)
+
+    print(f"Loading Robot template from: {template_path}")
 
     if os.path.exists(template_path):
-        template = RobotSuiteFile.load_robot_template(template_path)
+        template = RobotSuiteFile.load_robot_file(template_path)
         print(f"Loaded template: {template}")
         ...
     else:
@@ -329,7 +339,7 @@ def main():
     section_dictionary = {section['id']: RobotSection(section['name'], section['id'], section) for section in
                           child_sections}
 
-    cases = client.get_cases(cherry_project_id, suite_id=suite_id)
+    cases = client.get_cases(cherry_project_id)
     # pprint(cases)
 
     for case in cases:
@@ -349,6 +359,17 @@ def main():
         section_id = section.json_data['id']
         section_name = section.json_data['name'].replace(" ", "_").replace("/", "_")
         robot_file_path = os.path.join(output_folder, f"{section_name}.robot")
+
+        # Check if the file already exists
+        if os.path.exists(robot_file_path):
+            print(f"File already exists: {robot_file_path}")
+            if args.dryrun:
+                print("Dry run - skipping file creation.")
+                continue
+            else:
+                # TODO: Patch the existing file
+                print("Updating existing file. [FIXME: Implement this feature]")
+                continue
 
         with open(robot_file_path, 'w', encoding='utf-8') as f:
             # Write header lines from template

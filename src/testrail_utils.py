@@ -269,13 +269,16 @@ class TestRailApis(APIClient):
         """
         return self.send_get('get_variables/' + str(project_id))
 
-    def get_cases(self, project_id, suite_id):
+    def get_cases(self, project_id, suite_id=None):
         """
         [{'id': 4042073, 'title': 'Apps shall have access audio in the device', 'section_id': 407884, 'template_id': 1, 'type_id': 7, 'priority_id': 3, 'milestone_id': None, 'refs': 'Manual', 'created_by': 148, 'created_on': 1687432986, 'updated_by': 182, 'updated_on': 1722596087, 'estimate': None, 'estimate_forecast': None, 'suite_id': 3118, 'display_order': 1, 'is_deleted': 0, 'custom_test_status': 0, 'custom_last_reviewed': None, 'custom_review_assign': None, 'custom_sdk': None, 'custom_qa_testers': None, 'custom_automation_id': None, 'custom_purpose': 'Apps shall have access audio in the device', 'custom_preconds': '1. Cherry is connected with Llama and paired\r\n2. On-boarding is done', 'custom_steps': '3. All Cherry apps should be able to generate the audio.\r\nUser should be able to hear proper audio without the below issues :\r\n\r\na) Clear audio\r\nb) Echo\r\nc) Latency/Delay', 'custom_expected': 'All the mentioned functionalities should work fine.. Audio should be clear without the mentioned issues.', 'custom_steps_separated': None, 'custom_mission': None, 'custom_goals': None, 'custom_observed_issues': None, 'custom_hw_platform': [], 'custom_country_code': [1]}
         @param project_id:
         @param suite_id:
         @return:
         """
+        if suite_id is None:
+            return self.send_get('get_cases/' + str(project_id))
+
         return self.send_get('get_cases/' + str(project_id) + '&suite_id=' + str(suite_id))
 
     def get_tests(self, run_id):
