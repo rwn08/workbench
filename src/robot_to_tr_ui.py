@@ -255,7 +255,18 @@ class RobotToTrUI(tk.Toplevel):
             self.print_delegate("No runs found for the selected project.\n")
             return
 
-        _, suite_id = get_project_and_suite_id_from_run(find_run_by_id(runs, run_id))
+        self.print_delegate(f"Found {len(runs)} runs in project: {project_name}\n")
+
+        matched_run = find_run_by_id(runs, run_id)
+        if matched_run is None:
+            self.print_delegate(f"ERROR: No run found with ID: {run_id} in project: {project_name}\n")
+            return
+
+        _, suite_id = get_project_and_suite_id_from_run(matched_run)
+        if suite_id is None:
+            self.print_delegate("ERROR: No suite found for the selected run.\n")
+            return
+
         self.print_delegate(f"Using suite ID: {suite_id} for run ID: {run_id}\n")
 
         project_cases = client.get_cases(project_id, suite_id)

@@ -1,4 +1,6 @@
 """
+Example output.xml file:
+
 <?xml version="1.0" encoding="UTF-8"?>
 <robot generator="Robot 7.3.1 (Python 3.11.13 on darwin)" generated="2025-07-08T14:40:09.604719" rpa="false" schemaversion="5">
   <suite id="s1" name="Workbench" source="/Users/rwn08/dev/robot_dev_qa/Tests/workbench.robot">
@@ -329,21 +331,8 @@ class RobotTestCaseResult(RobotTestBase):
         if self.case_id != 0:
             return self.case_id
 
-        # Parse the tags to find the case ID
-        for tag in self.tags:
-            if tag.lower().startswith('case'):
-                case_val_split = split_string_on_any(tag, [':', '='])  # Split on colon or equals sign
-                if len(case_val_split) > 1:
-                    try:
-                        case_val = case_val_split[1].strip().lower()
-                        if case_val[0] == 'c':
-                            # If the case ID starts with 'C', remove it
-                            case_val = case_val[1:]
+        self.case_id = find_case_id_from_tags(self.tags)
 
-                        self.case_id = int(case_val)
-                        break
-                    except ValueError:
-                        self.case_id = -1
         if self.case_id == 0:
             # If no case ID found, set to -1 to indicate not set
             self.case_id = -1
@@ -464,3 +453,40 @@ def match_result_to_run_case_id(case_result: RobotTestCaseResult, run_cases: dic
         if not verify_case:
             case_id = 0 - case_id
     return case_id
+
+
+def tag_to_test_case_id(tag: str) -> int:
+    """
+    Convert a tag like 'case:C123456' to a case ID.
+    Returns:
+        - Case ID as an integer, or
+        - 0 if no case ID found, or
+        - -1 if the tag is not a valid case tag.
+    """
+    if tag.lower().startswith('case'):
+        case_val_split = split_string_on_any(tag, [':', '='])  # Split on colon or equals sign
+        if len(case_val_split) > 1:
+            try:
+                case_val = case_val_split[1].strip().lower()
+                if case_val[0] == 'c':
+                    # If the case ID starts with 'C', remove it
+                    case_val = case_val[1:]
+                return int(case_val)
+            except ValueError:
+                return -1
+    return 0
+
+
+def find_case_id_from_tags(tags: list) -> int:
+    """
+    Find the case ID from a list of tags.
+    Returns:
+        - Case ID as an integer, or
+        - 0 if no case ID found, or
+        - -1 if no valid case tag found.
+    """
+    for tag in tags:
+        case_id = tag_to_test_case_id(tag)
+        if case_id > 0:
+            return case_id
+    return 0  # No valid case ID found
