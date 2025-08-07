@@ -3,6 +3,7 @@ import os.path
 
 import urllib3
 
+from glassuisettings import populate_missing_testrails_params
 from robot_testrails_utils import upload_robot_results_to_testrail, rename_output_file, check_file_exists_and_readable
 from robot_utils import RobotTestOutputResults
 from testrail_utils import TestRailApis, find_run_by_name
@@ -16,6 +17,9 @@ def main():
     example = """
     Example usage:
         python robot_to_trcli.py -u your.email@sky.uk -k your_testrails_api_key --project Cherry --run "Rich Robot Tests" -f ~/dev/robot_dev_qa/Tests/Resultsuite/output.xml
+        
+    url, user and key can also be set in the glass_ui_settings.json file.
+    If not provided, the script will attempt to load them from the settings file.
         """
 
     parser = argparse.ArgumentParser(prog="robot_to_trcli",
@@ -24,10 +28,10 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     # Add optional arguments for IP address and alias
     parser.add_argument("-l", "--url", help=f"The address of the TestRails instance. (default: {TESTRAIL_URL})",
-                        required=False, default=TESTRAIL_URL)
+                        required=False)
     parser.add_argument("-u", "--user", help="TestRails user or email.", required=False)
     parser.add_argument("-k", "--key", help="TestRails API key.", required=False)
-    parser.add_argument("-p", "--project", help="TestRails project name.", required=False,
+    parser.add_argument("-p", "--project", help=f"TestRails project name. (default: {PROJECT_NAME})", required=False,
                         default=PROJECT_NAME)
     parser.add_argument("-r", "--run", help="TestRails run name.", required=False)
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output.", required=False)
@@ -70,10 +74,14 @@ def main():
 
     project_name = args.project
     run_name = args.run
-    if not user or not key:
+    if not url or not user or not key:
         # Load config from environment variables or settings
-        print("TestRails user or API key missing - using glass_ui_settings.json.")
+        print("TestRails url, user or API key missing - using glass_ui_settings.json.")
         url, user, key = populate_missing_testrails_params(url, user, key)
+
+        if not url:
+            url = TESTRAIL_URL
+            print(f"Using default TestRails URL: {url}")
 
         if not user or not key:
             print("Error: TestRails user and API key are required.")
@@ -109,26 +117,6 @@ def main():
         # Rename the output file to indicate it has been uploaded
         new_path = rename_output_file(path)
         print(f"Renamed output file: {new_path}")
-
-
-def populate_missing_testrails_params(url, user, key) -> (str, str, str):
-    """
-    Populates missing TestRails parameters from glass_UI_settings.json.
-    """
-    from glassuisettings import GlassUiSettings
-    from glassuisettings import get_testrail_config_from_settings
-    settings = GlassUiSettings.get_default()
-    if not settings:
-        print("Error: GlassUiSettings not found. Please ensure the settings file exists.")
-        return url, user, key
-    url1, user1, key1 = get_testrail_config_from_settings(settings)
-    if not url:
-        url = url1
-    if not user:
-        user = user1
-    if not key:
-        key = key1
-    return url, user, key
 
 
 if __name__ == '__main__':

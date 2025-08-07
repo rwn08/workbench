@@ -1,4 +1,3 @@
-import base64
 import os as os
 
 import file_utils
@@ -78,4 +77,22 @@ def get_testrail_config_from_settings(settings: GlassUiSettings):
     url = settings.get(GlassUiSettings.TESTRAIL_URL, "https://testrail.slb.sky/")
     user = settings.get(GlassUiSettings.TESTRAIL_USER, "")
     key = settings.get_decoded(GlassUiSettings.TESTRAIL_KEY, "")
+    return url, user, key
+
+
+def populate_missing_testrails_params(url, user, key) -> (str, str, str):
+    """
+    Populates missing TestRails parameters from glass_UI_settings.json.
+    """
+    settings = GlassUiSettings.get_default()
+    if not settings:
+        print("Error: GlassUiSettings not found. Please ensure the settings file exists.")
+        return url, user, key
+    url1, user1, key1 = get_testrail_config_from_settings(settings)
+    if not url:
+        url = url1
+    if not user:
+        user = user1
+    if not key:
+        key = key1
     return url, user, key
