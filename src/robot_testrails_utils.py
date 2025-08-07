@@ -70,3 +70,19 @@ def check_file_exists_and_readable(path, print_delegate=print):
         print_delegate(f"  Error: The specified file is not readable: {path}")
         return False
     return True
+
+
+def check_folder_exists_and_writeable(path, print_delegate=print):
+    """
+    Checks if the specified folder exists and is writeable.
+    """
+    if not os.path.exists(path):
+        print_delegate(f"  Error: The specified folder does not exist: {path}")
+        return False
+    if os.path.isfile(path):
+        print_delegate(f"  Error: The specified path is not a folder: {path}")
+        return False
+    if not os.access(path, os.W_OK):
+        print_delegate(f"  Error: The specified file is not writeable: {path}")
+        return False
+    return True

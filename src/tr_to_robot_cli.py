@@ -1,3 +1,4 @@
+import argparse
 import os
 from pprint import pprint
 from tkinter import *
@@ -5,38 +6,75 @@ from tkinter import *
 import urllib3
 
 import json_utils
+from glassuisettings import populate_missing_testrails_params
+from robot_testrails_utils import check_folder_exists_and_writeable
 from testrail import *
 import codecs
 
 from testrail_utils import TestRailStatus, TestRailApis, find_project_by_name, find_run_by_name, \
     find_named_section_id_from_sections, find_child_sections_by_parent_id
 
+# XXX: Add the case ingest
+# FIXME: Check for existing cases and update them if they exist, otherwise create new ones.
 
-class RobotFile:
+# Config defaults
+TESTRAIL_URL = 'https://testrail.slb.sky/'
+PROJECT_NAME = 'Cherry'
+
+
+class RobotTestCase:
     """
-    Represents a Robot Framework test file.
+    Represents a Robot Framework test case.
     """
 
-    def __init__(self, name, file_path):
+    PARSING_STEP = "Step"
+    PARSING_DOC = "Doc"
+
+    def __init__(self, name, tags=None, documentation=None, steps=None, expected=None):
         self.name = name
-        self.file_path = file_path
+        self.tags = tags if tags else []
+        self.documentation = documentation if documentation else ""
+        self.steps = steps if steps else []
+        self.expected = expected if expected else ""
 
     def __str__(self):
-        return f"RobotFile(name={self.name}, path={self.file_path})"
+        return f"RobotTestCase(name={self.name}, tags={self.tags})"
 
-    def load(self):
+    def to_robot_string(self):
         """
-        Loads the Robot Framework file content.
+        Converts the test case to a Robot Framework string representation.
 
-        :return: List of lines in the Robot Framework file.
+        :return: A string representing the Robot Framework test case.
         """
-        with codecs.open(self.file_path, 'r', encoding='utf-8') as f:
-            return f.readlines()
+        result = []
+        result.append(f"{self.name}")
+        if self.tags:
+            result.append(f"  [Tags]    {'    '.join(self.tags)}")
+        if self.documentation:
+            result.append(f"  [Documentation]  {self.documentation}")
+        if self.steps:
+            result.append("  ...  Steps:")
+            for step in self.steps:
+                result.append(f"  ...  {step}")
+        if self.expected:
+            result.append(f"  ...  Expected: {self.expected}")
+        result.append("  No Operation")
+        return '\n'.join(result)
+
+    def line_handler(self, line):
+        """
+        Handles a line of text to extract test case information.
+
+        :param line: A line of text from the Robot Framework file.
+        """
+        # This method can be extended to parse specific lines and extract information
+        # For now, it just returns the line as is
+        return line.strip()
 
 
-class RobotTemplate:
+class RobotSuiteFile:
     """
-    Represents a Robot Framework template file.
+    Represents a Robot Framework file.
     """
 
     def __init__(self, header_lines, test_case_lines):
@@ -44,15 +82,15 @@ class RobotTemplate:
         self.test_case_lines = test_case_lines
 
     def __str__(self):
-        return f"RobotTemplate(header={len(self.header_lines)} lines, test_cases={len(self.test_case_lines)} lines)"
+        return f"RobotSuiteFile(header={len(self.header_lines)} lines, test_cases={len(self.test_case_lines)} lines)"
 
     @staticmethod
     def load_robot_template(template_path):
         """
-        Loads a Robot Framework template from a file.
+        Loads a Robot Framework from a file.
 
         :param template_path: Path to the template file.
-        :return: RobotTemplate object containing header and test case lines.
+        :return: RobotSuiteFile object containing header and test case lines.
         """
         header_lines = []
         test_case_lines = []
@@ -68,9 +106,9 @@ class RobotTemplate:
 
                 # Check for entering test case section
                 if not in_test_case:
-                    in_test_case = RobotTemplate.is_test_case_header(line)
+                    in_test_case = RobotSuiteFile.is_test_case_header(line)
 
-        return RobotTemplate(header_lines, test_case_lines)
+        return RobotSuiteFile(header_lines, test_case_lines)
 
     @staticmethod
     def is_test_case_header(line):
@@ -82,8 +120,8 @@ class RobotTemplate:
 
 class RobotSection:
     """
-    Represents a section in a Robot Framework test file.
-    This is the JSON blob that was returned from the TestRail API for a section.
+    Represents a section in a Robot Framework test database.
+    This is the JSON blob that was returned from the TestRail REST API for a section.
     """
 
     def __init__(self, name, section_id: int, json_data=None):
@@ -157,26 +195,103 @@ def case_to_robot_case(case):
 
 
 def main():
-    from glassuisettings import GlassUiSettings, get_testrail_config_from_settings
+    example = """
+    Example usage:
+        python tr_to_robot_cli.py -u your.email@sky.uk -k your_testrails_api_key --project Cherry --run "Rich Robot Tests" -f ~/dev/robot_dev_qa/Tests
 
-    settings: GlassUiSettings = GlassUiSettings.get_default()
-    url, user, p = get_testrail_config_from_settings(settings)
+    url, user and key can also be set in the glass_ui_settings.json file.
+    If not provided, the script will attempt to load them from the settings file.
+        """
 
-    client = TestRailApis('https://testrail.slb.sky/', user, p)
+    parser = argparse.ArgumentParser(prog="tr_to_robot_cli",
+                                     epilog=example,
+                                     description="Scrape TestRails Test Cases for a given Project and Run.\nBy default, once uploaded the output file will be renamed output_uploaded.xml (see -n option to disable).\n",
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    # Add optional arguments for IP address and alias
+    parser.add_argument("-l", "--url", help=f"The address of the TestRails instance. (default: {TESTRAIL_URL})",
+                        required=False)
+    parser.add_argument("-u", "--user", help="TestRails user or email.", required=False)
+    parser.add_argument("-k", "--key", help="TestRails API key.", required=False)
+    parser.add_argument("-p", "--project", help=f"TestRails project name. (default: {PROJECT_NAME})", required=False,
+                        default=PROJECT_NAME)
+    parser.add_argument("-r", "--run", help="TestRails run name.", required=False)
+    parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output.", required=False)
+    parser.add_argument("-f", "--folder", help="Path to create any new Robot test files.", required=False,
+                        default=".")
+    parser.add_argument("-t", "--template", help="Path to Robot template files (to base new tests upon).",
+                        required=False,
+                        default="./_template.robot")
+    parser.add_argument("-d", "--dryrun", action="store_true", help="Dryrun - don't upload.", required=False)
+    parser.add_help = True  # Enable the default help option
+    args = parser.parse_args()
+
+    # If no arguments are provided, show the help message
+    if len(os.sys.argv) == 1:
+        print("No arguments provided. Use -h or --help for usage information.")
+        parser.print_help()
+        return
+
+    print("Starting tr_to_robot_cli...")
+
+    output_folder = os.path.expanduser(args.folder)
+
+    # Create output folder
+    if not os.path.exists(output_folder):
+        os.makedirs(output_folder)
+        print(f"Created output folder: {output_folder}")
+
+    if not check_folder_exists_and_writeable(output_folder):
+        return
+
+    print(f"Creating Robot test files in folder: {output_folder}")
+
+    if args.verbose:
+        print(f"  Current working directory: {os.getcwd()}")
+        print(f"  Script path: {os.path.abspath(__file__)}")
+        print(f"  Script directory: {os.path.dirname(os.path.abspath(__file__))}")
+        print(f"  Script name: {os.path.basename(__file__)}")
+        print(f"  Args: {os.sys.argv}")
+        print(f"  Parsed args: {args}\n")
+
+    url = args.url
+    user = args.user
+    key = args.key
+
+    project_name = args.project
+    run_name = args.run
+    section_name = "Cherry sanity test plan"
+
+    if not url or not user or not key:
+        # Load config from environment variables or settings
+        print("TestRails url, user or API key missing - using glass_ui_settings.json.")
+        url, user, key = populate_missing_testrails_params(url, user, key)
+
+        if not url:
+            url = TESTRAIL_URL
+            print(f"Using default TestRails URL: {url}")
+
+        if not user or not key:
+            print("Error: TestRails user and API key are required.")
+            print("You can provide them via command line arguments or set them in glass_ui_settings")
+            return
+        print(f"Using TestRails URL: {url}, User: {user}")
+
+    # Check TestRails
+    client = TestRailApis(url, user, key)
 
     accessible = client.is_accessible()
     print(f"Accessible: {accessible}")
     access_error = client.access_error
 
     projects = client.get_projects()
-    cherry_project = find_project_by_name(projects, "Cherry")
+    cherry_project = find_project_by_name(projects, project_name)
     cherry_project_id = cherry_project['id']
 
-    statuses = client.get_statuses()
-    pprint(statuses)
+    # statuses = client.get_statuses()
+    # pprint(statuses)
 
     runs = client.get_runs(cherry_project_id)
-    automation_run = find_run_by_name(runs, "Rich Robot Tests")
+    automation_run = find_run_by_name(runs, run_name)
     pprint(automation_run)
 
     suite_id = automation_run['suite_id']
@@ -186,7 +301,7 @@ def main():
     sections = client.get_sections(cherry_project_id, suite_id=suite_id)
     pprint(sections)
 
-    target_top_level_section = "Cherry sanity test plan"
+    target_top_level_section = section_name
 
     target_section_id = find_named_section_id_from_sections(sections, target_top_level_section)
 
@@ -203,15 +318,12 @@ def main():
     template_path = '/Users/rwn08/dev/robot_dev_qa/Tests/_template.robot'
 
     if os.path.exists(template_path):
-        template = RobotTemplate.load_robot_template(template_path)
+        template = RobotSuiteFile.load_robot_template(template_path)
         print(f"Loaded template: {template}")
         ...
-
-    # Create output folder
-    output_folder = '/Users/rwn08/dev/robot_dev_qa/Tests/robot_auto_templates'
-    if not os.path.exists(output_folder):
-        os.makedirs(output_folder)
-        print(f"Created output folder: {output_folder}")
+    else:
+        print(f"Template file not found: {template_path}")
+        return
 
     # Create a dictionary of sections for easy access
     section_dictionary = {section['id']: RobotSection(section['name'], section['id'], section) for section in
