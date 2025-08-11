@@ -5,67 +5,23 @@ from pprint import pprint
 import urllib3
 
 from glassuisettings import populate_missing_testrails_params
-from robot_suite_file import RobotSuiteFile
+from robot_suite_file import RobotSuiteFile, RobotSuiteFiles
 from robot_testrails_utils import check_folder_exists_and_writeable
 from testrail_utils import TestRailApis, find_project_by_name, find_named_section_id_from_sections, \
     find_child_sections_by_parent_id, TestRailsSection
 
-# FIXME: When creating new files - Check for existing cases.
+# XXX: Create Wiki page for this script
+# XXX: Test teardown in template - pull logs
 
 # Config defaults
 TESTRAIL_URL = 'https://testrail.slb.sky/'
 PROJECT_NAME = 'Cherry'
 
 
-class RobotSuiteFiles(dict):
-    """
-    A dictionary-like class to hold RobotSuiteFile objects.
-    It allows easy access to RobotSuiteFile objects by their section names.
-    """
-
-    def __init__(self):
-        super().__init__()
-
-    def add(self, section_name, robot_suite_file):
-        self[section_name] = robot_suite_file
-
-    def __str__(self):
-        return f"RobotSuiteFiles({len(self)})"
-
-    def load_files(self, output_folder):
-        for filename in os.listdir(output_folder):
-            if filename.endswith('.robot'):
-                section_name = filename[:-6]  # Remove the .robot extension
-                # section_name = section_name.replace("_", " ")
-                print(f"Section name: {section_name} from filename: {filename}")
-                robot_file_path = os.path.join(output_folder, filename)
-                self[section_name] = RobotSuiteFile.load_robot_file(robot_file_path)
-                print(f"Found existing robot file for section '{section_name}'")
-
-    def save_soiled_files(self):
-        # Write any changed robot files back to disk
-        for robot_suite_file in self.values():
-            if robot_suite_file.is_soiled():
-                print(f"  Saving soiled robot file: {robot_suite_file.path}")
-                robot_suite_file.save_robot_file()
-
-    def find_suite_and_case_by_id(self, case_id):
-        """
-        Find a case by its TestRail case ID across all RobotSuiteFiles.
-        :param case_id: The TestRail case ID to search for.
-        :return: The RobotFileTestCase object if found, otherwise None.
-        """
-        for robot_suite_file in self.values():
-            test_case = robot_suite_file.get_case_by_id(case_id)
-            if test_case:
-                return robot_suite_file, test_case
-        return None, None
-
-
 def main():
     example = """
     Example usage:
-        python tr_to_robot_cli.py -u your.email@sky.uk -k your_testrails_api_key --project Cherry --run "Rich Robot Tests" -f ~/dev/robot_dev_qa/Tests
+        python tr_to_robot_cli.py -u your.email@sky.uk -k your_testrails_api_key -s "Cherry sanity test plan" -t ~/dev/robot_dev_qa/Tests/_template.robot -v -f /Users/rwn08/dev/robot_dev_qa/Tests/robot_auto_templates/
 
     url, user and key can also be set in the glass_ui_settings.json file.
     If not provided, the script will attempt to load them from the settings file.
@@ -91,7 +47,7 @@ def main():
     parser.add_argument("-s", "--section",
                         help="The (top level) section name from the TestRails test tree to extract tests (e.g. 'Cherry sanity test plan').",
                         required=True)
-    parser.add_argument("-d", "--dryrun", action="store_true", help="Dryrun - don't upload.", required=False)
+    parser.add_argument("-d", "--dryrun", action="store_true", help="Dryrun - don't modify files.", required=False)
     parser.add_help = True  # Enable the default help option
     args = parser.parse_args()
 
@@ -129,6 +85,7 @@ def main():
 
     project_name = args.project
     section_name = args.section
+    dryrun = args.dryrun
 
     if not url or not user or not key:
         # Load config from environment variables or settings
@@ -229,6 +186,12 @@ def main():
     robot_files = RobotSuiteFiles()
     robot_files.load_files(output_folder)
 
+    prefix_create = "Creating"
+    prefix_adding = "Adding"
+    if dryrun:
+        prefix_create = "*** Dry run *** - Would have created"
+        prefix_adding = "*** Dry run *** - Would have added"
+
     # Create robot file for each child section
     for key, section in section_dictionary.items():
         section_id = section.json_data['id']
@@ -238,33 +201,33 @@ def main():
         # Check if the file already exists
         if os.path.exists(robot_file_path):
             print(f"File already exists: {robot_file_path}")
-            if args.dryrun:
-                print("Dry run - skipping file creation.")
-                continue
-            else:
-                print("Updating existing file.")
 
-                if section_name in robot_files:
-                    print(f"  Updating existing section '{section_name}'")
-                    robot_suite_file = robot_files[section_name]
-                    # Update the existing file with new cases
-                    for case in section.cases:
-                        case_id = case['id']
-                        matched_case = robot_suite_file.get_case_by_id(case_id)
-                        if matched_case:
-                            print(f"  Case ID: {case_id} already exists in the robot file.")
-                        else:
-                            # Can the case be found in any file?
-                            found_suite, found_case = robot_files.find_suite_and_case_by_id(case_id)
-                            if found_suite:
-                                print(f"  Case ID: {case_id} found in another file: {found_suite.path}")
-                                continue
-                            robot_suite_file.add_case_to_file(case)
-                else:
-                    print(f"  Section file missmatch: section_name'{section_name}', ")
+            if section_name in robot_files:
+                print(f"  Checking existing section '{section_name}'")
+                robot_suite_file = robot_files[section_name]
+                # Update the existing file with new cases
+                for case in section.cases:
+                    case_id = case['id']
+                    matched_case = robot_suite_file.get_case_by_id(case_id)
+                    if matched_case:
+                        print(f"  Case ID: {case_id} already exists in the robot file.")
+                    else:
+                        # Can the case be found in any file?
+                        found_suite, found_case = robot_files.find_suite_and_case_by_id(case_id)
+                        if found_suite:
+                            print(f"  Case ID: {case_id} found in another file: {found_suite.path}")
+                            continue
+                        print(f"  {prefix_adding} new case ID: {case_id} to robot file.")
+                        if dryrun:
+                            continue
+                        robot_suite_file.add_case_to_file(case)
+            else:
+                print(f"  Section file missmatch: section_name'{section_name}', ")
         else:
-            print(f"Creating robot file: {robot_file_path}")
-            section.create_robot_suite_file_from_section(robot_file_path, template)
+            print(f"{prefix_create} robot file: {robot_file_path}")
+            if dryrun:
+                continue
+            section.create_robot_suite_file_from_section(robot_file_path, template, dedup_files=robot_files)
 
     robot_files.save_soiled_files()
 

@@ -1,4 +1,5 @@
 import codecs
+import os
 
 import string_utils
 from robot_testrails_utils import case_to_robot_case
@@ -223,3 +224,48 @@ class RobotSuiteFile:
             robot_case.line_handler(line.rstrip())
         self.test_cases.append(robot_case)
         self.mark_as_soiled()
+
+
+class RobotSuiteFiles(dict):
+    """
+    A dictionary-like class to hold RobotSuiteFile objects.
+    It allows easy access to RobotSuiteFile objects by their section names.
+    """
+
+    def __init__(self):
+        super().__init__()
+
+    def add(self, section_name, robot_suite_file):
+        self[section_name] = robot_suite_file
+
+    def __str__(self):
+        return f"RobotSuiteFiles({len(self)})"
+
+    def load_files(self, output_folder):
+        for filename in os.listdir(output_folder):
+            if filename.endswith('.robot'):
+                section_name = filename[:-6]  # Remove the .robot extension
+                # section_name = section_name.replace("_", " ")
+                print(f"Section name: {section_name} from filename: {filename}")
+                robot_file_path = os.path.join(output_folder, filename)
+                self[section_name] = RobotSuiteFile.load_robot_file(robot_file_path)
+                print(f"Found existing robot file for section '{section_name}'")
+
+    def save_soiled_files(self):
+        # Write any changed robot files back to disk
+        for robot_suite_file in self.values():
+            if robot_suite_file.is_soiled():
+                print(f"  Saving soiled robot file: {robot_suite_file.path}")
+                robot_suite_file.save_robot_file()
+
+    def find_suite_and_case_by_id(self, case_id):
+        """
+        Find a case by its TestRail case ID across all RobotSuiteFiles.
+        :param case_id: The TestRail case ID to search for.
+        :return: The RobotFileTestCase object if found, otherwise None.
+        """
+        for robot_suite_file in self.values():
+            test_case = robot_suite_file.get_case_by_id(case_id)
+            if test_case:
+                return robot_suite_file, test_case
+        return None, None

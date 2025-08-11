@@ -472,13 +472,25 @@ class TestRailsSection:
         """
         self.cases.append(case)
 
-    def create_robot_suite_file_from_section(self, robot_file_path, template):
+    def create_robot_suite_file_from_section(self, robot_file_path, template, dedup_files=None):
         with open(robot_file_path, 'w', encoding='utf-8') as f:
             # Write header lines from template
             if template:
                 from robot_testrails_utils import case_to_robot_case
+                from robot_suite_file import RobotSuiteFiles
+
+                dedup_files: RobotSuiteFiles = dedup_files if dedup_files else None
+
                 f.writelines("\n".join(template.header_lines) + "\n")
 
                 for case in self.cases:
+                    case_id = case.get('id', '')
+                    if dedup_files:
+                        section, test = dedup_files.find_suite_and_case_by_id(case_id)
+                        if section and test:
+                            # If the case is already in the dedup files, skip it
+                            print(f"Skipping case {case_id} as it is already in the {section}.robot file.")
+                            continue
+
                     robot_case = case_to_robot_case(case)
                     f.write(robot_case + "\n")
