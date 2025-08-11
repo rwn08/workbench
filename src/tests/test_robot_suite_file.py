@@ -3,7 +3,7 @@ from unittest.mock import patch, MagicMock, mock_open
 
 from robot_testrails_utils import append_indented_text, case_to_robot_case
 from string_utils import indent_text
-from tr_to_robot_cli import RobotSuiteFile, RobotTestCase
+from robot_suite_file import RobotFileTestCase, RobotSuiteFile
 
 
 class TestRobotSuiteFile(unittest.TestCase):
@@ -25,14 +25,14 @@ class TestRobotSuiteFile(unittest.TestCase):
 
 class TestRobotTestCase(unittest.TestCase):
     def test_converts_to_robot_string_correctly(self):
-        test_case = RobotTestCase("Test Case 1", tags=["tag1", "tag2"])
+        test_case = RobotFileTestCase("Test Case 1", tags=["tag1", "tag2"])
         test_case.lines = ["  Step 1", "  Step 2"]
         expected_output = "Test Case 1\n  [Tags]    tag1    tag2\n  Step 1\n  Step 2"
         actual_output = test_case.to_robot_string()
         self.assertEqual(actual_output, expected_output)
 
     def test_handles_empty_lines_correctly(self):
-        test_case = RobotTestCase("Test Case 1")
+        test_case = RobotFileTestCase("Test Case 1")
         self.assertTrue(test_case.line_handler(""))
         self.assertTrue(test_case.line_handler(" Step 1"))
         self.assertEqual(test_case.lines, ["", " Step 1"])
@@ -40,20 +40,20 @@ class TestRobotTestCase(unittest.TestCase):
     def test_extracts_tags_correctly(self):
         line = "  [Tags]    case:C4049287    TODO    robot:skip  abc def"
         expected_tags = ["case:C4049287", "TODO", "robot:skip", "abc def"]
-        self.assertEqual(RobotTestCase.extract_tags(line), expected_tags)
+        self.assertEqual(RobotFileTestCase.extract_tags(line), expected_tags)
 
     def test_handles_non_tags_line_gracefully(self):
         line = "Random text without tags"
-        self.assertEqual(RobotTestCase.extract_tags(line), None)
+        self.assertEqual(RobotFileTestCase.extract_tags(line), None)
 
     def test_handles_empty_tags_line(self):
         line = "  [Tags]    "
-        self.assertEqual(RobotTestCase.extract_tags(line), [])
+        self.assertEqual(RobotFileTestCase.extract_tags(line), [])
 
     def test_handles_multiple_whitespace_correctly(self):
         line = "  [Tags]      case:C123    TODO      robot:skip"
         expected_tags = ["case:C123", "TODO", "robot:skip"]
-        self.assertEqual(RobotTestCase.extract_tags(line), expected_tags)
+        self.assertEqual(RobotFileTestCase.extract_tags(line), expected_tags)
 
 
 class TestUtilityFunctions(unittest.TestCase):
