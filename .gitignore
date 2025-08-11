@@ -30,3 +30,4 @@ junk_scripts
 *.zip
 output.xml
 * copy.py
+src/*.robot

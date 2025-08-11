@@ -89,6 +89,7 @@ class ColorPicker(tk.Toplevel):
         self.hls_display.grid(row=2, column=1, sticky="w")
 
         # --- Control Section: Notebook with RGB and HLS tabs ---
+        # Tab issue documented here: https://github.com/PySimpleGUI/PySimpleGUI/issues/6273
         notebook = ttk.Notebook(main_frame)
         notebook.pack(fill="both", expand=True, pady=10)
 
