@@ -139,6 +139,45 @@ def is_string_type(text):
     return isinstance(text, str)
 
 
+def is_whitespace_only(text: str) -> bool:
+    """
+    Returns True if the input text is either empty, contains only whitespace,
+    or has only line breaks (e.g., '\n', '\r\n'). Returns False if there is
+    any printable character after leading whitespace.
+    """
+    stripped = text.lstrip()
+    return stripped == ''
+
+
+def is_indented_text_or_is_blank(text: str) -> bool:
+    """
+    Returns True if the input text is indented (i.e., starts with whitespace) OR blank.
+    Only returns False if printable text is present without leading whitespace.
+    :param text:
+    :return:
+    """
+    # Check for completely blank or whitespace-only lines
+    if not text.strip():
+        return True
+
+    # Check for leading whitespace
+    if text[0].isspace():
+        return True
+
+    # If none of the above, return False
+    return False
+
+
+def line_starts_with_printable_text(text: str) -> bool:
+    """
+    Returns True if the input text starts with a printable character.
+    This is useful for checking if a line has meaningful content.
+    :param text: The input string to check.
+    :return: True if the first character is printable, False otherwise.
+    """
+    return len(text) > 0 and text[0].isprintable() and not text[0].isspace()
+
+
 def find_any(source: str, find_chars: str, pos: int = 0) -> int:
     """
     Finds any characters from find_chars in the source string (working left-to-right), returning the position in the source
@@ -467,7 +506,7 @@ def to_float(text: str | None, default=None) -> int | None:
     return result
 
 
-def find_nearest_split(text: str, delimiters: list[str]) -> (int, str or None):
+def find_nearest_split(text: str, delimiters: list[str]) -> (int, str | None):
     """
     From a set of delimiters finds the one closest to the start of the string.
     e.g
@@ -646,3 +685,31 @@ def file_size_to_string(file_size):
             break
         file_size /= 1024.0
     return f"{file_size:.2f} {unit}"
+
+
+def indent_text(text: str, indent: int = 2, prefix='') -> str:
+    """
+    Indents each line of the given text by a specified number of spaces.
+
+    :param prefix:
+    :param text: The text to indent.
+    :param indent: The number of spaces to indent each line.
+    :return: The indented text.
+    """
+    if not text:
+        return ""
+    return '\n'.join((' ' * indent) + prefix + line for line in text.splitlines())
+
+
+def ensure_single_spacing(text: str | None) -> str | None:
+    """
+    Ensures that the input text has single spacing between words.
+    This removes any extra spaces and ensures that there is only one space
+    between words.
+
+    :param text: The input text to process.
+    :return: The processed text with single spacing.
+    """
+    if text is None:
+        return None
+    return ' '.join(text.split())

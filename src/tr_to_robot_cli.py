@@ -1,21 +1,18 @@
 import argparse
+import codecs
 import os
 from pprint import pprint
-from tkinter import *
 
 import urllib3
 
-import json_utils
+import string_utils
 from glassuisettings import populate_missing_testrails_params
-from robot_testrails_utils import check_folder_exists_and_writeable
-from testrail import *
-import codecs
+from robot_testrails_utils import check_folder_exists_and_writeable, case_to_robot_case
+from robot_utils import tag_to_test_case_id
+from testrail_utils import TestRailApis, find_project_by_name, find_named_section_id_from_sections, \
+    find_child_sections_by_parent_id, TestRailsSection
 
-from testrail_utils import TestRailStatus, TestRailApis, find_project_by_name, find_run_by_name, \
-    find_named_section_id_from_sections, find_child_sections_by_parent_id
-
-# XXX: Add the case ingest
-# FIXME: Check for existing cases and update them if they exist, otherwise create new ones.
+# FIXME: Check for existing cases and update them if they exist.
 
 # Config defaults
 TESTRAIL_URL = 'https://testrail.slb.sky/'
@@ -30,12 +27,11 @@ class RobotTestCase:
     PARSING_STEP = "Step"
     PARSING_DOC = "Doc"
 
-    def __init__(self, name, tags=None, documentation=None, steps=None, expected=None):
+    def __init__(self, name, tags=None):
         self.name = name
-        self.tags = tags if tags else []
-        self.documentation = documentation if documentation else ""
-        self.steps = steps if steps else []
-        self.expected = expected if expected else ""
+        self.tags = tags
+        self.lines = []
+        self.case_id = -1  # Optional: to store TestRail case ID if applicable
 
     def __str__(self):
         return f"RobotTestCase(name={self.name}, tags={self.tags})"
@@ -50,18 +46,10 @@ class RobotTestCase:
         result.append(f"{self.name}")
         if self.tags:
             result.append(f"  [Tags]    {'    '.join(self.tags)}")
-        if self.documentation:
-            result.append(f"  [Documentation]  {self.documentation}")
-        if self.steps:
-            result.append("  ...  Steps:")
-            for step in self.steps:
-                result.append(f"  ...  {step}")
-        if self.expected:
-            result.append(f"  ...  Expected: {self.expected}")
-        result.append("  No Operation")
+        result.extend(self.lines)
         return '\n'.join(result)
 
-    def line_handler(self, line):
+    def line_handler(self, line) -> bool:
         """
         Handles a line of text to extract test case information.
 
@@ -69,7 +57,47 @@ class RobotTestCase:
         """
         # This method can be extended to parse specific lines and extract information
         # For now, it just returns the line as is
-        return line.strip()
+        is_tags = False
+
+        # Special case for [Tags] line
+        if self.tags is None:
+            self.tags = self.extract_tags(line)
+            if self.tags is not None:
+                self.case_id = self.get_case_id_from_tags(self.tags)
+                is_tags = True
+
+        if not is_tags:
+            self.lines.append(line)
+        return True  # Indicate that the line was processed
+
+    @staticmethod
+    def get_case_id_from_tags(tags: list[str]) -> int:
+        """
+        Extracts the TestRail case ID from the tags.
+
+        :param tags: List of tag strings.
+        :return: The TestRail case ID if found, otherwise -1.
+        """
+        for tag in tags:
+            case_id = tag_to_test_case_id(tag)
+            if case_id > 0:
+                return case_id
+        return -1
+
+    @staticmethod
+    def extract_tags(line: str) -> list[str] | None:
+        import re
+        """
+        Extracts tags from a Robot Framework [Tags] line.
+
+        :param line: The line to parse.
+        :return: List of tag strings, or None if not a [Tags] line.
+        """
+        match = re.match(r'^\s*\[Tags\](\s+.+)$', line)
+        if not match:
+            return None
+        tags_str = match.group(1)
+        return [tag for tag in re.split(r'\s{2,}', tags_str.strip()) if tag]
 
 
 class RobotSuiteFile:
@@ -77,23 +105,71 @@ class RobotSuiteFile:
     Represents a Robot Framework file.
     """
 
-    def __init__(self, header_lines, test_case_lines):
-        self.header_lines = header_lines
-        self.test_case_lines = test_case_lines
+    def __init__(self, path):
+        """
+        Initializes a RobotSuiteFile object.
+        :param path:
+        """
+        self.path = path
+        self.header_lines = []
+        self.test_cases = []
+        self.current_test_case = None
+        self.soiled = False  # Flag to indicate if the file has been modified
 
     def __str__(self):
-        return f"RobotSuiteFile(header={len(self.header_lines)} lines, test_cases={len(self.test_case_lines)} lines)"
+        return f"RobotSuiteFile(header={len(self.header_lines)} lines, test_cases={len(self.test_cases)})"
 
-    def line_landler(self, line):
+    def line_handler(self, line) -> bool:
         """
-        FIXME: Handles a line of text to extract information from the Robot Framework file.
-
+        Adds a line from the Robot Framework file.
         :param line: A line of text from the Robot Framework file.
-        :return: The processed line.
+        :return: True if the line was added successfully - always True.
         """
-        # This method can be extended to parse specific lines and extract information
-        # For now, it just returns the line as is
-        return line.strip()
+        self.header_lines.append(line)
+        return True
+
+    def get_case_by_id(self, case_id: int) -> RobotTestCase | None:
+        """
+        Retrieves a test case by its TestRail case ID.
+
+        :param case_id: The TestRail case ID to search for.
+        :return: The RobotTestCase object if found, otherwise None.
+        """
+        for test_case in self.test_cases:
+            if test_case.case_id == case_id:
+                return test_case
+        return None
+
+    def import_from_lines(self, lines):
+        """
+        Imports lines into the RobotSuiteFile object.
+
+        :param lines: A list of lines to import.
+        """
+        in_test_cases = False
+        line_handler = self.line_handler
+        self.current_test_case = None
+
+        for line in lines:
+
+            line_consumed = False
+
+            if in_test_cases and string_utils.line_starts_with_printable_text(line):
+                # New test case
+                self.current_test_case = RobotTestCase(line.strip())
+                line_consumed = True
+                self.test_cases.append(self.current_test_case)
+                line_handler = self.current_test_case.line_handler
+
+            if not line_consumed:
+                line_consumed = line_handler(line.rstrip())
+
+            if not line_consumed:
+                print(f"Warning: Line not consumed: {line}")
+
+            # Check for entering test case section
+            if not in_test_cases:
+                in_test_cases = RobotSuiteFile.is_test_case_header(line)
 
     @staticmethod
     def load_robot_file(file_path):
@@ -103,23 +179,47 @@ class RobotSuiteFile:
         :param file_path: Path to the template file.
         :return: RobotSuiteFile object containing header and test case lines.
         """
-        header_lines = []
-        test_case_lines = []
-        in_test_case = False
+        result = RobotSuiteFile(file_path)
 
         with codecs.open(file_path, 'r', encoding='utf-8') as f:
             lines = f.readlines()
-            for line in lines:
-                if in_test_case:
-                    test_case_lines.append(line)
-                else:
-                    header_lines.append(line)
+            result.import_from_lines(lines)
 
-                # Check for entering test case section
-                if not in_test_case:
-                    in_test_case = RobotSuiteFile.is_test_case_header(line)
+        return result
 
-        return RobotSuiteFile(header_lines, test_case_lines)
+    def save_robot_file(self, file_path=None):
+        """
+        Saves the Robot Framework suite to a file.
+
+        :param file_path: Optional path to save the file. If None, uses the original path.
+        """
+        if file_path is None:
+            file_path = self.path
+
+        with codecs.open(file_path, 'w', encoding='utf-8') as f:
+            for line in self.header_lines:
+                f.write(line + '\n')
+            for test_case in self.test_cases:
+                f.write(test_case.to_robot_string() + '\n')
+
+        print(f"Robot suite saved to {file_path}")
+        self.soiled = False
+
+    def is_soiled(self):
+        """
+        Checks if the Robot suite file has been modified since it was loaded or last saved.
+
+        :return: True if the file has been modified, otherwise False.
+        """
+        return self.soiled
+
+    def mark_as_soiled(self):
+        """
+        Marks the Robot suite file as modified.
+
+        This should be called whenever the file is changed, so it can be saved later.
+        """
+        self.soiled = True
 
     @staticmethod
     def is_test_case_header(line):
@@ -127,82 +227,6 @@ class RobotSuiteFile:
         if line.strip().lower().replace(" ", "").startswith('***testcases'):
             result = True
         return result
-
-
-class RobotSection:
-    """
-    Represents a section in a Robot Framework test database.
-    This is the JSON blob that was returned from the TestRail REST API for a section.
-    """
-
-    def __init__(self, name, section_id: int, json_data=None):
-        self.name = name
-        self.section_id = section_id
-        self.json_data = json_data if json_data else {}
-        self.cases = []  # List of cases in this section
-
-    def __str__(self):
-        return f"RobotSection(name={self.name}, id={self.section_id})"
-
-    def add_case(self, case):
-        """
-        Adds a test case to this section.
-
-        :param case: The test case to add.
-        """
-        self.cases.append(case)
-
-
-def indent_text(text: str, indent: int = 2, prefix='') -> str:
-    """
-    Indents each line of the given text by a specified number of spaces.
-
-    :param prefix:
-    :param text: The text to indent.
-    :param indent: The number of spaces to indent each line.
-    :return: The indented text.
-    """
-    if not text:
-        return ""
-    return '\n'.join((' ' * indent) + prefix + line for line in text.splitlines())
-
-
-def append_indented_text(result: list[str], text: str, indent: int = 2, prefix='') -> None:
-    """
-    Appends indented text to the result list.
-
-    :param result: The list to append the indented text to.
-    :param text: The text to indent and append.
-    :param indent: The number of spaces to indent each line.
-    :param prefix: A prefix to add before each line.
-    """
-    if not text:
-        return
-    indented_text = indent_text(text, indent, prefix)
-    result.append(indented_text)
-
-
-def case_to_robot_case(case):
-    """
-    Converts a TestRail case to a Robot Framework test case string.
-
-    :param case: The TestRail case dictionary.
-    :return: A string representing the Robot Framework test case.
-    """
-    result: list[str] = []
-    if not case:
-        return ""
-
-    result.append(f"{case['title']}")
-    result.append(f"  [Tags]    case:C{case.get('id', '')}    TODO    robot:skip")
-    result.append(f"  [Documentation]  {case.get('custom_purpose', '')}")
-    append_indented_text(result, case.get('custom_preconds', ''), 2, '...  ')
-    result.append(f"  ...  Steps:")
-    append_indented_text(result, case.get('custom_steps', ''), 2, '...  ')
-    append_indented_text(result, case.get('custom_expected', ''), 2, '...  ')
-    result.append(f"  No Operation")
-    result.append(f"\n")
-    return '\n'.join(result)
 
 
 def main():
@@ -293,6 +317,10 @@ def main():
 
     accessible = client.is_accessible()
     print(f"Accessible: {accessible}")
+    if not accessible:
+        print(f"Error accessing TestRail: {client.access_error}")
+        print("Please check your TestRails URL, user, and API key. Also VPN connection may be required.")
+        return
     access_error = client.access_error
 
     projects = client.get_projects()
@@ -318,12 +346,11 @@ def main():
     # Load robot template file
     template = None
     template_path = args.template
-    if not os.path.isabs(template_path):
-        # If the template path is not absolute, make it relative to the script directory
-        script_dir = os.path.dirname(os.path.abspath(__file__))
-        template_path = os.path.join(script_dir, template_path)
     template_path = os.path.expanduser(template_path)
     template_path = os.path.normpath(template_path)
+    # if not os.path.isabs(template_path):
+    #     # If the template path is not absolute, make it relative to the script directory
+    #     script_dir = os.path.dirname(os.path.abspath(__file__))
 
     print(f"Loading Robot template from: {template_path}")
 
@@ -336,7 +363,7 @@ def main():
         return
 
     # Create a dictionary of sections for easy access
-    section_dictionary = {section['id']: RobotSection(section['name'], section['id'], section) for section in
+    section_dictionary = {section['id']: TestRailsSection(section['name'], section['id'], section) for section in
                           child_sections}
 
     cases = client.get_cases(cherry_project_id)
@@ -354,6 +381,28 @@ def main():
 
             print(f"Case ID: {case_id}, Title: {case_title}, Section: {section_name}")
 
+    # Open the robot files found in the output folder
+    if not os.path.exists(output_folder):
+        print(f"Output folder does not exist: {output_folder}")
+        return
+    if not os.path.isdir(output_folder):
+        print(f"Output folder is not a directory: {output_folder}")
+        return
+
+    print(f"Output folder exists and is a directory: {output_folder}")
+    if args.verbose:
+        print(f"Section dictionary: {section_dictionary}")
+
+    robot_files = {}
+    for filename in os.listdir(output_folder):
+        if filename.endswith('.robot'):
+            section_name = filename[:-6]  # Remove the .robot extension
+            # section_name = section_name.replace("_", " ")
+            print(f"Section name: {section_name} from filename: {filename}")
+            robot_file_path = os.path.join(output_folder, filename)
+            robot_files[section_name] = RobotSuiteFile.load_robot_file(robot_file_path)
+            print(f"Found existing robot file for section '{section_name}'")
+
     # Create robot file for each child section
     for key, section in section_dictionary.items():
         section_id = section.json_data['id']
@@ -369,19 +418,36 @@ def main():
             else:
                 # TODO: Patch the existing file
                 print("Updating existing file. [FIXME: Implement this feature]")
-                continue
 
-        with open(robot_file_path, 'w', encoding='utf-8') as f:
-            # Write header lines from template
-            if template:
-                f.writelines(template.header_lines)
-
-                for case in section.cases:
-                    robot_case = case_to_robot_case(case)
-                    f.write(robot_case + "\n")
+                if section_name in robot_files:
+                    print(f"  Updating existing section '{section_name}'")
+                    robot_suite_file = robot_files[section_name]
+                    # Update the existing file with new cases
+                    for case in section.cases:
+                        matched_case = robot_suite_file.get_case_by_id(case['id'])
+                        if matched_case:
+                            print(f"  Case ID: {case['id']} already exists in the robot file.")
+                        else:
+                            print(f"  Adding - Case ID: {case['id']}, Title: {case['title']}")
+                            robot_case_text = case_to_robot_case(case)
+                            robot_case = RobotTestCase(case['title'])
+                            robot_case_lines = robot_case_text.split('\n')
+                            for line in robot_case_lines:
+                                robot_case.line_handler(line.rstrip())
+                            robot_suite_file.test_cases.append(robot_case)
+                            robot_suite_file.mark_as_soiled()
+                else:
+                    print(f"  Section file missmatch: section_name'{section_name}', ")
+        else:
+            section.create_robot_suite_file_from_section(robot_file_path, template)
 
         print(f"Created robot file: {robot_file_path}")
 
+    # Write any changed robot files back to disk
+    for robot_suite_file in robot_files.values():
+        if robot_suite_file.is_soiled():
+            print(f"  Saving soiled robot file: {robot_suite_file.path}")
+            robot_suite_file.save_robot_file()
     ...
 
 

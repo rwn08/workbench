@@ -1,8 +1,5 @@
 from unittest import TestCase
-from string_utils import blank_numbers_RENAME_ME, extract_between, extract_delimited, find_any, rfind_any, \
-    find_after_text, find_at, find_nearest_split, extract_after_text, split_string_ignore_brackets, \
-    split_string_ignore_nested_terms, replace_ignore_nested_terms, map_matching_delimiters, first_matched_delimiters, \
-    to_int, split_string_on_any, to_float
+from string_utils import *
 
 
 class Test(TestCase):
@@ -127,3 +124,47 @@ class Test(TestCase):
         self.assertEqual(split_string_on_any("case:123", ["=", ":"]), ["case", "123"])
         self.assertEqual(split_string_on_any("case=1234", ["=", ";"]), ["case", "1234"])
         self.assertEqual(split_string_on_any("case-12345", [",", ";"]), ["case-12345"])
+
+    def test_is_whitespace_only(self):
+        self.assertTrue(is_whitespace_only("   "))
+        self.assertTrue(is_whitespace_only("\t\n"))
+        self.assertFalse(is_whitespace_only("Hello"))
+        self.assertFalse(is_whitespace_only("  Hello  "))
+        self.assertFalse(is_whitespace_only("1234"))
+        self.assertFalse(is_whitespace_only("0x00FF"))
+        self.assertFalse(is_whitespace_only("30000f"))
+
+    def test_is_indented_text_or_blank(self):
+        self.assertTrue(is_indented_text_or_is_blank("  Hello"))
+        self.assertTrue(is_indented_text_or_is_blank("\tHello"))
+        self.assertTrue(is_indented_text_or_is_blank("  \tHello"))
+        self.assertFalse(is_indented_text_or_is_blank("Hello"))
+        self.assertFalse(is_indented_text_or_is_blank("Hello\t"))
+        self.assertFalse(is_indented_text_or_is_blank("Hello world\n"))
+        self.assertTrue(is_indented_text_or_is_blank("  "))
+        self.assertTrue(is_indented_text_or_is_blank("\t"))
+        self.assertTrue(is_indented_text_or_is_blank(""))
+        self.assertTrue(is_indented_text_or_is_blank("  \t"))
+        self.assertTrue(is_indented_text_or_is_blank("  \t\n"))
+        self.assertTrue(is_indented_text_or_is_blank("  \t\n\r"))
+
+    def test_line_starts_with_printable_text(self):
+        self.assertTrue(line_starts_with_printable_text("Hello world"))
+        self.assertFalse(line_starts_with_printable_text("  Hello world"))
+        self.assertFalse(line_starts_with_printable_text("\tHello world"))
+        self.assertFalse(line_starts_with_printable_text("  \t"))
+        self.assertFalse(line_starts_with_printable_text("\t\n"))
+        self.assertFalse(line_starts_with_printable_text("  \t\n\r"))
+        self.assertFalse(line_starts_with_printable_text(""))
+        self.assertFalse(line_starts_with_printable_text("   "))
+        self.assertFalse(line_starts_with_printable_text("\t\t"))
+
+    def test_ensure_single_spacing(self):
+        self.assertEqual(ensure_single_spacing("Hello  World"), "Hello World")
+        self.assertEqual(ensure_single_spacing("Hello   World"), "Hello World")
+        self.assertEqual(ensure_single_spacing("Hello\nWorld"), "Hello World")
+        self.assertEqual(ensure_single_spacing("Hello\tWorld"), "Hello World")
+        self.assertEqual(ensure_single_spacing("  Hello  World  "), "Hello World")
+        self.assertEqual(ensure_single_spacing("  Hello\tWorld  "), "Hello World")
+        self.assertEqual(ensure_single_spacing(""), "")
+        self.assertEqual(ensure_single_spacing(None), None)

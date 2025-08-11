@@ -3,7 +3,9 @@ Robot and TestRails integration utility functions.
 """
 import os
 
+import string_utils
 from robot_utils import match_result_to_run_case_id
+from string_utils import indent_text
 from testrail_utils import TestRailResult, TestRailStatus
 
 
@@ -86,3 +88,61 @@ def check_folder_exists_and_writeable(path, print_delegate=print):
         print_delegate(f"  Error: The specified file is not writeable: {path}")
         return False
     return True
+
+
+def append_indented_text(result: list[str], text: str, indent: int = 2, prefix='') -> None:
+    """
+    Appends indented text to the result list.
+
+    :param result: The list to append the indented text to.
+    :param text: The text to indent and append.
+    :param indent: The number of spaces to indent each line.
+    :param prefix: A prefix to add before each line.
+    """
+    if not text:
+        return
+    indented_text = indent_text(text, indent, prefix)
+    result.append(indented_text)
+
+
+def case_to_robot_case(case):
+    """
+    Converts a TestRail case to a Robot Framework test case string.
+
+    :param case: The TestRail case dictionary.
+    :return: A string representing the Robot Framework test case.
+    """
+    result: list[str] = []
+    if not case:
+        return ""
+
+    title = case.get('title')
+    if not title:
+        return ""
+
+    # Ensure the title is single spaced
+    title = string_utils.ensure_single_spacing(title)
+    purpose = case.get('custom_purpose')
+    preconditions = case.get('custom_preconds')
+    steps = case.get('custom_steps')
+    expected = case.get('custom_expected')
+
+    result.append(f"{title}")
+    result.append(f"  # TODO: Implement")
+    result.append(f"  [Tags]    case:C{case.get('id', '')}    TODO    robot:skip")
+    result.append(f"  [Documentation]  {case.get('custom_purpose', '')}")
+    if purpose:
+        result.append(f"  ...  Purpose:")
+        append_indented_text(result, f"{purpose}", 2, '...  ')
+    if preconditions:
+        result.append(f"  ...  Preconditions:")
+        append_indented_text(result, preconditions, 2, '...  ')
+    if steps:
+        result.append(f"  ...  Steps:")
+        append_indented_text(result, steps, 2, '...  ')
+    if expected:
+        result.append(f"  ...  Expected:")
+        append_indented_text(result, expected, 2, '...  ')
+    result.append(f"  No Operation")
+    result.append(f"\n")
+    return '\n'.join(result)

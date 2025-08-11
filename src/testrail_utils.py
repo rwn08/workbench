@@ -73,7 +73,7 @@ def find_run_by_name(runs, name, exact=False):
     return None
 
 
-def find_run_by_id(runs, id: str or int):
+def find_run_by_id(runs, id: str | int):
     """
     Search the raw runs list for a run with the given id.
     @param runs:
@@ -447,3 +447,38 @@ class TestRailApis(APIClient):
             return self.send_get(f'get_sections/{project_id}&suite_id={suite_id}')
         else:
             return self.send_get(f'get_sections/{project_id}')
+
+
+class TestRailsSection:
+    """
+    Represents a section in a TestRails test database.
+    This is the JSON blob that was returned from the TestRail REST API for a section.
+    """
+
+    def __init__(self, name, section_id: int, json_data=None):
+        self.name = name
+        self.section_id = section_id
+        self.json_data = json_data if json_data else {}
+        self.cases = []  # List of cases in this section
+
+    def __str__(self):
+        return f"TestRailSection(name={self.name}, id={self.section_id})"
+
+    def add_case(self, case):
+        """
+        Adds a test case to this section.
+
+        :param case: The test case to add.
+        """
+        self.cases.append(case)
+
+    def create_robot_suite_file_from_section(self, robot_file_path, template):
+        with open(robot_file_path, 'w', encoding='utf-8') as f:
+            # Write header lines from template
+            if template:
+                from robot_testrails_utils import case_to_robot_case
+                f.writelines("\n".join(template.header_lines) + "\n")
+
+                for case in self.cases:
+                    robot_case = case_to_robot_case(case)
+                    f.write(robot_case + "\n")
