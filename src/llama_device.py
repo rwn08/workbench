@@ -344,6 +344,11 @@ class LlamaDevice:
         """
         Download Llama file(s) to the local filesystem.
         scp -P 10022 -r root@192.168.1.18:/opt/logs/ .
+        ... this will copy /opt/logs/ to a local folder named 'logs' in the current directory.
+
+        To eliminate the 'logs' folder, use:
+        scp -P 10022 -r root@192.168.1.18:/opt/logs/* .
+        ... note the use of '*' at the end of the remote source path.
 
         After Mac OS update created
         See:
@@ -358,7 +363,7 @@ class LlamaDevice:
                          self.ssh_address() + ":" + remote_source, local_target]
 
         # optionally remove in the '-r' (recursive) switch if the remote source is not a directory
-        if not remote_source.endswith('/'):
+        if not remote_source.endswith('/') and not remote_source.endswith('*'):
             command_array.remove('-r')
 
         return process_command_neo(command_array, callback_ssh_timeout=self.callback_ssh_timeout,
