@@ -82,6 +82,10 @@ class DeviceFrame(ttk.Frame):
                 result.append("AppCat URI:  " + str(get_json_node(j_app_cat, ["appCatalogueURI"], default="")))
                 result.append("AS Version:  " + str(get_json_node(j_info, ["ASVersion"], default="")))
 
+                epg_version = self.llama.run_glass_command_by_alias("EPGVersion")
+                epg_version_text = epg_version.get_text()
+                result.append("EPG Version: " + epg_version_text)
+
                 now = datetime.now(timezone.utc)
                 result.append("Time now (UTC):  " + str(now))
 

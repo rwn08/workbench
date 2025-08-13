@@ -89,6 +89,11 @@ class Result:
         self.text = text
 
     def get_text(self) -> str:
+        """
+        Returns the text result, either from the 'text' field or derived from the 'lines' field.
+        If neither is set, returns an empty string.
+        :return: str
+        """
         if self.text is None:
             if self.lines:
                 self.text = "".join(self.lines)
