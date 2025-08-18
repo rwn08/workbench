@@ -215,6 +215,7 @@ class RobotToTrUI(tk.Toplevel):
         accessible = client.is_accessible()
         if not accessible:
             print(f"Error accessing TestRail: {client.access_error}")
+            self.print_delegate(f"Error accessing TestRail: {client.access_error}\n")
             return
 
         # Get the path to the Robot results

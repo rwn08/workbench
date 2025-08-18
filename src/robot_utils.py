@@ -290,6 +290,9 @@ class RobotTestCaseResult(RobotTestBase):
         self.tags = []  # List to hold tags associated with the test case
         self.case_id = 0  # Placeholder for case ID. 0 = not parsed, -1 = not set.
 
+        self.llama_log_path = None  # Placeholder for the path to the llama log file, if applicable
+        self.cherry_log_path = None  # Placeholder for the path to the cherry log file, if applicable
+
     def __repr__(self):
         result = f"Case(name={self.name}, status={self.status}, message={self.message})"
         if not self.did_i_pass():
@@ -337,6 +340,36 @@ class RobotTestCaseResult(RobotTestBase):
             # If no case ID found, set to -1 to indicate not set
             self.case_id = -1
         return self.case_id
+
+    def get_llama_log_path(self) -> str:
+        """
+        Get the path to the llama log file, if applicable.
+        """
+        if self.llama_log_path:
+            return self.llama_log_path
+        for tag in self.tags:
+            if tag.lower().startswith('llama_logs:'):
+                # Extract the path from the tag
+                parts = tag.split(':', 1)
+                if len(parts) > 1:
+                    self.llama_log_path = parts[1].strip()
+                    return self.llama_log_path
+        return ""
+
+    def get_cherry_log_path(self) -> str:
+        """
+        Get the path to the cherry log file, if applicable.
+        """
+        if self.cherry_log_path:
+            return self.cherry_log_path
+        for tag in self.tags:
+            if tag.lower().startswith('cherry_logs:'):
+                # Extract the path from the tag
+                parts = tag.split(':', 1)
+                if len(parts) > 1:
+                    self.cherry_log_path = parts[1].strip()
+                    return self.cherry_log_path
+        return ""
 
 
 # ========================= RobotTestResultSuite Class ========================
