@@ -16,7 +16,7 @@ BALLOT_BOX_WITH_X = "\u2612"
 
 
 class CheckedTree(ttk.Treeview):
-    def __init__(self, master=None, width=200, clicked=None, separator='.',
+    def __init__(self, master=None, width=10, clicked=None, separator='.',
                  unchecked=BALLOT_BOX, checked=BALLOT_BOX_WITH_X, prefix_checks=True, **kwargs):
         """
         :param width: the width of the check list
@@ -40,6 +40,7 @@ class CheckedTree(ttk.Treeview):
         self._checked = checked
         self._clicked = self.toggle if clicked is None else clicked
         self._prefix_checks = prefix_checks
+        self._objects = {}
 
         self.column('#0', width=width, stretch=tk.YES)
         self.bind("<Button-1>", self._item_click, True)
@@ -47,12 +48,13 @@ class CheckedTree(ttk.Treeview):
     def _item_click(self, event):
         assert event.widget == self
         x, y = event.x, event.y
+        print(f"Clicked at x={x}, y={y}")
         element = self.identify("element", x, y)
         if element == "text":
             iid = self.identify_row(y)
             self._clicked(iid)
 
-    def add_item(self, item):
+    def add_item(self, item, obj=None):
         """
         Add an item to the checklist. The item is the list of nodes separated
         by dots: `Item.SubItem.SubSubItem`. **This item is used as `iid`  at
@@ -64,6 +66,8 @@ class CheckedTree(ttk.Treeview):
             parent_iid, text = "", item
         self.insert(parent_iid, index='end', iid=item,
                     text=self.generate_text(text, False), open=True)
+        if obj is not None:
+            self._objects[item] = obj
 
     def toggle(self, iid):
         """
@@ -116,6 +120,13 @@ class CheckedTree(ttk.Treeview):
                 text = text[:-2]
         return checked, text
 
+    def get_selected_items(self):
+        """
+        Get the selected items in the treeview.
+        :return: a list of selected item iids
+        """
+        return self.selection()
+
     def generate_text(self, text, checked):
         """
         Generate the text for the checkbox `text` with the checkbox
@@ -149,24 +160,32 @@ class ScrollingCheckedTree(ttk.Frame):
         """
         Treeview options/args 
         """
-        tree_valid = ["columns", "cursor", "displaycolumns", "height", "name", "padding", "selectmode",
+        tree_valid = ["clicked", "separator", "unchecked", "checked", "prefix_checks",
+                      "columns", "cursor", "displaycolumns", "height", "name", "padding", "selectmode",
                       "show", "style", "takefocus", "xscrollcommand",
                       "width"]
 
         tree_kw = {n: v for (n, v) in kwargs.items() if n in tree_valid}
 
         ttk.Treeview()
-        self.listbox = CheckedTree(self, yscrollcommand=self.scrollbar.set, **tree_kw)
+        self.treeview = CheckedTree(self, yscrollcommand=self.scrollbar.set, **tree_kw)
 
-        self.scrollbar.config(command=self.listbox.yview)
+        self.scrollbar.config(command=self.treeview.yview)
         self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y)  # removed pady=20
 
-        self.listbox.pack(fill=tk.BOTH, expand=True, side=tk.LEFT)  # added side=LEFT and removed pady=20
+        self.treeview.pack(fill=tk.BOTH, expand=True, side=tk.LEFT)  # added side=LEFT and removed pady=20
 
-    def add_item(self, item):
+    def add_item(self, item, obj=None):
         """
         Add an item to the checklist. The item is the list of nodes separated
         by dots: `Item.SubItem.SubSubItem`. **This item is used as `iid`  at
         the underlying `Treeview` level.**
         """
-        self.listbox.add_item(item)
+        self.treeview.add_item(item, obj)
+
+    def toggle(self, iid):
+        """
+        Toggle the checkbox `iid`
+        :param iid: The item identifier to toggle.
+        """
+        self.treeview.toggle(iid)
