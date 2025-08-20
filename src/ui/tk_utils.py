@@ -118,6 +118,8 @@ class TkUtils:
                 result = get_modal_image_resource(image_name, modal)
                 if result:
                     default.image_cache[cache_name] = result
+        else:
+            print("Warning: TkUtils.default is not set, cannot get image from cache.")
         return result
 
     def __init__(self, tk_root):
