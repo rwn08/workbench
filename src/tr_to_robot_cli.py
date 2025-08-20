@@ -10,9 +10,6 @@ from robot_testrails_utils import check_folder_exists_and_writeable
 from testrail_utils import TestRailApis, find_project_by_name, find_named_section_id_from_sections, \
     find_child_sections_by_parent_id, TestRailsSection
 
-# XXX: Create Wiki page for this script
-# XXX: Test teardown in template - pull logs
-
 # Config defaults
 TESTRAIL_URL = 'https://testrail.slb.sky/'
 PROJECT_NAME = 'Cherry'

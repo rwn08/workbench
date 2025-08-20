@@ -103,6 +103,12 @@ class RobotSuiteFile:
         self.current_test_case = None
         self.soiled = False  # Flag to indicate if the file has been modified
 
+        self.full_name = os.path.basename(path) if path else None
+        self.name = self.full_name
+        if self.name and self.name.endswith('.robot'):
+            self.name = self.name[:-6]
+        ...
+
     def __str__(self):
         return f"RobotSuiteFile(header={len(self.header_lines)} lines, test_cases={len(self.test_cases)})"
 
@@ -114,6 +120,13 @@ class RobotSuiteFile:
         """
         self.header_lines.append(line)
         return True
+
+    def get_test_cases(self):
+        """
+        Returns the list of test cases in the Robot suite file.
+        :return: List of RobotFileTestCase objects.
+        """
+        return self.test_cases
 
     def get_case_by_id(self, case_id: int) -> RobotFileTestCase | None:
         """
@@ -242,6 +255,13 @@ class RobotSuiteFiles(dict):
         return f"RobotSuiteFiles({len(self)})"
 
     def load_files(self, output_folder):
+        if not os.path.exists(output_folder):
+            print(f"Output folder does not exist: {output_folder}")
+            return
+        if not os.path.isdir(output_folder):
+            print(f"Output folder is not a directory: {output_folder}")
+            return
+
         for filename in os.listdir(output_folder):
             if filename.endswith('.robot'):
                 section_name = filename[:-6]  # Remove the .robot extension

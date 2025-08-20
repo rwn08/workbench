@@ -7,8 +7,12 @@ from tkinter import ttk
 import urllib3
 
 from glassuisettings import GlassUiSettings
+from robot_suite_file import RobotSuiteFiles, RobotFileTestCase
 from robot_testrails_utils import check_file_exists_and_readable
 from testrail_utils import TestRailApis, get_project_and_suite_id_from_run, find_run_by_id
+from ui.checked_tree import ScrollingCheckedTree
+from ui.device_ip_selector import DeviceIpSelector
+from ui.device_presets_view import DevicePresetsView
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertyItem
 from ui.tk_utils import TkUtils
@@ -48,21 +52,95 @@ class RobotRunUI(tk.Toplevel):
         This can be used to update the settings or trigger other actions.
         """
         print("Path changed")
-        print(f"Robot results path changed to: {self.robot_results_path.get_folder()}")
-        self.settings.set(GlassUiSettings.ROBOT_OUTPUT_PATH, self.robot_results_path.get_folder())
+        folder = self.robot_results_path.get_folder()
+        print(f"Robot results path changed to: {folder}")
+        self.settings.set(GlassUiSettings.ROBOT_SCRIPTS_PATH, self.robot_results_path.get_folder())
         self.settings.save()
+
+        # Refresh the tree with the new folder
+        if folder:
+            self.refresh_tree(folder)
+
+    def refresh_tree(self, folder=None):
+        # Clear the current tree
+        self.test_tree.clear()
+
+        self.robot_files.clear()
+        self.robot_files.load_files(folder)
+
+        # robot_files is a dictionary containing RobotSuiteFile objects
+        for name, robot_file in self.robot_files.items():
+            print(f"Found Robot file: {robot_file}")
+            # Add the Robot file to the tree
+            self.test_tree.add_item(f"{name}", robot_file)
+            for test_case in robot_file.get_test_cases():
+                # Add test cases as sub-items
+                sanitised_name = test_case.name.replace(".", "_")
+                iid = f"{name}.{sanitised_name}"
+                print(f"Testcase: {iid}")
+                self.test_tree.add_item(iid, test_case)
+
+    def tree_item_clicked(self, iid):
+        """
+        Callback for when a tree item is on_clicked.
+        This can be used to handle item selection and display related information.
+        """
+        print(f"Tree item on_clicked: {iid}")
+        self.test_tree.toggle(iid)
+        self.test_tree.treeview.selection_set([iid])
+        selected_items = self.test_tree.treeview.get_selected_items()
+        print(f"Selected items: {selected_items}")
+
+        # Display the text of the on_clicked item in the output view
+        item = self.test_tree.get_object_by_id(iid)
+        if item is None:
+            self.print_delegate(f"Item with iid '{iid}' not found in the tree.\n")
+            return
+
+        command = self.generate_robot_command(self.robot_results_path.get_folder())
+        # self.print_delegate(f"Item text: {item}\n")
+        self.print_delegate(f"{command}\n")
+
+    def generate_robot_command(self, output_folder: str):
+        """
+        Generate the command to run Robot Framework tests.
+        :param output_folder: The folder where the output files will be saved.
+        :return: The command string to run Robot Framework.
+
+        robot -d Results -V vars_rw.py -L DEBUG -b debug.txt -t "A test that fails"  cherry_telemetry.robot
+        -v --variable name:value
+        """
+        selected_items = self.test_tree.treeview.get_selected_items()
+        suite = None
+        tests = []
+        for item in selected_items:
+            obj = self.test_tree.get_object_by_id(item)
+            if isinstance(obj, RobotSuiteFiles):
+                suite = obj
+            elif isinstance(obj, RobotFileTestCase):
+                tests.append(obj)
+
+        tests_text = ""
+        if tests:
+            tests_text = " -t " + " -t ".join([test.name for test in tests])
+
+        robot_command = f"robot -d {output_folder} -V vars_rw.py -v HOST:{self.device_selector.llama.ip} {tests_text} {suite}.robot"
+
+        return robot_command
 
     def __init__(self, master=None, settings=None):
         super().__init__(master=None)
         self.settings = settings
         self.root = master
 
+        self.robot_files = RobotSuiteFiles()  # Holds RobotSuiteFile objects
+
         # UI =======================================================
-        self.title("Robot Results to TestRail Uploader")
+        self.title("Robot Runner")
         self.protocol("WM_DELETE_WINDOW", self.on_closing)
-        self.geometry("800x400")
+        self.geometry("600x400")
         self.resizable(True, True)
-        self.minsize(640, 360)
+        self.minsize(500, 360)
 
         self.init_lock = True  # Prevents callbacks from firing during initialization
 
@@ -86,23 +164,30 @@ class RobotRunUI(tk.Toplevel):
         frm_main = ttk.Frame(self, padding=10)
         frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
 
-        self.frm_upload = ttk.Frame(self, padding=(20, 12, 20, 12))
-        self.frm_upload.pack(fill='both', expand=True)
-
         # Upload results frame ========================================================================================
-        frm = self.frm_upload
+        frm = frm_main
+
+        from llama_device import LlamaDevice
+        self.llama = LlamaDevice(self.settings.ip, vpn_check=False)
+        self.device_selector = DeviceIpSelector(frm_main, self.root, self.settings, self.llama)
+        self.device_selector.pack(side=tk.TOP, expand=False)
+
         # Add a path widget to capture the path to the Robot results
-        robot_output_path = self.settings.get(GlassUiSettings.ROBOT_OUTPUT_PATH, True)
-        self.robot_results_path = PathWidget(frm, text="Robot scripts folder:", path=robot_output_path,
+        robot_scripts_folder__path = self.settings.get(GlassUiSettings.ROBOT_SCRIPTS_PATH, True)
+        self.robot_results_path = PathWidget(frm, text="Robot scripts folder:", path=robot_scripts_folder__path,
                                              on_changed=self.on_robot_path_changed, select_file=False)
         self.robot_results_path.pack(side=tk.TOP, fill=tk.X, expand=False)
+
+        self.test_tree = ScrollingCheckedTree(frm, height=2, on_clicked=self.tree_item_clicked)
+        self.test_tree.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
         # Add a scrolled text view for output
         self.output_view = WbScrolledText(frm,
-                                          wrap=tk.WORD, font=("Courier", 12), height=10, width=80,
-                                          state=tk.DISABLED, padding=10)
-        self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+                                          wrap=tk.WORD, font=("Courier", 12), height=6, width=80,
+                                          state=tk.DISABLED, padding=(0, 10, 0, 10))
+        self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=False)
 
-        self.upload_button = ttk.Button(frm, text="Upload Results", command=self.upload_results)
+        self.upload_button = ttk.Button(frm, text="Run Selected", command=self.upload_results, default="active")
         self.upload_button.pack(side=tk.TOP, anchor=tk.E, expand=False)
 
         self.init_lock = False  # Allow callbacks to fire after initialization
@@ -137,19 +222,12 @@ class RobotRunUI(tk.Toplevel):
 
         # Load the Robot test results
         from robot_utils import RobotTestOutputResults
-        from robot_testrails_utils import upload_robot_results_to_testrail
         test_results = RobotTestOutputResults.from_xml_file(robot_results_path)
         test_result_cases = test_results.get_all_test_cases()
         if not test_result_cases:
             self.print_delegate("No test cases found in the Robot results.\n")
             return
         self.print_delegate(f"Loaded {len(test_result_cases)} test cases from Robot results.\n")
-        # Get the project and run details
-        project_name = self.frm_testrail_config_project.get_selected_project()
-        run_name = self.frm_testrail_config_project.get_selected_run()
-        if not project_name or not run_name:
-            tk.messagebox.showerror("Error", "Please select a project and run in the TestRail configuration.")
-            return
 
         # For now, just a placeholder message
         self.output_view.config(state=tk.DISABLED)
@@ -166,7 +244,7 @@ class Program:
         self.root.withdraw()
         TkUtils(self.root)  # Ensures service locator is populated
 
-        self.settings = GlassUiSettings()
+        self.settings = GlassUiSettings.get_default()
 
         self.ui = RobotRunUI(self.root, self.settings)
 

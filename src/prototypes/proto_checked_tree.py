@@ -12,9 +12,11 @@ def item_clicked(iid):
     print(f"Item clicked: {iid}")
     check_list.toggle(iid)
     check_list.treeview.selection_set([iid])
-    print(check_list.treeview.get_selected_items())
+    print(f"Selected:       {check_list.treeview.get_selected_items()}")
+    print(f"Item checked:   {check_list.treeview.checked(iid)}")
+    print(f"Checked:        {check_list.treeview.get_checked_items()}")
 
-    print(f"Item text: {check_list.treeview._objects.get(iid, None).text}")
+    print(f"Item text: {check_list.treeview.get_object_by_id(iid).text}")
 
 
 if __name__ == '__main__':
@@ -34,7 +36,7 @@ if __name__ == '__main__':
     root.title('Test')
     root.geometry('400x300')
 
-    check_list = ScrollingCheckedTree(root, height=len(items) - 2, clicked=item_clicked, checked="📁")
+    check_list = ScrollingCheckedTree(root, height=len(items) - 2, on_clicked=item_clicked, checked="📁", unchecked="📂")
 
     for item in items:
         check_list.add_item(item, Stuff("This is a test item: " + item))
