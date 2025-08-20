@@ -1,6 +1,9 @@
 import tkinter as tk
+from tkinter import PhotoImage
+from typing import Any
 
-from ui.checked_tree import ScrollingCheckedTree
+from ui.checked_tree import ScrollingCheckedTree, CheckedTree
+from ui.tk_utils import TkUtils
 
 
 class Stuff:
@@ -13,10 +16,14 @@ def item_clicked(iid):
     check_list.toggle(iid)
     check_list.treeview.selection_set([iid])
     print(f"Selected:       {check_list.treeview.get_selected_items()}")
-    print(f"Item checked:   {check_list.treeview.checked(iid)}")
+    print(f"Item checked:   {check_list.treeview.is_checked(iid)}")
     print(f"Checked:        {check_list.treeview.get_checked_items()}")
 
     print(f"Item text: {check_list.treeview.get_object_by_id(iid).text}")
+
+
+def dummy_clicked(iid):
+    print(f"****>>>> Item dummy clicked handler: {iid}")
 
 
 if __name__ == '__main__':
@@ -35,8 +42,18 @@ if __name__ == '__main__':
     root = tk.Tk()
     root.title('Test')
     root.geometry('400x300')
+    tkUtils = TkUtils(root)
 
-    check_list = ScrollingCheckedTree(root, height=len(items) - 2, on_clicked=item_clicked, checked="📁", unchecked="📂")
+    check_list = ScrollingCheckedTree(root, height=len(items) - 2, on_clicked=dummy_clicked, checked="\u22A0",
+                                      unchecked="📂")
+
+    img = TkUtils.image_from_cache("square_empty16.png")
+    img2 = TkUtils.image_from_cache("square_tick16.png")
+    img3 = TkUtils.image_from_cache("square_inset16.png")
+    tree: CheckedTree = check_list.treeview
+    tree.set_images(unchecked_image=img, checked_image=img2, semi_checked_image=img3)
+
+    tree.insert(parent="", index="end", iid='root', text='Root Item', image=img, open=True)
 
     for item in items:
         check_list.add_item(item, Stuff("This is a test item: " + item))

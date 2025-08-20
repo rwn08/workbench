@@ -37,6 +37,24 @@ class CheckedTreeItemDescriptor:
         """
         return self.obj
 
+    def is_checked(self):
+        """
+        Check if the item is checked.
+        :return: True if the item is checked, False otherwise.
+        """
+        return self.checked
+
+    def set_checked_state(self, checked: bool):
+        """
+        Set the checked state of the item.
+        :param checked: True to check the item, False to uncheck it.
+        """
+        self.checked = checked
+        # XXX: Update the treeview item text
+        # if self.parent:
+        #     self.parent.item(self.text,
+        #                      text=self.parent.generate_text(self.text, checked))
+
 
 class CheckedTree(ttk.Treeview):
     def __init__(self, master=None, width=10, on_clicked=None, separator='.',
@@ -61,12 +79,27 @@ class CheckedTree(ttk.Treeview):
         self._separator = separator
         self._unchecked = unchecked
         self._checked = checked
-        self._clicked = self.toggle if on_clicked is None else on_clicked
+        self._on_clicked = on_clicked
         self._prefix_checks = prefix_checks
         self._descriptors = {}
 
+        self.img_unchecked = None
+        self.img_checked = None
+        self.img_semi_checked = None
+
         self.column('#0', width=width, stretch=tk.YES)
         self.bind("<Button-1>", self._item_click, True)
+
+    def set_images(self, *, unchecked_image=None, checked_image=None, semi_checked_image=None):
+        """
+        Set the images for the checked and unchecked states.
+        :param unchecked_image: The image for the unchecked state.
+        :param checked_image: The image for the checked state.
+        :param semi_checked_image: The image for the semi-checked state.
+        """
+        self.img_unchecked = unchecked_image
+        self.img_checked = checked_image
+        self.img_semi_checked = semi_checked_image
 
     def _item_click(self, event):
         assert event.widget == self
@@ -74,24 +107,33 @@ class CheckedTree(ttk.Treeview):
         print(f"Clicked at x={x}, y={y}")
         element = self.identify("element", x, y)
         print(f"Element identified: {element}")
-        # Choices seen are: "padding", "Treeitem.indicator", "text", ""
+        # Choices seen are: "padding", "Treeitem.indicator", "text", "", "image"
         ...
-        if element == "tree":
-            iid = self.identify_row(y)
-            print(f"Identified row: {iid}")
-        if element == "text":
-            iid = self.identify_row(y)
-            self._clicked(iid)
+        hit_checkbox = False
 
+        if self.img_checked is not None:
+            hit_checkbox = element == "image"
+
+        iid = self.identify_row(y)
+        print(f"Identified row: {iid}")
+
+        if element == "text":
             depth = self.item_depth(iid)
             print(f"Item depth: {depth}")
-            bbox = self.bbox(iid)
-            print(f"Bounding box: {bbox}")
             text_x = depth * 20
             if (x - text_x) < 30:
+                hit_checkbox = True
                 print(f"[X] {text_x} clicked at x={x}, y={y} for item {iid}")
             else:
                 print(f"--- {text_x} at x={x}, y={y} for item {iid}")
+
+        if hit_checkbox:
+            print(f"Checkbox clicked for item {iid}")
+            # Toggle the checkbox state
+            self.toggle(iid)
+        else:
+            # If an on_clicked handler is set, call it with the item id
+            self._on_clicked(iid)
 
     def add_item(self, item, obj=None):
         """
@@ -103,8 +145,12 @@ class CheckedTree(ttk.Treeview):
             parent_iid, text = item.rsplit(self._separator, maxsplit=1)
         except ValueError:
             parent_iid, text = "", item
+
+        kwargs = {}
+        if self.img_unchecked is not None:
+            kwargs['image'] = self.img_unchecked
         self.insert(parent_iid, index='end', iid=item,
-                    text=self.generate_text(text, False), open=True)
+                    text=self.generate_text(text, False), open=True, **kwargs)
         self._descriptors[item] = CheckedTreeItemDescriptor(self, text, checked=False, obj=obj)
 
     def item_depth(self, iid):
@@ -119,52 +165,60 @@ class CheckedTree(ttk.Treeview):
         """
         Toggle the checkbox `iid`
         """
-        state, text = self.get_state(iid)
-        self.item(iid, text=self.generate_text(text, not state))
+        self.set_checked_state(iid, not self.is_checked(iid))
 
-    def checked(self, iid) -> bool:
+    def is_checked(self, iid) -> bool:
         """
         Return True if checkbox `iid` is checked
         """
-        state, text = self.get_state(iid)
-        return state
+        desc = self.get_descriptor_by_id(iid)
+        if desc is not None:
+            return desc.is_checked()
+        return False
 
     def check(self, iid):
         """
         Check the checkbox `iid`
         """
-        state, text = self.get_state(iid)
-        self.item(iid, text=self.generate_text(text, True))
+        self.set_checked_state(iid, True)
 
     def uncheck(self, iid):
         """
         Uncheck the checkbox `iid`
         """
-        state, text = self.get_state(iid)
-        self.item(iid, text=self.generate_text(text, False))
+        self.set_checked_state(iid, False)
 
-    def get_state(self, iid) -> (bool, str):
+    def set_checked_state(self, iid, checked: bool):
         """
-        Get the state of the checkbox
-        :return: a tuple (checked, text)
+        Set the checked state of the checkbox `iid`.
+        This updates the descriptor and the item text accordingly.
+        :param iid:
+        :param checked:
+        :return:
         """
-        text = self.item(iid, "text")
-        checked = False
-        if self._prefix_checks:
-            if text.startswith(self._unchecked):
-                checked = False
-                text = text[2:]
-            elif text.startswith(self._checked):
-                checked = True
-                text = text[2:]
-        else:
-            if text[-1] == self._unchecked:
-                checked = False
-                text = text[:-2]
-            elif text[-1] == self._checked:
-                checked = True
-                text = text[:-2]
-        return checked, text
+        desc = self.get_descriptor_by_id(iid)
+        if desc is not None:
+            desc.set_checked_state(checked)
+            text = desc.text
+
+            if self.img_unchecked and self.img_checked:
+                # Set the image based on the checked state
+                if checked:
+                    self.item(iid, image=self.img_checked)
+                else:
+                    self.item(iid, image=self.img_unchecked)
+            else:
+                # If no images are set, just use the text
+                self.item(iid, image='')
+
+            # XXX: Decide if we want to update the text here or not
+            self.item(iid, text=self.generate_text(text, checked))
+
+        children = self.get_children(iid)
+        if children:
+            # If the item has children, check all of them recursively
+            for child in children:
+                self.set_checked_state(child, checked)
 
     def get_selected_items(self):
         """
@@ -177,6 +231,9 @@ class CheckedTree(ttk.Treeview):
         """
         Generate the text for the checkbox `text` with the checkbox
         """
+        if self.img_checked is not None:
+            return text
+
         if self._prefix_checks:
             if checked:
                 result = self._checked + " " + text
@@ -224,7 +281,7 @@ class CheckedTree(ttk.Treeview):
         Get the checked items in the treeview.
         :return: a list of item iids that are checked
         """
-        return [iid for iid, desc in self._descriptors.items() if desc.checked]
+        return [iid for iid, desc in self._descriptors.items() if desc.is_checked()]
 
 
 class ScrollingCheckedTree(ttk.Frame):
