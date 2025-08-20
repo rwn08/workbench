@@ -111,7 +111,7 @@ class PathWidget(ttk.Frame):
         #   If the callback references this widget it may not be fully initialised.
         self.path.trace_add("write", lambda name, index, mode, sv=self.path: self.on_text_changed(sv))
 
-        self.text_path = tkinter.Entry(self, borderwidth=1, textvariable=self.path, width=30)
+        self.text_path = tkinter.Entry(self, borderwidth=1, textvariable=self.path, width=20)
         self.text_path.pack(side=tk.LEFT, fill="x", expand=100)
         self.text_path.bind('<Return>', self.check_for_update)
 
