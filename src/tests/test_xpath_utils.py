@@ -1,8 +1,3 @@
-import tkinter
-import unittest
-
-from color_utils import luminance_from_rgb8, is_color_dark, color_string_to_rgb8
-
 import unittest
 from xml.etree.ElementTree import Element
 
