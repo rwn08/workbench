@@ -20,7 +20,7 @@ class CheckedTreeItemDescriptor:
     def __init__(self, parent: "CheckedTree", text, checked=False, obj=None):
         self.parent = parent
         self.text = text
-        self.checked = checked
+        self.checked = checked  # Indicates if the item is checked (True) or unchecked (False), CAN be None if a parent is in mixed state
         self.obj = obj
 
     def set_object(self, obj):
@@ -37,23 +37,33 @@ class CheckedTreeItemDescriptor:
         """
         return self.obj
 
-    def is_checked(self):
+    def is_checked(self) -> bool:
         """
         Check if the item is checked.
         :return: True if the item is checked, False otherwise.
         """
+        return self.checked == True
+
+    def get_checked_state(self) -> bool | None:
+        """
+        Get the checked state of the item.
+        :return: True if the item is checked, False if unchecked, None if mixed state.
+        """
         return self.checked
 
-    def set_checked_state(self, checked: bool):
+    def set_checked_state(self, checked: bool | None):
         """
         Set the checked state of the item.
         :param checked: True to check the item, False to uncheck it.
         """
         self.checked = checked
-        # XXX: Update the treeview item text
-        # if self.parent:
-        #     self.parent.item(self.text,
-        #                      text=self.parent.generate_text(self.text, checked))
+
+    def is_mixed_state(self):
+        """
+        Get the mixed state of the item.
+        :return: True if the item is in a mixed state, False otherwise.
+        """
+        return self.checked is None
 
 
 class CheckedTree(ttk.Treeview):
@@ -188,37 +198,111 @@ class CheckedTree(ttk.Treeview):
         """
         self.set_checked_state(iid, False)
 
-    def set_checked_state(self, iid, checked: bool):
+    def _update_node_state(self, iid, desc: CheckedTreeItemDescriptor):
+        """
+        Update the node state based on the descriptor.
+        This is called when the descriptor state changes.
+        :param iid: The item identifier.
+        :param desc: The CheckedTreeItemDescriptor associated with the item.
+        """
+        text = desc.text
+        # checked = desc.
+
+        if self.img_unchecked and self.img_checked:
+            # Set the image based on the checked state
+            if desc.is_mixed_state():
+                self.item(iid, image=self.img_semi_checked)
+            elif desc.is_checked():
+                self.item(iid, image=self.img_checked)
+            else:
+                self.item(iid, image=self.img_unchecked)
+        else:
+            # If no images are set, just use the text
+            self.item(iid, image='')
+
+        # XXX: NO mixed state text update
+        self.item(iid, text=self.generate_text(text, desc.is_checked()))
+
+    def set_checked_state(self, iid, checked: bool | None):
+        return self._set_checked_state(iid, checked=checked, propagate_down=True, propagate_up=True)
+
+    def _set_checked_state(self, iid, checked: bool | None, *, propagate_down: bool = True, propagate_up: bool = True):
         """
         Set the checked state of the checkbox `iid`.
         This updates the descriptor and the item text accordingly.
         :param iid:
-        :param checked:
+        :param checked: True to check the item, False to uncheck it.
+                       If None, the item is in a mixed state (partially checked).
+        :param propagate_down: Drive the value down to child items.
+        :param propagate_up: If True, this is the original call to set the state. The originator propagates back to the parent items.
+                       If False, it is the recursive to children call.
         :return:
         """
         desc = self.get_descriptor_by_id(iid)
-        if desc is not None:
-            desc.set_checked_state(checked)
-            text = desc.text
+        if desc is None:
+            print(f"Descriptor for item {iid} not found, cannot set checked state.")
+            return
 
-            if self.img_unchecked and self.img_checked:
-                # Set the image based on the checked state
-                if checked:
-                    self.item(iid, image=self.img_checked)
-                else:
-                    self.item(iid, image=self.img_unchecked)
-            else:
-                # If no images are set, just use the text
-                self.item(iid, image='')
+        desc.set_checked_state(checked)
 
-            # XXX: Decide if we want to update the text here or not
-            self.item(iid, text=self.generate_text(text, checked))
+        self._update_node_state(iid, desc)
 
+        if propagate_down:
+            children = self.get_children(iid)
+            if children:
+                # If the item has children, check all of them recursively
+                for child in children:
+                    self._set_checked_state(child, checked, propagate_up=True)
+
+        if propagate_up:
+            parent_iid = self.parent(iid)
+            if not parent_iid:
+                return
+
+            # If we're mixed, the parent will be mixed state
+            if checked is None:
+                self._set_checked_state(parent_iid, checked, propagate_up=True, propagate_down=False)
+                return
+
+            has_checked, has_unchecked = self.evaluate_checked_state_from_children(parent_iid)
+            parent_checked = False
+            if has_checked and not has_unchecked:
+                parent_checked = True
+            elif has_checked and has_unchecked:
+                parent_checked = None
+
+            self._set_checked_state(parent_iid, parent_checked, propagate_up=True, propagate_down=False)
+
+    def evaluate_checked_state_from_children(self, iid) -> tuple[bool, bool]:
+        """
+        Evaluate the checked state of the item `iid` and its children.
+        If all children are checked, the parent is checked.
+        If some children are checked, the parent is semi-checked.
+        If no children are checked, the parent is unchecked.
+        :param iid: The item identifier.
+        :return: A tuple (has_checked, has_unchecked) where:
+                - has_checked: True if any children are checked.
+                - has_unchecked: True if any children are unchecked.
+        """
         children = self.get_children(iid)
-        if children:
-            # If the item has children, check all of them recursively
-            for child in children:
-                self.set_checked_state(child, checked)
+        if not children:
+            return False, False
+
+        has_checked = False
+        has_unchecked = False
+        for child in children:
+            desc = self.get_descriptor_by_id(child)
+            if desc is not None:
+                if desc.is_checked():
+                    has_checked = True
+                else:
+                    has_unchecked = True
+
+                # If both states are found, we can stop checking
+                if has_checked and has_unchecked:
+                    break
+
+        return has_checked, has_unchecked
 
     def get_selected_items(self):
         """

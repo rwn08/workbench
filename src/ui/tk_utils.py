@@ -14,7 +14,9 @@ class TkUtils:
     Create an instance of TkUtils when you start Tk, proving root to it and you're set.
     The get_default() method will return the first instance created (service locator).
     """
-    default: "TkUtils" or None = None  # Class member - service locator in the Swift style
+    # Forward declaration for type hinting, can't use "TkUtils" with '|' operator in type hints, so you have to
+    # quote the whole type hint. Python really isn't very strong on type hints <sigh>.
+    default: '"TkUtils" | None' = None  # Class member - service locator in the Swift style
 
     @classmethod
     def get_default(cls) -> "TkUtils" or None:
