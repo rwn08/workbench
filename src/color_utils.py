@@ -89,3 +89,34 @@ def grab_screen_color(x, y):
     rgbim = im.convert('RGB')
     r, g, b = rgbim.getpixel((0, 0))
     print('rgb value: ', (r, g, b))
+
+
+def hex_to_rgba_tuple(color: str):
+    """
+    Convert a hex color string to an RGBA tuple.
+    Skips leading '#' if present, and expands shorthand hex notation.
+    If the hex color is 3 or 4 characters long, it expands to 6 or 8 characters respectively.
+    If the hex color is 6 characters long, it assumes full opacity (alpha = 255).
+    If the hex color is 8 characters long, it includes the alpha channel.
+    Raises ValueError if the hex color length is not 3, 4, 6, or 8 characters.
+
+    :param color: Hex color string, e.g. '#ff0000' or 'ff0000'
+    :return: Tuple of (R, G, B)
+    """
+    if color.startswith('#'):
+        color = color[1:]
+
+    length = len(color)
+
+    if length not in (3, 4, 6, 8):
+        raise ValueError(f"Invalid hex color length: {length}. Expected 3, 4, 6, or 8 characters.")
+
+    if length == 3 or length == 4:
+        # Expand shorthand hex (e.g. 'f00' to 'ff0000')
+        color = ''.join(c * 2 for c in color)
+
+    if len(color) == 6:
+        # If no alpha channel is provided, assume fully opaque
+        color += 'ff'
+
+    return tuple(int(color[i:i + 2], 16) for i in (0, 2, 4, 6))
