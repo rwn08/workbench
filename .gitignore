@@ -31,3 +31,4 @@ junk_scripts
 output.xml
 * copy.py
 src/*.robot
+src/res/wip
