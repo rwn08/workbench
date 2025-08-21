@@ -1,13 +1,15 @@
 import os
 import tkinter as tk
 from functools import partial
-from tkinter import filedialog, Listbox, Label, ttk
+from tkinter import filedialog, Label, ttk
 
 import PIL
 from PIL import Image, ImageTk
 
 # Permit import from parent directory
 import sys
+
+from image_utils import create_checkerboard_image
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -279,6 +281,16 @@ class ImageFileViewer:
         image.thumbnail((400, 400))
         photo = ImageTk.PhotoImage(image)
 
+        # Does the image have alpha channel?
+        if image.mode == 'RGBA':
+            print("Image has alpha channel, adding checks...")
+            size = image.size
+            checkered_bg = create_checkerboard_image(size)
+            # Composite the image onto the checkered background
+            image = Image.alpha_composite(checkered_bg, image)
+            photo = ImageTk.PhotoImage(image)
+
+        # Dunno why both these are needed, but it works
         self.image_label.config(image=photo)
         self.image_label.image = photo
 
