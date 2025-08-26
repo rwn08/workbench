@@ -7,9 +7,11 @@ from ui.auto_scrollbar import AutoScrollbar
 """
 ☐   BALLOT BOX          Unicode: U+2610, UTF-8: E2 98 90
 ☒   BALLOT BOX WITH X   Unicode: U+2612, UTF-8: E2 98 92
+◼︎   BLACK MEDIUM SQUARE Unicode: U+25FC U+FE0E, UTF-8: E2 97 BC EF B8 8E
 """
 BALLOT_BOX = "\u2610"
 BALLOT_BOX_WITH_X = "\u2612"
+BALLOT_BOX_WITH_SQUARE = "\u25FC\uFE0E"
 
 
 class CheckedTreeItemDescriptor:
@@ -69,7 +71,8 @@ class CheckedTreeItemDescriptor:
 
 class CheckedTree(ttk.Treeview):
     def __init__(self, master=None, *, width=10, on_clicked=None, on_checked_changed=None, separator='.',
-                 unchecked=BALLOT_BOX, checked=BALLOT_BOX_WITH_X, prefix_checks=True, **kwargs):
+                 unchecked=BALLOT_BOX, checked=BALLOT_BOX_WITH_X, mixed_check=BALLOT_BOX_WITH_SQUARE,
+                 prefix_checks=True, **kwargs):
         """
         :param width: the width of the check list
         :param on_clicked: the optional function if a checkbox is on_clicked. Takes a
@@ -86,10 +89,13 @@ class CheckedTree(ttk.Treeview):
             kwargs["selectmode"] = "none"
         if "show" not in kwargs:
             kwargs["show"] = "tree"
+
+        print(f"CheckedTree: kwargs={kwargs}")
         ttk.Treeview.__init__(self, master, **kwargs)
         self._separator = separator
         self._unchecked = unchecked
         self._checked = checked
+        self._mixed_check = mixed_check
         self._on_clicked = on_clicked
         self._on_checked_changed = on_checked_changed
         self._prefix_checks = prefix_checks
@@ -145,6 +151,7 @@ class CheckedTree(ttk.Treeview):
             self.toggle(iid)
         else:
             # If an on_clicked handler is set, call it with the item id
+            self.selection_toggle(iid)
             self._on_clicked(iid)
 
     def add_item(self, item, obj=None):
@@ -222,8 +229,7 @@ class CheckedTree(ttk.Treeview):
             # If no images are set, just use the text
             self.item(iid, image='')
 
-        # XXX: NO mixed state text update
-        self.item(iid, text=self.generate_text(text, desc.is_checked()))
+        self.item(iid, text=self.generate_text(text, desc.get_checked_state()))
 
     def set_checked_state(self, iid, checked: bool | None):
         """
@@ -336,10 +342,12 @@ class CheckedTree(ttk.Treeview):
             return text
 
         if self._prefix_checks:
-            if checked:
+            if checked is True:
                 result = self._checked + " " + text
-            else:
+            elif checked is False:
                 result = self._unchecked + " " + text
+            else:
+                result = self._mixed_check + " " + text
 
         else:
             return text[:-1] + " " + self._checked
