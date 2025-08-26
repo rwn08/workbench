@@ -100,6 +100,10 @@ class RobotRunUI(tk.Toplevel):
             self.print_delegate(f"Item with iid '{iid}' not found in the tree.\n")
             return
 
+        documentation = "\n".join(item.documentation) if hasattr(item,
+                                                                 'documentation') else "No documentation available."
+        self.detail_view.set_text(documentation)
+
     def tree_check_toggled_handler(self, iid, checked: bool):
         """
         Callback for when a tree item's checked state is toggled.
@@ -200,19 +204,18 @@ class RobotRunUI(tk.Toplevel):
 
         # Vertical split ===================================================================================
         pane = WbPanedWindow(frm, orient=tk.VERTICAL)
-        pane.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(10, 10), padx=(10, 10), anchor=tk.NW)
+        pane.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(10, 10), padx=(10, 10))
         self.v_pane = pane
 
         # Horizontal split ===================================================================================
         pane = WbPanedWindow(self.v_pane, orient=tk.HORIZONTAL)
-        pane.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 0), padx=(0, 0), anchor=tk.NW)
+        pane.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 0), padx=(0, 0))
         self.h_pane = pane
         self.v_pane.add(pane, weight=4)
 
         self.test_tree = ScrollingCheckedTree(pane, height=2, on_clicked=self.tree_item_clicked,
-                                              on_checked_changed=self.tree_check_toggled_handler, borderwidth=1,
-                                              relief=tk.SUNKEN)
-        self.test_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, anchor=tk.NW)
+                                              on_checked_changed=self.tree_check_toggled_handler, selectmode="browse")
+        self.test_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
         pane.add(self.test_tree, weight=4)
 

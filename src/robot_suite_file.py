@@ -17,8 +17,11 @@ class RobotFileTestCase:
     def __init__(self, name, tags=None):
         self.name = name
         self.tags = tags
+        self.documentation = []  # List of documentation lines for the test case (sub-set of lines)
         self.lines = []
         self.case_id = -1  # Optional: to store TestRail case ID if applicable
+
+        self.extra_line_parse_fn = None
 
     def __str__(self):
         return f"RobotFileTestCase(name={self.name}, tags={self.tags})"
@@ -35,6 +38,25 @@ class RobotFileTestCase:
             result.append(f"  [Tags]    {'    '.join(self.tags)}")
         result.extend(self.lines)
         return '\n'.join(result)
+
+    def extra_add_documentation_line(self, line: str, *, first_line: bool = False) -> bool:
+        """
+        An optional extra function to handle documentation lines.
+
+        :param line: The line to process.
+        :param first_line: True if this is the first documentation line.
+        :return: True if the line was handled, otherwise False.
+        """
+        result = True
+
+        if first_line:
+            self.documentation.append(line)
+        else:
+            if line.startswith('...'):
+                self.documentation.append(line)
+            else:
+                result = False
+        return result
 
     def line_handler(self, line) -> bool:
         """
@@ -54,6 +76,16 @@ class RobotFileTestCase:
                 is_tags = True
 
         if not is_tags:
+            simplified_line = line.strip()
+            if self.extra_line_parse_fn is not None:
+                if self.extra_line_parse_fn(simplified_line) is False:
+                    self.extra_line_parse_fn = None
+            else:
+                if simplified_line.startswith('[Documentation]'):
+                    doc_line = simplified_line[len('[Documentation]'):].strip()
+                    self.extra_line_parse_fn = self.extra_add_documentation_line
+                    self.extra_line_parse_fn(doc_line, first_line=True)
+
             self.lines.append(line)
         return True  # Indicate that the line was processed
 
