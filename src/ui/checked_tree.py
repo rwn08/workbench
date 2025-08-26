@@ -215,7 +215,6 @@ class CheckedTree(ttk.Treeview):
         :param desc: The CheckedTreeItemDescriptor associated with the item.
         """
         text = desc.text
-        # checked = desc.
 
         if self.img_unchecked and self.img_checked:
             # Set the image based on the checked state
@@ -341,16 +340,18 @@ class CheckedTree(ttk.Treeview):
         if self.img_checked is not None:
             return text
 
-        if self._prefix_checks:
-            if checked is True:
-                result = self._checked + " " + text
-            elif checked is False:
-                result = self._unchecked + " " + text
-            else:
-                result = self._mixed_check + " " + text
-
+        mark = ""
+        if checked is True:
+            mark = self._checked
+        elif checked is False:
+            mark = self._unchecked
         else:
-            return text[:-1] + " " + self._checked
+            mark = self._mixed_check
+
+        if self._prefix_checks:
+            result = mark + " " + text
+        else:
+            result = text[:-1] + " " + mark
 
         return result
 
