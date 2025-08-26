@@ -22,7 +22,11 @@ from ui.testrail_config_project_run_frame import TestRailConfigProjectRunFrame
 from ui.wbscrolledtext import WbScrolledText
 
 
-# Restore project/run settings
+# XXX: Only one command line output
+# XXX: Command summary in side view
+# XXX: Copy command button
+# XXX: Run command
+# Split window?
 
 class RobotRunUI(tk.Toplevel):
     """
@@ -86,10 +90,21 @@ class RobotRunUI(tk.Toplevel):
         This can be used to handle item selection and display related information.
         """
         print(f"Tree item on_clicked: {iid}")
-        self.test_tree.toggle(iid)
-        self.test_tree.treeview.selection_set([iid])
-        selected_items = self.test_tree.treeview.get_selected_items()
-        print(f"Selected items: {selected_items}")
+        # selected_items = self.test_tree.treeview.get_selected_items()
+        # print(f"Selected items: {selected_items}")
+
+        # Display the text of the on_clicked item in the output view
+        item = self.test_tree.get_object_by_id(iid)
+        if item is None:
+            self.print_delegate(f"Item with iid '{iid}' not found in the tree.\n")
+            return
+
+    def tree_check_toggled_handler(self, iid, checked: bool):
+        """
+        Callback for when a tree item's checked state is toggled.
+        This can be used to handle item selection and display related information.
+        """
+        print(f"Tree item check toggled: {iid} checked={checked}")
 
         # Display the text of the on_clicked item in the output view
         item = self.test_tree.get_object_by_id(iid)
@@ -99,6 +114,7 @@ class RobotRunUI(tk.Toplevel):
 
         command = self.generate_robot_command(self.robot_results_path.get_folder())
         # self.print_delegate(f"Item text: {item}\n")
+        self.print_clear()
         self.print_delegate(f"{command}\n")
 
     def generate_robot_command(self, output_folder: str):
@@ -178,7 +194,8 @@ class RobotRunUI(tk.Toplevel):
                                              on_changed=self.on_robot_path_changed, select_file=False)
         self.robot_results_path.pack(side=tk.TOP, fill=tk.X, expand=False)
 
-        self.test_tree = ScrollingCheckedTree(frm, height=2, on_clicked=self.tree_item_clicked)
+        self.test_tree = ScrollingCheckedTree(frm, height=2, on_clicked=self.tree_item_clicked,
+                                              on_checked_changed=self.tree_check_toggled_handler)
         self.test_tree.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         # Add a scrolled text view for output
@@ -187,7 +204,7 @@ class RobotRunUI(tk.Toplevel):
                                           state=tk.DISABLED, padding=(0, 10, 0, 10))
         self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=False)
 
-        self.upload_button = ttk.Button(frm, text="Run Selected", command=self.upload_results, default="active")
+        self.upload_button = ttk.Button(frm, text="Run Selected", command=self.click_run, default="active")
         self.upload_button.pack(side=tk.TOP, anchor=tk.E, expand=False)
 
         self.init_lock = False  # Allow callbacks to fire after initialization
@@ -201,37 +218,18 @@ class RobotRunUI(tk.Toplevel):
         self.output_view.insert(tk.END, *args, **kwargs)
         self.output_view.see(tk.END)
 
-    def upload_results(self):
+    def print_clear(self):
         """
-        Placeholder for the upload results logic.
-        This method should handle the logic to upload Robot test results to TestRail.
+        Clear the output view.
         """
         self.output_view.config(state=tk.NORMAL)
-        self.output_view.clear()
-        self.output_view.insert(tk.END, "Uploading results...\n")
-
-        # Get the path to the Robot results
-        robot_results_path = self.robot_results_path.get_folder()
-        if not robot_results_path:
-            tk.messagebox.showerror("Error", "Please specify the path to the Robot scripts folder.")
-            return
-
-        # If readable
-        if not check_file_exists_and_readable(robot_results_path, self.print_delegate):
-            return
-
-        # Load the Robot test results
-        from robot_utils import RobotTestOutputResults
-        test_results = RobotTestOutputResults.from_xml_file(robot_results_path)
-        test_result_cases = test_results.get_all_test_cases()
-        if not test_result_cases:
-            self.print_delegate("No test cases found in the Robot results.\n")
-            return
-        self.print_delegate(f"Loaded {len(test_result_cases)} test cases from Robot results.\n")
-
-        # For now, just a placeholder message
+        self.output_view.delete(1.0, tk.END)
         self.output_view.config(state=tk.DISABLED)
-        print("Results uploaded successfully!")
+
+    def click_run(self):
+        """
+        """
+        print("Run!")
 
 
 class Program:
