@@ -19,6 +19,7 @@ from ui.tk_utils import TkUtils
 
 from ui.testrail_config_general_frame import TestRailGeneralSettingsFrame
 from ui.testrail_config_project_run_frame import TestRailConfigProjectRunFrame
+from ui.ui_components import WbPanedWindow
 from ui.wbscrolledtext import WbScrolledText
 
 
@@ -180,7 +181,7 @@ class RobotRunUI(tk.Toplevel):
         frm_main = ttk.Frame(self, padding=10)
         frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
 
-        # Upload results frame ========================================================================================
+        # Header ========================================================================================
         frm = frm_main
 
         from llama_device import LlamaDevice
@@ -194,18 +195,51 @@ class RobotRunUI(tk.Toplevel):
                                              on_changed=self.on_robot_path_changed, select_file=False)
         self.robot_results_path.pack(side=tk.TOP, fill=tk.X, expand=False)
 
-        self.test_tree = ScrollingCheckedTree(frm, height=2, on_clicked=self.tree_item_clicked,
-                                              on_checked_changed=self.tree_check_toggled_handler)
-        self.test_tree.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        # self.frm_bottom = ttk.Frame(frm)
+        # self.frm_bottom.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
+        # Vertical split ===================================================================================
+        pane = WbPanedWindow(frm, orient=tk.VERTICAL)
+        pane.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(10, 10), padx=(10, 10), anchor=tk.NW)
+        self.v_pane = pane
+
+        # Horizontal split ===================================================================================
+        pane = WbPanedWindow(self.v_pane, orient=tk.HORIZONTAL)
+        pane.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 0), padx=(0, 0), anchor=tk.NW)
+        self.h_pane = pane
+        self.v_pane.add(pane, weight=4)
+
+        self.test_tree = ScrollingCheckedTree(pane, height=2, on_clicked=self.tree_item_clicked,
+                                              on_checked_changed=self.tree_check_toggled_handler, borderwidth=1,
+                                              relief=tk.SUNKEN)
+        self.test_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, anchor=tk.NW)
+
+        pane.add(self.test_tree, weight=4)
+
+        # Right pane ===================================================================================
+        self.detail_view = WbScrolledText(pane,
+                                          wrap=tk.WORD, font=("Courier", 12), height=6, width=8,
+                                          state=tk.DISABLED, padding=(0, 10, 0, 10))
+        self.detail_view.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        pane.add(self.detail_view, weight=1)
+
+        # Bottom pane ===================================================================================
+        pane = self.v_pane
+
+        frm = ttk.Frame(pane, padding=(0, 1, 0, 0))
+        frm.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         # Add a scrolled text view for output
         self.output_view = WbScrolledText(frm,
                                           wrap=tk.WORD, font=("Courier", 12), height=6, width=80,
                                           state=tk.DISABLED, padding=(0, 10, 0, 10))
-        self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=False)
+        self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         self.upload_button = ttk.Button(frm, text="Run Selected", command=self.click_run, default="active")
         self.upload_button.pack(side=tk.TOP, anchor=tk.E, expand=False)
+
+        pane.add(frm, weight=1)
 
         self.init_lock = False  # Allow callbacks to fire after initialization
 
