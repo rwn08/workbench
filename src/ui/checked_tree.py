@@ -403,7 +403,7 @@ class ScrollingCheckedTree(ttk.Frame):
                  on_checked_changed: Callable[[int, bool | None], None] | None = None, separator='.',
                  unchecked=BALLOT_BOX, checked=BALLOT_BOX_WITH_X, prefix_checks=True, **kwargs):
         # Pass through args applicable to the Frame
-        frame_valid = ["width", "height"]
+        frame_valid = ["width", "height", "bg", "bd", "borderwidth", "cursor", "relief", "padx", "pady"]
         frame_kw = {k: v for (k, v) in kwargs.items() if k in frame_valid}
 
         super().__init__(*args, **frame_kw)
@@ -419,7 +419,6 @@ class ScrollingCheckedTree(ttk.Frame):
 
         tree_kw = {n: v for (n, v) in kwargs.items() if n in tree_valid}
 
-        ttk.Treeview()
         self.treeview = CheckedTree(self, yscrollcommand=self.scrollbar.set,
                                     width=width, on_clicked=on_clicked, on_checked_changed=on_checked_changed,
                                     separator=separator,

@@ -123,7 +123,7 @@ class ScriptFramework(DictSerialisable):
         self.script = None
         self.io_delegate = None
         self.json_path = json_path
-        self.monitors: [LogMonitor] = []  # Log monitors
+        self.monitors: list[LogMonitor] = []  # Log monitors
         self.json = None
 
         self.sentry = None  # Sentry thread to monitor (and restart) the monitors

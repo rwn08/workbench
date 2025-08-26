@@ -13,7 +13,7 @@ def obj_to_html_row_data(obj: object, fields: dict) -> list[str]:
     return result
 
 
-def array_to_html_table(data: [], fields: dict) -> str:
+def array_to_html_table(data: list, fields: dict) -> str:
     """
     The fields is a dict where:
         Key is the field to output
