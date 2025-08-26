@@ -1,4 +1,5 @@
 import tkinter as tk
+from collections.abc import Callable
 from tkinter import ttk
 
 from ui.auto_scrollbar import AutoScrollbar
@@ -67,7 +68,7 @@ class CheckedTreeItemDescriptor:
 
 
 class CheckedTree(ttk.Treeview):
-    def __init__(self, master=None, width=10, on_clicked=None, separator='.',
+    def __init__(self, master=None, *, width=10, on_clicked=None, on_checked_changed=None, separator='.',
                  unchecked=BALLOT_BOX, checked=BALLOT_BOX_WITH_X, prefix_checks=True, **kwargs):
         """
         :param width: the width of the check list
@@ -90,6 +91,7 @@ class CheckedTree(ttk.Treeview):
         self._unchecked = unchecked
         self._checked = checked
         self._on_clicked = on_clicked
+        self._on_checked_changed = on_checked_changed
         self._prefix_checks = prefix_checks
         self._descriptors = {}
 
@@ -224,7 +226,21 @@ class CheckedTree(ttk.Treeview):
         self.item(iid, text=self.generate_text(text, desc.is_checked()))
 
     def set_checked_state(self, iid, checked: bool | None):
-        return self._set_checked_state(iid, checked=checked, propagate_down=True, propagate_up=True)
+        """
+        Set the checked state of the checkbox `iid`.
+        This updates the descriptor and the item text accordingly.
+        This will propagate the state to child items and update parent items.
+
+        :param iid:
+        :param checked:
+        :return:
+        """
+        self._set_checked_state(iid, checked=checked, propagate_down=True, propagate_up=True)
+
+        # Fire callback for updated state.
+        # All state changes will have happened by now. You DON'T get multiple callbacks for children/ancestors.
+        if self._on_checked_changed:
+            self._on_checked_changed(iid, checked=checked)
 
     def _set_checked_state(self, iid, checked: bool | None, *, propagate_down: bool = True, propagate_up: bool = True):
         """
@@ -236,7 +252,6 @@ class CheckedTree(ttk.Treeview):
         :param propagate_down: Drive the value down to child items.
         :param propagate_up: If True, this is the original call to set the state. The originator propagates back to the parent items.
                        If False, it is the recursive to children call.
-        :return:
         """
         desc = self.get_descriptor_by_id(iid)
         if desc is None:
@@ -252,7 +267,7 @@ class CheckedTree(ttk.Treeview):
             if children:
                 # If the item has children, check all of them recursively
                 for child in children:
-                    self._set_checked_state(child, checked, propagate_up=True)
+                    self._set_checked_state(child, checked, propagate_up=False)
 
         if propagate_up:
             parent_iid = self.parent(iid)
@@ -272,6 +287,8 @@ class CheckedTree(ttk.Treeview):
                 parent_checked = None
 
             self._set_checked_state(parent_iid, parent_checked, propagate_up=True, propagate_down=False)
+
+        return
 
     def evaluate_checked_state_from_children(self, iid) -> tuple[bool, bool]:
         """
@@ -373,7 +390,8 @@ class ScrollingCheckedTree(ttk.Frame):
     A scrolling checked tree
     """
 
-    def __init__(self, *args, width=10, on_clicked=None, separator='.',
+    def __init__(self, *args, width=10, on_clicked=None,
+                 on_checked_changed: Callable[[int, bool | None], None] | None = None, separator='.',
                  unchecked=BALLOT_BOX, checked=BALLOT_BOX_WITH_X, prefix_checks=True, **kwargs):
         # Pass through args applicable to the Frame
         frame_valid = ["width", "height"]
@@ -394,7 +412,8 @@ class ScrollingCheckedTree(ttk.Frame):
 
         ttk.Treeview()
         self.treeview = CheckedTree(self, yscrollcommand=self.scrollbar.set,
-                                    width=width, on_clicked=on_clicked, separator=separator,
+                                    width=width, on_clicked=on_clicked, on_checked_changed=on_checked_changed,
+                                    separator=separator,
                                     unchecked=unchecked, checked=checked, prefix_checks=prefix_checks, **tree_kw)
 
         self.scrollbar.config(command=self.treeview.yview)

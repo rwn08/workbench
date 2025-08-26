@@ -29,6 +29,10 @@ def dummy_clicked(iid):
     print(f"****>>>> Item dummy clicked handler: {iid}")
 
 
+def on_check_changed(iid, checked):
+    print(f"****>>>> Item check changed handler: {iid} checked={checked}")
+
+
 if __name__ == '__main__':
     items = [
         'Item',
@@ -47,7 +51,9 @@ if __name__ == '__main__':
     root.geometry('400x300')
     tkUtils = TkUtils(root)
 
-    check_list = ScrollingCheckedTree(root, height=len(items) - 2, on_clicked=dummy_clicked, checked="\u22A0",
+    check_list = ScrollingCheckedTree(root, height=len(items) - 2, on_clicked=dummy_clicked,
+                                      on_checked_changed=on_check_changed,
+                                      checked="\u22A0",
                                       unchecked="📂")
 
     img = TkUtils.image_from_cache("square_empty16.png")
