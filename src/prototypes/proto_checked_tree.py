@@ -54,9 +54,9 @@ if __name__ == '__main__':
     img2 = TkUtils.image_from_cache("square_tick16.png")
     img3 = TkUtils.image_from_cache("square_inset16.png")
 
-    img = image_utils.add_padding(ImageTk.getimage(img), right=10, color="#fff0")
-    img2 = image_utils.add_padding(ImageTk.getimage(img2), right=10, color="#fff0")
-    img3 = image_utils.add_padding(ImageTk.getimage(img3), right=10, color="#fff0")
+    img = image_utils.add_padding(img, right=10, color="#fff0")
+    img2 = image_utils.add_padding(img2, right=10, color="#fff0")
+    img3 = image_utils.add_padding(img3, right=10, color="#fff0")
     img = ImageTk.PhotoImage(img)
     img2 = ImageTk.PhotoImage(img2)
     img3 = ImageTk.PhotoImage(img3)

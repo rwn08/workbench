@@ -8,7 +8,7 @@ import json_utils
 from glassuisettings import GlassUiSettings
 from .image_widgets import ImageLabel, ImageButton
 from .tk_utils import TkUtils
-from .ui_components import get_modal_image_resource
+from .ui_components import get_image_resource_modal
 from .wbscrolledtext import WbScrolledText
 
 
@@ -203,13 +203,13 @@ class OutputFrame(ttk.LabelFrame):
         self.search_var.trace_add("write",
                                   lambda name, index, mode, sv=self.search_var: self.on_search_text_changed(sv))
 
-        image_search = TkUtils.image_from_cache("search14.png")
-        image_search_disabled = TkUtils.image_from_cache("search14_disabled.png")
-        image_next = TkUtils.image_from_cache("arrow_right14.png")
-        image_prev = TkUtils.image_from_cache("arrow_left14.png")
-        image_next_disabled = TkUtils.image_from_cache("arrow_right14_disabled.png")
-        image_prev_disabled = TkUtils.image_from_cache("arrow_left14_disabled.png")
-        image_cross = TkUtils.image_from_cache("xmark14.png")
+        image_search = TkUtils.photoimage_from_cache("search14.png")
+        image_search_disabled = TkUtils.photoimage_from_cache("search14_disabled.png")
+        image_next = TkUtils.photoimage_from_cache("arrow_right14.png")
+        image_prev = TkUtils.photoimage_from_cache("arrow_left14.png")
+        image_next_disabled = TkUtils.photoimage_from_cache("arrow_right14_disabled.png")
+        image_prev_disabled = TkUtils.photoimage_from_cache("arrow_left14_disabled.png")
+        image_cross = TkUtils.photoimage_from_cache("xmark14.png")
 
         # Search results summary x of y
         # Show/hide search button

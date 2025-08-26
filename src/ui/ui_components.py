@@ -3,6 +3,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
+from PIL import Image, ImageTk
+
 from glassuisettings import GlassUiSettings
 from ui.tk_utils import TkUtils
 
@@ -33,7 +35,25 @@ def get_resource_path(resource_file_name):
     return os.path.join(get_resource_folder_path(), resource_file_name)
 
 
-def get_modal_image_resource(resource_file_name, modal=True):
+def get_photo_image_resource_modal(resource_file_name, modal=True):
+    """
+    Gets the PhotoImage resource suitable for the ui light/dark mode.
+    Requires the resource to be in the form <name>_dark.<ext> for the dark version.
+    @param resource_file_name:
+    @param modal: If True then check if the UI is dark mode and use the dark version of the resource.
+    @return: image or None
+    """
+    result = None
+
+    image = get_image_resource_modal(resource_file_name, modal=modal)
+    if image:
+        # Convert the PIL image to a PhotoImage
+        result = ImageTk.PhotoImage(image)
+
+    return result
+
+
+def get_image_resource_modal(resource_file_name, modal=True):
     """
     Gets the image resource suitable for the ui light/dark mode.
     Requires the resource to be in the form <name>_dark.<ext> for the dark version.
@@ -64,9 +84,8 @@ def get_image_resource(resource_file_name):
     """
     result = None
     resource_path = get_resource_path(resource_file_name)
-    if os.path.exists(resource_path):
-        # print(f"Image resource found: {resource_path}")
-        result = tk.PhotoImage(file=resource_path)
+    if os.path.isfile(resource_path):
+        result = Image.open(resource_path)
     else:
         print(f"Image resource NOT found: {resource_path}")
 
@@ -104,7 +123,7 @@ class WbWindow(tk.Toplevel):
     def __init__(self, root, *, settings=None, llama=None, win_id=None, **kwargs):
         super().__init__(root, **kwargs)
         self.root = root  # Looks like the parent doesn't store this
-        self.settings: GlassUiSettings or None = settings
+        self.settings: GlassUiSettings | None = settings
         self.llama = llama
         self.tag = win_id  # Add a tag to the window, so it can be identified later (ensure single instance)
 

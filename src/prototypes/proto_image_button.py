@@ -12,7 +12,7 @@ from tkinter import ttk
 
 from ui.image_widgets import ImageLabel
 from ui.tk_utils import TkUtils
-from ui.ui_components import get_resource_path, get_modal_image_resource
+from ui.ui_components import get_resource_path, get_photo_image_resource_modal
 
 
 def hello(_):
@@ -54,7 +54,7 @@ if __name__ == '__main__':
 
     utils = TkUtils(root)
 
-    image2 = get_modal_image_resource("search14.png")
+    image2 = get_photo_image_resource_modal("search14.png")
     image_label4 = ImageLabel(root, image=image2, text="Click ImageLabel4 dynamic resource right", compound=tk.RIGHT)
     image_label4.pack(pady=10)
 

@@ -19,14 +19,14 @@ class TkUtils:
     default: '"TkUtils" | None' = None  # Class member - service locator in the Swift style
 
     @classmethod
-    def get_default(cls) -> "TkUtils" or None:
+    def get_default(cls) -> '"TkUtils" | None':
         """
         Follows the iOS/Swift pattern of resource locator for a default instance (first created).
         """
         return TkUtils.default
 
     @classmethod
-    def get_tk_root(cls) -> tk.Tk or None:
+    def get_tk_root(cls) -> tk.Tk | None:
         if TkUtils.default:
             return TkUtils.default.root
         return None
@@ -97,6 +97,19 @@ class TkUtils:
         return result
 
     @classmethod
+    def cache_name(cls, image_name, modal=True):
+        """
+        Get the cache name for the image.
+        NOTE: The cache name is the 'image_name' but prefixed '*' for modal resources - this prevents the cache confusing modal/non-modal requests.
+
+        @param image_name: The name of the image to get.
+        @param modal: If True then check if the UI is dark mode and use the dark version of the resource.
+        @return: The cache name.
+        """
+        modal_prefix = "*" if modal else ""
+        return modal_prefix + image_name
+
+    @classmethod
     def image_from_cache(cls, image_name, modal=True):
         """
         Get the image from the cache if possible.
@@ -107,21 +120,49 @@ class TkUtils:
         @return: The image or None if not found.
         """
         result = None
-        modal_prefix = "*" if modal else ""
-        cache_name = modal_prefix + image_name
+        cache_name = TkUtils.cache_name(image_name, modal)
 
         # Check the cache first
         default = TkUtils.get_default()
         if default:
             result = default.image_cache.get(cache_name)
             if result is None:
-                from ui.ui_components import get_modal_image_resource
+                from ui.ui_components import get_image_resource_modal
 
-                result = get_modal_image_resource(image_name, modal)
+                result = get_image_resource_modal(image_name, modal)
                 if result:
                     default.image_cache[cache_name] = result
         else:
             print("Warning: TkUtils.default is not set, cannot get image from cache.")
+        return result
+
+    @classmethod
+    def photoimage_from_cache(self, image_name, modal=True):
+        """
+        Get the PhotoImage from the cache if possible.
+        NOTE: The cache name is the 'image_name' but prefixed '*' for modal resources - this prevents the cache confusing modal/non-modal requests.
+
+        @param image_name: The name of the image to get.
+        @param modal: If True then check if the UI is dark mode and use the dark version of the resource.
+        @return: The PhotoImage or None if not found.
+        """
+        result = None
+        cache_name = TkUtils.cache_name(image_name, modal)
+
+        # Check the cache first
+        default = TkUtils.get_default()
+        if default:
+            result = default.photoimage_cache.get(cache_name)
+            if result is None:
+                from ui.ui_components import get_photo_image_resource_modal
+
+                # TODO: We *could* request via image cache and convert to PhotoImage here, so both caches are populated.
+                result = get_photo_image_resource_modal(image_name, modal)
+                if result:
+                    default.photoimage_cache[cache_name] = result
+        else:
+            print("Warning: TkUtils.default is not set, cannot get PhotoImage from cache.")
+
         return result
 
     def __init__(self, tk_root):
@@ -136,6 +177,10 @@ class TkUtils:
         self.palette = UiPalette(self.is_dark_mode())
         pal = self.palette
 
+        # 2 caches - one for PIL images, one for PhotoImages
+        # PhotoImage is a Tkinter wrapper around a PIL image
+        # PhotoImages need to be kept referenced or they get garbage collected and disappear from the UI
         self.image_cache = {}
+        self.photoimage_cache = {}
 
         configure_styles(style, pal)
