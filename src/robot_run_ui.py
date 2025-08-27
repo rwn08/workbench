@@ -6,8 +6,10 @@ from tkinter import *
 from tkinter import ttk
 
 import urllib3
+from PIL import ImageTk
 
 import file_utils
+import image_utils
 from glassuisettings import GlassUiSettings
 from robot_suite_file import RobotSuiteFiles, RobotFileTestCase
 from ui.checked_tree import ScrollingCheckedTree
@@ -225,6 +227,19 @@ class RobotRunUI(tk.Toplevel):
         self.test_tree = ScrollingCheckedTree(pane, height=2, on_clicked=self.tree_item_clicked,
                                               on_checked_changed=self.tree_check_toggled_handler, selectmode="browse")
         self.test_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        img = TkUtils.image_from_cache("square_empty16.png")
+        img2 = TkUtils.image_from_cache("square_tick16.png")
+        img3 = TkUtils.image_from_cache("square_inset16.png")
+
+        img = image_utils.add_padding(img, right=10, color="#fff0")
+        img2 = image_utils.add_padding(img2, right=10, color="#fff0")
+        img3 = image_utils.add_padding(img3, right=10, color="#fff0")
+        unchecked = ImageTk.PhotoImage(img)
+        checked = ImageTk.PhotoImage(img2)
+        semi = ImageTk.PhotoImage(img3)
+        tree: ScrollingCheckedTree = self.test_tree
+        tree.set_images(unchecked_image=unchecked, checked_image=checked, semi_checked_image=semi)
 
         pane.add(self.test_tree, weight=4)
 

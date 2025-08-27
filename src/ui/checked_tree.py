@@ -471,3 +471,13 @@ class ScrollingCheckedTree(ttk.Frame):
         Clear all items from the treeview.
         """
         self.delete(*self.treeview.get_children())
+
+    def set_images(self, *, unchecked_image=None, checked_image=None, semi_checked_image=None):
+        """
+        Set the images for the checked and unchecked states.
+        :param unchecked_image: The image for the unchecked state.
+        :param checked_image: The image for the checked state.
+        :param semi_checked_image: The image for the semi-checked state.
+        """
+        self.treeview.set_images(unchecked_image=unchecked_image, checked_image=checked_image,
+                                 semi_checked_image=semi_checked_image)
