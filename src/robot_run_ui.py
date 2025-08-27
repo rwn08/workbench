@@ -1,4 +1,5 @@
 import atexit
+import os
 import tkinter as tk
 import tkinter.messagebox
 from tkinter import *
@@ -6,28 +7,23 @@ from tkinter import ttk
 
 import urllib3
 
+import file_utils
 from glassuisettings import GlassUiSettings
 from robot_suite_file import RobotSuiteFiles, RobotFileTestCase
-from robot_testrails_utils import check_file_exists_and_readable
-from testrail_utils import TestRailApis, get_project_and_suite_id_from_run, find_run_by_id
 from ui.checked_tree import ScrollingCheckedTree
 from ui.device_ip_selector import DeviceIpSelector
-from ui.device_presets_view import DevicePresetsView
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertyItem
+from ui.tk_ui_utils import update_treeview_item_tags, tk_fixed_treeview_setup
 from ui.tk_utils import TkUtils
-
-from ui.testrail_config_general_frame import TestRailGeneralSettingsFrame
-from ui.testrail_config_project_run_frame import TestRailConfigProjectRunFrame
 from ui.ui_components import WbPanedWindow
 from ui.wbscrolledtext import WbScrolledText
 
 
 # XXX: Only one command line output
-# XXX: Command summary in side view
 # XXX: Copy command button
 # XXX: Run command
-# Split window?
+# XXX: Colorise tests with correct tags (skip) - grey out
 
 class RobotRunUI(tk.Toplevel):
     """
@@ -73,6 +69,8 @@ class RobotRunUI(tk.Toplevel):
         self.robot_files.clear()
         self.robot_files.load_files(folder)
 
+        self.test_tree.treeview.tag_configure("dim", foreground='grey')
+
         # robot_files is a dictionary containing RobotSuiteFile objects
         for name, robot_file in self.robot_files.items():
             print(f"Found Robot file: {robot_file}")
@@ -84,6 +82,8 @@ class RobotRunUI(tk.Toplevel):
                 iid = f"{name}.{sanitised_name}"
                 print(f"Testcase: {iid}")
                 self.test_tree.add_item(iid, test_case)
+                if test_case.has_tag("robot:skip"):
+                    update_treeview_item_tags(self.test_tree.treeview, iid, "dim")
 
     def tree_item_clicked(self, iid):
         """
@@ -102,6 +102,7 @@ class RobotRunUI(tk.Toplevel):
 
         documentation = "\n".join(item.documentation) if hasattr(item,
                                                                  'documentation') else "No documentation available."
+        documentation += f"\n\nTags: {', '.join(item.tags)}" if hasattr(item, 'tags') else ""
         self.detail_view.set_text(documentation)
 
     def tree_check_toggled_handler(self, iid, checked: bool):
@@ -131,21 +132,29 @@ class RobotRunUI(tk.Toplevel):
         robot -d Results -V vars_rw.py -L DEBUG -b debug.txt -t "A test that fails"  cherry_telemetry.robot
         -v --variable name:value
         """
-        selected_items = self.test_tree.treeview.get_selected_items()
-        suite = None
+        selected_items = self.test_tree.treeview.get_checked_items()
+        suites = set()
         tests = []
         for item in selected_items:
             obj = self.test_tree.get_object_by_id(item)
             if isinstance(obj, RobotSuiteFiles):
-                suite = obj
+                suites = obj
+                ...
             elif isinstance(obj, RobotFileTestCase):
                 tests.append(obj)
+                suites.add(obj.parent)
 
         tests_text = ""
         if tests:
-            tests_text = " -t " + " -t ".join([test.name for test in tests])
+            tests_text = " -t " + " -t ".join(['"' + test.name + '"' for test in tests])
 
-        robot_command = f"robot -d {output_folder} -V vars_rw.py -v HOST:{self.device_selector.llama.ip} {tests_text} {suite}.robot"
+        suites_text = ""
+        if suites:
+            suites_text = " ".join([suite.full_name for suite in suites])
+
+        source_path = os.path.join(file_utils.get_project_root(), "src")
+
+        robot_command = f"robot -d {output_folder} -v WORKBENCH_PATH:{source_path} -v HOST:{self.device_selector.llama.ip} {tests_text} {suites_text}"
 
         return robot_command
 
@@ -159,7 +168,7 @@ class RobotRunUI(tk.Toplevel):
         # UI =======================================================
         self.title("Robot Runner")
         self.protocol("WM_DELETE_WINDOW", self.on_closing)
-        self.geometry("600x400")
+        self.geometry("1000x800")
         self.resizable(True, True)
         self.minsize(500, 360)
 
@@ -221,7 +230,7 @@ class RobotRunUI(tk.Toplevel):
 
         # Right pane ===================================================================================
         self.detail_view = WbScrolledText(pane,
-                                          wrap=tk.WORD, font=("Courier", 12), height=6, width=8,
+                                          wrap=tk.WORD, font=("Courier", 12), height=6, width=50,
                                           state=tk.DISABLED, padding=(0, 10, 0, 10))
         self.detail_view.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
@@ -238,6 +247,9 @@ class RobotRunUI(tk.Toplevel):
                                           wrap=tk.WORD, font=("Courier", 12), height=6, width=80,
                                           state=tk.DISABLED, padding=(0, 10, 0, 10))
         self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
+        self.upload_button = ttk.Button(frm, text="Copy", command=self.click_copy)
+        self.upload_button.pack(side=tk.LEFT, anchor=tk.W, expand=False)
 
         self.upload_button = ttk.Button(frm, text="Run Selected", command=self.click_run, default="active")
         self.upload_button.pack(side=tk.TOP, anchor=tk.E, expand=False)
@@ -268,6 +280,15 @@ class RobotRunUI(tk.Toplevel):
         """
         print("Run!")
 
+    def click_copy(self):
+        """
+        Copy the command to the clipboard.
+        """
+        command = self.generate_robot_command(self.robot_results_path.get_folder())
+        self.clipboard_clear()
+        self.clipboard_append(command)
+        self.print_delegate(f"Command copied to clipboard.\n")
+
 
 class Program:
     """
@@ -278,6 +299,8 @@ class Program:
         self.root = Tk()
         self.root.withdraw()
         TkUtils(self.root)  # Ensures service locator is populated
+
+        tk_fixed_treeview_setup()
 
         self.settings = GlassUiSettings.get_default()
 

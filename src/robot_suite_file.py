@@ -14,8 +14,9 @@ class RobotFileTestCase:
     PARSING_STEP = "Step"
     PARSING_DOC = "Doc"
 
-    def __init__(self, name, tags=None):
+    def __init__(self, name, *, parent=None, tags=None):
         self.name = name
+        self.parent = parent
         self.tags = tags
         self.documentation = []  # List of documentation lines for the test case (sub-set of lines)
         self.lines = []
@@ -25,6 +26,9 @@ class RobotFileTestCase:
 
     def __str__(self):
         return f"RobotFileTestCase(name={self.name}, tags={self.tags})"
+
+    def get_parent(self):
+        return self.parent
 
     def to_robot_string(self):
         """
@@ -53,7 +57,7 @@ class RobotFileTestCase:
             self.documentation.append(line)
         else:
             if line.startswith('...'):
-                self.documentation.append(line)
+                self.documentation.append("  " + line[3:])
             else:
                 result = False
         return result
@@ -117,6 +121,17 @@ class RobotFileTestCase:
             return None
         tags_str = match.group(1)
         return [tag for tag in re.split(r'\s{2,}', tags_str.strip()) if tag]
+
+    def has_tag(self, tag: str) -> bool:
+        """
+        Checks if the test case has a specific tag.
+
+        :param tag: The tag to check for.
+        :return: True if the tag is present, otherwise False.
+        """
+        if self.tags:
+            return tag in self.tags
+        return False
 
 
 class RobotSuiteFile:
@@ -188,7 +203,7 @@ class RobotSuiteFile:
 
             if in_test_cases and string_utils.line_starts_with_printable_text(line):
                 # New test case
-                self.current_test_case = RobotFileTestCase(line.strip())
+                self.current_test_case = RobotFileTestCase(line.strip(), parent=self)
                 line_consumed = True
                 self.test_cases.append(self.current_test_case)
                 line_handler = self.current_test_case.line_handler
@@ -263,7 +278,7 @@ class RobotSuiteFile:
     def add_case_to_file(self, case):
         print(f"  Adding - Case ID: {case['id']}, Title: {case['title']}")
         robot_case_text = case_to_robot_case(case)
-        robot_case = RobotFileTestCase(case['title'])
+        robot_case = RobotFileTestCase(case['title'], parent=self)
         robot_case_lines = robot_case_text.split('\n')
         for line in robot_case_lines:
             robot_case.line_handler(line.rstrip())

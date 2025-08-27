@@ -3,7 +3,7 @@ Utility functions for tkinter Widgets
 """
 import tkinter as tk
 from functools import singledispatch
-from tkinter import Text
+from tkinter import Text, ttk
 from tkinter.ttk import Entry, Label, Button
 
 from .output_frame import OutputFrame
@@ -78,3 +78,81 @@ def set_enabled_state(widgets, enable: bool = True):
 
     for widget in widgets:
         widget['state'] = state
+
+
+def create_modified_tags(orig_tags, update_tags):
+    """
+    Take the existing (tkinter) tags and remove tags prefixed '-' and add tags NOT '-' prefixed.
+
+    To get orig_tags from a treeview item:
+        orig_tags = self.item(iid, "tags")
+
+    @param iid:
+    @param orig_tags: existing tags
+    @param update_tags: list of tags to add or remove (prefix with '-')
+    @return: [tags]
+    """
+    if not update_tags:
+        if orig_tags is None:
+            return None
+        return tuple(orig_tags)
+    if type(update_tags) is str:
+        update_tags = [update_tags]
+
+    result = []
+
+    # Keep existing tags unless they are on the remove list
+    for tag in orig_tags:
+        if '-' + tag not in update_tags:
+            result.append(tag)
+
+    # Add new tags (not prefixed with '-')
+    for tag in update_tags:
+        if tag[0:1] != '-':
+            if tag not in result:
+                result.append(tag)
+
+    return tuple(result)
+
+
+def update_treeview_item_tags(treeview, iid, update_tags: str | list):
+    """
+    Update the tags for a treeview item.
+    @param treeview: The treeview
+    @param iid: The item id
+    @param update_tags: list of tags to add or remove (prefix with '-')
+    """
+    if not iid:
+        return
+
+    try:
+        orig_tags = treeview.item(iid, "tags")
+        new_tags = create_modified_tags(orig_tags, update_tags)
+        treeview.item(iid, tags=new_tags)
+    except tk.TclError:
+        # Results when iid is NOT found - the item *could* have been deleted as the update kicked-in.
+        print(f"Exception TclError in update_treeview_item_tags - iid not found {iid}")
+        ...
+
+
+def tk_fixed_treeview_map(style, option):
+    """
+    https://stackoverflow.com/questions/56329342/tkinter-treeview-background-tag-not-working
+    Fix for setting text colour for Tkinter 8.6.9
+    From: https://core.tcl.tk/tk/info/509cafafae
+
+    Returns the style map for 'option' with any styles starting with
+    ('!disabled', '!selected', ...) filtered out.
+    """
+    # style.map() returns an empty list for missing options, so this should be future-safe.
+    return [elm for elm in style.map('Treeview', query_opt=option) if
+            elm[:2] != ('!disabled', '!selected')]
+
+
+def tk_fixed_treeview_setup():
+    """
+    Setup the fixed treeview style - call once during app initialisation.
+    """
+    style = ttk.Style()
+    style.map('Treeview', foreground=tk_fixed_treeview_map(style, 'foreground'),
+              background=tk_fixed_treeview_map(style, 'background'))
