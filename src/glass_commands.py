@@ -1851,9 +1851,9 @@ glass_cmds = [
     {
         "title": "TIP: Switch Glass to CUG softcat",
         "alias": "TIP:CugSoftcat",
-        "cmd": 'none',
+        "cmd": 'curl -d "" http://127.0.0.1:9001/as/apps/action/launch?appId=com.sky.trials.app 2>/dev/null',
         "desc": "Launch the Cherry Trails (Minions) app and enter:\n284555 CUG\n284444 Pre-CUG",
-        "target": "tip",
+        "target": "ssh",
         "group": "[TIPS]",
         "format": "raw",
     },
