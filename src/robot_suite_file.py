@@ -1,5 +1,6 @@
 import codecs
 import os
+from collections.abc import Callable
 
 import string_utils
 from robot_testrails_utils import case_to_robot_case
@@ -22,7 +23,7 @@ class RobotFileTestCase:
         self.lines = []
         self.case_id = -1  # Optional: to store TestRail case ID if applicable
 
-        self.extra_line_parse_fn = None
+        self.extra_line_parse_fn: Callable[[str, bool], bool] | None = None
 
     def __str__(self):
         return f"RobotFileTestCase(name={self.name}, tags={self.tags})"
@@ -36,8 +37,7 @@ class RobotFileTestCase:
 
         :return: A string representing the Robot Framework test case.
         """
-        result = []
-        result.append(f"{self.name}")
+        result = [f"{self.name}"]
         if self.tags:
             result.append(f"  [Tags]    {'    '.join(self.tags)}")
         result.extend(self.lines)
@@ -80,9 +80,9 @@ class RobotFileTestCase:
                 is_tags = True
 
         if not is_tags:
-            simplified_line = line.strip()
+            simplified_line: str = line.strip()
             if self.extra_line_parse_fn is not None:
-                if self.extra_line_parse_fn(simplified_line) is False:
+                if not self.extra_line_parse_fn(simplified_line):
                     self.extra_line_parse_fn = None
             else:
                 if simplified_line.startswith('[Documentation]'):

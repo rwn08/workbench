@@ -51,10 +51,12 @@ if __name__ == '__main__':
     root.geometry('400x300')
     tkUtils = TkUtils(root)
 
+    # selectmode="none" | "browse" | "extended"
     check_list = ScrollingCheckedTree(root, height=len(items) - 2, on_clicked=dummy_clicked,
                                       on_checked_changed=on_check_changed,
                                       checked="\u22A0",
-                                      unchecked="📂")
+                                      unchecked="📂",
+                                      selectmode="none")
 
     img = TkUtils.image_from_cache("square_empty16.png")
     img2 = TkUtils.image_from_cache("square_tick16.png")

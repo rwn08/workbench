@@ -16,16 +16,14 @@ from ui.checked_tree import ScrollingCheckedTree
 from ui.device_ip_selector import DeviceIpSelector
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertyItem
+from ui.style_utils import UiPalette
 from ui.tk_ui_utils import update_treeview_item_tags, tk_fixed_treeview_setup
 from ui.tk_utils import TkUtils
 from ui.ui_components import WbPanedWindow
 from ui.wbscrolledtext import WbScrolledText
 
 
-# XXX: Only one command line output
-# XXX: Copy command button
 # XXX: Run command
-# XXX: Colorise tests with correct tags (skip) - grey out
 
 class RobotRunUI(tk.Toplevel):
     """
@@ -49,7 +47,7 @@ class RobotRunUI(tk.Toplevel):
         message = f"Robot Runner\n2025\n\n{python_version}\n{tk_version}"
         tk.messagebox.showinfo("About", message)
 
-    def on_robot_path_changed(self, prop_item: PropertyItem):
+    def on_robot_path_changed(self, _prop_item: PropertyItem):
         """
         Callback for when the TestRail configuration changes.
         This can be used to update the settings or trigger other actions.
@@ -72,6 +70,8 @@ class RobotRunUI(tk.Toplevel):
         self.robot_files.load_files(folder)
 
         self.test_tree.treeview.tag_configure("dim", foreground='grey')
+        accent_col = TkUtils.default_palette_text_to_color(UiPalette.ColorNames.ACCENT1)
+        self.test_tree.treeview.tag_configure("accent", foreground=accent_col)
 
         # robot_files is a dictionary containing RobotSuiteFile objects
         for name, robot_file in self.robot_files.items():
@@ -86,6 +86,8 @@ class RobotRunUI(tk.Toplevel):
                 self.test_tree.add_item(iid, test_case)
                 if test_case.has_tag("robot:skip"):
                     update_treeview_item_tags(self.test_tree.treeview, iid, "dim")
+                else:
+                    update_treeview_item_tags(self.test_tree.treeview, iid, "accent")
 
     def tree_item_clicked(self, iid):
         """
@@ -104,7 +106,10 @@ class RobotRunUI(tk.Toplevel):
 
         documentation = "\n".join(item.documentation) if hasattr(item,
                                                                  'documentation') else "No documentation available."
-        documentation += f"\n\nTags: {', '.join(item.tags)}" if hasattr(item, 'tags') else ""
+        tags = []
+        if hasattr(item, 'get_tags'):
+            tags = item.get_tags()
+        documentation += f"\n\nTags: {', '.join(tags)}"
         self.detail_view.set_text(documentation)
 
     def tree_check_toggled_handler(self, iid, checked: bool):

@@ -217,6 +217,12 @@ class GlassUI:
     def run_alias(self, alias: str):
         self.llama.run_glass_command_by_alias(alias)
 
+    def ssh_shell_command(self):
+        return f'ssh -t -oHostKeyAlgorithms=+ssh-rsa -p 10022 root@{self.llama.ip} "alias ll=\'ls -l\'; sh -i"'
+
+    def adb_shell_command(self):
+        return f'adb -s {self.llama.ip}:5555 shell'
+
     def __init__(self, settings, root, llama):
         self.device_presets_view = None
         self.settings = settings
@@ -258,8 +264,15 @@ class GlassUI:
         cherry_menu = Menu(menubar)
         menu = cherry_menu
         menu.add_command(label="Wipe for pairing", command=self.wipe_cherry)
-
         device_menu.add_cascade(label="Live (Cherry)", menu=cherry_menu)
+
+        menu = device_menu
+        menu.add_separator()
+        menu.add_command(label="Copy ssh shell command to clipboard",
+                         command=lambda: TkUtils.copy_to_clipboard(self.ssh_shell_command()))
+        menu.add_command(label="Copy adb shell command to clipboard",
+                         command=lambda: TkUtils.copy_to_clipboard(self.adb_shell_command()))
+
         menubar.add_cascade(label="Device", menu=device_menu)
 
         view_menu = Menu(menubar, tearoff=0)
