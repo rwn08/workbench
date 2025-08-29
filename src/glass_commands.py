@@ -23,7 +23,7 @@ Command format:
         "cmd": 'The command line txt e.g. ls -l',
         "desc": "A user facing friendly description of the function.",
         "target": "adb | ssh | url | tip | raw | rdk",
-            adb - command is sent to adb, ensuring adb connect issued prior to execution
+            adb - command is sent to adb, ensuring 'adb connect' issued prior to execution
             ssh - command is sent to the llama via ssh
             rdk - command is sent to RDK (ssh + extra wrapper to format the RDK command)
             url - command is sent to web-browser

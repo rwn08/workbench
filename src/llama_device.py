@@ -445,6 +445,10 @@ class LlamaDevice:
         if cmd_type == "adb":
             result = self.ensure_adb_connected(quiet=quiet, line_handler=line_handler)
             if result.is_success():
+                # Tweak the command to explicitly add the IP
+                if cmd_line.startswith("adb shell"):
+                    replace = f"adb -s {self.ip} shell"
+                    cmd_line = cmd_line.replace("adb shell", replace, 1)
                 result = self.post_local_command(cmd_line, line_handler=line_handler, quiet=quiet,
                                                  callback_ssh_timeout=callback_ssh_timeout)
         else:
