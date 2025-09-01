@@ -1722,6 +1722,15 @@ glass_cmds = [
         "format": "raw",
     },
     {
+        "title": "Glass firmware download fwdnldstatus.txt",
+        "alias": "fwdnldstatus",
+        "cmd": 'cat /opt/fwdnldstatus.txt',
+        "desc": "Show the log fwdnldstatus.txt file. Includes the firmware download status, url, time etc.",
+        "target": "ssh",
+        "group": "Llama",
+        "format": "raw",
+    },
+    {
         "title": "Vdec status",
         "alias": "VdecStatus",
         "cmd": 'cat /sys/class/vdec/vdec_status',
