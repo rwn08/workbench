@@ -1,8 +1,41 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 
+slogans = [
+    b"We control the vertical...",
+    b"All your base... are belong to us.",
+    b"Now we have a web server, ho, ho, ho..."
+]
+request_count = 0
+
 
 class JSONPOSTHandler(BaseHTTPRequestHandler):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    def do_GET(self):
+
+        global request_count
+        global slogans
+
+        if self.path == '/favicon.ico':
+            self.send_response(204)
+            self.end_headers()
+            return
+
+        # Respond with a simple message
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/plain')
+        self.end_headers()
+
+        text = b"Hello Rich!\n\nThis is a response to a GET request.\n\n"
+        text += slogans[request_count % len(slogans)]
+        text += b"\nCount: " + str(request_count).encode('utf-8') + b"\n"
+        request_count += 1
+
+        self.wfile.write(text)
+
     def do_POST(self):
         content_length = int(self.headers.get('Content-Length', 0))
         post_data = self.rfile.read(content_length)
@@ -30,7 +63,7 @@ class JSONPOSTHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(error_message).encode('utf-8'))
 
 
-def run(server_class=HTTPServer, handler_class=JSONPOSTHandler, port=8081):
+def run(server_class=HTTPServer, handler_class=JSONPOSTHandler, port=5000):
     server_address = ('', port)
     httpd = server_class(server_address, handler_class)
     print(f"Starting JSON server on port {port}...")
