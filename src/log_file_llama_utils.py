@@ -184,7 +184,7 @@ class ObservationCapture:
         return result
 
 
-def summerise_observations(obs_capture):
+def summarise_observations(obs_capture):
     """
     Convert an array of ObservationCapture objects into a dictionary of JSON objects.
     @param obs_capture:

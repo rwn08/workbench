@@ -237,9 +237,10 @@ class RobotRunUI(tk.Toplevel):
         img2 = TkUtils.image_from_cache("square_tick16.png")
         img3 = TkUtils.image_from_cache("square_inset16.png")
 
-        img = image_utils.add_padding(img, right=10, color="#fff0")
-        img2 = image_utils.add_padding(img2, right=10, color="#fff0")
-        img3 = image_utils.add_padding(img3, right=10, color="#fff0")
+        # The images fill their bounds so add some padding to the right to space them out from the text
+        img = image_utils.add_padding(img, right=6, color="#fff0")
+        img2 = image_utils.add_padding(img2, right=6, color="#fff0")
+        img3 = image_utils.add_padding(img3, right=6, color="#fff0")
         unchecked = ImageTk.PhotoImage(img)
         checked = ImageTk.PhotoImage(img2)
         semi = ImageTk.PhotoImage(img3)

@@ -6,7 +6,7 @@ from time import sleep
 import file_utils
 import glass_commands
 import monitor_websocket
-from log_file_llama_utils import file_list_for_observations, observations, summerise_observations, \
+from log_file_llama_utils import file_list_for_observations, observations, summarise_observations, \
     extract_telemetry_json_from_log, find_ave_and_max_telemetry_field, capture_observations, telemetry_frequency_report, \
     detect_telemetry
 from script_step import ScriptStep
@@ -91,8 +91,8 @@ class ScriptHealthcheckLogs(ScriptStep, IDescribableProperties):
                 obs_llama = capture_observations(observations, combined_log_llama, target_type="llama")
                 obs_cherry = capture_observations(observations, combined_log_cherry, target_type="cherry")
 
-                obs_llama_json = summerise_observations(obs_llama)
-                obs_cherry_json = summerise_observations(obs_cherry)
+                obs_llama_json = summarise_observations(obs_llama)
+                obs_cherry_json = summarise_observations(obs_cherry)
 
                 json_array = extract_telemetry_json_from_log(combined_log_cherry)
                 if json_array:
