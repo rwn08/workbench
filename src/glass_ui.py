@@ -221,7 +221,7 @@ class GlassUI:
         return f'ssh -t -oHostKeyAlgorithms=+ssh-rsa -p 10022 root@{self.llama.ip} "alias ll=\'ls -l\'; sh -i"'
 
     def adb_shell_command(self):
-        return f'adb -s {self.llama.ip}:5555 shell'
+        return f'adb connect {self.llama.ip}:5555 ; adb -s {self.llama.ip}:5555 shell'
 
     def __init__(self, settings, root, llama):
         self.device_presets_view = None
