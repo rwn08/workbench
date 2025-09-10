@@ -115,6 +115,13 @@ class Test(TestCase):
         self.assertEqual(split_string_ignore_nested_terms('a,b"c,[gh]d",e', ","), ["a", 'b"c,[gh]d"', "e"])
         self.assertEqual(split_string_ignore_nested_terms('a,b"c,[gh]d,e', ","), ["a", 'b"c,[gh]d,e'])
 
+        self.assertEqual(split_string_ignore_nested_terms(
+            '-d /Users/rwn08/dev/robot_dev_qa/Tests/robot_auto_templates -v WORKBENCH_PATH:/Users/rwn08/dev/python_logtools/src -v HOST:10.54.229.73 -t "Platform Auto-Framing - Zooming"',
+            " ", skip_empty=True),
+            ["-d", '/Users/rwn08/dev/robot_dev_qa/Tests/robot_auto_templates', '-v',
+             'WORKBENCH_PATH:/Users/rwn08/dev/python_logtools/src', '-v', 'HOST:10.54.229.73', '-t',
+             '"Platform Auto-Framing - Zooming"'])
+
     def test_replace_ignore_nested_terms(self):
         self.assertEqual(replace_ignore_nested_terms("a,b[c,d],e", ",", "X"), "aXb[c,d]Xe")
 

@@ -599,7 +599,7 @@ def split_string_ignore_brackets(s, delimiter):
     return result
 
 
-def split_string_ignore_nested_terms(s, delimiter, nesting_delimiter_pairs=None):
+def split_string_ignore_nested_terms(s, delimiter, nesting_delimiter_pairs=None, skip_empty=False):
     """
     Split a string on a delimiter, ignoring any nested delimited terms.
     This may be a little slower than split_string_ignore_brackets, but is more generic.
@@ -629,12 +629,14 @@ def split_string_ignore_nested_terms(s, delimiter, nesting_delimiter_pairs=None)
             expected_close_delimiter_stack.append(nesting_delimiter_pairs[char])
 
         if char == delimiter and not stack:
-            result.append(''.join(current))
+            if not skip_empty or len(current) > 0:
+                result.append(''.join(current))
             current = []
         else:
             current.append(char)
 
-    result.append(''.join(current))
+    if not skip_empty or len(current) > 0:
+        result.append(''.join(current))
     return result
 
 
