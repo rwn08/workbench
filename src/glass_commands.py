@@ -2203,7 +2203,14 @@ class GlassCommands:
             # If a single attribute is given, convert it to a list for consistency
             attribute = [attribute]
 
-        values = value.split(" ") if type(value) is str else value
+        # If value is a string split it into words (removing blanks), otherwise assume it's already a list
+        values = []
+        if type(value) is str:
+            for word in value.split(" "):
+                if len(word) > 0:
+                    values.append(word)
+        else:
+            values = value
 
         for cmd in self.commands:
             match = True
