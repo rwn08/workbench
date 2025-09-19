@@ -12,6 +12,8 @@ import file_utils
 import image_utils
 from glassuisettings import GlassUiSettings
 from robot_suite_file import RobotSuiteFiles, RobotFileTestCase
+from llama_device import LlamaDevice
+from string_utils import split_string_ignore_nested_terms
 from ui.checked_tree import ScrollingCheckedTree
 from ui.device_ip_selector import DeviceIpSelector
 from ui.path_widget import PathWidget
@@ -22,8 +24,6 @@ from ui.tk_utils import TkUtils
 from ui.ui_components import WbPanedWindow
 from ui.wbscrolledtext import WbScrolledText
 
-
-# XXX: Run command
 
 class RobotRunUI(tk.Toplevel):
     """
@@ -53,9 +53,9 @@ class RobotRunUI(tk.Toplevel):
         This can be used to update the settings or trigger other actions.
         """
         print("Path changed")
-        folder = self.robot_results_path.get_folder()
+        folder = self.robot_scripts_path.get_folder()
         print(f"Robot results path changed to: {folder}")
-        self.settings.set(GlassUiSettings.ROBOT_SCRIPTS_PATH, self.robot_results_path.get_folder())
+        self.settings.set(GlassUiSettings.ROBOT_SCRIPTS_PATH, self.robot_scripts_path.get_folder())
         self.settings.save()
 
         # Refresh the tree with the new folder
@@ -125,14 +125,15 @@ class RobotRunUI(tk.Toplevel):
             self.print_delegate(f"Item with iid '{iid}' not found in the tree.\n")
             return
 
-        command = self.generate_robot_command(self.robot_results_path.get_folder())
+        command = self.generate_robot_command(output_folder=self.robot_scripts_path.get_folder())
         # self.print_delegate(f"Item text: {item}\n")
         self.print_clear()
         self.print_delegate(f"{command}\n")
 
-    def generate_robot_command(self, output_folder: str):
+    def generate_robot_command(self, output_folder: str, command_template: str = None) -> str:
         """
         Generate the command to run Robot Framework tests.
+        :param command_template:
         :param output_folder: The folder where the output files will be saved.
         :return: The command string to run Robot Framework.
 
@@ -161,7 +162,21 @@ class RobotRunUI(tk.Toplevel):
 
         source_path = os.path.join(file_utils.get_project_root(), "src")
 
-        robot_command = f"robot -d {output_folder} -v WORKBENCH_PATH:{source_path} -v HOST:{self.device_selector.llama.ip} {tests_text} {suites_text}"
+        if not command_template:
+            command_template = self.command_template
+
+        # Replace placeholders in the command template
+        replacements = {
+            "output_folder": output_folder,
+            "source_path": source_path,
+            "host": self.device_selector.llama.ip,
+            "tests": tests_text,
+            "suites": suites_text
+        }
+        robot_command = command_template.format(**replacements)
+        print(command_template)
+
+        # robot_command = f"robot -d {output_folder} -v WORKBENCH_PATH:{source_path} -v HOST:{self.device_selector.llama.ip} {tests_text} {suites_text}"
 
         return robot_command
 
@@ -180,6 +195,13 @@ class RobotRunUI(tk.Toplevel):
         self.minsize(500, 360)
 
         self.init_lock = True  # Prevents callbacks from firing during initialization
+
+        # Command template - provide default if not set in settings
+        self.command_template = "robot -d {output_folder} -pythonpath {output_folder} -v WORKBENCH_PATH:{source_path} -v HOST:{host} {tests} {suites}"
+        if self.settings:
+            template = self.settings.get(GlassUiSettings.ROBOT_COMMAND_TEMPLATE, default=None)
+            if template:
+                self.command_template = template
 
         # Menu ======================
         menubar = Menu(self)
@@ -207,13 +229,13 @@ class RobotRunUI(tk.Toplevel):
         from llama_device import LlamaDevice
         self.llama = LlamaDevice(self.settings.ip, vpn_check=False)
         self.device_selector = DeviceIpSelector(frm_main, self.root, self.settings, self.llama)
-        self.device_selector.pack(side=tk.TOP, expand=False)
+        self.device_selector.pack(side=tk.TOP, expand=False, pady=(0, 10))
 
         # Add a path widget to capture the path to the Robot results
         robot_scripts_folder__path = self.settings.get(GlassUiSettings.ROBOT_SCRIPTS_PATH, True)
-        self.robot_results_path = PathWidget(frm, text="Robot scripts folder:", path=robot_scripts_folder__path,
+        self.robot_scripts_path = PathWidget(frm, text="Robot scripts folder:", path=robot_scripts_folder__path,
                                              on_changed=self.on_robot_path_changed, select_file=False)
-        self.robot_results_path.pack(side=tk.TOP, fill=tk.X, expand=False)
+        self.robot_scripts_path.pack(side=tk.TOP, fill=tk.X, expand=False)
 
         # self.frm_bottom = ttk.Frame(frm)
         # self.frm_bottom.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
@@ -272,6 +294,9 @@ class RobotRunUI(tk.Toplevel):
         self.upload_button = ttk.Button(frm, text="Copy", command=self.click_copy)
         self.upload_button.pack(side=tk.LEFT, anchor=tk.W, expand=False)
 
+        self.edit_button = ttk.Button(frm, text="Edit template...", command=self.click_edit_template)
+        self.edit_button.pack(side=tk.LEFT, anchor=tk.W, expand=False, padx=(10, 0))
+
         self.upload_button = ttk.Button(frm, text="Run Selected", command=self.click_run, default="active")
         self.upload_button.pack(side=tk.TOP, anchor=tk.E, expand=False)
 
@@ -296,19 +321,104 @@ class RobotRunUI(tk.Toplevel):
         self.output_view.delete(1.0, tk.END)
         self.output_view.config(state=tk.DISABLED)
 
+    def split_on_unquoted_space(self, s: str) -> list[str]:
+        """
+        Split a string on spaces, but ignore spaces within quotes.
+        :param s: The input string to split.
+        :return: A list of substrings.
+        """
+        parts = []
+        current = []
+        in_quotes = False
+        quote_char = ''
+
+        for char in s:
+            if char in ('"', "'"):
+                if in_quotes and char == quote_char:
+                    in_quotes = False
+                    quote_char = ''
+                elif not in_quotes:
+                    in_quotes = True
+                    quote_char = char
+                current.append(char)
+            elif char.isspace() and not in_quotes:
+                if current:
+                    parts.append(''.join(current))
+                    current = []
+            else:
+                current.append(char)
+
+        if current:
+            parts.append(''.join(current))
+
+        return parts
+
     def click_run(self):
         """
+        Run the selected tests.
         """
         print("Run!")
+
+        scripts_folder = self.robot_scripts_path.get_folder()
+        command = self.generate_robot_command(output_folder=scripts_folder)
+        self.print_clear()
+        self.print_delegate(f"Running command:\n{command}\n\n")
+        llama = LlamaDevice(self.settings.ip, vpn_check=False)
+        robot, args = command.split(" ", 1)
+        print(f"Robot: {robot}\nArgs: {args}")
+
+        args = split_string_ignore_nested_terms(command, " ", skip_empty=True)
+
+        # Strip quotes from args
+        args = [arg[1:-1] if (arg.startswith('"') and arg.endswith('"')) or (
+                arg.startswith("'") and arg.endswith("'")) else arg for arg in args]
+
+        result = llama.post_local_command(args,
+                                          line_handler=self.print_delegate, cwd=scripts_folder)
+
+        self.print_delegate(f"\nCommand completed.\n{result}")
 
     def click_copy(self):
         """
         Copy the command to the clipboard.
         """
-        command = self.generate_robot_command(self.robot_results_path.get_folder())
+        command = self.generate_robot_command(output_folder=self.robot_scripts_path.get_folder(),
+                                              command_template=self.command_template)
         self.clipboard_clear()
         self.clipboard_append(command)
         self.print_delegate(f"Command copied to clipboard.\n")
+
+    def click_edit_template(self):
+        """
+        Open the template editor dialog.
+        """
+        print("Edit template!")
+        from ui.robot_run_template_view import RobotRunTemplateView
+        dlg = RobotRunTemplateView(self, win_id="robot_run_template", template=self.command_template,
+                                   generate_command_delegate=self.generate_robot_command,
+                                   on_close_command=self.on_template_editor_closed, test_run=None, llama=None)
+        dlg.grab_set()  # Make the dialog modal
+
+    def on_template_editor_closed(self, sender=None, result=None):
+        """
+        Callback for when the template editor dialog is closed.
+        """
+        print(f"Template editor closed. {result}")
+        if result and result.is_ok():
+            from ui.robot_run_template_view import RobotRunTemplateView
+            dlg: RobotRunTemplateView = sender
+            self.command_template = dlg.get_template()
+            print(f"New command template: {self.command_template}")
+            self.settings.set(GlassUiSettings.ROBOT_COMMAND_TEMPLATE, self.command_template)
+            self.settings.save()
+
+            # Update the command in the output view if there are selected items
+            selected_items = self.test_tree.treeview.get_checked_items()
+            if selected_items:
+                command = self.generate_robot_command(output_folder=self.robot_scripts_path.get_folder(),
+                                                      command_template=self.command_template)
+                self.print_clear()
+                self.print_delegate(f"{command}\n")
 
 
 class Program:

@@ -1,5 +1,6 @@
 import os
 import tkinter as tk
+from enum import IntEnum
 from pathlib import Path
 from tkinter import ttk
 
@@ -301,3 +302,65 @@ if __name__ == '__main__':
     b.pack()
 
     root.mainloop()
+
+
+class DialogResultCode(IntEnum):
+    OK = 1
+    CANCEL = 0
+    YES = 2
+    NO = 3
+    ABORT = 4
+    RETRY = 5
+    IGNORE = 6
+    YES_TO_ALL = 7
+    NO_TO_ALL = 8
+    SKIP = 9
+    TRY_AGAIN = 10
+    CONTINUE = 11
+    CLOSED = 12
+
+
+class DialogResult:
+
+    def is_ok(self):
+        return self.code == DialogResultCode.OK
+
+    def is_cancel(self):
+        return self.code == DialogResultCode.CANCEL
+
+    def is_closed(self):
+        return self.code == DialogResultCode.CLOSED
+
+    def is_yes(self):
+        return self.code == DialogResultCode.YES
+
+    def is_no(self):
+        return self.code == DialogResultCode.NO
+
+    def is_abort(self):
+        return self.code == DialogResultCode.ABORT
+
+    def is_retry(self):
+        return self.code == DialogResultCode.RETRY
+
+    def is_ignore(self):
+        return self.code == DialogResultCode.IGNORE
+
+    def is_yes_to_all(self):
+        return self.code == DialogResultCode.YES_TO_ALL
+
+    def is_no_to_all(self):
+        return self.code == DialogResultCode.NO_TO_ALL
+
+    def is_skip(self):
+        return self.code == DialogResultCode.SKIP
+
+    def is_try_again(self):
+        return self.code == DialogResultCode.TRY_AGAIN
+
+    def is_continue(self):
+        return self.code == DialogResultCode.CONTINUE
+
+    def __init__(self, code: DialogResultCode = DialogResultCode.OK, value=None):
+        self.code = code
+        self.value = value
