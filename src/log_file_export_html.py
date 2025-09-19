@@ -6,6 +6,10 @@ import html
 
 
 class HtmlLink:
+    """
+    An item that needs putting in the doc 'contents' - a key event in the log
+    """
+
     def __init__(self, link_id, text, item_class=""):
         self.id = link_id
         self.text = text
@@ -272,7 +276,7 @@ class LogFileExportHtml:
 
         last_time = None
         link_num = 1
-        links: [HtmlLink] = []
+        links: list[HtmlLink] = []
 
         gap_interval2 = None
         gap_interval3 = None
@@ -347,6 +351,8 @@ class LogFileExportHtml:
 
             item_id = ''  # The id declaration (default to empty) 'id="xyz"'
             item_id_val = None  # The id value "xyz"
+
+            # XXX: If error or highlighted, add to the link list
             if item.entry_type == EntryType.error or item.highlight > 0 or item.entry_type == EntryType.step:
                 item_id_val = 'e' + str(link_num)
                 link_num += 1
@@ -404,7 +410,7 @@ class LogFileExportHtml:
         with open(file_path, mode="w") as file:
             file.write(text)
 
-    def add_links(self, links: [HtmlLink]):
+    def add_links(self, links: list[HtmlLink]):
         result = """
        <ul>
         """
