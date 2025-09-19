@@ -205,7 +205,7 @@ def process_command_array_DEPRECATE(command_array, quiet=False, callback_ssh_tim
     return result
 
 
-def process_command_neo(cmd: list[str], line_handler=None, quiet=False, callback_ssh_timeout=None):
+def process_command_neo(cmd: list[str], line_handler=None, quiet=False, callback_ssh_timeout=None, cwd=None):
     """
     Reads lines from both stdout and stderr (feeding them to an optional line handler) until the
     process completes, then returns a Result (containing all lines) and process error code.
@@ -223,7 +223,7 @@ def process_command_neo(cmd: list[str], line_handler=None, quiet=False, callback
     if not quiet:
         print(" ".join(cmd))
     try:
-        with subprocess.Popen(cmd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        with subprocess.Popen(cmd, cwd=cwd, shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               encoding='utf-8', errors="ignore") as p:
             stdout = []
 

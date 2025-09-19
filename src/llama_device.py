@@ -88,6 +88,11 @@ class LlamaDevice:
         return self.post_ssh_command_line_callback("ls -Rl /opt/logs")
 
     def logs_delete(self) -> Result:
+        # We may wish to use journalctl to flush/clear logs. Do a check first to see if the files are repopulating.
+        # sudo journalctl --flush
+        # sudo journalctl --rotate
+        # sudo journalctl --vacuum-time=1s
+        # https://unix.stackexchange.com/questions/139513/how-to-clear-journalctl
         return self.post_ssh_command_line_callback("rm -rf /opt/logs/*")
 
     def ensure_adb_connected(self, quiet=False, line_handler=default_line_handler) -> Result:
@@ -329,12 +334,15 @@ class LlamaDevice:
         return process_command_neo(command_array, callback_ssh_timeout=callback_ssh_timeout,
                                    line_handler=line_handler, quiet=quiet)
 
-    def post_local_command(self, command, line_handler=None, callback_ssh_timeout=None, quiet=False) -> Result:
-        command_array = command.split(' ')
+    def post_local_command(self, command: list[str] | str, line_handler=None, callback_ssh_timeout=None,
+                           quiet=False, cwd=None) -> Result:
+        command_array = command
+        if type(command) is str:
+            command_array = command.split(' ')
         if not callback_ssh_timeout:
             callback_ssh_timeout = self.callback_ssh_timeout
         result = process_command_neo(command_array, callback_ssh_timeout=callback_ssh_timeout,
-                                     line_handler=line_handler, quiet=quiet)
+                                     line_handler=line_handler, quiet=quiet, cwd=cwd)
         return result
 
     def logs_copy(self, remote_source="/opt/logs/", local_target=".", line_handler=None, clean_folder=False) -> Result:
