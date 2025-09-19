@@ -30,7 +30,7 @@ from ui.edit_text import EditText
 # class WbScrolledText(Text):
 class WbScrolledText(EditText):
 
-    def __init__(self, master=None, padding=0, **kw):
+    def __init__(self, master=None, padding=0, text=None, **kw):
         self.frame = ttk.Frame(master, padding=padding)
         self.vbar = ttk.Scrollbar(self.frame)
         self.vbar.pack(side=RIGHT, fill=Y)
@@ -49,6 +49,9 @@ class WbScrolledText(EditText):
         for m in methods:
             if m[0] != '_' and m != 'config' and m != 'configure':
                 setattr(self, m, getattr(self.frame, m))
+
+        if text is not None:
+            self.set_text(text)
 
     def __str__(self):
         return str(self.frame)
