@@ -1,0 +1,9 @@
+Running store action setError()
+NotificationModel.cpp.*MS:EPG Show notification id
+NotificationGlobalOverlayComponent.log: "Got signal to show notification."
+MainNotificationGadget.cpp:88:Show Notification ID
+CherryModel.log: "The Cherry device is: 
+onConnectionStatusChanged: Notify connectionStatusChanged
+New service found (or old service resolved one more time)
+Cherry service resolved to IPv6, restarting avahi in
+OnSettledUsbInterfaceDetected

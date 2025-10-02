@@ -1,0 +1,7 @@
+"method":"notifyMaintenanceModeStarted"
+notifyMaintenanceModeStarted: DeviceBridge is not connected - unable to notify maintenance mode
+Cherry maintenance finished but maintenance is still in progress
+Box returned to ACTIVE state while cherry maintenance was ongoing, reboot will be postponed
+CherryMaintenanceRequest finished successfully
+CherryMaintenanceRequest failed
+MaintenanceController.cpp

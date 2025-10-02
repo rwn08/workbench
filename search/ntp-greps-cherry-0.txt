@@ -1,0 +1,4 @@
+Check or wait for NTP sync...
+Both Network & NTP check's completed return as true
+Setting time of day to sec
+Timezone offset has changed, updating kernel timezone

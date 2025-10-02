@@ -1,0 +1,3 @@
+kernel:  cdc_ncm .* usb0: unregister
+kernel:  cdc_ncm .* usb0: register
+Key_4

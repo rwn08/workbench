@@ -1,0 +1,2 @@
+pairedDeviceAccountID
+com.sky.as.peripherals

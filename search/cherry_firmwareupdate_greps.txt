@@ -1,0 +1,5 @@
+[Mm]aintenance
+onFirmwareUpdateStateChanged
+FW Update Successfully Completed
+FW upgrade triggered on Boot-up
+Update successfully applied, waiting to reboot

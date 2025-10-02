@@ -1,0 +1,6 @@
+XPKI_CERT_STAT:Validation:
+XPKI_CERT_STAT:Renew:
+using DynamicXpki in DB/AV connection
+using StaticXpki in DB/AV connection
+XCONF_DCM_MTLS
+XCONF_FW_MTLS

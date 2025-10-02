@@ -1,0 +1,13 @@
+devicestate
+Internet ping
+self-install
+CLIENT_SELF_INSTALL_COMPLETE
+ARGS  = add ipv4
+"TimeSrc":"NTP"
+Device state change
+PlayerRdkInterface.cpp:GetActivationStatus
+ottSignInStatus response
+signInStatus is
+confirmUserMethodAvailable
+oneTimePinMethodAvailable
+userPasswordMethodAvailable
