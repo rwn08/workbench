@@ -1,0 +1,4 @@
+Spectrumbar visibility state changed to MovingToInvisible
+Spectrumbar visibility state changed to Invisible
+SpectrumBarController.cpp
+PLAT_DS_DeepSleep

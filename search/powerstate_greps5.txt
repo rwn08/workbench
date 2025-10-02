@@ -1,0 +1,2 @@
+kernel:  PM: Syncing filesystems
+kernel:  Suspended for

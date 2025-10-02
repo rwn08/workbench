@@ -1,0 +1,3 @@
+Cherry updateApp request failed!
+Cherry updateApp request send!
+Cherry updateApp request compleated successful!

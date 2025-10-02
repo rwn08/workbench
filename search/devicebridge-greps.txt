@@ -1,0 +1,3 @@
+JsonRpcInterface.h.*sendRequest
+JsonRpcInterface.h.*onMessage: On message
+Timeout for request

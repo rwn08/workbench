@@ -1,0 +1,3 @@
+keycode:
+code = <0x.>, status = <DOWN>
+ind_process_keypress

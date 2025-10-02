@@ -1,0 +1,2 @@
+Started MINIDUMP UPLOAD
+WPEFramework shutting down due to an

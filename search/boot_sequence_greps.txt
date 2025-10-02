@@ -1,0 +1,39 @@
+INFO \[DeviceBridge.cpp\:[0-9][0-9]*\] onConnectionStatusChanged\: Notify connectionStatusChanged
+INFO \[MTlsEnabled\.h\:63\] MTlsEnabled\: Creating mTLS enabled websocket\.
+INFO \[WSEndpoint\.cpp\:44\] WSEndpoint\:
+INFO \[WSEndpoint\.cpp\:147\] registerHandlers\: ()
+INFO \[MTlsEnabled\.h\:75\] setup: Setting up TLS handler\.
+INFO \[FileSystemNotification\.cpp\:157\] addDirectoryWatch: Going to observe created and removed files in /tmp/cherry
+INFO \[NativeApplication\.cpp\:28\] NativeApplication\:
+INFO \[AVCast\.cpp\:106\] AVCast\:
+INFO \[AVCast\.cpp\:136\] Initialize\:
+INFO \[AVCastControl\.cpp\:32\] initialize\:
+INFO \[Processor\.cpp\:40\] initialize\: Starting AVCast processor main loop\.
+INFO \[SingleClientServer\.h\:60\] start\: Starting websocket server on port\: 40017
+INFO \[MTlsEnabled\.h\:118\] onTlsInit: Establishing TLS context.
+INFO \[Certificates\.cpp\:30\] prepareCertFiles: Preparing .pem cert file
+INFO \[Certificates\.cpp\:85\] prepareTempDirectory: Preparing temp cert directory in: /tmp/WebSocketsHelpersCerts_
+INFO \[Certificates\.cpp\:[0-9][0-9]*\] prepareTempDirectory\: Creating temp cert directory
+INFO \[Certificates\.cpp\:105\] generatePemFiles: Generating .pem file with command: openssl pkcs12
+kernel:  cdc_ncm .* usb0: unregister
+kernel:  cdc_ncm .* usb0: register
+usbmonitor.*eventHandler:Handler.cpp:.* usbmonitor: eventHandler - event: Added, device: usb0
+usbmonitor.*actionAdded:Handler.cpp:.* usbmonitor: Executing ADDED actions: /bin/sh -c 'systemctl restart dhcpd;
+dhcpd.*DHCPOFFER on 100.64.12.*via usb0
+dhcpd.*execute_statement argv[2] = 100.64.12
+dhcpd.*iptables_sky_cherry_dynamic: Add (default) adb rules for new IP (100.64.12
+dhcpd.*DHCPREQUEST for 100.64.12.*via usb0
+dhcpd.*iptables_sky_cherry_dynamic: Enable adb rules for IP (100.64.12
+dhcpd.*DHCPACK on 100.64.12.*via usb0
+kernel:  Suspended for .* seconds
+performReboot
+On message: {"method":"cast_available","params":{"ip":"100.64.12.*
+onRpcEvent: Handling notification: cast_available
+onCastAvailable: cast_available message received: ip: 100.64.12.*
+resolveCallback: Found Cherry._cherry._tcp.local. at Android.local.:45678
+getAddrInfoCallback: IPv4 address : 100.64.12.*
+onServiceNew: New service found (or old service resolved one more time) name:type:domain:ip:port Cherry:_cherry._tcp.:local.:100.64.12.*:45678
+setDeviceAddress: ipAddress: 100.64.12.*, port: 45678
+connect: Connecting, uri: wss://100.64.12.*:45678
+connect: Calling connect on: wss://100.64.12.*:45678
+kernel:  PM: suspend entry

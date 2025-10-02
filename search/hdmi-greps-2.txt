@@ -1,0 +1,19 @@
+CH03
+kernel:  \[RX]-hdmirx
+kernel:  \[RX]-hdcp22
+kernel:  \[RX]-func-0 torx_set_port_hpd, port:
+kernel:  \[RX]-hdcp1.4
+kernel:  vdin_open_fe port:0x4002
+kernel:  \[RX]-clk_stb_changed to =
+kernel:  \[RX]-edid:
+kernel:  \[RX]-force_fsm_init
+kernel:  \[RX]-phy reg init
+kernel:  \[RX]-ofstkernel:  \[smr.0]
+kernel:  \[RX]-hotplug-0x
+kernel:  hotplug-0x
+dsHDMI_IN_PORT_
+Response:{"result":{"hdmiPhysicalAddress":"
+Tvin_GetHdmiPortIdBySourceInput
+send source evt(
+getDeviceListWrapper: response={"numberofdevices":
+hdmiPhysicalAddress

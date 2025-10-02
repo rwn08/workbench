@@ -1,0 +1,27 @@
+operator(): Usb interface is up. Restarting avahi.
+restartAvahi: Avahi destroyed.
+startAvahi:
+operator(): Usb interface detected, starting avahi.
+getIfIndex: Unable to resolve usb0 to interface index.
+startAvahi: Usb interface not yet found, waiting for usb detection.
+POWER_CONTROLLER_EVENT_POWER_STATE_CHANGED
+DeviceBridge.*onConnectionStatusChanged
+kernel:  cdc_ncm .* usb0: unregister
+kernel:  cdc_ncm .* usb0: register
+Show notification id :  "CHERRY_
+Got signal to show notification." "CHERRY_
+NotificationGadget.cpp:.*:Show Notification ID :  "CHERRY_
+Is Cherry Tile Present?
+SpectrumBarGadget.log: Init animation
+SpectrumBarGadget.log: Spectrum bar complete. Hiding.
+appsserviced.*:  displaying splashscreen
+appsserviced.*:  hiding splashscreen
+NavigationManager.log: "Waking up
+Running store action setError()
+MS:EPG Show notification id
+keycode: 52 "0x034 (Key_4)
+process crashed
+CherryModel.log
+Restarting avahi
+/as/apps/action/.*?appId=com.sky.cherry-onboarding
+Exiting app due to completed process
