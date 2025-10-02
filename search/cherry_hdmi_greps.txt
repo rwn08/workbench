@@ -1,0 +1,8 @@
+EDID
+dp_panel
+dp_display
+drm-dp
+SkyHdmiMonitor
+hdmi
+HDMI
+Hdmi

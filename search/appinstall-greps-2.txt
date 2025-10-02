@@ -1,0 +1,6 @@
+DeviceAppManager.cpp.*onAppInstallProgressChanged.*"percent":0.0,
+DeviceAppManager.cpp.*onAppInstallProgressChanged.*"percent":0.5,
+DeviceAppManager.cpp.*onAppInstallProgressChanged.*"percent":1.0,
+DeviceAppManager.cpp.*updateApp
+DeviceAppManager.cpp.*installApp
+DeviceAppManager.cpp.*getInstalledAppList

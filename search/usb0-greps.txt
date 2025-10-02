@@ -1,0 +1,23 @@
+operator(): Usb interface is up. Restarting avahi.
+restartAvahi: Avahi destroyed.
+startAvahi:
+operator(): Usb interface detected, starting avahi.
+getIfIndex: Unable to resolve usb0 to interface index.
+startAvahi: Usb interface not yet found, waiting for usb detection.
+DeviceBridge.*onConnectionStatusChanged
+kernel:  cdc_ncm .* usb0: unregister
+kernel:  cdc_ncm .* usb0: register
+Restarting avahi
+Exiting app due to completed processusb0: network connection
+CherryModel.log: "The Cherry device is: " "connected"
+CherryModel.log: "The Cherry device is: " "disconnected, reason
+COMMAND = /lib/rdk/networkLinkEvent.sh usb0
+iptables_sky_cherry_term: Remove Cherry iptables rules
+iptables_sky_cherry_term: Apply Cherry iptables rules
+iptables_sky_cherry
+\[AVCast.cpp
+\[AVCastControl.cpp
+\[DeviceBridge.cpp
+\[MdnsUtils.cpp
+100\.64\.12\.
+mDNSResponder

@@ -1,0 +1,8 @@
+watchinput
+passed is not present in system inputs list
+HDMI_INPUT_CONNECTING
+StartHdmiInput:
+Failed to start HDMI input
+hdmi
+Hdmi
+HDMI

@@ -1,0 +1,8 @@
+launchApp.*uk.sky.iaai.onboarding.prod
+closeApp.*uk.sky.iaai.onboarding.prod
+appsserviced.*:  app 'com.sky.cherry-onboarding'
+code = <
+"UNPAIRED"
+"PAIRED"
+onMessage: On message:.*pairedDeviceAccountID
+setProperty: params=.*pairedDeviceAccountID

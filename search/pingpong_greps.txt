@@ -1,0 +1,4 @@
+Thunder\.js - sendMessage(uk.sky.iaai.coviewing,"[{]"command":"_PING_"[}]")
+Thunder\.js \- receiveMessage\:  [{]"appId"\:"watchtogether.sky.com","message"\:"[{]\\"command\\"\:\\"_PONG_\\"}"}
+INFO \[JsonRpcInterface.h\:86\] sendRequest\: Sending json-rpc request\: [{]"jsonrpc"\:"2.0","id"\:.*,"method"\:"sendMessage","params"\:[{]"appId"\:"uk.sky.iaai.coviewing","message"\:"[{]\\"command\\"\:\\"_PING_\\"}\"}}
+INFO \[DeviceBridge.cpp\:723\] onRpcEvent\: Notify receiveMessage [{]"appId":"watchtogether.sky.com","message":"[{]\\"command\\"\:\\"_PONG_\\"}"}

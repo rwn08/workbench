@@ -1,0 +1,13 @@
+TemplateURIService
+HTTP Request received. httpRequestHandle:.* URI: /as/players/.*/action/watchstream
+HTTP Request received. httpRequestHandle:.* URI: /as/players/.*/action/seek
+HTTP Request received. httpRequestHandle:.* URI: /as/players/.*/action/setspeed
+as/apps/action/focus?appId=com.sky.watchtogether
+as/apps/action/launch?appId=com.sky.watchtogether
+as/apps/action/close?appId=com.sky.watchtogether
+com.sky.watchtogether.*signalling firebolt lifecycle state changed
+timed-out waiting for app 'com.sky.watchtogether' to shutdown after close
+app 'com.sky.watchtogether' not running
+app 'com.sky.watchtogether' loaded: version
+com.sky.watchtogether.*BrowserController
+com.sky.watchtogether.*  console.log: console.*PubSub.js

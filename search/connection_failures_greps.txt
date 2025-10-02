@@ -1,0 +1,21 @@
+Going to observe created and removed files in \/tmp\/cherry
+AVCast.cpp.*AVCast
+AVCast.cpp.*Initialize
+AVCastControl.cpp.*initialize
+initialize: Starting AVCast processor main loop.
+Starting websocket server on port: 40017
+usbmonitor: eventHandler - event
+usbmonitor: Executing ADDED actions
+onConnectionStatusChanged: Notify connectionStatusChanged
+dhcpd\[
+cast_available
+resolveCallback: Found Cherry._cherry._tcp.local. at Android.local.
+getAddrInfoCallback: IPv4 address : 100.64.12
+Connecting, uri: wss://100.64.12
+Calling connect on: wss://100.64.12
+onOpen: new connection from /100.64.12
+kernel:  cdc_ncm .* usb0: unregister
+kernel:  cdc_ncm .* usb0: register
+start: Starting websocket server on port: 40017
+start: Failed to start listening, reason:
+WPEFramework shutting down due to an

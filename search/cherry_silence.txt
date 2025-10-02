@@ -1,0 +1,8 @@
+keep_alive_start_l: 
+select_devices for use case (silence-playback)
+enable_audio_route: apply mixer and update path: silence-playback display-port
+Apply path: silence-playback display-port
+select_devices: done
+opening pcm device for silence playback
+write 9600 bytes of silence
+keep_alive_stop:

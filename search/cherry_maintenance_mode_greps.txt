@@ -1,0 +1,5 @@
+notifyMaintenanceModeStarted
+notifyHostPowerState
+Connected HostDevice is in
+notifyMaintenanceModeStarted
+notifyHostPowerState
