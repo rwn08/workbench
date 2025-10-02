@@ -97,6 +97,44 @@ class CommandsFrame(ttk.LabelFrame):
             output_is_json = (cmd_format == "json")
             self.run_glass_command(cmd, cmd_type, output_is_json, cmd_switches)
 
+    def run2_visible_command(self):
+        """
+        Runs the command in the 'command' text box (even if it's been edited)
+        XXX: This is a test of a second button to use the RDK relay server
+        """
+        cmd = self.text_command.get(1.0, tk.END)
+        if len(cmd) > 0:
+            cmd_type = self.combo_cmd_types.get()
+            cmd_format = self.combo_cmd_formats.get()
+            cmd_switches = self.text_switches.get(1.0, tk.END).strip('\n')
+            if not cmd_switches:
+                cmd_switches = None
+
+            output_is_json = (cmd_format == "json")
+            # self.run_glass_command(cmd, cmd_type, output_is_json, cmd_switches)
+
+            # Create HTTP post to relay server
+            import requests
+            url = "http://localhost:5000/command"
+            payload = {
+                "command": cmd,
+                "type": cmd_type,
+                "format": cmd_format,
+                "switches": cmd_switches
+            }
+            headers = {
+                "Content-Type": "application/json"
+            }
+            try:
+                response = requests.post(url, json=payload, headers=headers)
+                if response.status_code == 200:
+                    print("Command sent successfully to relay server.")
+                    print("Response:", response.json())
+                else:
+                    print(f"Failed to send command. Status code: {response.status_code}")
+            except Exception as e:
+                print(f"Error sending command to relay server: {e}")
+
     def __init__(self, parent, llama):
         super().__init__(parent, text="Commands", padding=10)
         self.llama = llama
@@ -161,3 +199,6 @@ class CommandsFrame(ttk.LabelFrame):
         # Using default="active" to prompt highlight - not sure about portability.
         button_run = ttk.Button(self, text="Run", command=self.run_visible_command, default="active")
         button_run.pack(side="right")
+
+        button_run2 = ttk.Button(self, text="Run2", command=self.run2_visible_command)
+        # button_run2.pack(side="right")

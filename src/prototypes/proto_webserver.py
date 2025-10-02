@@ -36,13 +36,51 @@ class JSONPOSTHandler(BaseHTTPRequestHandler):
 
         self.wfile.write(text)
 
+    def send_post(self, url, data, headers=None):
+        if headers is None:
+            headers = {
+                "Content-Type": "application/json"
+            }
+
+        import requests
+        try:
+            response = requests.post(url, json=data, headers=headers)
+            return response
+        except Exception as e:
+            print(f"Error sending POST request: {e}")
+            return None
+
     def do_POST(self):
         content_length = int(self.headers.get('Content-Length', 0))
         post_data = self.rfile.read(content_length)
 
+        print(f"{self.client_address} - Received POST request on path: {self.path}")
+
+        # Check for /command path
+        if self.path != '/command':
+            self.send_response(404)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            error_message = {
+                "status": "error",
+                "message": "Not Found"
+            }
+            self.wfile.write(json.dumps(error_message).encode('utf-8'))
+            return
+
         # Try to parse JSON
         try:
             json_data = json.loads(post_data)
+            # Log the received JSON data
+            print(f"Received JSON data: {json_data}")
+
+            command = json_data['command']
+
+            url = "http://localhost:9001/execute"  # Example URL for the relay server
+            self.send_post(url, json_data)
+
+            # print(f"Command result: {result}")
+
             response = {
                 "status": "success",
                 "received": json_data

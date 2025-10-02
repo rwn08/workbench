@@ -168,9 +168,16 @@ class CheckedTree(ttk.Treeview):
         kwargs = {}
         if self.img_unchecked is not None:
             kwargs['image'] = self.img_unchecked
-        self.insert(parent_iid, index='end', iid=item,
-                    text=self.generate_text(text, False), open=True, **kwargs)
-        self._descriptors[item] = CheckedTreeItemDescriptor(self, text, checked=False, obj=obj)
+        print(f"Adding item: '{item}' with parent '{parent_iid}' and text '{text}'")
+
+        # It is possible to have a repeated test here which raises a TclError
+        try:
+            self.insert(parent_iid, index='end', iid=item,
+                        text=self.generate_text(text, False), open=True, **kwargs)
+            self._descriptors[item] = CheckedTreeItemDescriptor(self, text, checked=False, obj=obj)
+        except tk.TclError as e:
+            print(f"Error inserting item '{item}': {e}")
+            return
 
     def item_depth(self, iid):
         """
