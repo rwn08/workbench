@@ -143,8 +143,8 @@ class RobotRunUI(tk.Toplevel):
     def refresh_command_in_output(self):
         command = self.generate_robot_command(output_folder=self.robot_scripts_path.get_folder())
         # self.print_delegate(f"Item text: {item}\n")
-        self.print_clear()
-        self.print_delegate(f"{command}\n")
+        self.preview_clear()
+        self.preview_delegate(f"{command}\n")
 
     def generate_robot_command(self, output_folder: str, command_template: str = None) -> str:
         """
@@ -310,15 +310,35 @@ class RobotRunUI(tk.Toplevel):
         # Bottom pane ===================================================================================
         pane = self.v_pane
 
-        frm = ttk.Frame(pane, padding=(0, 1, 0, 0))
-        frm.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        self.bottom_frame = ttk.Frame(pane, padding=(0, 1, 0, 0))
+        self.bottom_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
+        frm = self.bottom_frame
+
+        # Add a tabbed view for output and preview
+        self.tab_control = ttk.Notebook(frm)
+        self.tab_control.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        # Preview tab
+        self.tab_preview = ttk.Frame(self.tab_control)
+        self.tab_control.add(self.tab_preview, text='Preview')
+        # Output tab
+        self.tab_output = ttk.Frame(self.tab_control)
+        self.tab_control.add(self.tab_output, text='Output')
+
+        frm = self.tab_output
         # Add a scrolled text view for output
         self.output_view = WbScrolledText(frm,
                                           wrap=tk.WORD, font=("Courier", 12), height=6, width=80,
                                           state=tk.DISABLED, padding=(0, 10, 0, 10))
         self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
+        frm = self.tab_preview
+        self.preview_view = WbScrolledText(frm,
+                                           wrap=tk.WORD, font=("Courier", 12), height=6, width=80,
+                                           state=tk.DISABLED, padding=(0, 10, 0, 10))
+        self.preview_view.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
+        frm = self.bottom_frame
         self.upload_button = ttk.Button(frm, text="Copy", command=self.click_copy)
         self.upload_button.pack(side=tk.LEFT, anchor=tk.W, expand=False)
 
@@ -348,6 +368,22 @@ class RobotRunUI(tk.Toplevel):
         self.output_view.config(state=tk.NORMAL)
         self.output_view.delete(1.0, tk.END)
         self.output_view.config(state=tk.DISABLED)
+
+    def preview_delegate(self, *args, **kwargs):
+        """
+        A delegate function to print messages to the preview_view.
+        """
+        self.preview_view.config(state=tk.NORMAL)
+        self.preview_view.insert(tk.END, *args, **kwargs)
+        self.preview_view.see(tk.END)
+
+    def preview_clear(self):
+        """
+        Clear the preview_view.
+        """
+        self.preview_view.config(state=tk.NORMAL)
+        self.preview_view.delete(1.0, tk.END)
+        self.preview_view.config(state=tk.DISABLED)
 
     def split_on_unquoted_space(self, s: str) -> list[str]:
         """
@@ -386,6 +422,8 @@ class RobotRunUI(tk.Toplevel):
         Run the selected tests.
         """
         print("Run!")
+        # Select the output tab
+        self.tab_control.select(1)
 
         scripts_folder = self.robot_scripts_path.get_folder()
         command = self.generate_robot_command(output_folder=scripts_folder)
@@ -445,8 +483,8 @@ class RobotRunUI(tk.Toplevel):
             if selected_items:
                 command = self.generate_robot_command(output_folder=self.robot_scripts_path.get_folder(),
                                                       command_template=self.command_template)
-                self.print_clear()
-                self.print_delegate(f"{command}\n")
+                self.preview_clear()
+                self.preview_delegate(f"{command}\n")
 
 
 class Program:
