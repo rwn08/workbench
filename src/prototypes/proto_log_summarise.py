@@ -26,6 +26,8 @@ import os
 import sys
 import re
 
+from log_entry import LogEntry
+
 # We want to run as command-line and we're importing files from the parent folder.
 # Dirty, but works, see https://stackoverflow.com/questions/16780014/import-file-from-parent-directory
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -100,7 +102,7 @@ expressions = [
 ]
 
 
-def extract_regex(log_list, regex_pattern):
+def extract_regex(log_list: list[LogEntry], regex_pattern):
     """
     Extracts the first matching term (group) from the log dictionary using the given regular
     expression.
@@ -113,7 +115,10 @@ def extract_regex(log_list, regex_pattern):
     for log_entry in log_list:
         match = pattern.search(log_entry.raw)
         if match:
-            print(f"Match: {match.group(1)}")
+            log: LogFile = log_entry.parent
+            filename = os.path.basename(log.file_path) if log and log.file_path else "unknown"
+
+            print(f"Match: {match.group(1)} in log line: {log_entry.raw} : {filename}")
             return match.group(1)
     print("No match found.")
     return None
