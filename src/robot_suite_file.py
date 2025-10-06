@@ -202,8 +202,15 @@ class RobotSuiteFile:
             line_consumed = False
 
             if in_test_cases and string_utils.line_starts_with_printable_text(line):
+                test_case_name = line.strip()
+
+                # Reject comments and _ prefixed names (e.g. __init__)
+                if test_case_name.startswith('#') or test_case_name.startswith('_'):
+                    # Comment or blank line - ignore
+                    continue
+
                 # New test case
-                self.current_test_case = RobotFileTestCase(line.strip(), parent=self)
+                self.current_test_case = RobotFileTestCase(test_case_name, parent=self)
                 line_consumed = True
                 self.test_cases.append(self.current_test_case)
                 line_handler = self.current_test_case.line_handler
@@ -313,6 +320,11 @@ class RobotSuiteFiles(dict):
             if filename.endswith('.robot'):
                 section_name = filename[:-6]  # Remove the .robot extension
                 # section_name = section_name.replace("_", " ")
+
+                # Ignore special files starting with _ e.g. __init__.robot
+                if section_name.startswith("_"):
+                    continue
+
                 print(f"Section name: {section_name} from filename: {filename}")
                 robot_file_path = os.path.join(output_folder, filename)
                 self[section_name] = RobotSuiteFile.load_robot_file(robot_file_path)
