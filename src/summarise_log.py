@@ -80,15 +80,21 @@ expressions = [
     },
     {
         "name": "package_list",
-        "comment": "this isn't working yet...",
-        "pattern": r"Installed-Package-List: (?P<packages>.*)\}"
+        "key": "packageList",
+        "pattern": r"Installed-Package-List: (?P<packages>.*\})"
     },
     {
         "name": "sigsegv",
         "key": "signal9",
-        "pattern": r"signal 9 (Killed)"
+        "pattern": r"(signal 9 \(Killed\))"
+    },
+    {
+        "name": "sigAbort",
+        "key": "signal6Abort",
+        "pattern": r"(Fatal signal 6 \(SIGABRT\)).*",
     }
 ]
+
 
 def extract_regex(log_list, regex_pattern):
     """
@@ -107,6 +113,7 @@ def extract_regex(log_list, regex_pattern):
             return match.group(1)
     print("No match found.")
     return None
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -179,9 +186,10 @@ if __name__ == "__main__":
             output[key] = extract_regex(merged.items, expression.get("pattern"))
 
     output_path = os.path.join(folder_path, "summary.json")
-
+    json_text = json.dumps(output, indent=4)
     with open(output_path, 'w') as f:
-        f.write(json.dumps(output, indent=4))
+        f.write(json_text)
 
     print(f"Summary written to {output_path}")
+    print(json_text)
     print("Done.")

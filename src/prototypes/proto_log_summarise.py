@@ -12,6 +12,10 @@ Usage:
 Notes on Python command line invocation using the '-m' flag:
     https://stackoverflow.com/questions/16780014/import-file-from-parent-directory
 
+*********************************************************************************************************
+******** This is typically a copy of src/summarise_log.py, but used for prototyping new features ********
+*********************************************************************************************************
+
 TODO: It doesn't comply with the target JSON format yet
 TODO: Unit tests need to be written for this script
 """
