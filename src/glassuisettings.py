@@ -45,6 +45,7 @@ class GlassUiSettings(SimpleSettings):
     ROBOT_OUTPUT_FILE_RENAME = "robot_output_file_rename"
     ROBOT_OUTPUT_PATH = "robot_output_file_path"
     ROBOT_SCRIPTS_PATH = "robot_scripts_folder_path"
+    ROBOT_LIBS_PATH = "robot_libs_folder_path"
     ROBOT_COMMAND_TEMPLATE = "robot_command_template"
 
     default = None

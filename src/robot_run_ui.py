@@ -49,7 +49,7 @@ class RobotRunUI(tk.Toplevel):
 
     def on_robot_path_changed(self, _prop_item: PropertyItem):
         """
-        Callback for when the TestRail configuration changes.
+        Callback for when the scripts folder changes.
         This can be used to update the settings or trigger other actions.
         """
         print("Path changed")
@@ -61,6 +61,19 @@ class RobotRunUI(tk.Toplevel):
         # Refresh the tree with the new folder
         if folder:
             self.refresh_tree(folder)
+
+    def on_robot_libs_path_changed(self, _prop_item: PropertyItem):
+        """
+        Callback for when the libs folder changes.
+        This can be used to update the settings or trigger other actions.
+        """
+        print("Path changed")
+        folder = self.robot_libs_path.get_folder()
+        print(f"Robot libs path changed to: {folder}")
+        self.settings.set(GlassUiSettings.ROBOT_LIBS_PATH, self.robot_libs_path.get_folder())
+        self.settings.save()
+
+        self.refresh_command_in_output()
 
     def refresh_tree(self, folder=None):
         # Clear the current tree
@@ -125,6 +138,9 @@ class RobotRunUI(tk.Toplevel):
             self.print_delegate(f"Item with iid '{iid}' not found in the tree.\n")
             return
 
+        self.refresh_command_in_output()
+
+    def refresh_command_in_output(self):
         command = self.generate_robot_command(output_folder=self.robot_scripts_path.get_folder())
         # self.print_delegate(f"Item text: {item}\n")
         self.print_clear()
@@ -174,6 +190,12 @@ class RobotRunUI(tk.Toplevel):
             "suites": suites_text
         }
         robot_command = command_template.format(**replacements)
+
+        additional_libs_path = self.robot_libs_path.get_folder()
+        if additional_libs_path:
+            robot_command = robot_command.replace(f' --pythonpath ',
+                                                  f' --pythonpath {additional_libs_path} --pythonpath ')
+
         print(command_template)
 
         # robot_command = f"robot -d {output_folder} -v WORKBENCH_PATH:{source_path} -v HOST:{self.device_selector.llama.ip} {tests_text} {suites_text}"
@@ -236,6 +258,12 @@ class RobotRunUI(tk.Toplevel):
         self.robot_scripts_path = PathWidget(frm, text="Robot scripts folder:", path=robot_scripts_folder__path,
                                              on_changed=self.on_robot_path_changed, select_file=False)
         self.robot_scripts_path.pack(side=tk.TOP, fill=tk.X, expand=False)
+
+        # Add a path widget to capture the path to the Robot results
+        robot_libs_folder__path = self.settings.get(GlassUiSettings.ROBOT_LIBS_PATH, True)
+        self.robot_libs_path = PathWidget(frm, text="Additional libs:", path=robot_libs_folder__path,
+                                          on_changed=self.on_robot_libs_path_changed, select_file=False)
+        self.robot_libs_path.pack(side=tk.TOP, fill=tk.X, expand=False, pady=(5, 5))
 
         # self.frm_bottom = ttk.Frame(frm)
         # self.frm_bottom.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
