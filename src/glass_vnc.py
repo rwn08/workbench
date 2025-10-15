@@ -75,7 +75,10 @@ def send_key_on_socket(user_socket: socket, key_name=None):
     @param user_socket:
     """
     key_code = GlassVnc.key_map.get(key_name)
-    # print(key_name + ':' + key_code)
+    if not key_code:
+        print('Unknown key: ' + str(key_name))
+        return
+    print(key_name + ':' + key_code)
     write_socket(user_socket, generate_key_bytes(True, key_code))
     write_socket(user_socket, generate_key_bytes(False, key_code))
 
@@ -120,6 +123,7 @@ class GlassVnc:
         "SLASH": "HELP",
         "G": "GUIDE",
         "ESCAPE": "HOME",
+        "EQUAL": "SETTINGS",
 
         # Keys from the special remote sent to customers who unsubscribe
         "Y": "YOUTUBE",
@@ -208,7 +212,17 @@ class GlassVnc:
 
         # Pseudo keys
         "RCUBATTERYLOW": "0000E012",
+        "SETTINGS": "0000F753",
     }
+
+    """
+    XXX: Settings is currently not working, we're looking to trigger this:
+    2025-10-10T10:59:33.382Z com.sky.as.system[16096]:  W InputSource.cpp:sendKeyWithFilterByte:247 T:5ec98ef2 unknown key code 83 (0x0053) received
+    2025-10-10T10:59:33.384Z com.sky.as.system[16096]:  W InputSource.cpp:sendKeyWithFilterByte:247 T:5ec98ef2 unknown key code 83 (0x0053) received
+    2025-10-10T10:59:33.386Z com.sky.as.apps_com.bskyb.epgui[8827]:  MainView.log: keyEvent from Hamiltron - keycode: Ethan::Key_Settings "0x0100011c (Key_Settings)" - autorepeat: false
+    247 = 0xF7
+    83 = 0x53
+    """
 
     def __init__(self, ip, port=None, debug=False, timeout=3.0):
         if not port:
