@@ -5,13 +5,15 @@ from ui.object_listbox import ScrollingObjectListBox
 
 
 class FileFolderListBox(ScrollingObjectListBox):
-    def __init__(self, *args, path='.', show_folders=True, show_hidden=False, folder_color=None, **kwargs):
+    def __init__(self, *args, path='.', show_folders=True, show_hidden=False, folder_color=None,
+                 extensions: tuple[str] | None = None, **kwargs):
         super().__init__(*args, **kwargs)
         self.path = path
         self.show_folders = show_folders
         self.show_hidden = show_hidden
         self.folder_color = folder_color
         self.on_folder_changed = None
+        self.extensions = extensions
 
         self.bind('<Double-1>', self.on_double_click)
         self.refresh_list()
@@ -40,13 +42,19 @@ class FileFolderListBox(ScrollingObjectListBox):
                         self.color_last_folder()
             for file in files:
                 show = file[0] != '.' or self.show_hidden
+                if show and self.extensions:
+                    show = file.lower().endswith(self.extensions)
                 if show:
                     self.add_object(os.path.join(root, file), file)
             break
 
-    def set_path(self, path):
+    def set_path(self, path, force_refresh=False):
         path = os.path.abspath(path)
         print(f"set_path: {path}")
+
+        if not force_refresh and path == self.path:
+            return
+
         if os.path.isdir(path):
             self.path = path
             self.refresh_list()
