@@ -716,7 +716,7 @@ class LogFile:
         """
         text = self.serialize_as_mw()
 
-        with open(file_path, mode="w") as file:
+        with open(file_path, mode="w", encoding="latin-1") as file:
             file.write(text)
 
     def remove_duplicate_entries(self):
