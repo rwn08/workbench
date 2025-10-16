@@ -178,7 +178,7 @@ class LogFileExportHtml:
 </div>
 <div class="separator" id="separator"></div>
 <div class="panel" id="rightPanel">
-    <button class="collapse-button" id="collapseButton">▶</button>
+    <button class="collapse-button" id="collapseButton">&#x003e;&#x003e;</button>
 
     <!--BODY-LINKS-->
 </div>
@@ -221,12 +221,12 @@ class LogFileExportHtml:
             // Expand the right panel
             rightPanel.style.flex = '1';
             leftPanel.style.flex = '1'; // Reset left panel to share space equally
-            collapseButton.textContent = '▶'; // Right-pointing triangle
+            collapseButton.textContent = ">>" // Right-pointing triangle
         } else {
             // Collapse the right panel
             rightPanel.style.flex = '0 0 0';
             leftPanel.style.flex = '1'; // Make the left panel fill the available space
-            collapseButton.textContent = '◀'; // Left-pointing triangle
+            collapseButton.textContent = "<<" // Left-pointing triangle
         }
         isCollapsed = !isCollapsed;
     });
@@ -418,7 +418,7 @@ class LogFileExportHtml:
         for link in links:  # type: HtmlLink
 
             # result += '<li><a href="#' + link.id + '">⚠️' + link.text + '</a></li>\n'
-            result += f'<li><a class="{link.item_class}" href="#{link.id}">⚠️{link.text}</a></li>\n'
+            result += f'<li><a class="{link.item_class}" href="#{link.id}">&#x26a0;{link.text}</a></li>\n'
 
         result += "</ul>"
         return result
