@@ -178,7 +178,9 @@ class ImageFileViewer:
         self.paned_window.add(self.right_frame, weight=1)
 
         # Create UI elements in the left frame
-        self.file_listbox = FileFolderListBox(self.left_frame, width=1, folder_color='gray')
+        image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.bmp')
+        self.file_listbox = FileFolderListBox(self.left_frame, width=1, folder_color='gray',
+                                              extensions=image_extensions)
         self.file_listbox.pack(pady=10, fill=tk.BOTH, expand=True)
         self.file_listbox.bind('<<ListboxSelect>>', self.show_image_preview)
         self.file_listbox.set_on_folder_changed(self.on_folder_selected)
@@ -204,8 +206,7 @@ class ImageFileViewer:
         self.image_dimensions_label = Label(self.right_frame, text="Dimensions:")
         self.image_dimensions_label.pack(pady=5)
 
-        # Hack - force start folder
-        self.folder_path = "/Users/rwn08/Documents/images/"
+        self.folder_path = "/"
         self.file_listbox.set_path(self.folder_path)
         self.list_image_files()
 
@@ -248,16 +249,11 @@ class ImageFileViewer:
         """
         self.folder_path = path
         self.folder_path_select.set_folder(self.folder_path)
+        self.file_listbox.set_path(self.folder_path)
         self.list_image_files()
 
     def list_image_files(self):
-        return
-        image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.bmp')
-        files = [f for f in os.listdir(self.folder_path) if f.lower().endswith(image_extensions)]
-
-        self.file_listbox.delete(0, tk.END)
-        for file in files:
-            self.file_listbox.insert(tk.END, file)
+        self.file_listbox.refresh_list()
 
     def show_image_preview(self, event):
         selected_file = self.file_listbox.get_objects(self.file_listbox.curselection())
