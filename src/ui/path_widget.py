@@ -72,14 +72,16 @@ class PathWidget(ttk.Frame):
     def get_folder(self):
         """
         Gets the selected text (path). The path does NOT have to exist at this point.
+        see get_path() - this should be deprecated, but kept for compatibility.
         """
-        return self.text_path.get()
+        return self.get_path()
 
     def set_folder(self, path):
         """
         Sets the selected text (path). The path does NOT have to exist at this point.
+        see set_path() - this should be deprecated, but kept for compatibility.
         """
-        self.path.set(path)
+        self.set_path(path)
 
     # Aliases for the 'folder' methods which Copilot doesn't predict and (on reflection) are poorly named.
     def get_path(self):
@@ -88,10 +90,13 @@ class PathWidget(ttk.Frame):
         """
         return self.text_path.get()
 
-    def set_path(self, path):
+    def set_path(self, path, force_refresh=False):
         """
         Sets the selected text (path). The path does NOT have to exist at this point.
         """
+        # Avoid potentially cyclic calls if the path is the same and we have an on_changed callback.
+        if not force_refresh and path == self.path.get():
+            return
         self.path.set(path)
 
     def __init__(self, parent, text="", path="", on_changed=None, select_file=False):
