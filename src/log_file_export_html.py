@@ -407,7 +407,7 @@ class LogFileExportHtml:
         """
         text = self.serialize_as_html(log_file, gap_interval)
 
-        with open(file_path, mode="w") as file:
+        with open(file_path, mode="w", encoding="latin-1") as file:
             file.write(text)
 
     def add_links(self, links: list[HtmlLink]):
