@@ -1,0 +1,11 @@
+#! /bin/bash
+# One-time setup script for WSL (Windows Subsystem for Linux)
+
+# This changes directory to be the location of this script - so the script could be run from anywhere.
+#   source: https://stackoverflow.com/questions/3349105/how-can-i-set-the-current-working-directory-to-the-directory-of-the-script-in-ba
+cd "$(dirname "$0")"
+
+python3 -m venv venv
+. venv/bin/activate
+python3 -m pip install --upgrade pip
+python3 -m pip install -r requirements.txt
