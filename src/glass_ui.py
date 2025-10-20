@@ -55,10 +55,7 @@ class GlassUI:
     # TODO: Add some kind of flagging on the log's name for detected fatals, active masks, filters etc - so you know what's been done to it
     # FEATURE: Consider other tools that could be exposed...'strace'...?
 
-    # TODO: Search in response pane
     # TODO: Summary panel along-side Glass IP (refresh button)
-
-    # TODO: Path - File select, folder navigate widget
     # TODO: Grep terms
     #   File, regex, Glass/Live
 
@@ -203,6 +200,9 @@ class GlassUI:
         else:
             self.set_output_text(response.get_text(), response.is_json())
 
+    def toggle_developer_commands(self):
+        self.settings.set(GlassUiSettings.ENABLE_DEVELOPER_COMMAND, self.enable_developer_commands.get())
+
     def check_debug_ssh(self):
         """
         Switch to Device tab and run command - outputting to window
@@ -299,6 +299,13 @@ class GlassUI:
         # OPTION: AS get methods
         menu.add_separator()
         menu.add_command(label="Report on unsupported AS commands", command=self.report_as_commands)
+        menu.add_separator()
+
+        self.enable_developer_commands = tk.BooleanVar()
+        dev_commands_enabled = self.settings.get(GlassUiSettings.ENABLE_DEVELOPER_COMMAND, default=False)
+        self.enable_developer_commands.set(dev_commands_enabled)
+        menu.add_checkbutton(label="Enable developer commands", command=self.toggle_developer_commands,
+                             variable=self.enable_developer_commands)
         menubar.add_cascade(label="Troubleshoot", menu=trouble_menu)
 
         go_menu = Menu(menubar, tearoff=0)

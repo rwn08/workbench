@@ -50,7 +50,7 @@ class PropertyDescriptor:
         # If property style is str (uses template) it will be expanded by the PropertyDescriptorTable upon adding.
         if style is None:
             style = PropertyStyle()
-        self.style: str or PropertyStyle = style
+        self.style: str | PropertyStyle = style
 
 
 class PropertyStyle:
@@ -129,12 +129,12 @@ class PropertyDescriptorTable:
         return cls_dict
 
     @staticmethod
-    def safe_get_descriptor(descriptor: "PropertyDescriptorTable", cls, attribute) -> PropertyDescriptor or None:
+    def safe_get_descriptor(descriptor: "PropertyDescriptorTable", cls, attribute) -> PropertyDescriptor | None:
         if descriptor:
             return descriptor.get_descriptor(cls, attribute)
         return None
 
-    def get_descriptor(self, cls, attribute) -> PropertyDescriptor or None:
+    def get_descriptor(self, cls, attribute) -> PropertyDescriptor | None:
         result = None
         cls_dict = self.descriptors.get(cls)
         if cls_dict:
@@ -188,7 +188,7 @@ class PropertyItem:
         self.label = None  # The label (prompt)
         self.edit = None  # The control (once instantiated)
 
-        self.annotation_item: PropertyItem or None = None  # Annotation item (PropertyItem) (if any)
+        self.annotation_item: PropertyItem | None = None  # Annotation item (PropertyItem) (if any)
 
         # Low-tech thread safety:
         #   Set update_lock if you're going to change the value of the control
@@ -248,7 +248,7 @@ class PropertyItem:
         if result is False:
             self.parent.on_changed_handler(self)
 
-    def get_value(self) -> str or int:
+    def get_value(self) -> str | int:
         """
         The control's value in most cases text, but CHECKBOX and SPINBOX return int
         @return:
@@ -265,6 +265,8 @@ class PropertyItem:
 
     def set_value(self, value):
         if self.type is PropertyType.CHECKBOX:
+            if value is None:
+                value = 0
             self.int_value.set(value)
         elif self.type is PropertyType.SPINBOX:
             self.value.set(str(value))
@@ -303,11 +305,11 @@ class PropertySheet(ttk.Frame):
     A property sheet (after MS .NET property sheet). A 2 column grid of NV pairs, where the values can be typed.
     """
 
-    def __init__(self, parent, entries: list[str] or None = None, on_changed=None, tag=None, **kwargs):
+    def __init__(self, parent, entries: list[str] | None = None, on_changed=None, tag=None, **kwargs):
         super().__init__(parent, **kwargs)
 
         self.on_changed = on_changed
-        self.entries: [PropertyItem] = []
+        self.entries: list[PropertyItem] = []
         self.tag = tag
 
         # This forces the right column to expand
@@ -327,7 +329,7 @@ class PropertySheet(ttk.Frame):
         item = PropertyItem(self, name, value=value, on_changed=on_changed, tag=tag, descriptor=descriptor, mask=mask)
         return self.add_item(item, v_space=v_space)
 
-    def add_combo(self, name, value: str = "", choices: list[str] or None = None, on_changed=None, editable=False,
+    def add_combo(self, name, value: str = "", choices: list[str] | None = None, on_changed=None, editable=False,
                   v_space=2, descriptor=None):
         item = PropertyItem(self, name, value=value, on_changed=on_changed, property_type=PropertyType.COMBO,
                             descriptor=descriptor)
@@ -335,8 +337,9 @@ class PropertySheet(ttk.Frame):
         item.combo_editable = editable
         return self.add_item(item, v_space=v_space)
 
-    def add_check(self, name, value: int = 0, on_changed=None, v_space=2, descriptor=None):
-        item = PropertyItem(self, name, int_value=value, on_changed=on_changed, property_type=PropertyType.CHECKBOX,
+    def add_check(self, name, value: int = 0, on_changed=None, tag=None, v_space=2, descriptor=None):
+        item = PropertyItem(self, name, int_value=value, on_changed=on_changed, tag=tag,
+                            property_type=PropertyType.CHECKBOX,
                             descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 

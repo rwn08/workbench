@@ -324,6 +324,9 @@ class DeviceFrame(ttk.Frame):
         setting_entry = GlassUiSettings.USER_CMD_PREFIX + val
         self.settings.set(setting_entry, cmd_alias)
 
+    def output_handler(self, text, is_json=False):
+        self.output_frame.set_text(text, is_json)
+
     def __init__(self, parent, llama, settings, copy_to_clipboard):
         super().__init__(parent, borderwidth=1, padding=(0, 10, 10, 10))
         self.llama = llama
@@ -512,6 +515,8 @@ class DeviceFrame(ttk.Frame):
         self.columnconfigure(0, weight=2)
         # Command delegate
         self.commands_frame.run_glass_command = self.run_glass_cmd
+        # Output delegate
+        self.commands_frame.output_delegate = self.output_handler
 
         # User buttons =====
         user_frame = ttk.LabelFrame(left_frame, text="User commands")

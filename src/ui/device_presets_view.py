@@ -5,9 +5,10 @@ import tkinter as tk
 from tkinter import ttk
 
 from ui.object_listbox import ScrollingObjectListBox
-from ui.property_sheet import PropertySheet, PropertyItem
+from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
 from ui.selection_state_enable_list import SelectionStateEnableList
-from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON
+from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, UiPalette
+from ui.tk_utils import TkUtils
 from ui.ui_components import WbWindow
 
 
@@ -33,6 +34,7 @@ class DevicePresetsView(WbWindow):
         if item:
             self.prop_ip.set_value(item.get("ip"))
             self.prop_name.set_value(item.get("name"))
+            self.prop_relay.set_value(item.get("relay", 0))
         else:
             self.prop_ip.set_value("")
             self.prop_name.set_value("")
@@ -51,8 +53,11 @@ class DevicePresetsView(WbWindow):
         for item in self.presets:
             name = item.get("name")
             ip = item.get("ip")
+            relay = item.get("relay")
 
-            entry = name + " : " + ip
+            relay_prompt = " (*relay)" if relay else ""
+
+            entry = name + " : " + ip + relay_prompt
             self.list_devices.listbox.add_object(item, entry)
 
         for idx in selected_indices:
@@ -65,6 +70,8 @@ class DevicePresetsView(WbWindow):
                 item["name"] = prop.get_value()
             if prop.tag == "ip":
                 item["ip"] = prop.get_value()
+            if prop.tag == "relay":
+                item["relay"] = prop.get_value()
             # It's a bit overkill to refresh the whole list for every text update can we lazy update?
             self.refresh_presets()
 
@@ -73,7 +80,7 @@ class DevicePresetsView(WbWindow):
         name = self.prop_name.get_value()
         if not name:
             name = "<New>"
-        self.presets.append({"ip": ip, "name": name})
+        self.presets.append({"ip": ip, "name": name, "relay": 0})
         self.refresh_presets()
 
     def click_delete(self):
@@ -136,11 +143,12 @@ class DevicePresetsView(WbWindow):
         @return:
         """
 
-    def __init__(self, root, *, llama, win_id, on_close_command=None, on_apply_command=None, import_ip="", **kwargs):
+    def __init__(self, root, *, llama, win_id, on_close_command=None, on_apply_command=None, import_ip="",
+                 enable_developer_commands=False, **kwargs):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
         self.title("Device Presets")
-        self.set_size(560, 300)
+        self.set_size(640, 300)
 
         self.on_close_command = on_close_command
         self.on_apply_command = on_apply_command
@@ -183,9 +191,20 @@ class DevicePresetsView(WbWindow):
         self.frm_edit = ttk.LabelFrame(frm_right, text="Edit")
         self.frm_edit.pack(side=tk.TOP, padx=(0, 10), pady=10, fill=tk.X, expand=True)
 
+        pal: UiPalette = TkUtils.get_default_palette()
+        warning_color = pal.label_highlight
+
         self.properties = PropertySheet(self.frm_edit, on_changed=self.on_changed_property)
         self.prop_ip = self.properties.add_entry("IP", value=self.import_ip, tag="ip")
         self.prop_name = self.properties.add_entry("Name", value="", tag="name")
+
+        enable_developer_commands = self.settings.get(self.settings.ENABLE_DEVELOPER_COMMAND, default=False)
+        if enable_developer_commands:
+            descriptor = PropertyDescriptor(attribute="",
+                                            annotation="Only check this if you have installed\nan RDK relay server (unlikely).",
+                                            annotation_color=warning_color)
+            self.prop_relay = self.properties.add_check("Use relay", value=0, tag="relay", v_space=20,
+                                                        descriptor=descriptor)
 
         self.properties.pack(side=tk.LEFT, padx=10, expand=True, fill=tk.X)
 

@@ -97,12 +97,11 @@ class CommandsFrame(ttk.LabelFrame):
             output_is_json = (cmd_format == "json")
             self.run_glass_command(cmd, cmd_type, output_is_json, cmd_switches)
 
-    def run2_visible_command(self):
+    def relay_visible_command(self):
         """
-        Runs the command in the 'command' text box (even if it's been edited)
         XXX: This is a test of a second button to use the RDK relay server
         """
-        cmd = self.text_command.get(1.0, tk.END)
+        cmd = self.text_command.get(1.0, tk.END).strip()
         if len(cmd) > 0:
             cmd_type = self.combo_cmd_types.get()
             cmd_format = self.combo_cmd_formats.get()
@@ -131,9 +130,20 @@ class CommandsFrame(ttk.LabelFrame):
                     print("Command sent successfully to relay server.")
                     print("Response:", response.json())
                 else:
-                    print(f"Failed to send command. Status code: {response.status_code}")
+                    msg = f"Failed to send command. Status code: {response.status_code}"
+                    print(msg)
+                    self.output_handler(msg)
+
             except Exception as e:
                 print(f"Error sending command to relay server: {e}")
+
+    def output_handler(self, output: str):
+        """
+        Handle output from command execution.
+        @param output:
+        """
+        if self.output_delegate:
+            self.output_delegate(output)
 
     def __init__(self, parent, llama):
         super().__init__(parent, text="Commands", padding=10)
@@ -142,6 +152,7 @@ class CommandsFrame(ttk.LabelFrame):
         # Delegate
         self.run_glass_command = None
         self.glass_commands = glass.get_default_commands()
+        self.output_delegate = None
 
         group_frame = ttk.Frame(self)
 

@@ -28,7 +28,7 @@ class LlamaDevice:
             raise RuntimeError("No Llama instance created!")
         return cls._default_instance
 
-    def __init__(self, ip=None, vpn_check=True, quiet=True):
+    def __init__(self, ip=None, vpn_check=True, quiet=True, use_relay=False):
         env_llama_ip = os.environ.get('LLAMA_IP')
         self.callback_ssh_timeout = None
 
@@ -43,6 +43,7 @@ class LlamaDevice:
             print("IP=" + ip)
 
         self.ip = ip
+        self.relay = use_relay
 
         if vpn_check:
             result = check_on_vpn()

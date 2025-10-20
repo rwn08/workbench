@@ -48,6 +48,8 @@ class GlassUiSettings(SimpleSettings):
     ROBOT_LIBS_PATH = "robot_libs_folder_path"
     ROBOT_COMMAND_TEMPLATE = "robot_command_template"
 
+    ENABLE_DEVELOPER_COMMAND = "developer_commands_enabled"
+
     default = None
 
     @classmethod

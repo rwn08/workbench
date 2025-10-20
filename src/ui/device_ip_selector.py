@@ -46,7 +46,7 @@ class DeviceIpSelector(ttk.Frame):
         self.ip_name_label = ttk.Label(ip_frame, text="<known>", font="TkSmallCaptionFont")
         self.ip_name_label.grid(column=1, row=1, sticky=tk.W)
 
-        self.apply_known_ip_name(ip)
+        self.identify_known_ip_name(ip)
 
         # Preset devices menu
         self.bt_pop = DropMenuButton(ip_frame, pre_open_command=self.on_devices_pre_open)
@@ -73,9 +73,11 @@ class DeviceIpSelector(ttk.Frame):
 
         ip = preset.get("ip")
         name = preset.get("name")
+        relay = preset.get("relay", 0) == 1
 
         tk_set_text(self.ip_entry, ip)
         tk_set_text(self.ip_name_label, name)
+        self.update_relay(relay)
         self.update_ip(ip)
 
     def get_device_presets(self):
@@ -111,23 +113,30 @@ class DeviceIpSelector(ttk.Frame):
         """
         ip = event.widget.get()
         print('key: ' + ip)
+        # Ordering important - first disable relay, then update IP. This IP update uses the relay state.
+        self.update_relay(False)
         self.update_ip(ip)
 
     def update_ip(self, ip):
         self.llama.ip = ip
         self.settings.set(self.settings.IP, ip)
-        self.apply_known_ip_name(ip)
+        self.identify_known_ip_name(ip)
 
-    def apply_known_ip_name(self, ip):
+    def update_relay(self, relay):
+        self.llama.relay = relay
+
+    def identify_known_ip_name(self, ip):
         """
         Sets the name of the preset device - if the IP is a known preset
         @param ip:
         @return:
         """
+        relay = self.llama.relay
+
         name = ""
         presets = self.get_device_presets()
         for preset in presets:
-            if preset.get("ip") == ip:
+            if preset.get("ip") == ip and (preset.get("relay", 0) == (1 if relay else 0)):
                 name = preset.get("name")
                 # name can be None
                 break
