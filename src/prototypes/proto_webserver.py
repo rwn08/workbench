@@ -6,7 +6,7 @@ slogans = [
     b"All your base... are belong to us.",
     b"Now we have a web server, ho, ho, ho..."
 ]
-request_count = 0
+request_count_get = 0
 
 
 class JSONPOSTHandler(BaseHTTPRequestHandler):
@@ -16,7 +16,7 @@ class JSONPOSTHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
 
-        global request_count
+        global request_count_get
         global slogans
 
         if self.path == '/favicon.ico':
