@@ -211,5 +211,5 @@ class CommandsFrame(ttk.LabelFrame):
         button_run = ttk.Button(self, text="Run", command=self.run_visible_command, default="active")
         button_run.pack(side="right")
 
-        button_run2 = ttk.Button(self, text="Run2", command=self.run2_visible_command)
+        button_run2 = ttk.Button(self, text="Run2", command=self.relay_visible_command)
         # button_run2.pack(side="right")
