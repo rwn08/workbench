@@ -214,8 +214,7 @@ class TestRailConfigView(WbWindow):
         download_button.pack(side=tk.TOP, padx=10, pady=0, anchor=tk.N)
         open_folder_button = ttk.Button(fm, text="Open download folder...", command=self.click_open_download_folder)
         open_folder_button.pack(side=tk.RIGHT, padx=(5, 10), pady=10, anchor=tk.E)
-        configure_run_button = ttk.Button(fm, text="Configure test run...",
-                                          command=self.click_configure_run)
+        configure_run_button = ttk.Button(fm, text="Configure test run...", command=self.click_configure_run)
         configure_run_button.pack(side=tk.RIGHT, padx=0, pady=10, anchor=tk.E)
 
         # Populate the combos with any saved settings ------------------------------------------------------------------
