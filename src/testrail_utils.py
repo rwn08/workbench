@@ -227,8 +227,8 @@ class TestRailResult:
 
 
 class TestRailApis(APIClient):
-    def __init__(self, url, user, password):
-        super().__init__(url)
+    def __init__(self, url, user, password, ssl_verify=False):
+        super().__init__(url, ssl_verify=ssl_verify)
         self.user = user
         self.password = password
 

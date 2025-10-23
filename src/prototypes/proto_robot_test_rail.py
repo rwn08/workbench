@@ -2,8 +2,6 @@ import os.path
 from pprint import pprint
 from tkinter import *
 
-import urllib3
-
 from robot_utils import RobotTestOutputResults, match_result_to_run_case_id
 from testrail_utils import TestRailApis, find_project_by_name, find_run_by_name, TestRailResult, TestRailStatus
 
@@ -94,8 +92,6 @@ if __name__ == '__main__':
     root = Tk()
     root.title("Testrail test")
     root.geometry("250x600")
-
-    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)  # Disable SSL warnings for TestRail API
 
     frm = TestRailForm(root)
     # show the form

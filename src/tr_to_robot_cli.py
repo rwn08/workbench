@@ -2,8 +2,6 @@ import argparse
 import os
 from pprint import pprint
 
-import urllib3
-
 from glassuisettings import populate_missing_testrails_params
 from robot_suite_file import RobotSuiteFile, RobotSuiteFiles
 from robot_testrails_utils import check_folder_exists_and_writeable
@@ -230,5 +228,4 @@ def main():
 
 
 if __name__ == '__main__':
-    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)  # Disable SSL warnings for TestRail API
     main()

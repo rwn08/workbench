@@ -16,18 +16,22 @@ import base64
 import json
 
 import requests
-
-# RW: This is a fix to get us up-n-running quickly
-ssl_verify = False
+import urllib3
 
 
 class APIClient:
-    def __init__(self, base_url):
+    def __init__(self, base_url, ssl_verify=False):
         self.user = ''
         self.password = ''
         if not base_url.endswith('/'):
             base_url += '/'
         self.__url = base_url + 'index.php?/api/v2/'
+
+        # RW: This is a fix to get us up-n-running quickly
+        self.ssl_verify = ssl_verify
+
+        if self.ssl_verify is False:
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)  # Disable SSL warnings for TestRail API
 
     def send_get(self, uri, filepath=None):
         """Issue a GET request (read) against the API.
@@ -70,15 +74,15 @@ class APIClient:
         if method == 'POST':
             if uri[:14] == 'add_attachment':  # add_attachment API method
                 files = {'attachment': (open(data, 'rb'))}
-                response = requests.post(url, headers=headers, files=files, verify=ssl_verify)
+                response = requests.post(url, headers=headers, files=files, verify=self.ssl_verify)
                 files['attachment'].close()
             else:
                 headers['Content-Type'] = 'application/json'
                 payload = bytes(json.dumps(data), 'utf-8')
-                response = requests.post(url, headers=headers, data=payload, verify=ssl_verify)
+                response = requests.post(url, headers=headers, data=payload, verify=self.ssl_verify)
         else:
             headers['Content-Type'] = 'application/json'
-            response = requests.get(url, headers=headers, verify=ssl_verify)
+            response = requests.get(url, headers=headers, verify=self.ssl_verify)
 
         if response.status_code > 201:
             try:

@@ -5,7 +5,6 @@ import tkinter.messagebox
 from tkinter import *
 from tkinter import ttk
 
-import urllib3
 from PIL import ImageTk
 
 import file_utils
@@ -502,8 +501,6 @@ class Program:
         self.settings = GlassUiSettings.get_default()
 
         self.ui = RobotRunUI(self.root, self.settings)
-
-        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)  # Disable SSL warnings for TestRail API
 
         # Exit handler - doesn't get around the Pycharm stop/restart instantly stopping program.
         atexit.register(self.exit_handler)
