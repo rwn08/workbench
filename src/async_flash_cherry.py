@@ -25,8 +25,9 @@ class AsyncFlashCherry(FlashWorker):
             return
 
         # 'adb push $CHERRY_IMAGE /mnt/CDL/SKVC11LER_ota.bin'
-        self.result = process_command_neo(['adb', 'push', '-p', self.image_path, "/mnt/CDL/SKVC11LER_ota.bin"],
-                                          line_handler=self.async_line_update)
+        self.result = process_command_neo(
+            ['adb', '-s', f'{self.llama.ip}', 'push', '-p', self.image_path, "/mnt/CDL/SKVC11LER_ota.bin"],
+            line_handler=self.async_line_update)
 
         if self.result.is_error():
             self.progress_bar['value'] = 0
@@ -37,7 +38,8 @@ class AsyncFlashCherry(FlashWorker):
             return
 
         # 'adb shell "FlashApp"'
-        self.result = process_command_neo(['adb', 'shell', '"FlashApp"'], line_handler=self.async_line_update)
+        self.result = process_command_neo(['adb', '-s', f'{self.llama.ip}', 'shell', '"FlashApp"'],
+                                          line_handler=self.async_line_update)
         if self.result.get_text().find("Successfully updated the OTA Image") != -1:
             self.progress_bar['value'] = 100
             self.result = process_command_neo(['adb', 'reboot'], line_handler=self.async_line_update)

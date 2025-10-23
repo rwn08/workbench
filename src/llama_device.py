@@ -96,6 +96,18 @@ class LlamaDevice:
         # https://unix.stackexchange.com/questions/139513/how-to-clear-journalctl
         return self.post_ssh_command_line_callback("rm -rf /opt/logs/*")
 
+    def patch_adb_shell_command(self, command: str) -> str:
+        """
+        Apply a 'global' patch to 'adb shell' command.
+        :param command:
+        :return:
+        """
+        if command.find("adb shell") != -1:
+            replace = f"adb -s {self.ip} shell"
+            command = command.replace("adb shell", replace, 1)
+
+        return command
+
     def ensure_adb_connected(self, quiet=False, line_handler=default_line_handler) -> Result:
         result = self.post_local_command("adb connect " + self.ip, quiet=quiet, line_handler=line_handler)
 
@@ -131,7 +143,8 @@ class LlamaDevice:
         @param log_path:
         @return:
         """
-        result = self.post_local_command("adb shell ls -Rl " + log_path)
+        command = self.patch_adb_shell_command(f"adb shell ls -Rl {log_path}")
+        result = self.post_local_command(command)
         return result
 
     def cherry_logs_list(self) -> Result:
@@ -159,7 +172,9 @@ class LlamaDevice:
         result = self.ensure_adb_connected()
         if result.is_success():
             log_path = self._resolve_log_path()
-            result = self.post_local_command("adb shell rm -rf " + log_path + "*")
+            command = self.patch_adb_shell_command(f"adb shell rm -rf {log_path}*")
+
+            result = self.post_local_command(command)
         return result
 
     def cherry_logs_copy(self, local_target=".", file=None, line_handler=None, clean_folder=False) -> Result:
@@ -456,8 +471,7 @@ class LlamaDevice:
             if result.is_success():
                 # Tweak the command to explicitly add the IP
                 if cmd_line.startswith("adb shell"):
-                    replace = f"adb -s {self.ip} shell"
-                    cmd_line = cmd_line.replace("adb shell", replace, 1)
+                    cmd_line = self.patch_adb_shell_command(cmd_line)
                 result = self.post_local_command(cmd_line, line_handler=line_handler, quiet=quiet,
                                                  callback_ssh_timeout=callback_ssh_timeout)
         else:

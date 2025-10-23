@@ -295,9 +295,10 @@ class LogMonitor(FlashWorker, DictSerialisable, IDescribableProperties):
         self.result = Result(text="Monitor started")
         if self.is_cherry:
 
-            tail_cmd = "adb shell tail -n1 -f " + self.log_path
+            tail_cmd = self.llama.patch_adb_shell_command(f"adb shell tail -n1 -f {self.log_path}")
+
             if self.whole_log:
-                tail_cmd = "adb shell tail -n+1 -f " + self.log_path
+                tail_cmd = self.llama.patch_adb_shell_command(f"adb shell tail -n+1 -f {self.log_path}")
 
             # The android tail implementation is different - it doesn't respect -n0, we have to make do with -n1
             self.result = self.llama.post_local_command(tail_cmd,
