@@ -32,3 +32,4 @@ output.xml
 * copy.py
 src/*.robot
 src/res/wip
+workbench.app
