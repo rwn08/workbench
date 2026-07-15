@@ -6,6 +6,9 @@ Glass Workbench is a desktop utility, with functions to support various testing 
   Device Bridge, Video debug...
 - NEW: Support for automation
 
+## Screenshots:
+  https://circulateinteractive.com/glass_workbench/
+
 ## Getting Started (Ubuntu)
 ### Prerequisites
 - Install Python v3.11 on your host 
