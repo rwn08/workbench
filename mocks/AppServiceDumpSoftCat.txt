@@ -1,0 +1,74 @@
+SOFTCAT:
+    Url: https://content.gb.services.skyq.sky.com/softcat/RDKV_8.4_KIR_sky-uk_UK/softwarecatalogue.xml
+    Baseline: RDKV_8.4_KIR
+    Country: GBR
+        Subdivision: GB-ENG
+    Default Priority: 2
+    Download Priority Threshold: None
+    Last Refresh: Wed Nov 25 15:55:03 2026 (scheduled)
+    Next Refresh: Wed Nov 25 19:55:03 2026
+    State: NoStatus
+    Package States (at time of last refresh):
+        App                                           | State
+        --------------------------------------------- | -------------------------
+        Airplay                                         UpToDate                
+        DiscoveryPlus                                   UpToDate                
+        DisneyPlus                                      UpToDate                
+        Netflix                                         UpToDate                
+        ParamountPlus                                   UpToDate                
+        SkyMillionaire                                  UpToDate                
+        YouTube                                         UpToDate                
+        amazon.music                                    UpToDate                
+        apple.tv                                        UpToDate                
+        blacknut                                        UpToDate                
+        browser_test_tool                               UpToDate                
+        com.bskyb.bbcbridge                             UpToDate                
+        com.bskyb.bbcwebapp                             UpToDate                
+        com.bskyb.sports                                UpToDate                
+        com.juno.fanview                                UpToDate                
+        com.sky.all4                                    UpToDate                
+        com.sky.cobalt                                  UpToDate                
+        com.sky.dvbapp                                  UpToDate                
+        com.sky.itv                                     UpToDate                
+        com.sky.luna                                    UpToDate                
+        com.sky.my-sky                                  UpToDate                
+        com.sky.my5                                     UpToDate                
+        com.sky.qkids                                   UpToDate                
+        com.sky.radioplayer                             UpToDate                
+        com.sky.rdkbrowser                              UpToDate                
+        com.sky.reset-pin                               UpToDate                
+        com.sky.santatracker                            UpToDate                
+        com.sky.sports.hub                              UpToDate                
+        com.sky.sports.lng.hub.test                     UpToDate                
+        com.sky.sports.seamless                         UpToDate                
+        com.sky.sports.six                              UpToDate                
+        com.sky.sports.six.trials                       UpToDate                
+        com.sky.sports.three                            UpToDate                
+        com.sky.store.tv                                UpToDate                
+        com.sky.stv                                     UpToDate                
+        com.sky.trials.app                              UpToDate                
+        com.sky.weather                                 UpToDate                
+        com.spotify.Spotify.TVv2                        UpToDate                
+        crunchyroll                                     UpToDate                
+        dazn                                            UpToDate                
+        fiit.tv                                         UpToDate                
+        global.player                                   UpToDate                
+        hayu                                            UpToDate                
+        hbo_hbomax                                      UpToDate                
+        iPlayer                                         UpToDate                
+        itv_itvx                                        UpToDate                
+        jiohotstar_jiohotstar                           UpToDate                
+        mvmnt                                           UpToDate                
+        net.comcast.juno                                UpToDate                
+        play.works                                      UpToDate                
+        premiersports                                   UpToDate                
+        prime.video                                     UpToDate                
+        roxi                                            UpToDate                
+        sky_play_along                                  UpToDate                
+        sky_sky_protect_tv_link                         UpToDate                
+        stv_stv                                         UpToDate                
+        tntsports                                       UpToDate                
+        tntsportsdplusuk                                UpToDate                
+        uktv                                            UpToDate                
+        xumo                                            UpToDate                
+

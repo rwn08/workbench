@@ -1,0 +1,16 @@
+{
+  "ASVersion": "RDK8.4.00.302.22",
+  "IPAddress": "192.168.1.17",
+  "bouquet": 4101,
+  "countryCode": "GBR",
+  "gateway": true,
+  "hardwareName": "Llama",
+  "householdToken": "",
+  "modelNumber": "QS040.069.00U",
+  "pipCapable": false,
+  "pmi": "SKTL11AEI",
+  "serialNumber": "LT04SK72150019DED",
+  "streamingCapable": false,
+  "subbouquet": 1,
+  "versionNumber": "LT04SK"
+}

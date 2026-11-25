@@ -1,0 +1,24 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "devices": [
+      {
+        "id": 0,
+        "connected": false,
+        "locator": "hdmiin://localhost/deviceid/0"
+      },
+      {
+        "id": 1,
+        "connected": false,
+        "locator": "hdmiin://localhost/deviceid/1"
+      },
+      {
+        "id": 2,
+        "connected": false,
+        "locator": "hdmiin://localhost/deviceid/2"
+      }
+    ],
+    "success": true
+  }
+}

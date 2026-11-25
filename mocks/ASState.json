@@ -1,0 +1,9 @@
+{
+  "lastKnownState": "ACTIVESTANDBY",
+  "overnightPowerSaving": false,
+  "resumeRCUKeyCode": 102,
+  "resumeReason": "RCU",
+  "state": "ACTIVE",
+  "suspend": "RESUMED",
+  "version": 15
+}

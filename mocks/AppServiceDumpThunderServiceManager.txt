@@ -1,0 +1,26 @@
+THUNDER SERVICE MANAGER:
+    Security Token: 
+    Services:
+        Controller.1
+            State: ready
+        org.rdk.AVInput.1
+            State: ready
+        org.rdk.AuthService.1
+            State: ready
+        org.rdk.AuthService.1
+            State: ready
+        org.rdk.MaintenanceManager
+            State: ready
+        org.rdk.MaintenanceManager
+            State: ready
+        org.rdk.MediaSystem.1
+            State: ready
+        org.rdk.SharedStorage.1
+            State: ready
+        org.rdk.System.1
+            State: ready
+        org.rdk.System.1
+            State: ready
+        org.rdk.SystemMode
+            State: ready
+

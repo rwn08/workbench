@@ -1,0 +1,32 @@
+RUNTIME MANAGER:
+    GUIAppManagerV2:
+        App                           | Version       | Runtime               | Flags | State       | Changed   | AS Token
+        ----------------------------- | ------------- | --------------------- | ----- | ----------- | --------- | ------------------------------------
+        Netflix                         rdkv-llama_0.3.20260817052016.70application/system       P      Suspended     1h37m51s    e45f49a5-7cbe-4adf-b2b2-b8b68bc10706
+        YouTube                         100.1.71        application/cobalt              Suspended     1h37m22s    f72d88fa-1177-42ed-8c35-b008f9e67835
+        com.bskyb.epgui                 4.50.0          application/system      H V     Running                   2b9e2f86-f939-4acb-9dfe-e40b6ed1035f
+        com.entos.monarch_ui            1.8.19836       application/system        VS    Visible                   7b3fd57d-82f2-4d71-8589-07c110f00de2
+        iPlayer                         7.04.1.7121310  application/html                Suspended     1h36m52s    9925aa68-c460-4168-9192-8b1da011ee56
+        prime.video                     llama_0.3.20261101233127application/system              Suspended     1h36m22s    06fc8525-f4c2-4b58-ad49-3fdc9c0b00ac
+    DaemonAppManager:
+        App                           | Version       | Runtime               | Flags | State       | Changed   | AS Token
+        ----------------------------- | ------------- | --------------------- | ----- | ----------- | --------- | ------------------------------------
+        com.comcast.mipa                0.0.2           application/system          R   Running                   15bb2b8b-76f1-4c43-8c6c-609d539c9d97
+        com.comcast.viper_ipa           8.4_p1v_V_common_1.4.4.15application/html            R   Running                   b99c0d25-ef1a-4043-bd91-f21439a3617d
+        com.xumo.ipa                    3.6.6.1-nativescriptapplication/js              R   Running                   533399ac-6540-44da-9772-c75887726f23
+    FireboltLifecycle:
+        App                           | SessionId                             | State          
+        ----------------------------- | ------------------------------------- | ---------------
+        com.bskyb.epgui                 f4311bac-53ce-484f-a6a6-1dc96d2df3ed    initializing
+        com.comcast.mipa                03f5f864-db54-4b87-8c0e-bdcd77b2f3b3    initializing
+        com.comcast.viper_ipa           3a496f15-98ba-45a0-ba12-5196738f1c00    initializing
+        com.entos.monarch_ui            83b1e4f4-4e55-4534-bffb-f1ec9fff0547    foreground
+        com.xumo.ipa                    9cad00ee-5f5a-4f1f-af6e-65f4f7b8180e    initializing
+        iPlayer                         2af340d4-bcf5-4c44-b1a7-b75a2302d4d2    inactive
+    FtlLifecycle:
+        App                           | activeSessionId                       | loadedSessionId
+        ----------------------------- | ------------------------------------- | ---------------
+        Netflix                                                                 6dd0e2b8-726f-4592-bb8d-11172c4a5d33
+        YouTube                                                                 8739d5f2-5324-403d-92d2-8fc5936366b1
+        prime.video                                                             24f40fa8-1f70-42e6-9c09-15d219bc4f99
+

@@ -1,0 +1,4 @@
+POWER STATE MANAGER:
+    Current State: Active
+    Previous State: ActiveStandby
+

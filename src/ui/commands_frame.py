@@ -52,6 +52,7 @@ class CommandsFrame(QGroupBox):
 
         desc = cmd.get_description()
         alias = cmd.get_alias()
+        self.current_alias = alias  # Remembered so the (possibly edited) command can be traced to its alias
 
         t = self.text_desc
         t.set_text(desc)
@@ -78,7 +79,7 @@ class CommandsFrame(QGroupBox):
         """
         cmd, cmd_type, cmd_format, cmd_switches = self._gather()
         if len(cmd) > 0 and self.run_glass_command:
-            self.run_glass_command(cmd, cmd_type, cmd_format == "json", cmd_switches)
+            self.run_glass_command(cmd, cmd_type, cmd_format == "json", cmd_switches, self.current_alias)
 
     def relay_visible_command(self):
         """
@@ -109,6 +110,7 @@ class CommandsFrame(QGroupBox):
 
         # Delegates
         self.run_glass_command = None
+        self.current_alias = None
         self.output_delegate = None
         self.glass_commands = glass.get_default_commands()
 

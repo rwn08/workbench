@@ -1,0 +1,6 @@
+codec mem info:
+	total codec mem size:480 MB
+	alloced size= 0 MB
+	max alloced: 197 MB
+	CMA:0,RES:0,TVP:0,SYS:0,COHER:0,VMAPED:0 MB
+	[4]CMA size:480 MB:alloced: 0 MB,free:480 MB

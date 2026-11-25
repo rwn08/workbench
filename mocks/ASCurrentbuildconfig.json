@@ -1,0 +1,18 @@
+{
+  "build_type": "prod",
+  "country": "uk",
+  "drm_type": "none",
+  "endpoint_services_type": "xvp",
+  "endpoint_services_zone": "uk",
+  "features": {
+    "dtt": "disabled",
+    "enforcepin": "disabled",
+    "jspp": "enabled",
+    "jspp_analytics_overrides": "disabled",
+    "minidump": "enabled",
+    "nagra": "disabled",
+    "rdk_svp": "enabled",
+    "thirdparty_resumepoints": "enabled"
+  },
+  "platform": "panel"
+}

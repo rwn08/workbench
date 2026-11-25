@@ -1,0 +1,14 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "Saturation": {
+      "Range": {
+        "From": 0,
+        "To": 100
+      },
+      "Setting": "50"
+    },
+    "success": true
+  }
+}

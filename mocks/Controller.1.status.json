@@ -1,0 +1,2139 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": [
+    {
+      "callsign": "Controller",
+      "classname": "Controller",
+      "configuration": {
+        "subsystems": [
+          "Decryption",
+          "Location",
+          "Time",
+          "Internet",
+          "Provisioning"
+        ]
+      },
+      "startmode": "Activated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Application",
+      "version": {
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "DeviceInfo",
+      "locator": "libWPEFrameworkDeviceInfo.so",
+      "classname": "DeviceInfo",
+      "autostart": false,
+      "configuration": {
+        "root": {
+          "mode": "Off"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_DeviceInfo",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 1,
+        "patch": 3
+      }
+    },
+    {
+      "callsign": "DisplayInfo",
+      "locator": "libWPEFrameworkDisplayInfo.so",
+      "classname": "DisplayInfo",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "mode": "Off"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_DisplayInfo",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 8
+      }
+    },
+    {
+      "callsign": "HtmlApp",
+      "locator": "libWPEFrameworkWebKitBrowser.so",
+      "classname": "WebKitBrowser",
+      "autostart": false,
+      "resumed": true,
+      "precondition": [
+        "Graphics"
+      ],
+      "configuration": {
+        "url": "about:blank",
+        "extensiondir": "Extension",
+        "transparent": true,
+        "compositor": "msaa",
+        "inspector": ":::10001",
+        "fps": true,
+        "cursor": false,
+        "touch": false,
+        "msebuffers": "audio:2m,video:15m,text:1m",
+        "memoryprofile": "192m",
+        "mediadiskcache": false,
+        "diskcache": "10m",
+        "xhrcache": true,
+        "webgl": true,
+        "threadedpainting": 2,
+        "diskcachedir": "/tmp/data/.cache/HtmlApp",
+        "height": 720,
+        "width": 1280,
+        "clientidentifier": "wst-htmlapp",
+        "localstorageenabled": false,
+        "localstorage": "/opt/persistent/rdkservices/HtmlApp",
+        "localstoragesize": 100,
+        "cookiestorage": "/opt/persistent/rdkservices/HtmlApp",
+        "clientcert": "/opt/certs/devicecert_1.pk12",
+        "clientcertkey": "/tmp/.webkitbrowserplugin/.yreguglpgpmd.socket",
+        "secure": true,
+        "watchdogchecktimeoutinseconds": 10,
+        "watchdoghangthresholdtinseconds": 60,
+        "loadblankpageonsuspendenabled": true,
+        "root": {
+          "mode": "Local",
+          "locator": "libWPEFrameworkWebKitBrowserImpl.so"
+        },
+        "memory": {
+          "webprocesssettings": {
+            "limit": 200,
+            "pollinterval": 1
+          },
+          "networkprocesssettings": {
+            "limit": 50,
+            "pollinterval": 1
+          },
+          "serviceworkerprocesssettings": {
+            "limit": 100,
+            "pollinterval": 1
+          }
+        }
+      },
+      "persistentpathpostfix": "HtmlApp",
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_WebKitBrowser",
+      "version": {
+        "hash": "857eff8cdcf0a3506683043d0676d541e48dfaa3",
+        "major": 1,
+        "minor": 1,
+        "patch": 30
+      }
+    },
+    {
+      "callsign": "JSPP",
+      "locator": "libWPEFrameworkWebKitBrowser.so",
+      "classname": "WebKitBrowser",
+      "autostart": false,
+      "precondition": [
+        "Graphics"
+      ],
+      "configuration": {
+        "url": "http://localhost:50050/whirlpool_jspp/index.html",
+        "extensiondir": "Extension",
+        "transparent": true,
+        "compositor": "noaa",
+        "inspector": ":::10000",
+        "fps": true,
+        "cursor": false,
+        "touch": false,
+        "msebuffers": "audio:2m,video:15m,text:1m",
+        "memoryprofile": "192m",
+        "mediadiskcache": false,
+        "diskcache": "10m",
+        "xhrcache": true,
+        "webgl": true,
+        "threadedpainting": 2,
+        "diskcachedir": "/tmp/data/.cache/JSPP",
+        "height": 720,
+        "width": 1280,
+        "clientidentifier": "westeros-asplayer",
+        "localstorageenabled": true,
+        "localstorage": "/opt/persistent/rdkservices/JSPP",
+        "localstoragesize": 100,
+        "cookiestorage": "/opt/persistent/rdkservices/JSPP",
+        "clientcert": "/opt/certs/devicecert_1.pk12",
+        "clientcertkey": "/tmp/.webkitbrowserplugin/.yreguglpgpmd.socket",
+        "secure": true,
+        "watchdogchecktimeoutinseconds": 10,
+        "watchdoghangthresholdtinseconds": 60,
+        "loadblankpageonsuspendenabled": false,
+        "environmentvariables": [
+          {
+            "name": "AAMP_ENABLE_OPT_OVERRIDE",
+            "value": "TRUE"
+          },
+          {
+            "name": "AAMP_ENABLE_WESTEROS_SINK",
+            "value": 1
+          },
+          {
+            "name": "ENABLE_FOG_OPT_OVERRIDE",
+            "value": 1
+          },
+          {
+            "name": "WESTEROS_SINK_VIRTUAL_HEIGHT",
+            "value": 1080
+          },
+          {
+            "name": "WESTEROS_SINK_VIRTUAL_WIDTH",
+            "value": 1920
+          },
+          {
+            "name": "GST_HWAVSYNC",
+            "value": 0
+          },
+          {
+            "name": "GST_PLAYERSINKBIN_DELAY",
+            "value": 800000000
+          },
+          {
+            "name": "GST_REGISTRY_FORK",
+            "value": "no"
+          },
+          {
+            "name": "XDG_DATA_HOME",
+            "value": "/opt/QT/home"
+          },
+          {
+            "name": "PROCESS_NAME",
+            "value": "JSPPWebProcess"
+          }
+        ],
+        "loggingtarget": "sky-jspp.service",
+        "root": {
+          "mode": "Local",
+          "locator": "libWPEFrameworkWebKitBrowserImpl.so"
+        },
+        "memory": {
+          "webprocesssettings": {
+            "limit": 200,
+            "pollinterval": 1
+          },
+          "networkprocesssettings": {
+            "limit": 50,
+            "pollinterval": 1
+          },
+          "serviceworkerprocesssettings": {
+            "limit": 100,
+            "pollinterval": 1
+          }
+        }
+      },
+      "persistentpathpostfix": "JSPP",
+      "startmode": "Deactivated",
+      "state": "resumed",
+      "observers": 0,
+      "module": "Plugin_WebKitBrowser",
+      "version": {
+        "hash": "857eff8cdcf0a3506683043d0676d541e48dfaa3",
+        "major": 1,
+        "minor": 1,
+        "patch": 30
+      }
+    },
+    {
+      "callsign": "LightningApp",
+      "locator": "libWPEFrameworkWebKitBrowser.so",
+      "classname": "WebKitBrowser",
+      "autostart": false,
+      "resumed": true,
+      "precondition": [
+        "Graphics"
+      ],
+      "configuration": {
+        "url": "about:blank",
+        "extensiondir": "Extension",
+        "transparent": true,
+        "compositor": "msaa",
+        "inspector": ":::10002",
+        "fps": true,
+        "cursor": false,
+        "touch": false,
+        "msebuffers": "audio:2m,video:15m,text:1m",
+        "memoryprofile": "192m",
+        "mediadiskcache": false,
+        "diskcache": "10m",
+        "xhrcache": true,
+        "noncompositedwebgl": true,
+        "webgl": true,
+        "threadedpainting": 2,
+        "diskcachedir": "/tmp/data/.cache/LightningApp",
+        "height": 720,
+        "width": 1280,
+        "clientidentifier": "wst-lightningapp",
+        "localstorageenabled": false,
+        "localstorage": "/opt/persistent/rdkservices/LightningApp",
+        "localstoragesize": 100,
+        "cookiestorage": "/opt/persistent/rdkservices/LightningApp",
+        "clientcert": "/opt/certs/devicecert_1.pk12",
+        "clientcertkey": "/tmp/.webkitbrowserplugin/.yreguglpgpmd.socket",
+        "secure": true,
+        "watchdogchecktimeoutinseconds": 10,
+        "watchdoghangthresholdtinseconds": 60,
+        "loadblankpageonsuspendenabled": true,
+        "root": {
+          "mode": "Local",
+          "locator": "libWPEFrameworkWebKitBrowserImpl.so"
+        },
+        "memory": {
+          "webprocesssettings": {
+            "limit": 200,
+            "pollinterval": 1
+          },
+          "networkprocesssettings": {
+            "limit": 50,
+            "pollinterval": 1
+          },
+          "serviceworkerprocesssettings": {
+            "limit": 100,
+            "pollinterval": 1
+          }
+        }
+      },
+      "persistentpathpostfix": "LightningApp",
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_WebKitBrowser",
+      "version": {
+        "hash": "857eff8cdcf0a3506683043d0676d541e48dfaa3",
+        "major": 1,
+        "minor": 1,
+        "patch": 30
+      }
+    },
+    {
+      "callsign": "LocationSync",
+      "locator": "libWPEFrameworkLocationSync.so",
+      "classname": "LocationSync",
+      "autostart": false,
+      "configuration": {
+        "interval": 10,
+        "retries": 20,
+        "source": "http://jsonip.metrological.com/?target=wpe"
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_LocationSync",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "Messenger",
+      "locator": "libWPEFrameworkMessenger.so",
+      "classname": "Messenger",
+      "autostart": false,
+      "configuration": {
+        "root": {
+          "mode": "Off"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_Messenger",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 1,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "Monitor",
+      "locator": "libWPEFrameworkMonitor.so",
+      "classname": "Monitor",
+      "autostart": false,
+      "configuration": {
+        "observables": [
+          {
+            "callsign": "OCDM",
+            "operational": 1,
+            "restart": {
+              "window": 60,
+              "limit": 3
+            }
+          },
+          {
+            "callsign": "org.rdk.TextToSpeech",
+            "operational": 1,
+            "restart": {
+              "window": 60,
+              "limit": 3
+            }
+          },
+          {
+            "callsign": "org.rdk.SystemAudioPlayer",
+            "operational": 1,
+            "restart": {
+              "window": 60,
+              "limit": 3
+            }
+          },
+          {
+            "callsign": "org.rdk.NetworkManager",
+            "memory": 5,
+            "memorylimit": 614400,
+            "operational": 1,
+            "restart": {
+              "window": 60,
+              "limit": 3
+            }
+          },
+          {
+            "callsign": "SearchAndDiscovery",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 888832
+          },
+          {
+            "callsign": "HtmlApp-0",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "HtmlApp-1",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "HtmlApp-2",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "HtmlApp-3",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "LightningApp-0",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "LightningApp-1",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "LightningApp-2",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "LightningApp-3",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "Cobalt-0",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          },
+          {
+            "callsign": "Netflix-0",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 1048576
+          },
+          {
+            "callsign": "JSPP",
+            "operational": -1,
+            "memory": 5,
+            "memorylimit": 657408
+          }
+        ]
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_Monitor",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 2,
+        "minor": 0,
+        "patch": 2
+      }
+    },
+    {
+      "callsign": "OCDM",
+      "locator": "libWPEFrameworkOCDM.so",
+      "classname": "OCDM",
+      "autostart": false,
+      "precondition": [
+        "Provisioning"
+      ],
+      "configuration": {
+        "sharepath": "/tmp/OCDM",
+        "systems": [
+          {
+            "name": "PlayReady",
+            "designators": [
+              "com.youtube.playready",
+              "com.microsoft.playready",
+              "com.netflix.playready"
+            ],
+            "configuration": {
+              "read-dir": "/opt/drm/playready4",
+              "store-location": "/opt/drm/playready4/drmstore.dat"
+            }
+          },
+          {
+            "name": "WideVine",
+            "designators": [
+              "com.widevine.alpha"
+            ]
+          }
+        ],
+        "root": {
+          "locator": "libWPEFrameworkOCDMImpl.so",
+          "mode": "Local"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_OCDM",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 5
+      }
+    },
+    {
+      "callsign": "Packager",
+      "locator": "libWPEFrameworkPackager.so",
+      "classname": "Packager",
+      "autostart": false,
+      "configuration": {
+        "root": {
+          "mode": "Local"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_Packager",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 5
+      }
+    },
+    {
+      "callsign": "PerfMetricsWebKitBrowser",
+      "locator": "libWPEFrameworkPerformanceMetrics.so",
+      "classname": "PerformanceMetrics",
+      "autostart": false,
+      "configuration": {
+        "classname": "WebKitBrowser"
+      },
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_PerformanceMetrics",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "PlayerInfo",
+      "locator": "libWPEFrameworkPlayerInfo.so",
+      "classname": "PlayerInfo",
+      "autostart": false,
+      "configuration": {
+        "root": {
+          "mode": "Off"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_PlayerInfo",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 1,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "ResidentApp",
+      "locator": "libWPEFrameworkWebKitBrowser.so",
+      "classname": "WebKitBrowser",
+      "autostart": false,
+      "resumed": true,
+      "precondition": [
+        "Graphics"
+      ],
+      "configuration": {
+        "url": "about:blank",
+        "extensiondir": "Extension",
+        "transparent": true,
+        "compositor": "msaa",
+        "inspector": ":::10000",
+        "fps": false,
+        "cursor": false,
+        "touch": false,
+        "msebuffers": "audio:2m,video:15m,text:1m",
+        "memoryprofile": "192m",
+        "mediadiskcache": false,
+        "diskcache": "10m",
+        "xhrcache": true,
+        "noncompositedwebgl": true,
+        "webgl": true,
+        "threadedpainting": 2,
+        "diskcachedir": "/tmp/data/.cache",
+        "height": 720,
+        "width": 1280,
+        "clientidentifier": "wst-residentapp",
+        "localstorageenabled": true,
+        "localstorage": "/opt/persistent/rdkservices/ResidentApp",
+        "localstoragesize": 5120,
+        "cookiestorage": "/opt/persistent/rdkservices/ResidentApp",
+        "clientcert": "/opt/certs/devicecert_1.pk12",
+        "clientcertkey": "/tmp/.webkitbrowserplugin/.yreguglpgpmd.socket",
+        "secure": false,
+        "watchdogchecktimeoutinseconds": 10,
+        "watchdoghangthresholdtinseconds": 60,
+        "root": {
+          "mode": "Local",
+          "locator": "libWPEFrameworkWebKitBrowserImpl.so"
+        },
+        "memory": {
+          "webprocesssettings": {
+            "limit": 200,
+            "pollinterval": 1
+          },
+          "networkprocesssettings": {
+            "limit": 50,
+            "pollinterval": 1
+          },
+          "serviceworkerprocesssettings": {
+            "limit": 100,
+            "pollinterval": 1
+          }
+        }
+      },
+      "persistentpathpostfix": "ResidentApp",
+      "startuporder": 30,
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_WebKitBrowser",
+      "version": {
+        "hash": "857eff8cdcf0a3506683043d0676d541e48dfaa3",
+        "major": 1,
+        "minor": 1,
+        "patch": 30
+      }
+    },
+    {
+      "callsign": "SearchAndDiscoveryApp",
+      "locator": "libWPEFrameworkWebKitBrowser.so",
+      "classname": "WebKitBrowser",
+      "autostart": false,
+      "resumed": true,
+      "precondition": [
+        "Graphics"
+      ],
+      "configuration": {
+        "url": "about:blank",
+        "extensiondir": "Extension",
+        "transparent": true,
+        "compositor": "msaa",
+        "inspector": ":::10003",
+        "fps": true,
+        "cursor": false,
+        "touch": false,
+        "msebuffers": "audio:2m,video:15m,text:1m",
+        "memoryprofile": "192m",
+        "mediadiskcache": false,
+        "diskcache": "10m",
+        "xhrcache": true,
+        "noncompositedwebgl": true,
+        "webgl": true,
+        "threadedpainting": 2,
+        "diskcachedir": "/tmp/data/.cache",
+        "height": 720,
+        "width": 1280,
+        "clientidentifier": "wst-searchanddiscoveryapp",
+        "localstorageenabled": false,
+        "localstorage": "/opt/persistent/rdkservices/SearchAndDiscoveryApp",
+        "localstoragesize": 5120,
+        "cookiestorage": "/opt/persistent/rdkservices/SearchAndDiscoveryApp",
+        "clientcert": "/opt/certs/devicecert_1.pk12",
+        "clientcertkey": "/tmp/.webkitbrowserplugin/.yreguglpgpmd.socket",
+        "secure": false,
+        "watchdogchecktimeoutinseconds": 10,
+        "watchdoghangthresholdtinseconds": 60,
+        "root": {
+          "mode": "Local",
+          "locator": "libWPEFrameworkWebKitBrowserImpl.so"
+        },
+        "memory": {
+          "webprocesssettings": {
+            "limit": 200,
+            "pollinterval": 1
+          },
+          "networkprocesssettings": {
+            "limit": 50,
+            "pollinterval": 1
+          },
+          "serviceworkerprocesssettings": {
+            "limit": 100,
+            "pollinterval": 1
+          }
+        }
+      },
+      "persistentpathpostfix": "SearchAndDiscoveryApp",
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_WebKitBrowser",
+      "version": {
+        "hash": "857eff8cdcf0a3506683043d0676d541e48dfaa3",
+        "major": 1,
+        "minor": 1,
+        "patch": 30
+      }
+    },
+    {
+      "callsign": "WebKitBrowser",
+      "locator": "libWPEFrameworkWebKitBrowser.so",
+      "classname": "WebKitBrowser",
+      "autostart": false,
+      "resumed": true,
+      "precondition": [
+        "Graphics"
+      ],
+      "configuration": {
+        "url": "about:blank",
+        "extensiondir": "Extension",
+        "transparent": true,
+        "compositor": "noaa",
+        "inspector": "0.0.0.0:9224",
+        "fps": true,
+        "cursor": false,
+        "touch": false,
+        "msebuffers": "audio:2m,video:15m,text:1m",
+        "thunderdecryptorpreference": true,
+        "memoryprofile": "192m",
+        "mediacontenttypesrequiringhardwaresupport": "video/*",
+        "mediadiskcache": false,
+        "diskcachedir": "/tmp/data/.cache/WebKitBrowser",
+        "diskcache": "10m",
+        "xhrcache": true,
+        "webgl": true,
+        "threadedpainting": 2,
+        "height": 720,
+        "width": 1280,
+        "clientidentifier": "wst-webkitbrowser",
+        "localstorageenabled": true,
+        "clientcert": "/opt/certs/devicecert_1.pk12",
+        "clientcertkey": "/tmp/.webkitbrowserplugin/.yreguglpgpmd.socket",
+        "secure": true,
+        "watchdogchecktimeoutinseconds": 10,
+        "watchdoghangthresholdtinseconds": 60,
+        "root": {
+          "mode": "Local",
+          "locator": "libWPEFrameworkWebKitBrowserImpl.so"
+        },
+        "javascript": {
+          "useJIT": true,
+          "useDFG": true
+        },
+        "memory": {
+          "webprocesssettings": {
+            "limit": 200,
+            "pollinterval": 1
+          },
+          "networkprocesssettings": {
+            "limit": 50,
+            "pollinterval": 1
+          },
+          "serviceworkerprocesssettings": {
+            "limit": 100,
+            "pollinterval": 1
+          }
+        }
+      },
+      "persistentpathpostfix": "WebkitBrowser",
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_WebKitBrowser",
+      "version": {
+        "hash": "857eff8cdcf0a3506683043d0676d541e48dfaa3",
+        "major": 1,
+        "minor": 1,
+        "patch": 30
+      }
+    },
+    {
+      "callsign": "com.comcast.DeviceProvisioning",
+      "locator": "libWPEFrameworkDeviceProvisioning.so",
+      "classname": "DeviceProvisioning",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_DeviceProvisioning",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 2,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "com.comcast.StateObserver",
+      "locator": "libWPEFrameworkStateObserver.so",
+      "classname": "StateObserver",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "StateObserver",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 4
+      }
+    },
+    {
+      "callsign": "org.rdk.AVCast",
+      "locator": "libWPEFrameworkAVCast.so",
+      "classname": "AVCast",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "AVCast",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.AVInput",
+      "locator": "libWPEFrameworkAVInput.so",
+      "classname": "AVInput",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_AVInput",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 7,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "org.rdk.ActivityMonitor",
+      "locator": "libWPEFrameworkActivityMonitor.so",
+      "classname": "ActivityMonitor",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_ActivityMonitor",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 4
+      }
+    },
+    {
+      "callsign": "org.rdk.AuthService",
+      "locator": "libWPEFrameworkAuthService.so",
+      "classname": "AuthService",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "CoPilot",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 1,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.Bluetooth",
+      "locator": "libWPEFrameworkBluetooth.so",
+      "classname": "Bluetooth",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_Bluetooth",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 12
+      }
+    },
+    {
+      "callsign": "org.rdk.CloudStore",
+      "locator": "libWPEFrameworkCloudStore.so",
+      "classname": "CloudStore",
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "mode": "Local",
+          "locator": "libWPEFrameworkCloudStoreImplementation.so"
+        },
+        "uri": "ss.eu.prod.developer.comcast.com:443"
+      },
+      "startmode": "Activated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_CloudStore",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 2
+      }
+    },
+    {
+      "callsign": "org.rdk.ContentProtection",
+      "locator": "libWPEFrameworkContentProtection.so",
+      "classname": "ContentProtection",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_ContentProtection",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 3,
+        "minor": 1,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.ContinueWatching",
+      "locator": "libWPEFrameworkContinueWatching.so",
+      "classname": "ContinueWatching",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_ContinueWatching",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 4
+      }
+    },
+    {
+      "callsign": "org.rdk.ControlTest",
+      "locator": "libWPEFrameworkControlTest.so",
+      "classname": "ControlTest",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "ControlTest",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.Cryptography",
+      "locator": "libWPEFrameworkCryptographyExtAccess.so",
+      "classname": "CryptographyExtAccess",
+      "autostart": false,
+      "configuration": {
+        "root": {
+          "mode": "Off"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_CryptographyExtAccess",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.DeviceAppManager",
+      "locator": "libWPEFrameworkDeviceAppManager.so",
+      "classname": "DeviceAppManager",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "DeviceAppManager",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.DeviceBridge",
+      "locator": "libWPEFrameworkDeviceBridge.so",
+      "classname": "DeviceBridge",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "DeviceBridge",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.DeviceDiagnostics",
+      "locator": "libWPEFrameworkDeviceDiagnostics.so",
+      "classname": "DeviceDiagnostics",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_DeviceDiagnostics",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 1,
+        "patch": 3
+      }
+    },
+    {
+      "callsign": "org.rdk.DisplaySettings",
+      "locator": "libWPEFrameworkDisplaySettings.so",
+      "classname": "DisplaySettings",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_DisplaySettings",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 2,
+        "minor": 0,
+        "patch": 11
+      }
+    },
+    {
+      "callsign": "org.rdk.EasterEgg",
+      "locator": "libWPEFrameworkEasterEggs.so",
+      "classname": "EasterEggs",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "EasterEggs",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.FrameRate",
+      "locator": "libWPEFrameworkFrameRate.so",
+      "classname": "FrameRate",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_FrameRate",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 9
+      }
+    },
+    {
+      "callsign": "org.rdk.FrontPanel",
+      "locator": "libWPEFrameworkFrontPanel.so",
+      "classname": "FrontPanel",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_FrontPanel",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 10
+      }
+    },
+    {
+      "callsign": "org.rdk.HdcpProfile",
+      "locator": "libWPEFrameworkHdcpProfile.so",
+      "classname": "HdcpProfile",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_HdcpProfile",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 9
+      }
+    },
+    {
+      "callsign": "org.rdk.HdmiCecSink",
+      "locator": "libWPEFrameworkHdmiCecSink.so",
+      "classname": "HdmiCecSink",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_HdmiCecSink",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 3,
+        "patch": 11
+      }
+    },
+    {
+      "callsign": "org.rdk.HdmiInput",
+      "locator": "libWPEFrameworkHdmiInput.so",
+      "classname": "HdmiInput",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_HdmiInput",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 4,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.HomeKitTV",
+      "locator": "libWPEFrameworkHomeKitTV.so",
+      "classname": "HomeKitTV",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "mode": "Local"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activation",
+      "observers": 0,
+      "module": "Plugin_HomeKitTV",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.IPControl",
+      "locator": "libWPEFrameworkIPControl.so",
+      "classname": "IPControl",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "IPControl",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "org.rdk.LEDControl",
+      "locator": "libWPEFrameworkLEDControl.so",
+      "classname": "LEDControl",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_LEDControl",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "org.rdk.LinchPinClient",
+      "locator": "libWPEFrameworkLinchPinClient.so",
+      "classname": "LinchPinClientManager",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_LinchPinClient",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.LoggingPreferences",
+      "locator": "libWPEFrameworkLoggingPreferences.so",
+      "classname": "LoggingPreferences",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_LoggingPreferences",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 3
+      }
+    },
+    {
+      "callsign": "org.rdk.MaintenanceManager",
+      "locator": "libWPEFrameworkMaintenanceManager.so",
+      "classname": "MaintenanceManager",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_MaintenanceManager",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 44
+      }
+    },
+    {
+      "callsign": "org.rdk.MediaGuide",
+      "locator": "libWPEFrameworkMediaGuide.so",
+      "classname": "MediaGuide",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only"
+      }
+    },
+    {
+      "callsign": "org.rdk.MediaPlayer",
+      "locator": "libWPEFrameworkMediaPlayer.so",
+      "classname": "MediaPlayer",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only"
+      }
+    },
+    {
+      "callsign": "org.rdk.MediaServices",
+      "locator": "libWPEFrameworkMediaServices.so",
+      "classname": "MediaServices",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "MediaServices",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.MediaSettings",
+      "locator": "libWPEFrameworkMediaSettings.so",
+      "classname": "MediaSettings",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "MediaSettings",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.MediaSystem",
+      "locator": "libWPEFrameworkMediaSystem.so",
+      "classname": "MediaSystem",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "MediaSystem",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.MediaTuners",
+      "locator": "libWPEFrameworkMediaTuners.so",
+      "classname": "MediaTuners",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only"
+      }
+    },
+    {
+      "callsign": "org.rdk.MigrationPreparer",
+      "locator": "libWPEFrameworkMigrationPreparer.so",
+      "classname": "MigrationPreparer",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "mode": "Off",
+          "locator": "libWPEFrameworkMigrationPreparerImplementation.so"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "MigrationPreparer",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 2
+      }
+    },
+    {
+      "callsign": "org.rdk.MotionDetection",
+      "locator": "libWPEFrameworkMotionDetection.so",
+      "classname": "MotionDetection",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_MotionDetection",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.Network",
+      "locator": "libWPEFrameworkNetwork.so",
+      "classname": "Network",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startuporder": 56,
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_NetworkManager",
+      "version": {
+        "hash": "12848984e5b6acb5dc3e049cecee9cb50efa4bbe",
+        "major": 2,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.NetworkManager",
+      "locator": "libWPEFrameworkNetworkManager.so",
+      "classname": "NetworkManager",
+      "autostart": false,
+      "configuration": {
+        "root": {
+          "outofprocess": true,
+          "locator": "libWPEFrameworkNetworkManagerImpl.so"
+        },
+        "connectivity": {
+          "endpoint_1": "http://connectivitycheck.comcast.com/generate_204",
+          "interval": 60
+        },
+        "stun": {
+          "endpoint": "stun.l.google.com",
+          "port": 19302,
+          "interval": 30
+        },
+        "loglevel": 3
+      },
+      "startuporder": 55,
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_NetworkManager",
+      "version": {
+        "hash": "12848984e5b6acb5dc3e049cecee9cb50efa4bbe",
+        "major": 1,
+        "minor": 10,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.PackageManager",
+      "locator": "libWPEFrameworkPackageManager.so",
+      "classname": "PackageManager",
+      "autostart": false,
+      "configuration": {
+        "root": {
+          "mode": "Off"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_PackageManager",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 1,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.PersistentStore",
+      "locator": "libWPEFrameworkPersistentStore.so",
+      "classname": "PersistentStore",
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "mode": "Off",
+          "locator": "libWPEFrameworkPersistentStoreImplementation.so"
+        },
+        "path": "/opt/secure/persistent/rdkservicestore",
+        "legacypath": "/opt/persistent/rdkservicestore",
+        "maxsize": 1000000,
+        "maxvalue": 10000,
+        "limit": 50000
+      },
+      "startmode": "Activated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_PersistentStore",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 2,
+        "minor": 0,
+        "patch": 6
+      }
+    },
+    {
+      "callsign": "org.rdk.PlaybackSync",
+      "locator": "libWPEFrameworkPlaybackSync.so",
+      "classname": "PlaybackSync",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_PlaybackSync",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.Privacy",
+      "locator": "libWPEFrameworkPrivacy.so",
+      "classname": "Privacy",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "clientid": "SkyLlama",
+        "essurl": "https://ess.exp.xvp.eu-1.xcal.tv",
+        "esssettingsbaseretrybackofftimesec": 60,
+        "esssettingsretrylimit": 5,
+        "esssettingssyncafterbootmaxdelaysec": 60,
+        "esssettingssyncafterlinchpindelaysec": 2
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_Privacy",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "org.rdk.RemoteControl",
+      "locator": "libWPEFrameworkRemoteControl.so",
+      "classname": "RemoteControl",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "RemoteControl",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 6,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.ScreenCapture",
+      "locator": "libWPEFrameworkScreenCapture.so",
+      "classname": "ScreenCapture",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_ScreenCapture",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 7
+      }
+    },
+    {
+      "callsign": "org.rdk.SecManager",
+      "locator": "libWPEFrameworkSecManager.so",
+      "classname": "SecManager",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "SecManager",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.SharedStorage",
+      "locator": "libWPEFrameworkSharedStorage.so",
+      "classname": "SharedStorage",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startuporder": 51,
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_SharedStorage",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.System",
+      "locator": "libWPEFrameworkSystemServices.so",
+      "classname": "SystemServices",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_SystemServices",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 3,
+        "minor": 5,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "org.rdk.SystemAudioPlayer",
+      "locator": "libWPEFrameworkSystemAudioPlayer.so",
+      "classname": "SystemAudioPlayer",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "mode": "Local"
+        }
+      },
+      "startuporder": 40,
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "SystemAudioPlayer",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 13
+      }
+    },
+    {
+      "callsign": "org.rdk.SystemMode",
+      "locator": "libWPEFrameworkSystemMode.so",
+      "classname": "SystemMode",
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "locator": "libWPEFrameworkSystemModeImplementation.so"
+        }
+      },
+      "startuporder": 41,
+      "startmode": "Activated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_SystemMode",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "org.rdk.Telemetry",
+      "locator": "libWPEFrameworkTelemetry.so",
+      "classname": "Telemetry",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "t2PersistentFolder": "/opt/.t2reportprofiles/",
+        "defaultProfilesFile": "/etc/t2profiles/default.json"
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Telemetry",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 4,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.TextToSpeech",
+      "locator": "libWPEFrameworkTextToSpeech.so",
+      "classname": "TextToSpeech",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "speechrate": "medium",
+        "satplugincallsign": "org.rdk.AuthService",
+        "language": "en-GB",
+        "volume": 100,
+        "rate": 50,
+        "voices": {
+          "en-US": "carol",
+          "es-MX": "Angelica",
+          "fr-CA": "amelie",
+          "en-GB": "en-GB-Standard-N",
+          "de-DE": "de-DE-Standard-G",
+          "it-IT": "it-IT-Standard-E"
+        },
+        "local_voices": {
+          "en-GB": " ",
+          "de-DE": " ",
+          "it-IT": " "
+        },
+        "root": {
+          "mode": "Local"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "TextToSpeech",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 39
+      }
+    },
+    {
+      "callsign": "org.rdk.TextTrack",
+      "locator": "libWPEFrameworkTextTrack.so",
+      "classname": "TextTrack",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "mode": "Local",
+          "locator": "libWPEFrameworkTextTrackImplementation.so"
+        },
+        "standdarddisplay": "westeros-asplayer-subtitles",
+        "standdardsocket": "/run/subttx/pes_data_main"
+      },
+      "startuporder": 51,
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_TextTrack",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 2,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.ThunderTestClient",
+      "locator": "libWPEFrameworkThunderTestClient.so",
+      "classname": "ThunderTestClient",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "ThunderTestClient",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.Timer",
+      "locator": "libWPEFrameworkTimer.so",
+      "classname": "Timer",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_Timer",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 4
+      }
+    },
+    {
+      "callsign": "org.rdk.UserPreferences",
+      "locator": "libWPEFrameworkUserPreferences.so",
+      "classname": "UserPreferences",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_UserPreferences",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 2
+      }
+    },
+    {
+      "callsign": "org.rdk.UserSettings",
+      "locator": "libWPEFrameworkUserSettings.so",
+      "classname": "UserSettings",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "locator": "libWPEFrameworkUserSettingsImplementation.so"
+        }
+      },
+      "startuporder": 51,
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_UserSettings",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 2,
+        "minor": 4,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.VoiceControl",
+      "locator": "libWPEFrameworkVoiceControl.so",
+      "classname": "VoiceControl",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "VoiceControl",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 4,
+        "patch": 1
+      }
+    },
+    {
+      "callsign": "org.rdk.Warehouse",
+      "locator": "libWPEFrameworkWarehouse.so",
+      "classname": "Warehouse",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_Warehouse",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 12
+      }
+    },
+    {
+      "callsign": "org.rdk.Watermark",
+      "locator": "libWPEFrameworkWatermark.so",
+      "classname": "Watermark",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "clientidentifier": "westeros-asplayer-watermark"
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Watermark",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.Wifi",
+      "locator": "libWPEFrameworkWiFiManager.so",
+      "classname": "WiFiManager",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startuporder": 56,
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_NetworkManager",
+      "version": {
+        "hash": "12848984e5b6acb5dc3e049cecee9cb50efa4bbe",
+        "major": 2,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.WifiMetrics",
+      "locator": "libWPEFrameworkWifiMetrics.so",
+      "classname": "WifiMetrics",
+      "autostart": false,
+      "precondition": [
+        "Platform",
+        "Network"
+      ],
+      "configuration": {
+        "root": {
+          "outofprocess": true,
+          "locator": "libWPEFrameworkWifiMetricsImpl.so"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "WifiMetrics",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    },
+    {
+      "callsign": "org.rdk.Xcast",
+      "locator": "libWPEFrameworkXCast.so",
+      "classname": "XCast",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "configuration": {
+        "root": {
+          "mode": "Local"
+        }
+      },
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_XCast",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 2,
+        "minor": 0,
+        "patch": 3
+      }
+    },
+    {
+      "callsign": "org.rdk.dataCapture",
+      "locator": "libWPEFrameworkDataCapture.so",
+      "classname": "DataCapture",
+      "autostart": false,
+      "precondition": [
+        "Platform"
+      ],
+      "startmode": "Deactivated",
+      "state": "deactivated",
+      "observers": 0,
+      "module": "Plugin_DataCapture",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 7
+      }
+    },
+    {
+      "callsign": "org.rdk.tv.ControlSettings",
+      "locator": "libWPEFrameworkTVMgr.so",
+      "classname": "TVMgr",
+      "autostart": false,
+      "startmode": "Deactivated",
+      "state": "activated",
+      "observers": 0,
+      "module": "Plugin_TvMgr",
+      "version": {
+        "hash": "engineering_build_for_debug_purpose_only",
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      }
+    }
+  ]
+}

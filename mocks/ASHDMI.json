@@ -1,0 +1,15 @@
+{
+  "hdmi": {
+    "2160p10bitCapable": true,
+    "activeSource": "true",
+    "authenticatedHDCP": "2.2",
+    "sinkDolbyVision": true,
+    "sinkHDCP": "2.2",
+    "sinkHDR10": true,
+    "sinkHLG": true,
+    "sinkUHD": true,
+    "state": "available",
+    "uhdConfigured": true
+  },
+  "version": 1
+}

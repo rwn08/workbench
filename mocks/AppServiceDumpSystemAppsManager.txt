@@ -1,0 +1,7 @@
+SYSTEM APP MANAGER:
+    Service                       | State       | Launch Time
+    ----------------------------- | ----------- | ------------------------
+    com.comcast.mipa                Running       Wed Nov 25 14:40:40 2026
+    com.comcast.viper_ipa           Running       Wed Nov 25 14:40:41 2026
+    com.xumo.ipa                    Running       Wed Nov 25 14:40:42 2026
+

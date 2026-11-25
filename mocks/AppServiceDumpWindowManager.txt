@@ -1,0 +1,216 @@
+WINDOW MANAGER:
+    State: Running
+    Splash Screen: "/opt/secure/splash/update-splash.png"
+    Compositor Mode: direct
+    Background Color: #000000ff
+    First Client Shown: true
+    Blanking Output: false
+    Blocking User Input: false
+    Error OSD Shown: false
+    System Mode: video
+    Magnify Area: disabled
+    VNCBridge:
+        Enabled: true
+        Running: true
+        Address: unix:abstract=/tmp/appsserviced-vnc-bridge
+        Clients:
+    Game Controller Manager:
+        No game controllers found
+    Clients:
+      * External AV Input
+        Thunder Plugin: org.rdk.AVInput.1
+        Dimensions Scalar: 2
+        Plane #0
+            State: NoInput
+            Geometry: 0 x 0 : 0 x 0
+            Request In Progress: false
+            Current Request: 74 x 605 : 457 x 257
+            Queued Request: 0 x 0 : 0 x 0
+        Plane #1
+            State: NoInput
+            Geometry: 0 x 0 : 0 x 0
+            Request In Progress: false
+            Current Request: 0 x 0 : 1920 x 1080
+            Queued Request: 0 x 0 : 0 x 0
+        Input Statuses:
+      * AS PLAYER 0 (Main)
+        Wayland Display Path: /tmp/westeros-asplayer-0
+        Client(s) Attached: true
+        Client(s) Pids: 17095 19373
+        Subtitles Attached: true
+        Running: true
+        Enabled: true
+        Surface Details:
+            Visible: true
+            zOrder: -1
+            Requested Rectangle: 74 x 605 : 457 x 257
+            Viewport Rectangle: 0 x 0 : 1920 x 1080
+            Out Rectangle: 74 x 605 : 457 x 257
+            Alpha: 1
+            Subtitles: Unmuted
+            Textured: false
+      * AS PLAYER 1 (Secondary)
+        Wayland Display Path: /tmp/westeros-asplayer-1
+        Client(s) Attached: false
+        Subtitles Attached: false
+        Running: true
+        Enabled: true
+        Surface Details:
+            Visible: false
+            zOrder: -1
+            Requested Rectangle: 0 x 0 : 1920 x 1080
+            Viewport Rectangle: 0 x 0 : 1920 x 1080
+            Out Rectangle: 0 x 0 : 1920 x 1080
+            Alpha: 1
+            Subtitles: n/a
+            Textured: false
+      * AS WATERMARK
+        Wayland Display Path: /tmp/westeros-asplayer-watermark
+        Client(s) Attached: false
+        Running: true
+        Enabled: true
+        Surface Details:
+            Visible: false
+            Rectangle: 74 x 605 : 457 x 257
+            Blend Mode: Alpha Stencil
+      * AS SUBTITLES
+        Wayland Display Path: /tmp/westeros-asplayer-subtitles
+        Client(s) Attached: true
+        Client(s) Pids: 18660 19598
+        Running: true
+        Visible: true
+        Muted: false
+      * com.bskyb.epgui (default player owner) 
+        Running: true
+        Wayland Display Path: /tmp/westeros-qrurkk
+        Flags: AllowedOverlays,AllowedAppInterface,RequiresASPlayer,ScreenMagnification
+        Client(s) Attached: Yes
+        Client State: Hidden
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: true
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+            2       true        ....        true
+            5       true        ....        false
+            6       false       Ox..        true
+        Player Surfaces:
+            Vwid  | Visible   | Geometry                  | zOrder | Subtitles | Textured
+            ----- | --------- | ------------------------- | ------ | --------- | ---------
+            0       true        0 x 0 : 1920 x 1080         -2       muted       false
+            1       false       0 x 0 : 1920 x 1080         -1       n/a         false
+      * Netflix
+        Running: true
+        Wayland Display Path: /tmp/westeros-kjdspl
+        Flags: Suspendable
+        Client(s) Attached: Yes
+        Client State: Suspended
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: false
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+      * YouTube
+        Running: true
+        Wayland Display Path: /tmp/westeros-zugbry
+        Flags: Suspendable
+        Client(s) Attached: Yes
+        Client State: Suspended
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: false
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+      * iPlayer
+        Running: true
+        Wayland Display Path: /tmp/westeros-qxmfhi
+        Flags: Suspendable
+        Client(s) Attached: Yes
+        Client State: Suspended
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: true
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+            1       true        ....        true
+      * prime.video
+        Running: true
+        Wayland Display Path: /tmp/westeros-atoeva
+        Flags: RequiresASPlayer,Suspendable
+        Client(s) Attached: Yes
+        Client State: Suspended
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: false
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+        Player Surfaces:
+            Vwid  | Visible   | Geometry                  | zOrder | Subtitles | Textured
+            ----- | --------- | ------------------------- | ------ | --------- | ---------
+            0       false       0 x 0 : 0 x 0               -2       muted       false
+            1       false       0 x 0 : 1920 x 1080         -1       n/a         false
+      * com.entos.monarch_ui (focused)  (owns main player)  (owns PiP player) 
+        Running: true
+        Wayland Display Path: /tmp/westeros-rbxbrd
+        Flags: AllowedAppInterface,RequiresASPlayer,Suspendable,ScreenMagnification
+        Client(s) Attached: Yes
+        Client State: Active
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: true
+            Visible: true
+            Focused: true
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 120
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+            1       true        ....        true
+        Player Surfaces:
+            Vwid  | Visible   | Geometry                  | zOrder | Subtitles | Textured
+            ----- | --------- | ------------------------- | ------ | --------- | ---------
+            0       true        74 x 605 : 457 x 257        -1       unmuted     false
+            1       false       0 x 0 : 1920 x 1080         -1       n/a         false

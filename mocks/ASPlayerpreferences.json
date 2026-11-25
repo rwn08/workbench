@@ -1,0 +1,11 @@
+{
+  "playerpreferences": {
+    "agfNielsenEnableHttps": "true",
+    "filePlayerRootPath": "/var/sky/assets/",
+    "jsppadconfigname": "prodVod",
+    "jsppdaienable": "true",
+    "jsppfetchscheduletimeout": "1",
+    "jspplineardaiadconfigname": "prodLinear",
+    "prod": "true"
+  }
+}

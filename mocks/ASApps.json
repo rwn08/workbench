@@ -1,0 +1,965 @@
+{
+  "version": 15792,
+  "apps": [
+    {
+      "appId": "Airplay",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/Airplay/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/Airplay",
+      "pinManagement": "EXCLUDED",
+      "title": "AirPlay",
+      "version": "llama_0.3.20260106191141"
+    },
+    {
+      "appId": "DiscoveryPlus",
+      "blocked": false,
+      "catalogueId": "DISCOVERYPLUSGlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/DiscoveryPlus/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/DiscoveryPlus",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "discovery+",
+      "version": "3.37.1.22100"
+    },
+    {
+      "appId": "DisneyPlus",
+      "blocked": false,
+      "catalogueId": "DisneyPlusGlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/DisneyPlus/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/DisneyPlus",
+      "intercept": true,
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Disney+",
+      "version": "6.7.1.613120200"
+    },
+    {
+      "appId": "Netflix",
+      "blocked": false,
+      "catalogueId": "NetflixEuroOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/Netflix/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/Netflix",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Netflix",
+      "version": "rdkv-llama_0.3.20260817052016.70"
+    },
+    {
+      "appId": "ParamountPlus",
+      "blocked": false,
+      "catalogueId": "ParamountPlusGlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/ParamountPlus/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/ParamountPlus",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Paramount+",
+      "version": "1.29.1.5031210"
+    },
+    {
+      "appId": "SkyMillionaire",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/SkyMillionaire/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/SkyMillionaire",
+      "pinManagement": "EXCLUDED",
+      "title": "Who Wants To Be A Millionaire",
+      "version": "7.0.0.910"
+    },
+    {
+      "appId": "YouTube",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/YouTube/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/YouTube",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "YouTube",
+      "version": "100.1.71"
+    },
+    {
+      "appId": "amazon.music",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/amazon.music/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/amazon.music",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Amazon Music",
+      "version": "3.9.1.420000"
+    },
+    {
+      "appId": "apple.tv",
+      "blocked": false,
+      "catalogueId": "AppleTvEuroOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/apple.tv/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/apple.tv",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Apple TV",
+      "version": "4.00.1.420100"
+    },
+    {
+      "appId": "blacknut",
+      "blocked": false,
+      "entitlements": "D12,ETHAN_APP_2,ETHAN_APP_3,ETHAN_APP_4",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/blacknut/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/blacknut",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Blacknut",
+      "version": "0.3.1.22000"
+    },
+    {
+      "appId": "browser_test_tool",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/browser_test_tool/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/browser_test_tool",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Browser Test Tool",
+      "version": "4.3.5"
+    },
+    {
+      "appId": "com.bskyb.bbcbridge",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.bskyb.bbcbridge/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.bskyb.bbcbridge",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "BBC",
+      "version": "3.0.1.4030"
+    },
+    {
+      "appId": "com.bskyb.bbcwebapp",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.bskyb.bbcwebapp/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.bskyb.bbcwebapp",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "BBC Sounds",
+      "version": "4.1.1.4300"
+    },
+    {
+      "appId": "com.bskyb.epgui",
+      "blocked": false,
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.bskyb.epgui/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.bskyb.epgui",
+      "pinManagement": "EXCLUDED",
+      "title": "EPG_UI",
+      "version": "4.50.0"
+    },
+    {
+      "appId": "com.bskyb.sports",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.bskyb.sports/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.bskyb.sports",
+      "pinManagement": "EXCLUDED",
+      "title": "Sky Sports (lng)",
+      "version": "2.6.1"
+    },
+    {
+      "appId": "com.entos.monarch_ui",
+      "blocked": false,
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.entos.monarch_ui/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.entos.monarch_ui",
+      "pinManagement": "EXCLUDED",
+      "title": "Monarch UI",
+      "version": "1.8.19836"
+    },
+    {
+      "appId": "com.juno.fanview",
+      "blocked": false,
+      "catalogueId": "entos_fanview",
+      "entitlements": "ETHAN_APP_3,JUNO",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.juno.fanview/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.juno.fanview",
+      "pinManagement": "EXCLUDED",
+      "title": "@juno-ui/juno-fanview",
+      "version": "0.0.1"
+    },
+    {
+      "appId": "com.sky.all4",
+      "blocked": false,
+      "catalogueId": "Channel4GlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.all4/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.all4",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Channel 4",
+      "version": "2.13.1.30200"
+    },
+    {
+      "appId": "com.sky.dvbapp",
+      "blocked": false,
+      "entitlements": "",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.dvbapp/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.dvbapp",
+      "pinManagement": "EXCLUDED",
+      "title": "TV Input",
+      "version": "10.61.0.99"
+    },
+    {
+      "appId": "com.sky.itv",
+      "blocked": false,
+      "catalogueId": "ITVXGlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.itv/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.itv",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "ITVX",
+      "version": "4.86.1.420210"
+    },
+    {
+      "appId": "com.sky.my-sky",
+      "authenticationMethod": "BEARER-TOKEN-AUTHENTICATION",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.my-sky/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.my-sky",
+      "pinManagement": "EXCLUDED",
+      "title": "My Sky",
+      "version": "20.0.0"
+    },
+    {
+      "appId": "com.sky.my5",
+      "blocked": false,
+      "catalogueId": "MY5GlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.my5/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.my5",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "My5",
+      "version": "1.17.1.33110"
+    },
+    {
+      "appId": "com.sky.qkids",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.qkids/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.qkids",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Sky Kids Games",
+      "version": "1.1.1.10"
+    },
+    {
+      "appId": "com.sky.radioplayer",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.radioplayer/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.radioplayer",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Radioplayer",
+      "version": "1.0.9"
+    },
+    {
+      "appId": "com.sky.reset-pin",
+      "authenticationMethod": "BEARER-TOKEN-AUTHENTICATION",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.reset-pin/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.reset-pin",
+      "pinManagement": "EXCLUDED",
+      "title": "Reset PIN",
+      "version": "20.0.0"
+    },
+    {
+      "appId": "com.sky.santatracker",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.santatracker/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.santatracker",
+      "pinManagement": "EXCLUDED",
+      "title": "Santa Tracker",
+      "version": "3.0.0"
+    },
+    {
+      "appId": "com.sky.sports.hub",
+      "blocked": false,
+      "entitlements": "",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.sports.hub/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.sports.hub",
+      "pinManagement": "EXCLUDED",
+      "title": "Sports Hub",
+      "version": "9.74.2"
+    },
+    {
+      "appId": "com.sky.sports.lng.hub.test",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.sports.lng.hub.test/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.sports.lng.hub.test",
+      "pinManagement": "EXCLUDED",
+      "title": "Sports Hub",
+      "version": "9.1.1"
+    },
+    {
+      "appId": "com.sky.sports.seamless",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.sports.seamless/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.sports.seamless",
+      "pinManagement": "EXCLUDED",
+      "title": "Sky Sports App",
+      "version": "9.60.0"
+    },
+    {
+      "appId": "com.sky.sports.six",
+      "blocked": false,
+      "catalogueId": "entos_multiview",
+      "entitlements": "",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.sports.six/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.sports.six",
+      "pinManagement": "EXCLUDED",
+      "title": "Sky Sports",
+      "version": "2.101.0"
+    },
+    {
+      "appId": "com.sky.sports.six.trials",
+      "blocked": false,
+      "entitlements": "JUNO",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.sports.six.trials/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.sports.six.trials",
+      "pinManagement": "EXCLUDED",
+      "title": "Sky Sports",
+      "version": "2.4.3"
+    },
+    {
+      "appId": "com.sky.sports.three",
+      "blocked": false,
+      "entitlements": "",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.sports.three/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.sports.three",
+      "pinManagement": "EXCLUDED",
+      "title": "Sky Sports App",
+      "version": "1.112.0"
+    },
+    {
+      "appId": "com.sky.store.tv",
+      "blocked": false,
+      "catalogueId": "SKY_STOREGlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.store.tv/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.store.tv",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Sky Store",
+      "version": "1.3.1.230"
+    },
+    {
+      "appId": "com.sky.stv",
+      "blocked": false,
+      "catalogueId": "STVGlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.stv/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.stv",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "STV Player",
+      "version": "2.34.1.423210"
+    },
+    {
+      "appId": "com.sky.trials.app",
+      "blocked": false,
+      "entitlements": "D12,ETHAN_APP_2,SOIP_CHERRY_TRIAL_2,SOIP_CHERRY_TRIAL_3",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.trials.app/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.trials.app",
+      "pinManagement": "EXCLUDED",
+      "title": "Sky App Trials",
+      "version": "1.0.3"
+    },
+    {
+      "appId": "com.sky.weather",
+      "blocked": false,
+      "entitlements": "",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.sky.weather/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.sky.weather",
+      "pinManagement": "EXCLUDED",
+      "title": "Sky News Weather",
+      "version": "7.0.0"
+    },
+    {
+      "appId": "com.spotify.Spotify.TVv2",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/com.spotify.Spotify.TVv2/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/com.spotify.Spotify.TVv2",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Spotify",
+      "version": "2.11.1.403000"
+    },
+    {
+      "appId": "crunchyroll",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/crunchyroll/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/crunchyroll",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Crunchyroll",
+      "version": "1.0.1.3010210"
+    },
+    {
+      "appId": "dazn",
+      "blocked": false,
+      "catalogueId": "DAZNGlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/dazn/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/dazn",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "DAZN",
+      "version": "4.19.4.41000100"
+    },
+    {
+      "appId": "fiit.tv",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/fiit.tv/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/fiit.tv",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "FIIT TV",
+      "version": "2.5.1.100"
+    },
+    {
+      "appId": "global.player",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/global.player/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/global.player",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Global Player",
+      "version": "2.2.1.230"
+    },
+    {
+      "appId": "hayu",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/hayu/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/hayu",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Hayu",
+      "version": "1.0.1.2010"
+    },
+    {
+      "appId": "hbo_hbomax",
+      "blocked": false,
+      "catalogueId": "MAXGlobalOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/hbo_hbomax/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/hbo_hbomax",
+      "intercept": true,
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "HBO Max",
+      "version": "121.1.3.52011020"
+    },
+    {
+      "appId": "iPlayer",
+      "blocked": false,
+      "catalogueId": "BBCEuroOTT",
+      "entitlements": "",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/iPlayer/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/iPlayer",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "BBC iPlayer",
+      "version": "7.04.1.7121310"
+    },
+    {
+      "appId": "itv_itvx",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/itv_itvx/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/itv_itvx",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "ITVX",
+      "version": "0.5.1.120"
+    },
+    {
+      "appId": "jiohotstar_jiohotstar",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/jiohotstar_jiohotstar/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/jiohotstar_jiohotstar",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "JioHotstar",
+      "version": "1.3.1.1200"
+    },
+    {
+      "appId": "mvmnt",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/mvmnt/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/mvmnt",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "MVMNT",
+      "version": "0.17.1.430200"
+    },
+    {
+      "appId": "net.comcast.juno",
+      "blocked": false,
+      "entitlements": "JUNO",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/net.comcast.juno/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/net.comcast.juno",
+      "pinManagement": "EXCLUDED",
+      "title": "Juno Air",
+      "version": "2.29.1"
+    },
+    {
+      "appId": "play.works",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/play.works/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/play.works",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Play.Works",
+      "version": "2.0.8.1"
+    },
+    {
+      "appId": "premiersports",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/premiersports/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/premiersports",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Premier Sports",
+      "version": "1.2.1.332000"
+    },
+    {
+      "appId": "prime.video",
+      "blocked": false,
+      "catalogueId": "AmazonEuroOTT",
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/prime.video/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/prime.video",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Prime Video",
+      "version": "llama_0.3.20261101233127"
+    },
+    {
+      "appId": "roxi",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/roxi/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/roxi",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "ROXi",
+      "version": "4.5.1.320130"
+    },
+    {
+      "appId": "sky_betaoptin",
+      "blocked": false,
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/sky_betaoptin/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/sky_betaoptin",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "sky_betaoptin",
+      "version": "1.9.5"
+    },
+    {
+      "appId": "sky_play_along",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/sky_play_along/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/sky_play_along",
+      "pinManagement": "EXCLUDED",
+      "title": "Trivial Minds",
+      "version": "3.6.0.910"
+    },
+    {
+      "appId": "sky_sky_protect_tv_link",
+      "authenticationMethod": "BEARER-TOKEN-AUTHENTICATION",
+      "blocked": false,
+      "entitlements": "D12,ETHAN_APP_2,ETHAN_APP_3,ETHAN_APP_4",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/sky_sky_protect_tv_link/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/sky_sky_protect_tv_link",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Sky Protect",
+      "version": "0.5.1.100"
+    },
+    {
+      "appId": "stv_stv",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/stv_stv/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/stv_stv",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "STV",
+      "version": "0.4.1.120"
+    },
+    {
+      "appId": "tntsports",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/tntsports/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/tntsports",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "TNT Sports",
+      "version": "0.0.1.100"
+    },
+    {
+      "appId": "tntsportsdplusuk",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/tntsportsdplusuk/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/tntsportsdplusuk",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "TNT Sports CRB",
+      "version": "1.4.1.1100"
+    },
+    {
+      "appId": "uktv",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {},
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/uktv/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/uktv",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "U",
+      "version": "1.1.1.2200"
+    },
+    {
+      "appId": "xumo",
+      "blocked": false,
+      "entitlements": "ETHAN_APP_1",
+      "extended": {
+        "priority": 1.0
+      },
+      "icons": [
+        {
+          "APPTRAY": "http://100.64.11.1:8008/pm/icons/xumo/APPTRAY"
+        }
+      ],
+      "imgIcon": "http://100.64.11.1:8008/pm/icons/xumo",
+      "pinLocked": false,
+      "pinManagement": "READ-WRITE",
+      "title": "Xumo Play",
+      "version": "0.15.1.21010"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+Method|xconf
+Proto|http
+Status|No upgrade needed
+Reboot|false
+FailureReason|Versions Match
+DnldVersn|SKTL11AEI_040.069.00.8.4p69s1_VBN_sdy
+DnldFile|SKTL11AEI_040.069.00.8.4p69s1_VBN_sdy-signed.bin
+DnldURL|https://ssr.xdp.eu-1.xcal.tv/cgi-bin/sky-sign-redirect.pl?partnerid=sky-uk&F=stb_cdl/SKTL11AEI_040.069.00.8.4p69s1_VBN_sdy-signed.bin
+LastRun|2026-11-25 02:04:55
+FwUpdateState|No upgrade needed
+DelayDownload|

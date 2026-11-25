@@ -1,0 +1,20 @@
+{
+  "inputs": [
+    {
+      "arcenabled": false,
+      "portid": "HDMI1",
+      "state": "unavailable"
+    },
+    {
+      "arcenabled": true,
+      "portid": "HDMI2",
+      "state": "unavailable"
+    },
+    {
+      "arcenabled": false,
+      "portid": "HDMI3",
+      "state": "unavailable"
+    }
+  ],
+  "version": 1
+}

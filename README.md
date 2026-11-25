@@ -100,3 +100,15 @@ pip3 install -r requirements.txt
 cd your-work-directory\src
 python3 glass_ui.py
 ```
+
+## Demo mode (no device needed)
+Enter the device IP `0.0.0.0` and commands return output previously captured from a real Glass, from the `mocks/`
+folder (`<alias>.json` or `<alias>.txt`). Commands with no captured output - reboots, power/state changes,
+Cherry/adb, builtins - show `No mock implemented`.
+
+To (re)capture the mocks from a connected device (only read-only commands are ever run):
+```
+cd src
+python3 mock_capture.py --dry-run             # list what would be run / stubbed
+python3 mock_capture.py --ip <glass-ip>
+```

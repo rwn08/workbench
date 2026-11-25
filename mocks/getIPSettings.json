@@ -1,0 +1,16 @@
+{
+  "jsonrpc": "2.0",
+  "id": 42,
+  "result": {
+    "gateway": "192.168.1.1",
+    "primarydns": "192.168.1.1",
+    "dhcpserver": "192.168.1.1",
+    "netmask": "255.255.255.0",
+    "secondarydns": "",
+    "autoconfig": true,
+    "ipaddr": "192.168.1.17",
+    "ipversion": "IPv4",
+    "interface": "WIFI",
+    "success": true
+  }
+}

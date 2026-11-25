@@ -1,0 +1,20 @@
+STARTUP APP LAUNCHER:
+    Enabled: true
+    Recently Used Duration: 30d 00h00m00s
+    Network Connected: true
+    Next Pre-launch: never
+    App launched in inactive mode : Netflix
+    App launched in inactive mode : YouTube
+    App launched in inactive mode : iPlayer
+    App launched in inactive mode : prime.video
+    Last Used Apps:
+        #1  : Wed Nov 25 16:21:17 2026 - com.entos.monarch_ui
+        #2  : Wed Nov 25 15:54:03 2026 - com.bskyb.epgui
+        #3  : Tue Nov 24 19:58:02 2026 - Netflix
+        #4  : Tue Nov 24 18:46:58 2026 - DisneyPlus
+        #5  : Sun Nov 22 19:04:14 2026 - YouTube
+        #6  : Sat Nov 21 21:22:20 2026 - iPlayer
+        #7  : Sat Nov 21 13:46:52 2026 - Airplay
+        #8  : Thu Nov 19 19:49:12 2026 - prime.video
+        #9  : Sat Nov 14 18:50:35 2026 - com.sky.store.tv
+

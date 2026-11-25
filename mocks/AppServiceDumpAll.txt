@@ -1,0 +1,552 @@
+CONFIG:
+    Config File: "/etc/sky/aisettings.json"
+    Override File(s):
+         - "/etc/sky/aisettings.overrides/amlogic-gpu-overrides.json"
+
+DIAL:
+    State: Running
+    Started: true
+    Powered: true
+    Enabled: true
+    DIAL Version: 2.2.1
+    Manufacturer: "sky"
+    Model Name: "LlamaUK"
+    Friendly Name: "Living room"
+    Wakeup Enabled: true
+    Wakeup Timeout: 10 seconds
+    Application Url Prefix: http://<ip-address>:8009/7e575fbb-263d-41a0-9d3c-1fff83e254d3
+    Device Description Url: http://<ip-address>:8009/dc428da1-2645-4de5-88c5-314cd9cfc03a/dd.xml
+
+DYNAMIC IUI MANAGER:
+    Enabled: Yes
+    Latest IUI Selector RFC Value: N/A
+
+FORWARDED LAUNCH MANAGER:
+    Enabled: true
+    Pending App Launch: none
+
+INPUT HANDLER:
+    InputDevices:
+        Type        | Dev       | Bus  Vendor Product Version | Physical            | Keymap
+        ----------- | --------- | --------------------------- | ------------------- | -----------------------
+        GenericIR     13:64       oth  0x0001 0x0001  0x0100    keypad/input0         none
+        GenericIR     13:65       oth  0x0001 0x0001  0x0100    keypad/input0         none
+        GenericLnx    13:66       oth  0x1b8e 0x0cec  0x0001    /dev/input/event2     none
+        GenericLnx    13:67       oth  0x0001 0x0001  0x0100    input_btrcu/input0    none
+        FrontPanel    13:68       oth  0x0001 0x0001  0x0100    adc_keypad/input0     none
+        GenericLnx    13:69       usb  0x1234 0x5678  0x0000    /dev/input/event5     none
+        LC103         13:70       bt   0x075f 0x0009  0x0100    20:44:41:3A:D4:A0     "/etc/sky/keymaps/Vendor_075F_Product_0009.keymap"
+        GenericLnx    13:71       usb  0x1234 0x5678  0x0000    /dev/input/event7     none
+        GenericLnx    13:72       vir  0x293c 0xdc64  0x0001    /dev/input/event8     "/etc/sky/keymaps/IPControlDaemon.keymap"
+        GenericLnx    13:73       usb  0x1234 0x5678  0x0000    /dev/input/event9     none
+    KeyMapper:
+        Default:
+              63 -> 184  "qam"
+             179 -> 179  "youtube"
+             180 -> 180  "netflix"
+
+PACKAGE MANAGER:
+    Installer:
+        Download Threads: 2
+        Requests in Progress: None
+        Requests Pending: None
+    Package Database:
+        Compatible Platform Ids: 32F0,SKTL11AEI
+        Storage Dir: "/media/apps/sky/packages"
+        RALF Packages Supported: true
+        Package Mount Mode: auto
+        Packages:
+            App                                               | Version          | UserID
+            ------------------------------------------------- | ---------------- | --------------
+            Airplay                                             llama_0.3.20260106191141 30006 app-7
+            DiscoveryPlus                                       3.37.1.22100       30007 app-8
+            DisneyPlus                                          6.7.1.613120200    30008 app-9
+            Netflix                                             rdkv-llama_0.3.20260817052016.70 30009 app-10
+            ParamountPlus                                       1.29.1.5031210     30015 app-16
+            SkyMillionaire                                      7.0.0.910          30102 app-103
+            YouTube                                             100.1.71           30018 app-19
+            amazon.music                                        3.9.1.420000       30019 app-20
+            apple.tv                                            4.00.1.420100      30020 app-21
+            blacknut                                            0.3.1.22000        30044 app-45
+            browser_test_tool                                   4.3.5              30092 app-93
+            com.bskyb.bbcbridge                                 3.0.1.4030         30027 app-28
+            com.bskyb.bbcwebapp                                 4.1.1.4300         30022 app-23
+            com.bskyb.epgui                                     4.50.0             30003 app-4
+            com.bskyb.sports                                    2.6.1              30023 app-24
+            com.comcast.mipa                                    0.0.2              30014 app-15
+            com.comcast.viper_ipa                               8.4_p1v_V_common_1.4.4.15 30012 app-13
+            com.entos.monarch_ui                                1.8.19836          30011 app-12
+            com.juno.fanview                                    0.0.1              30013 app-14
+            com.sky.all4                                        2.13.1.30200       30024 app-25
+            com.sky.cobalt                                      llama_0.3.20260106191141 30025 app-26
+            com.sky.dvbapp                                      10.61.0.99         30001 app-2
+            com.sky.itv                                         4.86.1.420210      30028 app-29
+            com.sky.luna                                        2.17.7             30029 app-30
+            com.sky.my-sky                                      20.0.0             30030 app-31
+            com.sky.my5                                         1.17.1.33110       30031 app-32
+            com.sky.nativescript                                develop_rdke_20260810181351_2.0.8 30046 app-47
+            com.sky.qkids                                       1.1.1.10           30032 app-33
+            com.sky.radioplayer                                 1.0.9              30033 app-34
+            com.sky.rdkbrowser                                  2.8.5-kirkstone    30002 app-3
+            com.sky.reset-pin                                   20.0.0             30034 app-35
+            com.sky.santatracker                                3.0.0              30035 app-36
+            com.sky.sports.hub                                  9.74.2             30036 app-37
+            com.sky.sports.lng.hub.test                         9.1.1              30057 app-58
+            com.sky.sports.seamless                             9.60.0             30038 app-39
+            com.sky.sports.six                                  2.101.0            30086 app-87
+            com.sky.sports.six.trials                           2.4.3              30176 app-177
+            com.sky.sports.three                                1.112.0            30039 app-40
+            com.sky.store.tv                                    1.3.1.230          30040 app-41
+            com.sky.stv                                         2.34.1.423210      30041 app-42
+            com.sky.trials.app                                  1.0.3              30042 app-43
+            com.sky.weather                                     7.0.0              30045 app-46
+            com.spotify.Spotify.TVv2                            2.11.1.403000      30047 app-48
+            com.xumo.ipa                                        3.6.6.1-nativescript 30180 app-181
+            crunchyroll                                         1.0.1.3010210      30094 app-95
+            dazn                                                4.19.4.41000100    30049 app-50
+            fiit.tv                                             2.5.1.100          30050 app-51
+            global.player                                       2.2.1.230          30051 app-52
+            hayu                                                1.0.1.2010         30052 app-53
+            hbo_hbomax                                          121.1.3.52011020   30004 app-5
+            iPlayer                                             7.04.1.7121310     30022 app-23
+            itv_itvx                                            0.5.1.120          30028 app-29
+            jiohotstar_jiohotstar                               1.3.1.1200         30010 app-11
+            mvmnt                                               0.17.1.430200      30054 app-55
+            net.comcast.juno                                    2.29.1             30017 app-18
+            play.works                                          2.0.8.1            30055 app-56
+            premiersports                                       1.2.1.332000       30037 app-38
+            prime.video                                         llama_0.3.20261101233127 30088 app-89
+            roxi                                                4.5.1.320130       30089 app-90
+            sky_betaoptin                                       1.9.5              30021 app-22
+            sky_play_along                                      3.6.0.910          30026 app-27
+            sky_sky_protect_tv_link                             0.5.1.100          30016 app-17
+            stv_stv                                             0.4.1.120          30041 app-42
+            tntsports                                           0.0.1.100          30090 app-91
+            tntsportsdplusuk                                    1.4.1.1100         30004 app-5
+            uktv                                                1.1.1.2200         30091 app-92
+            xumo                                                0.15.1.21010       30005 app-6
+    Package Cache:
+        Cache Size: 290 MB
+        Cache Limit: 100 MB
+        Entries:
+            App                           | Version       | Size         | Last Used | Format  | Path
+            ----------------------------- | ------------- | ------------ | --------- | ------- | ---------------------------------
+            com.comcast.mipa                0.0.2                 3.5 MB      in use   ZIP       "/var/run/sky/extracted/com.comcast.mipa.qqFpie"
+            com.comcast.viper_ipa           8.4_p1v_V_common_1.4.4.15      6.9 MB      in use   ZIP       "/var/run/sky/extracted/com.comcast.viper_ipa.Q8ro7i"
+            com.sky.rdkbrowser              2.8.5-kirkstone        13 MB      in use   ZIP       "/var/run/sky/extracted/com.sky.rdkbrowser.05dRSA"
+            com.xumo.ipa                    3.6.6.1-nativescript     44.0 kB      in use   ZIP       "/var/run/sky/extracted/com.xumo.ipa.lUORE5"
+            com.sky.nativescript            develop_rdke_20260810181351_2.0.8      6.1 MB      in use   ZIP       "/var/run/sky/extracted/com.sky.nativescript.tWRNh7"
+            com.bskyb.epgui                 4.50.0                 51 MB      in use   ZIP       "/var/run/sky/extracted/com.bskyb.epgui.hDzHXk"
+            Netflix                         rdkv-llama_0.3.20260817052016.70       77 MB      in use   ZIP       "/var/run/sky/extracted/Netflix.3GrarQ"
+            YouTube                         100.1.71             44.0 kB      in use   ZIP       "/var/run/sky/extracted/YouTube.plElPQ"
+            com.sky.cobalt                  llama_0.3.20260106191141       21 MB      in use   ZIP       "/var/run/sky/extracted/com.sky.cobalt.JnspPS"
+            iPlayer                         7.04.1.7121310        224 kB      in use   ZIP       "/var/run/sky/extracted/iPlayer.RkGSTQ"
+            prime.video                     llama_0.3.20261101233127       17 MB      in use   ZIP       "/var/run/sky/extracted/prime.video.xR9iNQ"
+            com.entos.monarch_ui            1.8.19836              92 MB      in use   ZIP       "/var/run/sky/extracted/com.entos.monarch_ui.XqUlCM"
+
+PATHWAY MANAGER:
+    Enabled: true
+    RFC Value: base64:eyJ2ZXJiIjoiUE9TVCIsInVybCI6Imh0dHBzOi8vZXh0ZXJuYWwucHdydWxlcy5za3kuY29tL3BhdGhjYXQifQ==
+    URL: https://external.pwrules.sky.com/pathcat
+    Mode: POST
+    PathwayInstaller:
+        Installations: None
+    PathwayFetch:
+        Last Pathway fetch:
+            Wed Nov 25 02:10:22 2026
+PLATFORM:
+    SystemInfo:
+        Built time: Fri Feb 20 10:03:09 2026 [1771581789]
+        S/W Release: RDKV_8.4_KIR
+        S/W Version: SKTL11AEI_040.069.00.8.4p69s1_VBN_sdy
+        Platform Id: SKTL11AEI (32F0)
+        Platform Variant: RDK-PANEL
+        Platform Model: Llama
+        Platform SoC: AmLogic_T962X3
+        Partner ID: sky-uk
+        Activation Status: Activated
+        Friendly Name: Living room
+        Country: GBR
+        Country Subdivision: GB-ENG
+        Language: en_GB
+        SWDownloadControl: AUTO
+
+POWER STATE MANAGER:
+    Current State: Active
+    Previous State: ActiveStandby
+
+RUNTIME MANAGER:
+    GUIAppManagerV2:
+        App                           | Version       | Runtime               | Flags | State       | Changed   | AS Token
+        ----------------------------- | ------------- | --------------------- | ----- | ----------- | --------- | ------------------------------------
+        Netflix                         rdkv-llama_0.3.20260817052016.70application/system       P      Suspended     1h37m49s    e45f49a5-7cbe-4adf-b2b2-b8b68bc10706
+        YouTube                         100.1.71        application/cobalt              Suspended     1h37m20s    f72d88fa-1177-42ed-8c35-b008f9e67835
+        com.bskyb.epgui                 4.50.0          application/system      H V     Running                   2b9e2f86-f939-4acb-9dfe-e40b6ed1035f
+        com.entos.monarch_ui            1.8.19836       application/system        VS    Visible                   7b3fd57d-82f2-4d71-8589-07c110f00de2
+        iPlayer                         7.04.1.7121310  application/html                Suspended     1h36m51s    9925aa68-c460-4168-9192-8b1da011ee56
+        prime.video                     llama_0.3.20261101233127application/system              Suspended     1h36m20s    06fc8525-f4c2-4b58-ad49-3fdc9c0b00ac
+    DaemonAppManager:
+        App                           | Version       | Runtime               | Flags | State       | Changed   | AS Token
+        ----------------------------- | ------------- | --------------------- | ----- | ----------- | --------- | ------------------------------------
+        com.comcast.mipa                0.0.2           application/system          R   Running                   15bb2b8b-76f1-4c43-8c6c-609d539c9d97
+        com.comcast.viper_ipa           8.4_p1v_V_common_1.4.4.15application/html            R   Running                   b99c0d25-ef1a-4043-bd91-f21439a3617d
+        com.xumo.ipa                    3.6.6.1-nativescriptapplication/js              R   Running                   533399ac-6540-44da-9772-c75887726f23
+    FireboltLifecycle:
+        App                           | SessionId                             | State          
+        ----------------------------- | ------------------------------------- | ---------------
+        com.bskyb.epgui                 f4311bac-53ce-484f-a6a6-1dc96d2df3ed    initializing
+        com.comcast.mipa                03f5f864-db54-4b87-8c0e-bdcd77b2f3b3    initializing
+        com.comcast.viper_ipa           3a496f15-98ba-45a0-ba12-5196738f1c00    initializing
+        com.entos.monarch_ui            83b1e4f4-4e55-4534-bffb-f1ec9fff0547    foreground
+        com.xumo.ipa                    9cad00ee-5f5a-4f1f-af6e-65f4f7b8180e    initializing
+        iPlayer                         2af340d4-bcf5-4c44-b1a7-b75a2302d4d2    inactive
+    FtlLifecycle:
+        App                           | activeSessionId                       | loadedSessionId
+        ----------------------------- | ------------------------------------- | ---------------
+        Netflix                                                                 6dd0e2b8-726f-4592-bb8d-11172c4a5d33
+        YouTube                                                                 8739d5f2-5324-403d-92d2-8fc5936366b1
+        prime.video                                                             24f40fa8-1f70-42e6-9c09-15d219bc4f99
+
+SOFTCAT:
+    Url: https://content.gb.services.skyq.sky.com/softcat/RDKV_8.4_KIR_sky-uk_UK/softwarecatalogue.xml
+    Baseline: RDKV_8.4_KIR
+    Country: GBR
+        Subdivision: GB-ENG
+    Default Priority: 2
+    Download Priority Threshold: None
+    Last Refresh: Wed Nov 25 15:55:03 2026 (scheduled)
+    Next Refresh: Wed Nov 25 19:55:03 2026
+    State: NoStatus
+    Package States (at time of last refresh):
+        App                                           | State
+        --------------------------------------------- | -------------------------
+        Airplay                                         UpToDate                
+        DiscoveryPlus                                   UpToDate                
+        DisneyPlus                                      UpToDate                
+        Netflix                                         UpToDate                
+        ParamountPlus                                   UpToDate                
+        SkyMillionaire                                  UpToDate                
+        YouTube                                         UpToDate                
+        amazon.music                                    UpToDate                
+        apple.tv                                        UpToDate                
+        blacknut                                        UpToDate                
+        browser_test_tool                               UpToDate                
+        com.bskyb.bbcbridge                             UpToDate                
+        com.bskyb.bbcwebapp                             UpToDate                
+        com.bskyb.sports                                UpToDate                
+        com.juno.fanview                                UpToDate                
+        com.sky.all4                                    UpToDate                
+        com.sky.cobalt                                  UpToDate                
+        com.sky.dvbapp                                  UpToDate                
+        com.sky.itv                                     UpToDate                
+        com.sky.luna                                    UpToDate                
+        com.sky.my-sky                                  UpToDate                
+        com.sky.my5                                     UpToDate                
+        com.sky.qkids                                   UpToDate                
+        com.sky.radioplayer                             UpToDate                
+        com.sky.rdkbrowser                              UpToDate                
+        com.sky.reset-pin                               UpToDate                
+        com.sky.santatracker                            UpToDate                
+        com.sky.sports.hub                              UpToDate                
+        com.sky.sports.lng.hub.test                     UpToDate                
+        com.sky.sports.seamless                         UpToDate                
+        com.sky.sports.six                              UpToDate                
+        com.sky.sports.six.trials                       UpToDate                
+        com.sky.sports.three                            UpToDate                
+        com.sky.store.tv                                UpToDate                
+        com.sky.stv                                     UpToDate                
+        com.sky.trials.app                              UpToDate                
+        com.sky.weather                                 UpToDate                
+        com.spotify.Spotify.TVv2                        UpToDate                
+        crunchyroll                                     UpToDate                
+        dazn                                            UpToDate                
+        fiit.tv                                         UpToDate                
+        global.player                                   UpToDate                
+        hayu                                            UpToDate                
+        hbo_hbomax                                      UpToDate                
+        iPlayer                                         UpToDate                
+        itv_itvx                                        UpToDate                
+        jiohotstar_jiohotstar                           UpToDate                
+        mvmnt                                           UpToDate                
+        net.comcast.juno                                UpToDate                
+        play.works                                      UpToDate                
+        premiersports                                   UpToDate                
+        prime.video                                     UpToDate                
+        roxi                                            UpToDate                
+        sky_play_along                                  UpToDate                
+        sky_sky_protect_tv_link                         UpToDate                
+        stv_stv                                         UpToDate                
+        tntsports                                       UpToDate                
+        tntsportsdplusuk                                UpToDate                
+        uktv                                            UpToDate                
+        xumo                                            UpToDate                
+
+STARTUP APP LAUNCHER:
+    Enabled: true
+    Recently Used Duration: 30d 00h00m00s
+    Network Connected: true
+    Next Pre-launch: never
+    App launched in inactive mode : Netflix
+    App launched in inactive mode : YouTube
+    App launched in inactive mode : iPlayer
+    App launched in inactive mode : prime.video
+    Last Used Apps:
+        #1  : Wed Nov 25 16:21:17 2026 - com.entos.monarch_ui
+        #2  : Wed Nov 25 15:54:03 2026 - com.bskyb.epgui
+        #3  : Tue Nov 24 19:58:02 2026 - Netflix
+        #4  : Tue Nov 24 18:46:58 2026 - DisneyPlus
+        #5  : Sun Nov 22 19:04:14 2026 - YouTube
+        #6  : Sat Nov 21 21:22:20 2026 - iPlayer
+        #7  : Sat Nov 21 13:46:52 2026 - Airplay
+        #8  : Thu Nov 19 19:49:12 2026 - prime.video
+        #9  : Sat Nov 14 18:50:35 2026 - com.sky.store.tv
+
+SYSTEM APP MANAGER:
+    Service                       | State       | Launch Time
+    ----------------------------- | ----------- | ------------------------
+    com.comcast.mipa                Running       Wed Nov 25 14:40:40 2026
+    com.comcast.viper_ipa           Running       Wed Nov 25 14:40:41 2026
+    com.xumo.ipa                    Running       Wed Nov 25 14:40:42 2026
+
+THUNDER SERVICE MANAGER:
+    Security Token: 
+    Services:
+        Controller.1
+            State: ready
+        org.rdk.AVInput.1
+            State: ready
+        org.rdk.AuthService.1
+            State: ready
+        org.rdk.AuthService.1
+            State: ready
+        org.rdk.MaintenanceManager
+            State: ready
+        org.rdk.MaintenanceManager
+            State: ready
+        org.rdk.MediaSystem.1
+            State: ready
+        org.rdk.SharedStorage.1
+            State: ready
+        org.rdk.System.1
+            State: ready
+        org.rdk.System.1
+            State: ready
+        org.rdk.SystemMode
+            State: ready
+
+WINDOW MANAGER:
+    State: Running
+    Splash Screen: "/opt/secure/splash/update-splash.png"
+    Compositor Mode: direct
+    Background Color: #000000ff
+    First Client Shown: true
+    Blanking Output: false
+    Blocking User Input: false
+    Error OSD Shown: false
+    System Mode: video
+    Magnify Area: disabled
+    VNCBridge:
+        Enabled: true
+        Running: true
+        Address: unix:abstract=/tmp/appsserviced-vnc-bridge
+        Clients:
+    Game Controller Manager:
+        No game controllers found
+    Clients:
+      * External AV Input
+        Thunder Plugin: org.rdk.AVInput.1
+        Dimensions Scalar: 2
+        Plane #0
+            State: NoInput
+            Geometry: 0 x 0 : 0 x 0
+            Request In Progress: false
+            Current Request: 74 x 605 : 457 x 257
+            Queued Request: 0 x 0 : 0 x 0
+        Plane #1
+            State: NoInput
+            Geometry: 0 x 0 : 0 x 0
+            Request In Progress: false
+            Current Request: 0 x 0 : 1920 x 1080
+            Queued Request: 0 x 0 : 0 x 0
+        Input Statuses:
+      * AS PLAYER 0 (Main)
+        Wayland Display Path: /tmp/westeros-asplayer-0
+        Client(s) Attached: true
+        Client(s) Pids: 17095 19373
+        Subtitles Attached: true
+        Running: true
+        Enabled: true
+        Surface Details:
+            Visible: true
+            zOrder: -1
+            Requested Rectangle: 74 x 605 : 457 x 257
+            Viewport Rectangle: 0 x 0 : 1920 x 1080
+            Out Rectangle: 74 x 605 : 457 x 257
+            Alpha: 1
+            Subtitles: Unmuted
+            Textured: false
+      * AS PLAYER 1 (Secondary)
+        Wayland Display Path: /tmp/westeros-asplayer-1
+        Client(s) Attached: false
+        Subtitles Attached: false
+        Running: true
+        Enabled: true
+        Surface Details:
+            Visible: false
+            zOrder: -1
+            Requested Rectangle: 0 x 0 : 1920 x 1080
+            Viewport Rectangle: 0 x 0 : 1920 x 1080
+            Out Rectangle: 0 x 0 : 1920 x 1080
+            Alpha: 1
+            Subtitles: n/a
+            Textured: false
+      * AS WATERMARK
+        Wayland Display Path: /tmp/westeros-asplayer-watermark
+        Client(s) Attached: false
+        Running: true
+        Enabled: true
+        Surface Details:
+            Visible: false
+            Rectangle: 74 x 605 : 457 x 257
+            Blend Mode: Alpha Stencil
+      * AS SUBTITLES
+        Wayland Display Path: /tmp/westeros-asplayer-subtitles
+        Client(s) Attached: true
+        Client(s) Pids: 18660 19598
+        Running: true
+        Visible: true
+        Muted: false
+      * com.bskyb.epgui (default player owner) 
+        Running: true
+        Wayland Display Path: /tmp/westeros-qrurkk
+        Flags: AllowedOverlays,AllowedAppInterface,RequiresASPlayer,ScreenMagnification
+        Client(s) Attached: Yes
+        Client State: Hidden
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: true
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+            2       true        ....        true
+            5       true        ....        false
+            6       false       Ox..        true
+        Player Surfaces:
+            Vwid  | Visible   | Geometry                  | zOrder | Subtitles | Textured
+            ----- | --------- | ------------------------- | ------ | --------- | ---------
+            0       true        0 x 0 : 1920 x 1080         -2       muted       false
+            1       false       0 x 0 : 1920 x 1080         -1       n/a         false
+      * Netflix
+        Running: true
+        Wayland Display Path: /tmp/westeros-kjdspl
+        Flags: Suspendable
+        Client(s) Attached: Yes
+        Client State: Suspended
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: false
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+      * YouTube
+        Running: true
+        Wayland Display Path: /tmp/westeros-zugbry
+        Flags: Suspendable
+        Client(s) Attached: Yes
+        Client State: Suspended
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: false
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+      * iPlayer
+        Running: true
+        Wayland Display Path: /tmp/westeros-qxmfhi
+        Flags: Suspendable
+        Client(s) Attached: Yes
+        Client State: Suspended
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: true
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+            1       true        ....        true
+      * prime.video
+        Running: true
+        Wayland Display Path: /tmp/westeros-atoeva
+        Flags: RequiresASPlayer,Suspendable
+        Client(s) Attached: Yes
+        Client State: Suspended
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: false
+            Visible: false
+            Focused: false
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 100
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+        Player Surfaces:
+            Vwid  | Visible   | Geometry                  | zOrder | Subtitles | Textured
+            ----- | --------- | ------------------------- | ------ | --------- | ---------
+            0       false       0 x 0 : 0 x 0               -2       muted       false
+            1       false       0 x 0 : 1920 x 1080         -1       n/a         false
+      * com.entos.monarch_ui (focused)  (owns main player)  (owns PiP player) 
+        Running: true
+        Wayland Display Path: /tmp/westeros-rbxbrd
+        Flags: AllowedAppInterface,RequiresASPlayer,Suspendable,ScreenMagnification
+        Client(s) Attached: Yes
+        Client State: Active
+        Virtual Screen Size: 1920x1080
+        Target Frame Rate: 50fps
+        Composition Details:
+            Ready: true
+            Visible: true
+            Focused: true
+            Output Rect: 0 x 0 : 1920 x 1080
+            zOrder: 120
+            Alpha: 1
+            WstVideo Rects: 
+        OpenGl Surfaces:
+            Id    | Visible   | Flags     | DrawnTo
+            ----- | --------- | --------- | ------------------
+            1       true        ....        true
+        Player Surfaces:
+            Vwid  | Visible   | Geometry                  | zOrder | Subtitles | Textured
+            ----- | --------- | ------------------------- | ------ | --------- | ---------
+            0       true        74 x 605 : 457 x 257        -1       unmuted     false
+            1       false       0 x 0 : 1920 x 1080         -1       n/a         false

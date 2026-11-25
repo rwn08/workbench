@@ -1,0 +1,26 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "supportedLights": [
+      "power_led"
+    ],
+    "supportedLightsInfo": {
+      "power_led": {
+        "range": "int",
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "colors": [
+          "Blue",
+          "Green",
+          "Red",
+          "Orange",
+          "White"
+        ],
+        "colorMode": 2
+      }
+    },
+    "success": true
+  }
+}

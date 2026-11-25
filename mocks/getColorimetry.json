@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": [
+    "ColorimetryBt2020Yccbcbrc",
+    "ColorimetryBt2020RgbYcbcr"
+  ]
+}

@@ -1,0 +1,17 @@
+PLATFORM:
+    SystemInfo:
+        Built time: Fri Feb 20 10:03:09 2026 [1771581789]
+        S/W Release: RDKV_8.4_KIR
+        S/W Version: SKTL11AEI_040.069.00.8.4p69s1_VBN_sdy
+        Platform Id: SKTL11AEI (32F0)
+        Platform Variant: RDK-PANEL
+        Platform Model: Llama
+        Platform SoC: AmLogic_T962X3
+        Partner ID: sky-uk
+        Activation Status: Activated
+        Friendly Name: Living room
+        Country: GBR
+        Country Subdivision: GB-ENG
+        Language: en_GB
+        SWDownloadControl: AUTO
+

@@ -1,0 +1,10 @@
+bluetooth_mac=D4:52:EE:49:F7:A3
+boxIP=
+build_type=VBN
+device_type=mediaclient
+estb_mac=D4:52:EE:49:F7:A1
+eth_mac=D4:52:EE:49:F7:A1
+friendly_id=Llama Panel
+imageVersion=SKTL11AEI_040.069.00.8.4p69s1_VBN_sdy
+model_number=SKTL11AEI
+wifi_mac=D4:52:EE:49:F7:A2

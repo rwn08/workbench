@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "id": 531,
+  "result": {
+    "reason": "DISCONNECTED",
+    "usbInterface": false,
+    "connected": false,
+    "port": "",
+    "ipAddress": "",
+    "success": true
+  }
+}

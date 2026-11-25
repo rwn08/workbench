@@ -1,0 +1,661 @@
+{
+  "components": [
+    {
+      "component": "platform",
+      "config": {
+        "bouquet": "4101,1",
+        "buildType": "prod",
+        "country": "uk",
+        "deviceType": "TV",
+        "drmType": "none",
+        "dtt": {
+          "disableContentRestriction": false,
+          "numberOfTuners": 1
+        },
+        "endpointServicesType": "xvp",
+        "endpointServicesZone": "uk",
+        "epgInfoBits": {
+          "epgInfoBitsMask": "0x1FFA823F",
+          "epgInfoBitsValue": "0xDDE5FFC0"
+        },
+        "hardwareName": "Llama",
+        "hardwarePlatform": "panel",
+        "linuxInputDevAddress": {
+          "genericLinuxInputDev": "0xff"
+        },
+        "platformId": "32F0",
+        "platformVariant": "RDK-PANEL",
+        "singleColourLedColour": "White"
+      },
+      "features": {
+        "dtt": false,
+        "minidump": true,
+        "nagra": false,
+        "rdkSVP": true,
+        "rdk_svp": true
+      }
+    },
+    {
+      "component": "AS",
+      "config": {
+        "analytics": {
+          "device": {
+            "appName": "entos",
+            "platform": "entos:rdk",
+            "siftCommonSchema": "entos/common/8",
+            "siftProductName": "entos-immerse",
+            "siftVersion": "2.0"
+          },
+          "endpoint": {
+            "linchPinAnalyticsUrl": "https://prod-eu-1-linchpin.lp.xcal.tv:18082/postMetrics",
+            "maxEventsInPost": 10,
+            "maxEventsInPostInActiveStandby": 50,
+            "maxRandomisationWindowTime": 300,
+            "maxRandomisationWindowTimeInActiveStandby": 60,
+            "retryBackOffSeconds": [
+              300,
+              1500,
+              7500
+            ],
+            "siftUrl": "https://collector-eu.sift.comcast.com/events"
+          }
+        },
+        "bridge": {
+          "messengers": [
+            {
+              "messengerName": "RippleMessenger",
+              "methods": [
+                {
+                  "methodName": "PinChallenge",
+                  "methodType": "listener"
+                },
+                {
+                  "methodName": "Keyboard",
+                  "methodType": "listener"
+                },
+                {
+                  "methodName": "subtitles",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "presentation.language",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "AcknowledgeChallenge",
+                  "methodType": "listener"
+                },
+                {
+                  "methodName": "deviceSessionId",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "skipRestriction",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "subBouquet",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "personalisedrecsoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "continuewatchingoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "productanalyticsoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "watchhistoryoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "unentitledpersonalisationoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "unentitledcontinuewatchingoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "remotediagnosticsoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "primarycontentadtargetingoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "appcontentadtargetingoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "uiadtargetingoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "acrcollectionoptout",
+                  "methodType": "notify"
+                },
+                {
+                  "methodName": "cherrydataoptout",
+                  "methodType": "notify"
+                }
+              ]
+            }
+          ]
+        },
+        "cec": {
+          "defaultXi1OsdName": false,
+          "hdmi": true,
+          "hdmiCecSourceThunder": false,
+          "rdkCecMessageListener": false
+        },
+        "conviva": {
+          "customerKey": "610afd2524f605419d2c42f1496d6fd472987e2d"
+        },
+        "fsrLed": {
+          "blinkPatternOffBrightness": 0,
+          "blinkPatternOffColor": "Red",
+          "blinkPatternOffDuration": 200
+        },
+        "localStore": {
+          "ip": "127.0.0.1",
+          "pollingms": 86400000,
+          "port": 8124
+        },
+        "ott": {
+          "clientProfile": "sky:soip",
+          "company": "sky",
+          "proposition": "glass"
+        },
+        "peripherals": {
+          "bluetooth": {
+            "btScanDuration": 2147483647,
+            "preferredDeviceProfiles": [
+              "LOUDSPEAKER",
+              "HEADPHONES",
+              "WEARABLE HEADSET",
+              "HIFI AUDIO DEVICE",
+              "CONTROLLER",
+              "LE CONTROLLER"
+            ]
+          },
+          "cherry": {
+            "autoFWUpdateOptout": true,
+            "onboardingAppID": "com.sky.cherry-onboarding"
+          }
+        },
+        "player": {
+          "SATTokenRenewalMaxGapFromExpiryInSec": 7200,
+          "baseSkyPILUrl": "https://mapi.prod.pil.sky/sda",
+          "baseXMPUrl": "https://internal-device-facing.xmp.eu-1.xcal.tv",
+          "beepOnAudioDescriptionFile": "/var/sky/824Hz-500ms.wav",
+          "defaultAudioLanguage": "eng",
+          "defaultSubtitlesLanguage": "eng",
+          "defaultViewingRestrictionLabel": "NONE",
+          "drmLicenseserverUrl": "https://skyuk-mds.cs.xcal.tv",
+          "essEndpoint": "https://ess.exp.xvp.eu-1.xcal.tv",
+          "essSettingsBaseRetryBackoffTimeinSec": 60,
+          "essSettingsRetryLimit": 5,
+          "essSettingsSyncAfterBootMaxDelayinSec": 60,
+          "essSettingsSyncAfterLinchpinDelayinSec": 2,
+          "genres": [
+            {
+              "t": "Undefined",
+              "xsg": 0
+            },
+            {
+              "t": "Shopping",
+              "xsg": 1
+            },
+            {
+              "t": "Kids",
+              "xsg": 2
+            },
+            {
+              "t": "Entertainment",
+              "xsg": 3
+            },
+            {
+              "t": "Radio",
+              "xsg": 4
+            },
+            {
+              "t": "News",
+              "xsg": 5
+            },
+            {
+              "t": "Movies",
+              "xsg": 6
+            },
+            {
+              "t": "Sports",
+              "xsg": 7
+            },
+            {
+              "t": "Lifestyle & Culture",
+              "xsg": 8
+            },
+            {
+              "t": "Adult",
+              "xsg": 9
+            },
+            {
+              "t": "Gaming & Dating",
+              "xsg": 10
+            },
+            {
+              "t": "Documentaries",
+              "xsg": 11
+            },
+            {
+              "t": "Music",
+              "xsg": 12
+            },
+            {
+              "t": "Religion",
+              "xsg": 13
+            },
+            {
+              "t": "International",
+              "xsg": 14
+            },
+            {
+              "t": "Specialist",
+              "xsg": 15
+            }
+          ],
+          "getAccountSummaryRequestType": "https_ukis_acsprd",
+          "getPaymentMethodRequestType": "https_ukis_dthing03prd",
+          "jsppISOThreeChars": true,
+          "jsppPort": 9031,
+          "languageCountry": "eng",
+          "linchpinClientName": "skyq-llama-uk",
+          "linchpinServiceUrl": "prod-eu-1-linchpin.lp.xcal.tv",
+          "linchpinUrlAddPartnerIdAndDeviceId": false,
+          "linearDaiAdConfigName": "prodLinear",
+          "livodDaiAdConfigName": "prodSingleLiveEvent",
+          "playerOnlineListServer": "http://atlantis.epgsky.com/as/services/",
+          "qxvpBaseUrl": "https://qxvp.skyq.sky.com",
+          "resetPinRequestType": "https_ukis_desprd",
+          "scheduleOutageTimeoutMS": 3600000,
+          "serviceListPath": "/as/services/",
+          "skyPilEndpoint": "https://mapi.prod.pil.sky",
+          "soipAuthProxyEndpoint": "https://soip-auth.prod.ext.imp.sky.com",
+          "timeShiftDaiAdConfigName": "prodCdvr",
+          "tmmCdnUrl": "https://srb-gb-so-prd-ak.cdn.skycdp.com/cdn/",
+          "tmmTopicPrefix": "p:sky-uk:t:skyq:trigger-",
+          "tokenUrl": "https://cpp-scs-skypilpool-prod.auth.eu-west-1.amazoncognito.com/oauth2/token?grant_type=client_credentials",
+          "tsb": {
+            "depth": 2400,
+            "type": "local"
+          },
+          "userPinType": "GENERAL",
+          "viewingRestrictionPriorityMap": {
+            "12": 3,
+            "15": 4,
+            "18": 5,
+            "MP": 31,
+            "NR": 0,
+            "PG": 2,
+            "U": 1
+          },
+          "viewingRestrictions": [
+            {
+              "attributes": {
+                "isReadOnly": false,
+                "isSettable": true,
+                "label": "U",
+                "state": "CONFIGURABLE"
+              },
+              "id": "VIEWING_RESTRICTION_ID_U"
+            },
+            {
+              "attributes": {
+                "isReadOnly": false,
+                "isSettable": true,
+                "label": "PG",
+                "state": "CONFIGURABLE"
+              },
+              "id": "VIEWING_RESTRICTION_ID_PG"
+            },
+            {
+              "attributes": {
+                "isReadOnly": false,
+                "isSettable": true,
+                "label": "12",
+                "state": "CONFIGURABLE"
+              },
+              "id": "VIEWING_RESTRICTION_ID_12"
+            },
+            {
+              "attributes": {
+                "isReadOnly": false,
+                "isSettable": true,
+                "label": "15",
+                "state": "CONFIGURABLE"
+              },
+              "id": "VIEWING_RESTRICTION_ID_15"
+            },
+            {
+              "attributes": {
+                "isReadOnly": false,
+                "isSettable": true,
+                "label": "18",
+                "state": "CONFIGURABLE"
+              },
+              "id": "VIEWING_RESTRICTION_ID_18"
+            },
+            {
+              "attributes": {
+                "isReadOnly": false,
+                "isSettable": true,
+                "label": "NONE",
+                "state": "CONFIGURABLE"
+              },
+              "id": "VIEWING_RESTRICTION_ID_NONE"
+            }
+          ],
+          "xifaAppUrnPrefix": "xrn:xvp:application:",
+          "xifaLinearUrnPrefix": "merlin:linear:station:",
+          "xifaRandomWindowinSec": 60,
+          "xifaRetryBackoffIntervalinSec": 60,
+          "xifaRetryLimit": 5,
+          "xifaXvpEndpoint": "https://xifa.exp.xvp.eu-1.xcal.tv",
+          "xvpActivityDataIntervalSec": 600,
+          "xvpHeartbeatResponsetimeoutinSec": 5,
+          "xvpHeartbeatRetryLimit": 3,
+          "xvpHeartbeatTimerIntervalinSec": 120,
+          "xvpPinEndpoint": "https://parental.exp.xvp.eu-1.xcal.tv",
+          "xvpPinGetPinTypeRetryLimit": 3,
+          "xvpRecordingsUrl": "https://playback.exp.xvp.eu-1.xcal.tv",
+          "xvpResumepointsIntervalSec": 300,
+          "xvpResumepointsRetryLimit": 5,
+          "xvpResumepointsTimeoutinSec": 5,
+          "xvpScheduleRetryLimit": 3,
+          "xvpScheduleTimerIntervalinSec": 1,
+          "xvpSessionActivityIntervalSec": 1800,
+          "xvpStopwatchingResponseTimeoutinSec": 2,
+          "xvpStopwatchingRetryLimit": 3,
+          "xvpUrl": "https://session.exp.xvp.eu-1.xcal.tv"
+        },
+        "powerLed": {
+          "activeState": "Off",
+          "color": "Red"
+        },
+        "proxy": {
+          "threads": {
+            "9001": 40,
+            "9002": 20,
+            "9003": 10,
+            "9004": 10,
+            "9005": 40,
+            "9006": 5,
+            "9007": 5,
+            "9008": 5,
+            "9009": 15,
+            "9015": 15
+          }
+        },
+        "systemService": {
+          "defaultPresentationLocale": "en-GB",
+          "liveTVOnStartupIsEnabledByDefault": false,
+          "serviceDefaults": {
+            "Airplay": {
+              "WakeForBonjourDeepSleepTransitionTimeInSeconds": 60,
+              "WakeForBonjourTimeInMins": 90
+            },
+            "AudioProfileOverrides": {
+              "DialogEnhance": {
+                "default": 0,
+                "off": 0,
+                "on": 5
+              },
+              "SurroundVirtualizerLevel": {
+                "default": 48,
+                "off": 0,
+                "on": 48
+              },
+              "SurroundVirtualizerMode": {
+                "default": 1,
+                "off": 2,
+                "on": 1
+              },
+              "VolumeLevellerLevel": {
+                "default": 0,
+                "off": 0,
+                "on": 8
+              },
+              "VolumeLevellerMode": {
+                "default": 1
+              }
+            },
+            "BluetoothDefaults": {
+              "BluetoothAudioVolumeDefault": 50,
+              "BluetoothSoundModeDefault": "STEREO"
+            },
+            "EssTimeZone": {
+              "Accuracy": "FINAL",
+              "TimeZone": "Europe/London"
+            },
+            "Install": {
+              "ScotlandSubBouquetValues": "35,37,38,39"
+            },
+            "SWUpdate": {
+              "RDKFailureTimeout": 5
+            },
+            "SplashScreen": {
+              "BLScreenPath": "/opt/secure/blsplash/update_bl_splash.bin",
+              "MWScreenPath": "/opt/secure/splash/update-splash.png",
+              "MWScreenRemoteName": "middleware-splash-screen.png"
+            },
+            "TVDefaults": {
+              "FlintWorkaroundResolutionName": "2160p 10-bit",
+              "GainASDefaultMaximumValue": 1274,
+              "GainASDefaultMeanValue": 1024,
+              "GainASDefaultMinimumValue": 774,
+              "GainRDKDefaultMaximumValue": 250,
+              "GainRDKDefaultMinimumValue": -250,
+              "OffsetDefaultMaximumValue": 50,
+              "OffsetDefaultMinimumValue": -50,
+              "SoundMixBiasDefaultValue": 50,
+              "TvAutoModeDefaultValue": "on"
+            },
+            "Telemetry": {
+              "RDKCallbackTimeout": 51
+            }
+          },
+          "serviceDependencies": [
+            "com.sky.as.analytics",
+            "com.sky.as.apps",
+            "com.sky.as.network",
+            "com.sky.as.peripherals",
+            "com.sky.as.player",
+            "com.sky.as.proxy",
+            "com.sky.as.voicesearch"
+          ]
+        },
+        "thunderInitialiser": {
+          "network": [
+            "org.rdk.Network",
+            "org.rdk.Wifi",
+            "org.rdk.FrontPanel",
+            "org.rdk.System"
+          ],
+          "peripherals": [
+            "org.rdk.Bluetooth",
+            "org.rdk.DeviceBridge",
+            "org.rdk.System"
+          ],
+          "player": [
+            "org.rdk.AuthService",
+            "org.rdk.HdmiCecSink",
+            "org.rdk.LinchPinClient",
+            "org.rdk.MediaSettings",
+            "org.rdk.System",
+            "org.rdk.SystemAudioPlayer",
+            "org.rdk.UserSettings"
+          ],
+          "system": [
+            "org.rdk.AVInput",
+            "org.rdk.AuthService",
+            "org.rdk.DisplaySettings",
+            "org.rdk.FrontPanel",
+            "org.rdk.HdmiCecSink",
+            "org.rdk.MaintenanceManager",
+            "org.rdk.MotionDetection",
+            "org.rdk.Network",
+            "org.rdk.PersistentStore",
+            "org.rdk.RemoteControl",
+            "org.rdk.System",
+            "org.rdk.SystemAudioPlayer",
+            "org.rdk.Telemetry",
+            "org.rdk.TextToSpeech",
+            "org.rdk.UserPreferences",
+            "org.rdk.UserSettings",
+            "org.rdk.Xcast",
+            "org.rdk.tv.ControlSettings"
+          ],
+          "voiceSearch": [
+            "org.rdk.System",
+            "org.rdk.VoiceControl"
+          ]
+        },
+        "voiceSearch": {
+          "custId": "skyuk",
+          "ffvSupported": true,
+          "language": "eng-GBR",
+          "partnerId": "SKY-UK",
+          "timeZoneTzFormat": "Europe%2FLondon",
+          "voiceSearchUri": "vrngs://eng.voice.xvp.eu-1.xcal.tv/vrex/speech/websocket"
+        }
+      },
+      "features": {
+        "MTLSForActivationEnabled": true,
+        "aIForAcceptCasting": true,
+        "acceptCasting": true,
+        "airplay": true,
+        "alterServiceTypes": false,
+        "audioDescription": true,
+        "audioSubtitlePrefs": false,
+        "autoWpsPin": true,
+        "avcast": false,
+        "beepOnAudioDescription": true,
+        "bridgeSupport": true,
+        "cec": true,
+        "cecWakeSupport": true,
+        "channelManagerASEM": false,
+        "checkCountrySubDivision": true,
+        "checkTerritory": true,
+        "cherryDevice": true,
+        "ciPlusCredentials": false,
+        "commonCopyCTSB": true,
+        "compositeInputSupport": false,
+        "convertHlsToDash": false,
+        "dai": true,
+        "deviceLocationSetting": true,
+        "dttScan": false,
+        "enableAutoBacklightByDefault": false,
+        "enableSEBasedPKICertKey": true,
+        "enforcePin": false,
+        "enhancedSoundSettings": true,
+        "entertainmentOS": true,
+        "essTimeZone": true,
+        "extraViewingRestrictions": false,
+        "ffvWakeSupport": true,
+        "fps60": false,
+        "fsrBlinkOff": true,
+        "geoAuthCpe": true,
+        "getPrivacySettingsFromConfig": true,
+        "hardOfHearing": true,
+        "hasBuiltInScreen": true,
+        "hasSingleColourLed": false,
+        "hdmiInputSupport": true,
+        "hdmiInputs": true,
+        "hdrCapable": true,
+        "heartbeats": true,
+        "intPlayer": true,
+        "ipSoftwareDownload": true,
+        "jspp": true,
+        "jsppAnalyticsOverrides": false,
+        "jsppWaterMarking": false,
+        "ledStandby": false,
+        "ledsWake": false,
+        "legacyVoiceSearch": false,
+        "linearApps": false,
+        "linearDai": true,
+        "linearNative": true,
+        "liveStartup": true,
+        "liveTriggers": true,
+        "livodDai": true,
+        "llamaFlintDisplayWorkaround": true,
+        "localDimming": true,
+        "lowPowerTimer": true,
+        "mediarite": false,
+        "mediariteWatermarking": false,
+        "motionDetectionSupport": true,
+        "networkStandby": true,
+        "networkStats": false,
+        "ottProfileDataFromXVP": false,
+        "overnightPwrSavings": true,
+        "pinChange": true,
+        "pinOnPreWatershedPlayback": true,
+        "playerPlatformOptions": true,
+        "playerServicesDefaultExecuter": false,
+        "rdkBluetoothRemoteSupport": true,
+        "rdkBluetoothSupport": true,
+        "rdkCherrySupport": false,
+        "reloadJsppOnDeepsleep": false,
+        "requestVODPlaybackURI": false,
+        "requireSoftwareUpdateConsent": false,
+        "retrieveJWTToken": true,
+        "retrieveOAuthToken": false,
+        "servicesDefaultFavouritesExecutor": false,
+        "servicesListExecutor": true,
+        "skyPartner": true,
+        "smartCard": false,
+        "splashScreenBootloader": true,
+        "splashScreenMiddleware": true,
+        "staticLinearTriggers": false,
+        "submitPin": true,
+        "supportPrivacyOptoutApi": true,
+        "systemAvState": true,
+        "systemHDMIValuesHardcoded": true,
+        "systemPinOnPurchase": false,
+        "systemPinPrompts": false,
+        "telemetryLogUploadFSR": true,
+        "telemetryLogUploadKeyTrigger": true,
+        "textToSpeech": true,
+        "thirdpartyResumepoints": true,
+        "thunderForHdmiControl": false,
+        "thunderSoundModesSupport": false,
+        "ttsControlFromUserSettings": true,
+        "tvSettings": true,
+        "tvSound": true,
+        "uhdCapable": true,
+        "useDetailedDisplayResolutions": true,
+        "usePosOverSei": true,
+        "userSettingsPlugin": true,
+        "virtualSurroundSound": true,
+        "vivid2": true,
+        "voiceDeviceLocationSupport": true,
+        "voiceGuidanceOffline": true,
+        "voiceSearch": true,
+        "voiceSearchResponses": true,
+        "voiceSearchThunderTvResponses": true,
+        "voiceServiceAccountIdRequired": true,
+        "whoami": false,
+        "wpsLedSupport": false,
+        "xifa": true,
+        "xmpActivation": true,
+        "xumo": false
+      }
+    }
+  ],
+  "version": 1
+}

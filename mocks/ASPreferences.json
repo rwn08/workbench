@@ -1,0 +1,12 @@
+{
+  "preferences": {
+    "accountId": "6353760525463995123",
+    "activateVoiceSearchTest": "false",
+    "deviceid": "1022455387326137562",
+    "lowPowerTimerDuration": "300",
+    "nextMaintenanceTimeOverride": "0",
+    "voicegwlog": "false",
+    "whiteledbrightness": "0",
+    "writeVoiceSearchAudioData": "false"
+  }
+}

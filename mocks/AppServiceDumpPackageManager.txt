@@ -1,0 +1,99 @@
+PACKAGE MANAGER:
+    Installer:
+        Download Threads: 2
+        Requests in Progress: None
+        Requests Pending: None
+    Package Database:
+        Compatible Platform Ids: 32F0,SKTL11AEI
+        Storage Dir: "/media/apps/sky/packages"
+        RALF Packages Supported: true
+        Package Mount Mode: auto
+        Packages:
+            App                                               | Version          | UserID
+            ------------------------------------------------- | ---------------- | --------------
+            Airplay                                             llama_0.3.20260106191141 30006 app-7
+            DiscoveryPlus                                       3.37.1.22100       30007 app-8
+            DisneyPlus                                          6.7.1.613120200    30008 app-9
+            Netflix                                             rdkv-llama_0.3.20260817052016.70 30009 app-10
+            ParamountPlus                                       1.29.1.5031210     30015 app-16
+            SkyMillionaire                                      7.0.0.910          30102 app-103
+            YouTube                                             100.1.71           30018 app-19
+            amazon.music                                        3.9.1.420000       30019 app-20
+            apple.tv                                            4.00.1.420100      30020 app-21
+            blacknut                                            0.3.1.22000        30044 app-45
+            browser_test_tool                                   4.3.5              30092 app-93
+            com.bskyb.bbcbridge                                 3.0.1.4030         30027 app-28
+            com.bskyb.bbcwebapp                                 4.1.1.4300         30022 app-23
+            com.bskyb.epgui                                     4.50.0             30003 app-4
+            com.bskyb.sports                                    2.6.1              30023 app-24
+            com.comcast.mipa                                    0.0.2              30014 app-15
+            com.comcast.viper_ipa                               8.4_p1v_V_common_1.4.4.15 30012 app-13
+            com.entos.monarch_ui                                1.8.19836          30011 app-12
+            com.juno.fanview                                    0.0.1              30013 app-14
+            com.sky.all4                                        2.13.1.30200       30024 app-25
+            com.sky.cobalt                                      llama_0.3.20260106191141 30025 app-26
+            com.sky.dvbapp                                      10.61.0.99         30001 app-2
+            com.sky.itv                                         4.86.1.420210      30028 app-29
+            com.sky.luna                                        2.17.7             30029 app-30
+            com.sky.my-sky                                      20.0.0             30030 app-31
+            com.sky.my5                                         1.17.1.33110       30031 app-32
+            com.sky.nativescript                                develop_rdke_20260810181351_2.0.8 30046 app-47
+            com.sky.qkids                                       1.1.1.10           30032 app-33
+            com.sky.radioplayer                                 1.0.9              30033 app-34
+            com.sky.rdkbrowser                                  2.8.5-kirkstone    30002 app-3
+            com.sky.reset-pin                                   20.0.0             30034 app-35
+            com.sky.santatracker                                3.0.0              30035 app-36
+            com.sky.sports.hub                                  9.74.2             30036 app-37
+            com.sky.sports.lng.hub.test                         9.1.1              30057 app-58
+            com.sky.sports.seamless                             9.60.0             30038 app-39
+            com.sky.sports.six                                  2.101.0            30086 app-87
+            com.sky.sports.six.trials                           2.4.3              30176 app-177
+            com.sky.sports.three                                1.112.0            30039 app-40
+            com.sky.store.tv                                    1.3.1.230          30040 app-41
+            com.sky.stv                                         2.34.1.423210      30041 app-42
+            com.sky.trials.app                                  1.0.3              30042 app-43
+            com.sky.weather                                     7.0.0              30045 app-46
+            com.spotify.Spotify.TVv2                            2.11.1.403000      30047 app-48
+            com.xumo.ipa                                        3.6.6.1-nativescript 30180 app-181
+            crunchyroll                                         1.0.1.3010210      30094 app-95
+            dazn                                                4.19.4.41000100    30049 app-50
+            fiit.tv                                             2.5.1.100          30050 app-51
+            global.player                                       2.2.1.230          30051 app-52
+            hayu                                                1.0.1.2010         30052 app-53
+            hbo_hbomax                                          121.1.3.52011020   30004 app-5
+            iPlayer                                             7.04.1.7121310     30022 app-23
+            itv_itvx                                            0.5.1.120          30028 app-29
+            jiohotstar_jiohotstar                               1.3.1.1200         30010 app-11
+            mvmnt                                               0.17.1.430200      30054 app-55
+            net.comcast.juno                                    2.29.1             30017 app-18
+            play.works                                          2.0.8.1            30055 app-56
+            premiersports                                       1.2.1.332000       30037 app-38
+            prime.video                                         llama_0.3.20261101233127 30088 app-89
+            roxi                                                4.5.1.320130       30089 app-90
+            sky_betaoptin                                       1.9.5              30021 app-22
+            sky_play_along                                      3.6.0.910          30026 app-27
+            sky_sky_protect_tv_link                             0.5.1.100          30016 app-17
+            stv_stv                                             0.4.1.120          30041 app-42
+            tntsports                                           0.0.1.100          30090 app-91
+            tntsportsdplusuk                                    1.4.1.1100         30004 app-5
+            uktv                                                1.1.1.2200         30091 app-92
+            xumo                                                0.15.1.21010       30005 app-6
+    Package Cache:
+        Cache Size: 290 MB
+        Cache Limit: 100 MB
+        Entries:
+            App                           | Version       | Size         | Last Used | Format  | Path
+            ----------------------------- | ------------- | ------------ | --------- | ------- | ---------------------------------
+            com.comcast.mipa                0.0.2                 3.5 MB      in use   ZIP       "/var/run/sky/extracted/com.comcast.mipa.qqFpie"
+            com.comcast.viper_ipa           8.4_p1v_V_common_1.4.4.15      6.9 MB      in use   ZIP       "/var/run/sky/extracted/com.comcast.viper_ipa.Q8ro7i"
+            com.sky.rdkbrowser              2.8.5-kirkstone        13 MB      in use   ZIP       "/var/run/sky/extracted/com.sky.rdkbrowser.05dRSA"
+            com.xumo.ipa                    3.6.6.1-nativescript     44.0 kB      in use   ZIP       "/var/run/sky/extracted/com.xumo.ipa.lUORE5"
+            com.sky.nativescript            develop_rdke_20260810181351_2.0.8      6.1 MB      in use   ZIP       "/var/run/sky/extracted/com.sky.nativescript.tWRNh7"
+            com.bskyb.epgui                 4.50.0                 51 MB      in use   ZIP       "/var/run/sky/extracted/com.bskyb.epgui.hDzHXk"
+            Netflix                         rdkv-llama_0.3.20260817052016.70       77 MB      in use   ZIP       "/var/run/sky/extracted/Netflix.3GrarQ"
+            YouTube                         100.1.71             44.0 kB      in use   ZIP       "/var/run/sky/extracted/YouTube.plElPQ"
+            com.sky.cobalt                  llama_0.3.20260106191141       21 MB      in use   ZIP       "/var/run/sky/extracted/com.sky.cobalt.JnspPS"
+            iPlayer                         7.04.1.7121310        224 kB      in use   ZIP       "/var/run/sky/extracted/iPlayer.RkGSTQ"
+            prime.video                     llama_0.3.20261101233127       17 MB      in use   ZIP       "/var/run/sky/extracted/prime.video.xR9iNQ"
+            com.entos.monarch_ui            1.8.19836              92 MB      in use   ZIP       "/var/run/sky/extracted/com.entos.monarch_ui.XqUlCM"
+

@@ -1,0 +1,30 @@
+{
+  "entitlements": {
+    "ids": [
+      "prime.video_UsageDataSubscribed",
+      "ACTION",
+      "BIGBASIC",
+      "BOXSETS",
+      "BT_SPORT",
+      "CRICKET",
+      "ETHAN_APP_1",
+      "ETHAN_APP_2",
+      "F1",
+      "FOOTBALL",
+      "GOLF",
+      "HD",
+      "JUNO",
+      "KIDS",
+      "MOVIES",
+      "PREMLEAGUE",
+      "ROSE",
+      "SKIPADS",
+      "SOIP_CUSTOMER",
+      "SPORTS",
+      "SPORTSSB",
+      "ULTRA+"
+    ],
+    "state": "AVAILABLE"
+  },
+  "version": 2
+}

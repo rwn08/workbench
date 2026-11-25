@@ -1,0 +1,1 @@
+ls: /opt/not_a_file: No such file or directory

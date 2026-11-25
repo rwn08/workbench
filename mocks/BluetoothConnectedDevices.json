@@ -1,0 +1,17 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "connectedDevices": [
+      {
+        "deviceID": "35477524239520",
+        "name": "P085 SkyQ LC103",
+        "deviceType": "HUMAN INTERFACE DEVICE",
+        "activeState": "1",
+        "rawDeviceType": "0",
+        "rawBleDeviceType": "384"
+      }
+    ],
+    "success": true
+  }
+}

@@ -1,0 +1,81 @@
+Usage: appsservicectl [OPTIONS...] {COMMAND} ...
+  Query or send control commands to the appsserviced manager.
+
+  -h, --help                     Print this help and exit
+  -v, --verbose                  Increase the log level (of this tool)
+  -V, --version                  Display this program's version number
+  -s, --service=NAME             The dbus service name used by appsserviced [com.sky.as.apps]
+
+Commands:
+  shutdown                       Perform an orderly shutdown of the appsserviced,
+                                 this has the same effect as sending a SIGTERM to appsserviced.
+  start-home-app APPID [PARAMS]  Starts the given APPID as the home app,
+                                 if PARAMS are supplied it should be a single string
+  stop-home-app                  Stops the home app previously started
+
+  start-shell-app APPID [CONFIG] Launches a fake shell app with the supplied APPID.
+                                 CONFIG is an optional path to a config.xml file
+                                 that is used to set the capabilities of the shell app.
+                                 If you follow the above command with a -- you can get
+                                 a client app to run with env vars pre-configured, ie
+                                     appsservicectl start-shell-app some.app.id -- /usr/bin/someapp ...
+
+  suspend-app APPID [PARAMS]     Either suspends an existing running app, or launches the
+                                 given app in suspend mode. (Nb - home app cannot be suspended)
+  hibernate-app APPID            Attempts to hibernate an app, the app must already be running
+                                 in the suspended state.
+
+  start-player-client VWID [NAME] Starts the westeros client interface for the AS player for
+                                 given VWID (video window id). If VWID is not specified it defaults
+                                 to 0, however VWID must be specified if also supplying a NAME.
+                                 NAME is the filename to give the wayland socket for the client,
+                                 defaults to "westeros-asplayer" if not specified.
+  start-subtitles-client [NAME]  Starts the westeros client interface for the subtitles service.
+                                 NAME is the filename to give the wayland socket for the client,
+                                 defaults to "westeros-asplayer-subtitles" if not specified.
+  start-mediarite-client [NAME]  Starts the westeros client interface for the mediarite daemon.
+                                 NAME is the filename to give the wayland socket for the client,
+                                 defaults to "westeros-mediarite" if not specified.
+
+  trace-start FILE               Starts 'in process' tracing, the trace will be written to FILE.
+  trace-flush                    Flushes the 'in process' trace buffers to the trace file.
+  trace-stop                     Stops 'in process' tracing.
+
+  heap-profiler-start FILE       Starts the gperftools heap profiler writing output to FILE.
+  heap-profiler-dump             Forces a dump of heap profile data.
+  heap-profiler-stop             Stops the heap profiler.
+
+  set-log-level LEVEL            Dynamically change the log level of the appsserviced daemon, possible
+                                 values: FATAL, ERROR, WARNING, MILESTONE, INFO or DEBUG
+
+  test-preferences               Dumps the values of the current test preferences in JSON format
+  set-test-preference KEY VALUE  Sets an individual test preference, see the AS spec for possible values
+
+  system-settings                Dumps the values of all the current system settings in JSON format
+  set-system-setting KEY VALUE   Sets an individual system setting, see the AS spec for possible values
+
+  screenshot PATH                Takes a screenshot of the current composited output (without video)
+                                 and writes it to the file at PATH. The screenshot is in PNG format
+
+  dumpsys                        Requests services / components running in appserviced to dump their
+                                 current status
+  dumpsys -l                     Lists all the services that support dumpsys
+  dumpsys SERVICE [PARAMS]       Requests just SERVICE to dump it's status, optional PARAMS can be
+                                 passed to the service to control it's output
+
+  generate-app-token APPID       Attempts to generate a JWT token using an appId, equivalent to calling
+                                 the /as/apps/tokens API from an app. (command disabled on prod builds)
+
+  purge-cache CACHE              Triggers a purge of a CACHE in the appsserviced daemon, possible CACHE
+                                 values: EXTRACTED_PACKAGES, PACKAGE_USER_DATA
+
+  force-iui-update [URL]         Triggers an immediate IUI update with an optional URL; if no URL is
+                                 provided the Pathway URL in the RFC file is used
+
+  clear-package-block APPID      Attempts to clear the package block list for an application
+
+  config                         Retrieves the RFC/config setting value for desired config 
+
+  install FILE                   Attempts to install a package from a local FILE path
+  uninstall ID                   Uninstalls a package given it's package ID (aka AppId)
+

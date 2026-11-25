@@ -1,0 +1,12 @@
+{
+  "settings": [
+    {
+      "autoconfig": true,
+      "gateway": "192.168.1.1",
+      "ipaddr": "192.168.1.17",
+      "netmask": "255.255.255.0",
+      "primarydns": "192.168.1.1",
+      "secondarydns": "0.0.0.0"
+    }
+  ]
+}

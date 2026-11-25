@@ -1,0 +1,20 @@
+INPUT HANDLER:
+    InputDevices:
+        Type        | Dev       | Bus  Vendor Product Version | Physical            | Keymap
+        ----------- | --------- | --------------------------- | ------------------- | -----------------------
+        GenericIR     13:64       oth  0x0001 0x0001  0x0100    keypad/input0         none
+        GenericIR     13:65       oth  0x0001 0x0001  0x0100    keypad/input0         none
+        GenericLnx    13:66       oth  0x1b8e 0x0cec  0x0001    /dev/input/event2     none
+        GenericLnx    13:67       oth  0x0001 0x0001  0x0100    input_btrcu/input0    none
+        FrontPanel    13:68       oth  0x0001 0x0001  0x0100    adc_keypad/input0     none
+        GenericLnx    13:69       usb  0x1234 0x5678  0x0000    /dev/input/event5     none
+        LC103         13:70       bt   0x075f 0x0009  0x0100    20:44:41:3A:D4:A0     "/etc/sky/keymaps/Vendor_075F_Product_0009.keymap"
+        GenericLnx    13:71       usb  0x1234 0x5678  0x0000    /dev/input/event7     none
+        GenericLnx    13:72       vir  0x293c 0xdc64  0x0001    /dev/input/event8     "/etc/sky/keymaps/IPControlDaemon.keymap"
+        GenericLnx    13:73       usb  0x1234 0x5678  0x0000    /dev/input/event9     none
+    KeyMapper:
+        Default:
+              63 -> 184  "qam"
+             179 -> 179  "youtube"
+             180 -> 180  "netflix"
+

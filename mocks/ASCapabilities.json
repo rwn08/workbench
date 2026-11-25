@@ -1,0 +1,11 @@
+{
+  "capabilities": {
+    "hdr": true,
+    "linear.apps": false,
+    "linear.native": true,
+    "peripherals.cherry": true,
+    "uhd": true,
+    "wpa3": true
+  },
+  "version": 1
+}

@@ -209,9 +209,10 @@ class DeviceFrame(QWidget):
                 result.append(str(e))
         self.output_frame.set_text("\n".join(result), is_json=False)
 
-    def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True, switches=None):
+    def run_glass_cmd(self, cmd_line, cmd_type="ssh", output_is_json=True, switches=None, alias=None):
         """
         Runs the command (via LlamaDevice) and captures output to text window.
+        @param alias: the command's alias (if known) - used by the mock device
         @param switches:
         @param cmd_line:
         @param cmd_type:
@@ -221,7 +222,7 @@ class DeviceFrame(QWidget):
         self.output_frame.set_text("", False)
 
         response = self.llama.run_command(cmd_line, cmd_type=cmd_type, output_is_json=output_is_json,
-                                          line_handler=None, switches=switches)
+                                          line_handler=None, switches=switches, alias=alias)
 
         if len(response.get_text()) > 0:
             self.output_frame.set_text(response.get_text(), response.is_json())
@@ -259,7 +260,7 @@ class DeviceFrame(QWidget):
                 self.commands_frame.show_command(cmd)
 
             self.run_glass_cmd(cmd.generate_full_command(), cmd.get_target(), cmd.get_response_is_json(),
-                               switches=cmd.get_switches())
+                               switches=cmd.get_switches(), alias=cmd.get_alias())
         else:
             QMessageBox.warning(self, "Warning",
                                 "No command assigned.\n\n"

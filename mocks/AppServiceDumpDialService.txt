@@ -1,0 +1,14 @@
+DIAL:
+    State: Running
+    Started: true
+    Powered: true
+    Enabled: true
+    DIAL Version: 2.2.1
+    Manufacturer: "sky"
+    Model Name: "LlamaUK"
+    Friendly Name: "Living room"
+    Wakeup Enabled: true
+    Wakeup Timeout: 10 seconds
+    Application Url Prefix: http://<ip-address>:8009/7e575fbb-263d-41a0-9d3c-1fff83e254d3
+    Device Description Url: http://<ip-address>:8009/dc428da1-2645-4de5-88c5-314cd9cfc03a/dd.xml
+

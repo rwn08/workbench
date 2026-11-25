@@ -1,0 +1,64 @@
+{
+  "apiversions": [
+    {
+      "domain": "analytics",
+      "version": 18
+    },
+    {
+      "domain": "apps",
+      "version": 64
+    },
+    {
+      "domain": "audio",
+      "version": 22
+    },
+    {
+      "domain": "bluetooth",
+      "version": 3
+    },
+    {
+      "domain": "display",
+      "version": 22
+    },
+    {
+      "domain": "network",
+      "version": 21
+    },
+    {
+      "domain": "ott",
+      "version": 31
+    },
+    {
+      "domain": "peripherals",
+      "version": 44
+    },
+    {
+      "domain": "pin",
+      "version": 22
+    },
+    {
+      "domain": "players",
+      "version": 114
+    },
+    {
+      "domain": "preferences",
+      "version": 2
+    },
+    {
+      "domain": "services",
+      "version": 73
+    },
+    {
+      "domain": "system",
+      "version": 168
+    },
+    {
+      "domain": "ui",
+      "version": 4
+    },
+    {
+      "domain": "voice",
+      "version": 9
+    }
+  ]
+}

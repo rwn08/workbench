@@ -7,6 +7,7 @@ from glass_commands import Command, get_default_commands
 from sky_network import check_on_vpn
 from process_utils import process_command_array_DEPRECATE, Result, find_in_array, process_command_neo
 from file_utils import ensure_folder_exists, download_file
+from mock_device import is_mock_ip, load_mock
 from wake_on_lan import wake_on_lan_from_string
 
 
@@ -442,17 +443,30 @@ class LlamaDevice:
 
         return self.run_command(cmd_line, *args, cmd_type=cmd_type, output_is_json=output_is_json,
                                 line_handler=line_handler, quiet=quiet, callback_ssh_timeout=callback_ssh_timeout,
-                                switches=switches)
+                                switches=switches, alias=glass_cmd.get_alias())
+
+    def is_mock(self) -> bool:
+        """
+        True if this is the 'mock' device (magic IP) - commands return captured output instead of being sent.
+        """
+        return is_mock_ip(self.ip)
 
     def run_command(self, cmd_line: str, *args, cmd_type: str = "", output_is_json=True,
                     line_handler=default_line_handler,
-                    quiet=False, callback_ssh_timeout=None, switches=None) -> Result:
+                    quiet=False, callback_ssh_timeout=None, switches=None, alias: str | None = None) -> Result:
         """
         Run a command (command line text) with options for having a line handler.
 
         NOTE:
         cmd_type = "rdk" - caller is expected to have called generate_full_command to get the expanded command.
+        alias - the command's alias, if known. Only used by the mock device to find the captured response (so an
+        edited command line still returns the mock for the alias).
         """
+        if self.is_mock():
+            if cmd_type == "url":
+                return Result(text='See browser')
+            return load_mock(alias)
+
         # If None - use the default, you can also use False to disable.
         if callback_ssh_timeout is None:
             callback_ssh_timeout = self.callback_ssh_timeout

@@ -1,0 +1,4 @@
+FORWARDED LAUNCH MANAGER:
+    Enabled: true
+    Pending App Launch: none
+

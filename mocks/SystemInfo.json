@@ -1,0 +1,21 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "version": "4.4.1#b81d0f079345739cc2d8ee142b3499be7e4e6b15",
+    "uptime": 51541,
+    "totalram": 3980025856,
+    "freeram": 1709092864,
+    "totalswap": 0,
+    "freeswap": 0,
+    "devicename": "sky-llama-panel",
+    "cpuload": "86",
+    "cpuloadavg": {
+      "avg1min": 2407936,
+      "avg5min": 854208,
+      "avg15min": 419392
+    },
+    "serialnumber": "LT04SK72150019DED",
+    "time": "Thu, 01 Jan 1970 02:42:57"
+  }
+}
