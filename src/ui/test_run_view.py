@@ -2,8 +2,7 @@
 A form to manage lists of tests.
 """
 import os
-import tkinter as tk
-from tkinter import ttk
+from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton)
 
 from test_run import TestRun, TestRunFile
 from ui.checked_file_list import CheckedFileList
@@ -30,21 +29,24 @@ class TestRunView(WbWindow, IObserver):
 
         win: TestRailConfigView = WbWindow.find_window(self.root, WinIds.TestRailConfigView)
         if win:
-            win.deiconify()
             win.lift()
         else:
             win = TestRailConfigView(self.root, settings=self.settings, win_id=WinIds.TestRailConfigView)
+            win.show()
 
         win.switch_to_run_tab()
 
     def click_close(self):
-        self.on_close()
+        self.close()
 
     def on_close(self):
-        print("Closing")
-        if self.on_close_command:
+        if self._skip_close_command:
+            self._skip_close_command = False
+        elif self.on_close_command:
             self.on_close_command()
-        self.destroy()
+        if self.test_run:
+            self.test_run.remove_observer(self)
+        return True
 
     def click_ok(self):
         self.on_ok()
@@ -58,7 +60,8 @@ class TestRunView(WbWindow, IObserver):
 
         if self.on_apply_command:
             self.on_apply_command(self.test_run)
-        self.destroy()
+        self._skip_close_command = True
+        self.close()
 
     def get_checked_files(self):
         return self.file_list.get_checked_files()
@@ -116,14 +119,8 @@ class TestRunView(WbWindow, IObserver):
         """
         Open folder button to start Explorer/Finder in folder.
         """
-        print("click_open_folder  ")
-        path = self.file_list.get_path()
-        os.system("open " + path)
-
-    def destroy(self):
-        if self.test_run:
-            self.test_run.remove_observer(self)
-        super().destroy()
+        from ui.ui_utils import UiUtils
+        UiUtils.open_folder(self.file_list.get_path())
 
     def __init__(self, root, *, settings, win_id, on_close_command=None, on_apply_command=None, import_path=None,
                  test_run: TestRun = None, **kwargs):
@@ -131,10 +128,10 @@ class TestRunView(WbWindow, IObserver):
         """
         We can edit an existing test run or create a new one using the settings folder.
         """
+        self._skip_close_command = False
 
         self.title("Test Run Configuration")
         self.set_size(580, 520)
-        self.minsize(560, 510)
 
         self.on_close_command = on_close_command
         self.on_apply_command = on_apply_command
@@ -164,57 +161,52 @@ class TestRunView(WbWindow, IObserver):
             self.test_run.set_folder_path(path)
             self.test_run.load(path)
 
-        self.presets = []
-        warning_style = STYLE_WARNING_BUTTON
-        toggle_style = STYLE_TOGGLE_BUTTON
+        layout = QVBoxLayout(self)
+        about = QLabel("A run is a collection of test scripts. This maps onto TestRail's concept of a 'run', but a "
+                       "run does not have to reference a TestRails run.")
+        about.setWordWrap(True)
+        layout.addWidget(about)
 
-        about = ttk.Label(self,
-                          text="A run is a collection of test scripts. This maps onto TestRail's concept of a 'run', but a run does not have to reference a TestRails run.",
-                          wraplength=540)
-        about.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.N)
-        # Neat technique to make the label use the full width
-        # https://stackoverflow.com/a/71599924/3193623
-        about.bind('<Configure>', lambda e: about.config(wraplength=about.winfo_width()))
-
-        # Show the test run ID
-        fm = ttk.Frame(self)
-        label = ttk.Label(fm, text="Test Run ID: ")
-        label.grid(row=0, column=0, padx=0, pady=0, sticky=tk.W)
-        self.run_id_label = ttk.Label(fm, text=str(self.test_run.test_run_id))
-        self.run_id_label.grid(row=0, column=1, padx=0, pady=0, sticky=tk.W)
-        test_rails_button = ttk.Button(fm, text="Select from TestRails...", command=self.click_select_test_rails_run)
-        test_rails_button.grid(row=0, column=2, padx=0, pady=0, sticky=tk.W)
-        label = ttk.Label(fm, text="Test Run Name: ")
-        label.grid(row=1, column=0, padx=0, pady=0, sticky=tk.W)
-        self.run_name_label = ttk.Label(fm, text=self.test_run.test_run_name)
-        self.run_name_label.grid(row=1, column=1, padx=0, pady=0, sticky=tk.W)
-
-        fm.pack(side=tk.TOP, fill=tk.X, padx=10, expand=False, anchor=tk.N)
+        grid = QGridLayout()
+        grid.addWidget(QLabel("Test Run ID: "), 0, 0)
+        self.run_id_label = QLabel(str(self.test_run.test_run_id))
+        grid.addWidget(self.run_id_label, 0, 1)
+        test_rails_button = QPushButton("Select from TestRails...")
+        test_rails_button.clicked.connect(self.click_select_test_rails_run)
+        grid.addWidget(test_rails_button, 0, 2)
+        grid.addWidget(QLabel("Test Run Name: "), 1, 0)
+        self.run_name_label = QLabel(self.test_run.test_run_name or "")
+        grid.addWidget(self.run_name_label, 1, 1)
+        grid.setColumnStretch(1, 1)
+        layout.addLayout(grid)
 
         exclude = [TestRun.RUN_CONFIG_FILE]
         self.file_list = CheckedFileList(self, path=path, on_path_changed=self.on_path_changed_handler, exclude=exclude,
-                                         extensions=".json", fs_cls=TestRunFile, height=4)
-        self.file_list.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10, anchor=tk.N)
+                                         extensions=".json", fs_cls=TestRunFile)
+        layout.addWidget(self.file_list, 1)
 
-        prompt = ttk.Label(self, text="Select the test scripts to include in the run.")
-        prompt.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.N)
+        layout.addWidget(QLabel("Select the test scripts to include in the run."))
 
-        select_frame = ttk.Frame(self)
-        select_frame.pack(side=tk.TOP, fill=tk.X, expand=False, padx=10, pady=5, anchor=tk.N)
-        fm = select_frame
-        self.select_all_button = ttk.Button(fm, text="Select All", command=self.check_all)
-        self.select_all_button.pack(side=tk.LEFT, padx=0)
-        self.select_none_button = ttk.Button(fm, text="Select None", command=self.uncheck_all)
-        self.select_none_button.pack(side=tk.LEFT, padx=10)
+        row = QHBoxLayout()
+        self.select_all_button = QPushButton("Select All")
+        self.select_all_button.clicked.connect(self.check_all)
+        row.addWidget(self.select_all_button)
+        self.select_none_button = QPushButton("Select None")
+        self.select_none_button.clicked.connect(self.uncheck_all)
+        row.addWidget(self.select_none_button)
+        row.addStretch(1)
+        self.button_open_folder = QPushButton("Open folder...")
+        self.button_open_folder.clicked.connect(self.click_open_folder)
+        row.addWidget(self.button_open_folder)
+        layout.addLayout(row)
 
-        self.button_open_folder = ttk.Button(fm, text="Open folder...", command=self.click_open_folder)
-        self.button_open_folder.pack(side=tk.RIGHT, padx=0)
-
-        fm = ttk.Frame(self)
-        fm.pack(side=tk.BOTTOM, padx=10, pady=(5, 10), fill=tk.X, expand=False, anchor=tk.S)
-        self.button_close = ttk.Button(fm, text="Close", command=self.click_close)
-        self.button_close.pack(side=tk.RIGHT, padx=0)
-        self.button_ok = ttk.Button(fm, text="OK", command=self.click_ok, style=STYLE_TOGGLE_BUTTON, default="active")
-        self.button_ok.pack(side=tk.RIGHT, padx=10)
-
-        self.protocol("WM_DELETE_WINDOW", self.on_close)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.button_ok = QPushButton("OK")
+        self.button_ok.setDefault(True)
+        self.button_ok.clicked.connect(self.click_ok)
+        row.addWidget(self.button_ok)
+        self.button_close = QPushButton("Close")
+        self.button_close.clicked.connect(self.click_close)
+        row.addWidget(self.button_close)
+        layout.addLayout(row)

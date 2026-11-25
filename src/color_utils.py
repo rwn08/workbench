@@ -27,53 +27,35 @@ def color_string_to_rgb8(root, text):
     yellow      -> 255, 255, 0, True
     non-color   -> 0, 0, 0, False (False = failure)
 
-    see: Pre-defined color names https://www.tcl.tk/man/tcl/TkCmd/colors.html
-        systemWindowBackgroundColor -> ?, ?, ?, True OSX Mojave
-    @param root: tk root
+    Named colours are resolved by Qt (SVG colour names).
+    @param root: unused (kept for API compatibility - was the tk root)
     @param text:
     @return: rgb tuple: int + Success: Bool
     """
     if not text:
         return 0, 0, 0, False
 
-    success = True
-    r, g, b = 0, 0, 0
-    try:
-        if text[0] == '#':
-            length = len(text)
-            if length == 4 or length == 7:
-                r, g, b = ImageColor.getcolor(text, "RGB")
-            else:
-                return 0, 0, 0, False
-        else:
-            r16, g16, b16 = root.winfo_rgb(text)
-            r = r16 // 256
-            g = g16 // 256
-            b = b16 // 256
-    except:
-        success = False
-    return r, g, b, success
+    if text[0] == '#' and len(text) not in (4, 7):
+        return 0, 0, 0, False
+
+    from PySide6.QtGui import QColor
+    color = QColor(text)
+    if not color.isValid():
+        return 0, 0, 0, False
+    return color.red(), color.green(), color.blue(), True
 
 
-def is_dark_theme(root, style):
+def is_dark_theme(root=None, style=None):
     """
-    Uses the background color of a button as an indicator of light/dark mode.
-    This is vulnerable to any custom updates to the button background or 'unusual' theme color schemes.
-    @param root: tk root
-    @param style:
+    Uses the (Qt) window colour as an indicator of light/dark mode.
     @return: Bool - True is Dark
     """
-    # Can return literal e.g. '#d9d9d9', or 'name' e.g. Mac with aqua theme 'systemWindowBackgroundColor'
-    bk = style.lookup('TButton', 'background')
-    print(bk)
-
-    result = False
-    r, g, b, success = color_string_to_rgb8(root, bk)
-
-    if success:
-        result = is_color_dark(r, g, b)
-
-    return result
+    from PySide6.QtGui import QGuiApplication
+    app = QGuiApplication.instance()
+    if app is None:
+        return False
+    c = app.palette().window().color()
+    return is_color_dark(c.red(), c.green(), c.blue())
 
 
 def grab_screen_color(x, y):

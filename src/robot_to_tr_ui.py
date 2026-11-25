@@ -1,15 +1,16 @@
 import atexit
-import tkinter as tk
-import tkinter.messagebox
-from tkinter import *
-from tkinter import ttk
+import sys
+
+from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QTabWidget, QPushButton,
+                               QCheckBox, QProgressBar, QMessageBox)
 
 from glassuisettings import GlassUiSettings
 from robot_testrails_utils import check_file_exists_and_readable
 from testrail_utils import TestRailApis, get_project_and_suite_id_from_run, find_run_by_id
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertyItem
-from ui.tk_utils import TkUtils
+from ui.ui_utils import UiUtils
 
 from ui.testrail_config_general_frame import TestRailGeneralSettingsFrame
 from ui.testrail_config_project_run_frame import TestRailConfigProjectRunFrame
@@ -18,27 +19,27 @@ from ui.wbscrolledtext import WbScrolledText
 
 # Restore project/run settings
 
-class RobotToTrUI(tk.Toplevel):
+class RobotToTrUI(QMainWindow):
     """
-    Template UI program using Tkinter/Workbench framework.
+    Robot output.xml to TestRails uploader (PySide6/Workbench framework).
     """
 
-    def on_closing(self):
+    def closeEvent(self, event):
         """
-        On app exit - check and save settings
+        On app exit - confirm (the exit handler on Program covers saving settings)
         """
-        # Use of parent centers the dialog
-        if tk.messagebox.askokcancel("Quit", "Do you want to quit?", parent=self):
-            # There is now an exit handler on Program (covers saving settings)
-            self.root.destroy()
+        answer = QMessageBox.question(self, "Quit", "Do you want to quit?")
+        if answer == QMessageBox.StandardButton.Yes:
+            event.accept()
+            QApplication.quit()
+        else:
+            event.ignore()
 
-    @staticmethod
-    def dialog_about():
-        import sys
+    def dialog_about(self):
+        import PySide6
         python_version = f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-        tk_version = f"TkInter version {tk.TkVersion}"
-        message = f"Robot output.xml to TestRails Uploader\n2025\n\n{python_version}\n{tk_version}"
-        tk.messagebox.showinfo("About", message)
+        message = f"Robot output.xml to TestRails Uploader\n2025\n\n{python_version}\nPySide6 {PySide6.__version__}"
+        QMessageBox.information(self, "About", message)
 
     def on_testrail_config_changed(self, *args):
         """
@@ -71,101 +72,64 @@ class RobotToTrUI(tk.Toplevel):
         self.settings.save()
 
     def __init__(self, master=None, settings=None):
-        super().__init__(master=None)
+        super().__init__(master)
         self.settings = settings
-        self.root = master
+        self.root = self
 
         # UI =======================================================
-        self.title("Robot Results to TestRail Uploader")
-        self.protocol("WM_DELETE_WINDOW", self.on_closing)
-        self.geometry("800x400")
-        self.resizable(True, True)
-        self.minsize(640, 360)
+        self.setWindowTitle("Robot Results to TestRail Uploader")
+        self.resize(800, 400)
 
         self.init_lock = True  # Prevents callbacks from firing during initialization
 
         # Menu ======================
-        menubar = Menu(self)
-
-        file_menu = Menu(menubar, tearoff=0)
-        menu = file_menu
-        menu.add_separator()
-        menu.add_command(label="Exit", command=self.on_closing)
-        menubar.add_cascade(label="File", menu=file_menu)
-
-        help_menu = Menu(menubar, tearoff=0)
-        menu = help_menu
-        menu.add_command(label="About...", command=self.dialog_about)
-        menubar.add_cascade(label="Help", menu=help_menu)
-
-        self.config(menu=menubar)
-        # Menu end ------------------
-
-        frm_main = ttk.Frame(self, padding=10)
-        frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
+        self.menuBar().addMenu("File").addAction("Exit", self.close)
+        self.menuBar().addMenu("Help").addAction("About...", self.dialog_about)
 
         # PAGES =====================
-
-        self.tab_control = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
-        tab_control = self.tab_control
-        tab_control.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-
-        # Pages
-        self.frm_general = ttk.Frame(tab_control)
-        self.frm_general.pack(fill='both', expand=True)
-        tab_control.add(self.frm_general, text='1. Configure TestRails')
-
-        self.frm_project = ttk.Frame(tab_control)
-        self.frm_project.pack(fill='both', expand=True)
-        tab_control.add(self.frm_project, text='2. Configure Project/Run')
-
-        self.frm_upload = ttk.Frame(tab_control, padding=(20, 12, 20, 12))
-        self.frm_upload.pack(fill='both', expand=True)
-        tab_control.add(self.frm_upload, text='3. Upload Results')
+        self.tab_control = QTabWidget()
+        self.setCentralWidget(self.tab_control)
 
         # General settings frame ======================================================================================
-        frm = self.frm_general
-        self.frm_testrail_config_general = TestRailGeneralSettingsFrame(frm, settings,
+        self.frm_testrail_config_general = TestRailGeneralSettingsFrame(self.tab_control, settings,
                                                                         on_changed=self.on_testrail_config_changed)
-        self.frm_testrail_config_general.pack(side=tk.TOP, fill=tk.X, expand=False)
+        self.tab_control.addTab(self.frm_testrail_config_general, '1. Configure TestRails')
 
         # Project/run settings frame ==================================================================================
-        frm = self.frm_project
-        self.frm_testrail_config_project = TestRailConfigProjectRunFrame(frm, settings,
-                                                                         testrails_config_delegate_fn=self.frm_testrail_config_general.get_testrail_config_from_edits,
-                                                                         on_run_changed=self.on_testrail_config_changed)
-        self.frm_testrail_config_project.pack(side=tk.TOP, fill=tk.X, expand=False)
+        self.frm_testrail_config_project = TestRailConfigProjectRunFrame(
+            self.tab_control, settings,
+            testrails_config_delegate_fn=self.frm_testrail_config_general.get_testrail_config_from_edits,
+            on_run_changed=self.on_testrail_config_changed)
+        self.frm_testrail_config_project.main_layout.addStretch(1)
+        self.tab_control.addTab(self.frm_testrail_config_project, '2. Configure Project/Run')
 
         # Upload results frame ========================================================================================
-        frm = self.frm_upload
-        # Add a path widget to capture the path to the Robot results
+        self.frm_upload = QWidget()
+        frm = QVBoxLayout(self.frm_upload)
         robot_output_path = self.settings.get(GlassUiSettings.ROBOT_OUTPUT_PATH, True)
-        self.robot_results_path = PathWidget(frm, text="Robot results (output.xml) path:", path=robot_output_path,
+        self.robot_results_path = PathWidget(text="Robot results (output.xml) path:", path=robot_output_path,
                                              on_changed=self.on_robot_path_changed, select_file=True)
-        self.robot_results_path.pack(side=tk.TOP, fill=tk.X, expand=False)
-        # Add a scrolled text view for output
-        self.output_view = WbScrolledText(frm,
-                                          wrap=tk.WORD, font=("Courier", 12), height=10, width=80,
-                                          state=tk.DISABLED, padding=10)
-        self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        frm.addWidget(self.robot_results_path)
+        self.output_view = WbScrolledText(read_only=True, height_lines=10)
+        frm.addWidget(self.output_view, 1)
 
-        # Add a progress bar
-        self.progress_bar = ttk.Progressbar(frm, orient=tk.HORIZONTAL, length=200, mode='determinate')
-        self.progress_bar.pack(side=tk.TOP, fill=tk.X, expand=False, pady=(0, 10))
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 100)
+        frm.addWidget(self.progress_bar)
 
-        # Add checkbox for renaming the outputfile
+        row = QHBoxLayout()
         check_value = self.settings.get(GlassUiSettings.ROBOT_OUTPUT_FILE_RENAME, True)
-        self.rename_output_var = tk.BooleanVar(value=check_value)
-        self.rename_output_var.trace_add("write",
-                                         lambda *args: self.settings.set(GlassUiSettings.ROBOT_OUTPUT_FILE_RENAME,
-                                                                         self.rename_output_var.get()))
-        self.rename_output_checkbox = ttk.Checkbutton(frm,
-                                                      text="Rename output file after upload (adds '_uploaded' suffix)",
-                                                      variable=self.rename_output_var)
-        self.rename_output_checkbox.pack(side=tk.LEFT, expand=False)
-
-        self.upload_button = ttk.Button(frm, text="Upload Results", command=self.upload_results)
-        self.upload_button.pack(side=tk.TOP, anchor=tk.E, expand=False)
+        self.rename_output_checkbox = QCheckBox("Rename output file after upload (adds '_uploaded' suffix)")
+        self.rename_output_checkbox.setChecked(bool(check_value))
+        self.rename_output_checkbox.toggled.connect(
+            lambda val: self.settings.set(GlassUiSettings.ROBOT_OUTPUT_FILE_RENAME, bool(val)))
+        row.addWidget(self.rename_output_checkbox)
+        row.addStretch(1)
+        self.upload_button = QPushButton("Upload Results")
+        self.upload_button.clicked.connect(self.upload_results)
+        row.addWidget(self.upload_button)
+        frm.addLayout(row)
+        self.tab_control.addTab(self.frm_upload, '3. Upload Results')
 
         # Populate the combos with any saved settings ------------------------------------------------------------------
         selected_project = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT, "")
@@ -180,31 +144,28 @@ class RobotToTrUI(tk.Toplevel):
 
         self.init_lock = False  # Allow callbacks to fire after initialization
 
-    def print_delegate(self, *args, **kwargs):
+    def print_delegate(self, text, *args, **kwargs):
         """
         A delegate function to print messages to the output view.
-        This can be used to redirect print statements to the output view.
         """
-        self.output_view.config(state=tk.NORMAL)
-        self.output_view.insert(tk.END, *args, **kwargs)
-        self.output_view.see(tk.END)
+        self.output_view.append_text(str(text))
+        self.output_view.see_end()
+        QCoreApplication.processEvents()
 
     def upload_progress_delegate(self, count, total, message):
         """
         A delegate function to update the progress bar during the upload process.
         """
-        self.progress_bar['value'] = (count / total) * 100
+        self.progress_bar.setValue(int((count / total) * 100))
         self.print_delegate(f"{message} ({count}/{total})\n")
-        self.update()
 
     def upload_results(self):
         """
         Placeholder for the upload results logic.
         This method should handle the logic to upload Robot test results to TestRail.
         """
-        self.output_view.config(state=tk.NORMAL)
-        self.output_view.clear()
-        self.output_view.insert(tk.END, "Uploading results...\n")
+        self.output_view.clear_text()
+        self.print_delegate("Uploading results...\n")
 
         # Check TestRails
         url, user, key = self.frm_testrail_config_general.get_testrail_config_from_edits()
@@ -219,7 +180,7 @@ class RobotToTrUI(tk.Toplevel):
         # Get the path to the Robot results
         robot_results_path = self.robot_results_path.get_folder()
         if not robot_results_path:
-            tk.messagebox.showerror("Error", "Please specify the path to the Robot results (output.xml).")
+            QMessageBox.critical(self, "Error", "Please specify the path to the Robot results (output.xml).")
             return
 
         # If readable
@@ -239,13 +200,13 @@ class RobotToTrUI(tk.Toplevel):
         project_name = self.frm_testrail_config_project.get_selected_project()
         run_name = self.frm_testrail_config_project.get_selected_run()
         if not project_name or not run_name:
-            tk.messagebox.showerror("Error", "Please select a project and run in the TestRail configuration.")
+            QMessageBox.critical(self, "Error", "Please select a project and run in the TestRail configuration.")
             return
 
         project_id = self.frm_testrail_config_project.get_selected_project_id()
         run_id = self.frm_testrail_config_project.get_selected_run_id()
         if project_id == -1 or run_id == -1:
-            tk.messagebox.showerror("Error", "Please select a valid project and run in the TestRail configuration.")
+            QMessageBox.critical(self, "Error", "Please select a valid project and run in the TestRail configuration.")
             return
         self.print_delegate(f"Project: {project_name}, Run: {run_name}\n")
 
@@ -280,38 +241,32 @@ class RobotToTrUI(tk.Toplevel):
                                          progress_delegate=self.upload_progress_delegate)
 
         # Optionally rename the output file
-        if self.rename_output_var.get():
+        if self.rename_output_checkbox.isChecked():
             from robot_testrails_utils import rename_output_file
             new_path = rename_output_file(robot_results_path, new_suffix="_uploaded",
                                           print_delegate=self.print_delegate)
 
         # For now, just a placeholder message
-        self.output_view.config(state=tk.DISABLED)
         print("Results uploaded successfully!")
 
 
 class Program:
     """
-    Top level container for app life-cycle/tkInter.
+    Top level container for app life-cycle.
     """
 
     def __init__(self):
-        self.root = Tk()
-        self.root.withdraw()
-        TkUtils(self.root)  # Ensures service locator is populated
+        self.app = QApplication.instance() or QApplication(sys.argv)
+        UiUtils(self.app)  # Ensures service locator is populated
 
         self.settings = GlassUiSettings()
+        self.ui = RobotToTrUI(None, self.settings)
 
-        self.ui = RobotToTrUI(self.root, self.settings)
-
-        # Exit handler - doesn't get around the Pycharm stop/restart instantly stopping program.
         atexit.register(self.exit_handler)
 
     def run(self):
-        """
-        Trigger the tk event loop.
-        """
-        self.ui.mainloop()
+        self.ui.show()
+        return self.app.exec()
 
     def exit_handler(self):
         print("Exit - save settings")
@@ -319,4 +274,4 @@ class Program:
 
 
 if __name__ == '__main__':
-    Program().run()
+    sys.exit(Program().run())

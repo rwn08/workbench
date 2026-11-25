@@ -3,8 +3,9 @@ A form to select a folder to upload test run results and monitor progress.
 """
 import os
 import tarfile
-import tkinter as tk
-from tkinter import ttk, messagebox
+from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QProgressBar, QCheckBox,
+                               QMessageBox)
 
 import archive_utils
 import file_utils
@@ -13,7 +14,7 @@ from testrail_utils import TestRailResult, TestRailStatus, TestRailApis
 from ui.path_widget import PathWidget
 from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, UiPalette
 from ui.tk_ui_utils import tk_set_text
-from ui.tk_utils import TkUtils
+from ui.ui_utils import UiUtils
 from ui.ui_components import WbWindow
 from ui.ui_ids import WinIds
 from ui.wbscrolledtext import WbScrolledText
@@ -26,13 +27,12 @@ class UploadRunResultsView(WbWindow):
     SETTING_KEY = "test_scripts_path"
 
     def click_close(self):
-        self.on_close()
+        self.close()
 
     def on_close(self):
-        print("Closing")
         if self.on_close_command:
             self.on_close_command()
-        self.destroy()
+        return True
 
     def click_upload(self):
         self.on_upload()
@@ -85,25 +85,26 @@ class UploadRunResultsView(WbWindow):
         tk_set_text(self.run_count_label, str(file_count))
         tk_set_text(self.run_pending_label, str(pending_count))
 
-        pal: UiPalette = TkUtils.get_default_palette()
+        pal: UiPalette = UiUtils.get_default_palette()
 
         highlight = pal.label_highlight
         normal = pal.control_text
         text_color = highlight if pending_count > 0 else normal
-        self.pending_prompt_label.configure(foreground=text_color)
-        self.run_pending_label.configure(foreground=text_color)
+        self.pending_prompt_label.setStyleSheet(f"color: {text_color};")
+        self.run_pending_label.setStyleSheet(f"color: {text_color};")
 
-        self.progress_bar.configure(maximum=file_count, value=file_count - pending_count)
+        self.progress_bar.setMaximum(max(file_count, 1))
+        self.progress_bar.setValue(file_count - pending_count)
 
         return
 
     def upload_results_to_testrail(self):
 
-        self.output_window.clear()
+        self.output_window.clear_text()
 
         uploaded = False
         for summary in self.test_summaries:
-            logs_with_successes = self.var_include_logs_on_success.get() != 0
+            logs_with_successes = self.checkbox_include_logs_on_success.isChecked()
             keep_going = self.upload_single_result_to_testrail(summary, logs_with_successes)
             if not keep_going:
                 uploaded = False
@@ -133,7 +134,7 @@ class UploadRunResultsView(WbWindow):
         test_case_id = test_summary.test_case_id
 
         if not test_case_id or test_case_id == -1:
-            messagebox.showerror("TestRail error", "No valid test case ID set.")
+            QMessageBox.critical(self, "TestRail error", "No valid test case ID set.")
             return True
 
         from glassuisettings import get_testrail_config_from_settings
@@ -146,7 +147,7 @@ class UploadRunResultsView(WbWindow):
         access_error = client.access_error
 
         if not accessible:
-            messagebox.showerror("TestRail access error",
+            QMessageBox.critical(self, "TestRail access error",
                                  "Can't reach Testrail. You may need to confirm network/VPN access.\n\n" + str(
                                      access_error))
             return False
@@ -223,8 +224,9 @@ class UploadRunResultsView(WbWindow):
                 self.report_line_handler(f"Uploaded: {artifact_path}")
             except Exception as e:
                 print(f"Upload failed: {e}")
-                answer = messagebox.askyesno("Upload failed", f"Upload failed: {e}\n\nContinue with other artifacts?")
-                return answer
+                answer = QMessageBox.question(self, "Upload failed",
+                                              f"Upload failed: {e}\n\nContinue with other artifacts?")
+                return answer == QMessageBox.StandardButton.Yes
 
         # Update the test summary
         test_summary.set_uploaded(True)
@@ -236,19 +238,18 @@ class UploadRunResultsView(WbWindow):
 
     def report_line_handler(self, line):
         print(line)
-        self.output_window.insert(tk.END, line + "\n")
-        self.output_window.see(tk.END)
-        self.update()
+        self.output_window.append_text(line + "\n")
+        self.output_window.see_end()
+        QCoreApplication.processEvents()
 
-    def __init__(self, root, *, settings, win_id, on_close_command=None, import_path=None, **kwargs):
-        super().__init__(root, settings=settings, win_id=win_id, **kwargs)
+    def __init__(self, root, *, settings, win_id, llama=None, on_close_command=None, import_path=None, **kwargs):
+        super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
         """
         We can edit an existing test run or create a new one using the settings folder.
         """
 
         self.title("Upload Test Run Results")
         self.set_size(680, 520)
-        self.minsize(560, 510)
 
         self.on_close_command = on_close_command
         self.import_path = import_path  # Path to import test scripts from - override the settings path
@@ -268,57 +269,46 @@ class UploadRunResultsView(WbWindow):
             if not path:
                 path = os.path.join(os.curdir, "test_scripts")
 
-        self.presets = []
-        warning_style = STYLE_WARNING_BUTTON
-        toggle_style = STYLE_TOGGLE_BUTTON
+        layout = QVBoxLayout(self)
+        about = QLabel("Select the root folder for TestRails run results. Then select 'Upload' to upload the "
+                       "results to TestRails.")
+        about.setWordWrap(True)
+        layout.addWidget(about)
 
-        about = ttk.Label(self,
-                          text="Select the root folder for TestRails run results. Then select 'Upload' to upload the results to TestRails.",
-                          wraplength=540)
-        about.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False, anchor=tk.N)
-        # Neat technique to make the label use the full width
-        # https://stackoverflow.com/a/71599924/3193623
-        about.bind('<Configure>', lambda e: about.config(wraplength=about.winfo_width()))
-
-        self.path_widget = PathWidget(self, text="Search for uploads path", path=path,
+        self.path_widget = PathWidget(text="Search for uploads path", path=path,
                                       on_changed=self.on_path_changed_handler)
-        self.path_widget.pack(side=tk.TOP, fill=tk.X, expand=False, padx=10, pady=10)
+        layout.addWidget(self.path_widget)
 
-        # Show the test run ID
-        fm = ttk.Frame(self)
-        label = ttk.Label(fm, text="Test results found: ")
-        label.grid(row=0, column=0, padx=0, pady=0, sticky=tk.W)
-        self.run_count_label = ttk.Label(fm, text="")
-        self.run_count_label.grid(row=0, column=1, padx=0, pady=0, sticky=tk.W)
-        self.pending_prompt_label = ttk.Label(fm, text="Test results pending upload: ")
-        self.pending_prompt_label.grid(row=1, column=0, padx=0, pady=0, sticky=tk.W)
-        self.run_pending_label = ttk.Label(fm, text="")
-        self.run_pending_label.grid(row=1, column=1, padx=0, pady=0, sticky=tk.W)
+        grid = QGridLayout()
+        grid.addWidget(QLabel("Test results found: "), 0, 0)
+        self.run_count_label = QLabel("")
+        grid.addWidget(self.run_count_label, 0, 1)
+        self.pending_prompt_label = QLabel("Test results pending upload: ")
+        grid.addWidget(self.pending_prompt_label, 1, 0)
+        self.run_pending_label = QLabel("")
+        grid.addWidget(self.run_pending_label, 1, 1)
+        grid.setColumnStretch(2, 1)
+        layout.addLayout(grid)
 
-        fm.pack(side=tk.TOP, fill=tk.X, padx=10, expand=False, anchor=tk.N)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 100)
+        layout.addWidget(self.progress_bar)
 
-        self.progress_bar = ttk.Progressbar(self, orient=tk.HORIZONTAL, length=200, maximum=100, mode='determinate')
-        self.progress_bar.pack(side=tk.TOP, fill=tk.X, padx=10, pady=5)
+        self.output_window = WbScrolledText(self, height_lines=6)
+        layout.addWidget(self.output_window, 1)
 
-        self.output_window = WbScrolledText(self, width=80, height=6)
-        self.output_window.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=(10, 0), pady=5)
+        self.checkbox_include_logs_on_success = QCheckBox("Include logs with success results")
+        layout.addWidget(self.checkbox_include_logs_on_success)
 
-        self.var_include_logs_on_success = tk.IntVar()
-        self.checkbox_include_logs_on_success = ttk.Checkbutton(self, text="Include logs with success results",
-                                                                variable=self.var_include_logs_on_success,
-                                                                state=tk.NORMAL)
-        self.checkbox_include_logs_on_success.pack(side=tk.TOP, padx=10, pady=(5, 0), anchor=tk.W)
-
-        exclude = [TestRun.RUN_CONFIG_FILE]
-
-        fm = ttk.Frame(self)
-        fm.pack(side=tk.BOTTOM, padx=10, pady=(5, 10), fill=tk.X, expand=False, anchor=tk.S)
-        self.button_close = ttk.Button(fm, text="Close", command=self.click_close)
-        self.button_close.pack(side=tk.RIGHT, padx=10)
-        self.button_ok = ttk.Button(fm, text="Upload", command=self.click_upload, style=STYLE_TOGGLE_BUTTON,
-                                    default="active")
-        self.button_ok.pack(side=tk.RIGHT, padx=10)
-
-        self.protocol("WM_DELETE_WINDOW", self.on_close)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.button_ok = QPushButton("Upload")
+        self.button_ok.setDefault(True)
+        self.button_ok.clicked.connect(self.click_upload)
+        row.addWidget(self.button_ok)
+        self.button_close = QPushButton("Close")
+        self.button_close.clicked.connect(self.click_close)
+        row.addWidget(self.button_close)
+        layout.addLayout(row)
 
         self.refresh()

@@ -1,4 +1,3 @@
-import tkinter
 import unittest
 from unittest import TestCase
 
@@ -23,13 +22,11 @@ class TestColorUtils(TestCase):
         self.assertEqual(red_dark, False)
 
     def test_color_string_to_rgb8(self):
-        root = tkinter.Tk()
+        root = None  # No longer needed (Qt resolves colour names)
         self.assertEqual(color_string_to_rgb8(root, "#ff0000"), (255, 0, 0, True))
         self.assertEqual(color_string_to_rgb8(root, "#f00"), (255, 0, 0, True))
         self.assertEqual(color_string_to_rgb8(root, "#ff0000"), (255, 0, 0, True))
         self.assertEqual(color_string_to_rgb8(root, "yellow"), (255, 255, 0, True))
-        r, g, b, success = color_string_to_rgb8(root, "systemWindowBackgroundColor")
-        self.assertTrue(success)
         self.assertEqual(color_string_to_rgb8(root, "non-color"), (0, 0, 0, False))
 
     def test_hex_to_rgba_tuple(self):

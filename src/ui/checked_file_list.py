@@ -1,6 +1,5 @@
 import os
-import tkinter as tk
-from tkinter import ttk
+from PySide6.QtWidgets import QWidget, QVBoxLayout
 
 from file_utils import FileSystemObject
 from ui.path_widget import PathWidget
@@ -9,7 +8,7 @@ from ui.vertical_scroll_frame import CheckboxList, ObjectCheckbox
 
 # FEATURE: Reorder scripts
 
-class CheckedFileList(ttk.Frame):
+class CheckedFileList(QWidget):
     def __init__(self, parent, path=None, on_path_changed=None, exclude: str or list[str] = None,
                  extensions: str or list[str] = None, fs_cls=None, **kwargs):
         """
@@ -22,7 +21,7 @@ class CheckedFileList(ttk.Frame):
         @param fs_cls: The class to use for the file system object. If None, FileSystemObject is used. (Factory)
         @param kwargs:
         """
-        ttk.Frame.__init__(self, parent, **kwargs)
+        super().__init__(parent)
 
         self.on_path_changed = on_path_changed
         self.fs_cls = fs_cls if fs_cls else FileSystemObject
@@ -40,11 +39,12 @@ class CheckedFileList(ttk.Frame):
             if isinstance(extensions, str):
                 self.extensions = [extensions]
 
-        self.path_entry = PathWidget(self, text="Test scripts path:", path=path,
-                                     on_changed=self._on_path_changed)
-        self.path_entry.pack(side=tk.TOP, fill='x')
-        self.listbox = CheckboxList(self, relief="flat", borderwidth=0, height=4)
-        self.listbox.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=0, pady=(10, 0))
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.path_entry = PathWidget(text="Test scripts path:", path=path, on_changed=self._on_path_changed)
+        layout.addWidget(self.path_entry)
+        self.listbox = CheckboxList()
+        layout.addWidget(self.listbox, 1)
 
     def _on_path_changed(self, path):
         """

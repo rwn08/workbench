@@ -1,14 +1,12 @@
 import atexit
 import os
-import tkinter as tk
-import tkinter.messagebox
-from tkinter import *
-from tkinter import ttk
+import sys
 
-from PIL import ImageTk
+from PySide6.QtCore import Qt, QCoreApplication
+from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QTabWidget, QPushButton,
+                               QMessageBox)
 
 import file_utils
-import image_utils
 from glassuisettings import GlassUiSettings
 from robot_suite_file import RobotSuiteFiles, RobotFileTestCase
 from llama_device import LlamaDevice
@@ -18,33 +16,32 @@ from ui.device_ip_selector import DeviceIpSelector
 from ui.path_widget import PathWidget
 from ui.property_sheet import PropertyItem
 from ui.style_utils import UiPalette
-from ui.tk_ui_utils import update_treeview_item_tags, tk_fixed_treeview_setup
-from ui.tk_utils import TkUtils
-from ui.ui_components import WbPanedWindow
+from ui.ui_utils import UiUtils
+from ui.ui_components import WbSplitter
 from ui.wbscrolledtext import WbScrolledText
 
 
-class RobotRunUI(tk.Toplevel):
+class RobotRunUI(QMainWindow):
     """
-    Template UI program using Tkinter/Workbench framework.
+    Robot Framework test runner UI (PySide6/Workbench framework).
     """
 
-    def on_closing(self):
+    def closeEvent(self, event):
         """
-        On app exit - check and save settings
+        On app exit - confirm (the exit handler on Program covers saving settings)
         """
-        # Use of parent centers the dialog
-        if tk.messagebox.askokcancel("Quit", "Do you want to quit?", parent=self):
-            # There is now an exit handler on Program (covers saving settings)
-            self.root.destroy()
+        answer = QMessageBox.question(self, "Quit", "Do you want to quit?")
+        if answer == QMessageBox.StandardButton.Yes:
+            event.accept()
+            QApplication.quit()
+        else:
+            event.ignore()
 
-    @staticmethod
-    def dialog_about():
-        import sys
+    def dialog_about(self):
+        import PySide6
         python_version = f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-        tk_version = f"TkInter version {tk.TkVersion}"
-        message = f"Robot Runner\n2025\n\n{python_version}\n{tk_version}"
-        tk.messagebox.showinfo("About", message)
+        message = f"Robot Runner\n2025\n\n{python_version}\nPySide6 {PySide6.__version__}"
+        QMessageBox.information(self, "About", message)
 
     def on_robot_path_changed(self, _prop_item: PropertyItem):
         """
@@ -82,7 +79,7 @@ class RobotRunUI(tk.Toplevel):
         self.robot_files.load_files(folder)
 
         self.test_tree.treeview.tag_configure("dim", foreground='grey')
-        accent_col = TkUtils.default_palette_text_to_color(UiPalette.ColorNames.ACCENT1)
+        accent_col = UiUtils.default_palette_text_to_color(UiPalette.ColorNames.ACCENT1)
         self.test_tree.treeview.tag_configure("accent", foreground=accent_col)
 
         # robot_files is a dictionary containing RobotSuiteFile objects
@@ -97,9 +94,9 @@ class RobotRunUI(tk.Toplevel):
                 print(f"Testcase: {iid}")
                 self.test_tree.add_item(iid, test_case)
                 if test_case.has_tag("robot:skip"):
-                    update_treeview_item_tags(self.test_tree.treeview, iid, "dim")
+                    self.test_tree.treeview.set_item_tag(iid, "dim")
                 else:
-                    update_treeview_item_tags(self.test_tree.treeview, iid, "accent")
+                    self.test_tree.treeview.set_item_tag(iid, "accent")
 
     def tree_item_clicked(self, iid):
         """
@@ -202,18 +199,15 @@ class RobotRunUI(tk.Toplevel):
         return robot_command
 
     def __init__(self, master=None, settings=None):
-        super().__init__(master=None)
+        super().__init__(master)
         self.settings = settings
-        self.root = master
+        self.root = self
 
         self.robot_files = RobotSuiteFiles()  # Holds RobotSuiteFile objects
 
         # UI =======================================================
-        self.title("Robot Runner")
-        self.protocol("WM_DELETE_WINDOW", self.on_closing)
-        self.geometry("1000x800")
-        self.resizable(True, True)
-        self.minsize(500, 360)
+        self.setWindowTitle("Robot Runner")
+        self.resize(1000, 800)
 
         self.init_lock = True  # Prevents callbacks from firing during initialization
 
@@ -225,164 +219,98 @@ class RobotRunUI(tk.Toplevel):
                 self.command_template = template
 
         # Menu ======================
-        menubar = Menu(self)
+        file_menu = self.menuBar().addMenu("File")
+        file_menu.addAction("Exit", self.close)
+        help_menu = self.menuBar().addMenu("Help")
+        help_menu.addAction("About...", self.dialog_about)
 
-        file_menu = Menu(menubar, tearoff=0)
-        menu = file_menu
-        menu.add_separator()
-        menu.add_command(label="Exit", command=self.on_closing)
-        menubar.add_cascade(label="File", menu=file_menu)
-
-        help_menu = Menu(menubar, tearoff=0)
-        menu = help_menu
-        menu.add_command(label="About...", command=self.dialog_about)
-        menubar.add_cascade(label="Help", menu=help_menu)
-
-        self.config(menu=menubar)
-        # Menu end ------------------
-
-        frm_main = ttk.Frame(self, padding=10)
-        frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
+        central = QWidget()
+        self.setCentralWidget(central)
+        frm = QVBoxLayout(central)
 
         # Header ========================================================================================
-        frm = frm_main
-
-        from llama_device import LlamaDevice
         self.llama = LlamaDevice(self.settings.ip, vpn_check=False)
-        self.device_selector = DeviceIpSelector(frm_main, self.root, self.settings, self.llama)
-        self.device_selector.pack(side=tk.TOP, expand=False, pady=(0, 10))
+        self.device_selector = DeviceIpSelector(central, self, self.settings, self.llama)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(self.device_selector)
+        row.addStretch(1)
+        frm.addLayout(row)
 
         # Add a path widget to capture the path to the Robot results
         robot_scripts_folder__path = self.settings.get(GlassUiSettings.ROBOT_SCRIPTS_PATH, True)
-        self.robot_scripts_path = PathWidget(frm, text="Robot scripts folder:", path=robot_scripts_folder__path,
+        self.robot_scripts_path = PathWidget(text="Robot scripts folder:", path=robot_scripts_folder__path,
                                              on_changed=self.on_robot_path_changed, select_file=False)
-        self.robot_scripts_path.pack(side=tk.TOP, fill=tk.X, expand=False)
+        frm.addWidget(self.robot_scripts_path)
 
-        # Add a path widget to capture the path to the Robot results
         robot_libs_folder__path = self.settings.get(GlassUiSettings.ROBOT_LIBS_PATH, True)
-        self.robot_libs_path = PathWidget(frm, text="Additional libs:", path=robot_libs_folder__path,
+        self.robot_libs_path = PathWidget(text="Additional libs:", path=robot_libs_folder__path,
                                           on_changed=self.on_robot_libs_path_changed, select_file=False)
-        self.robot_libs_path.pack(side=tk.TOP, fill=tk.X, expand=False, pady=(5, 5))
-
-        # self.frm_bottom = ttk.Frame(frm)
-        # self.frm_bottom.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        frm.addWidget(self.robot_libs_path)
 
         # Vertical split ===================================================================================
-        pane = WbPanedWindow(frm, orient=tk.VERTICAL)
-        pane.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(10, 10), padx=(10, 10))
-        self.v_pane = pane
+        self.v_pane = WbSplitter(Qt.Orientation.Vertical)
+        frm.addWidget(self.v_pane, 1)
 
         # Horizontal split ===================================================================================
-        pane = WbPanedWindow(self.v_pane, orient=tk.HORIZONTAL)
-        pane.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 0), padx=(0, 0))
-        self.h_pane = pane
-        self.v_pane.add(pane, weight=4)
+        self.h_pane = WbSplitter(Qt.Orientation.Horizontal)
+        self.v_pane.add(self.h_pane, 4)
 
-        self.test_tree = ScrollingCheckedTree(pane, height=2, on_clicked=self.tree_item_clicked,
-                                              on_checked_changed=self.tree_check_toggled_handler, selectmode="browse")
-        self.test_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-
-        img = TkUtils.image_from_cache("square_empty16.png")
-        img2 = TkUtils.image_from_cache("square_tick16.png")
-        img3 = TkUtils.image_from_cache("square_inset16.png")
-
-        # The images fill their bounds so add some padding to the right to space them out from the text
-        img = image_utils.add_padding(img, right=6, color="#fff0")
-        img2 = image_utils.add_padding(img2, right=6, color="#fff0")
-        img3 = image_utils.add_padding(img3, right=6, color="#fff0")
-        unchecked = ImageTk.PhotoImage(img)
-        checked = ImageTk.PhotoImage(img2)
-        semi = ImageTk.PhotoImage(img3)
-        tree: ScrollingCheckedTree = self.test_tree
-        tree.set_images(unchecked_image=unchecked, checked_image=checked, semi_checked_image=semi)
-
-        pane.add(self.test_tree, weight=4)
+        self.test_tree = ScrollingCheckedTree(on_clicked=self.tree_item_clicked,
+                                              on_checked_changed=self.tree_check_toggled_handler)
+        self.h_pane.add(self.test_tree, 4)
 
         # Right pane ===================================================================================
-        self.detail_view = WbScrolledText(pane,
-                                          wrap=tk.WORD, font=("Courier", 12), height=6, width=50,
-                                          state=tk.DISABLED, padding=(0, 10, 0, 10))
-        self.detail_view.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-
-        pane.add(self.detail_view, weight=1)
+        self.detail_view = WbScrolledText(read_only=True, height_lines=6)
+        self.h_pane.add(self.detail_view, 1)
 
         # Bottom pane ===================================================================================
-        pane = self.v_pane
-
-        self.bottom_frame = ttk.Frame(pane, padding=(0, 1, 0, 0))
-        self.bottom_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
-
-        frm = self.bottom_frame
+        self.bottom_frame = QWidget()
+        bottom = QVBoxLayout(self.bottom_frame)
 
         # Add a tabbed view for output and preview
-        self.tab_control = ttk.Notebook(frm)
-        self.tab_control.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
-        # Preview tab
-        self.tab_preview = ttk.Frame(self.tab_control)
-        self.tab_control.add(self.tab_preview, text='Preview')
-        # Output tab
-        self.tab_output = ttk.Frame(self.tab_control)
-        self.tab_control.add(self.tab_output, text='Output')
+        self.tab_control = QTabWidget()
+        self.preview_view = WbScrolledText(read_only=True, height_lines=6)
+        self.tab_control.addTab(self.preview_view, "Preview")
+        self.output_view = WbScrolledText(read_only=True, height_lines=6)
+        self.tab_control.addTab(self.output_view, "Output")
+        bottom.addWidget(self.tab_control, 1)
 
-        frm = self.tab_output
-        # Add a scrolled text view for output
-        self.output_view = WbScrolledText(frm,
-                                          wrap=tk.WORD, font=("Courier", 12), height=6, width=80,
-                                          state=tk.DISABLED, padding=(0, 10, 0, 10))
-        self.output_view.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
-
-        frm = self.tab_preview
-        self.preview_view = WbScrolledText(frm,
-                                           wrap=tk.WORD, font=("Courier", 12), height=6, width=80,
-                                           state=tk.DISABLED, padding=(0, 10, 0, 10))
-        self.preview_view.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
-
-        frm = self.bottom_frame
-        self.upload_button = ttk.Button(frm, text="Copy", command=self.click_copy)
-        self.upload_button.pack(side=tk.LEFT, anchor=tk.W, expand=False)
-
-        self.edit_button = ttk.Button(frm, text="Edit template...", command=self.click_edit_template)
-        self.edit_button.pack(side=tk.LEFT, anchor=tk.W, expand=False, padx=(10, 0))
-
-        self.upload_button = ttk.Button(frm, text="Run Selected", command=self.click_run, default="active")
-        self.upload_button.pack(side=tk.TOP, anchor=tk.E, expand=False)
-
-        pane.add(frm, weight=1)
+        row = QHBoxLayout()
+        self.copy_button = QPushButton("Copy")
+        self.copy_button.clicked.connect(self.click_copy)
+        row.addWidget(self.copy_button)
+        self.edit_button = QPushButton("Edit template...")
+        self.edit_button.clicked.connect(self.click_edit_template)
+        row.addWidget(self.edit_button)
+        row.addStretch(1)
+        self.upload_button = QPushButton("Run Selected")
+        self.upload_button.setDefault(True)
+        self.upload_button.clicked.connect(self.click_run)
+        row.addWidget(self.upload_button)
+        bottom.addLayout(row)
+        self.v_pane.add(self.bottom_frame, 1)
 
         self.init_lock = False  # Allow callbacks to fire after initialization
 
-    def print_delegate(self, *args, **kwargs):
+    def print_delegate(self, text, *args, **kwargs):
         """
-        A delegate function to print messages to the output view.
-        This can be used to redirect print statements to the output view.
+        A delegate function to print messages to the output view (also used as a process line handler, so we pump
+        the event loop to keep the UI live).
         """
-        self.output_view.config(state=tk.NORMAL)
-        self.output_view.insert(tk.END, *args, **kwargs)
-        self.output_view.see(tk.END)
+        self.output_view.append_text(str(text))
+        self.output_view.see_end()
+        QCoreApplication.processEvents()
 
     def print_clear(self):
-        """
-        Clear the output view.
-        """
-        self.output_view.config(state=tk.NORMAL)
-        self.output_view.delete(1.0, tk.END)
-        self.output_view.config(state=tk.DISABLED)
+        self.output_view.clear_text()
 
-    def preview_delegate(self, *args, **kwargs):
-        """
-        A delegate function to print messages to the preview_view.
-        """
-        self.preview_view.config(state=tk.NORMAL)
-        self.preview_view.insert(tk.END, *args, **kwargs)
-        self.preview_view.see(tk.END)
+    def preview_delegate(self, text, *args, **kwargs):
+        self.preview_view.append_text(str(text))
+        self.preview_view.see_end()
 
     def preview_clear(self):
-        """
-        Clear the preview_view.
-        """
-        self.preview_view.config(state=tk.NORMAL)
-        self.preview_view.delete(1.0, tk.END)
-        self.preview_view.config(state=tk.DISABLED)
+        self.preview_view.clear_text()
 
     def split_on_unquoted_space(self, s: str) -> list[str]:
         """
@@ -422,7 +350,7 @@ class RobotRunUI(tk.Toplevel):
         """
         print("Run!")
         # Select the output tab
-        self.tab_control.select(1)
+        self.tab_control.setCurrentIndex(1)
 
         scripts_folder = self.robot_scripts_path.get_folder()
         command = self.generate_robot_command(output_folder=scripts_folder)
@@ -449,31 +377,28 @@ class RobotRunUI(tk.Toplevel):
         """
         command = self.generate_robot_command(output_folder=self.robot_scripts_path.get_folder(),
                                               command_template=self.command_template)
-        self.clipboard_clear()
-        self.clipboard_append(command)
+        UiUtils.copy_to_clipboard(command)
         self.print_delegate(f"Command copied to clipboard.\n")
 
     def click_edit_template(self):
         """
         Open the template editor dialog.
         """
-        print("Edit template!")
         from ui.robot_run_template_view import RobotRunTemplateView
         dlg = RobotRunTemplateView(self, win_id="robot_run_template", template=self.command_template,
                                    generate_command_delegate=self.generate_robot_command,
-                                   on_close_command=self.on_template_editor_closed, test_run=None, llama=None)
-        dlg.grab_set()  # Make the dialog modal
+                                   on_close_command=self.on_template_editor_closed, llama=None)
+        dlg.setWindowModality(Qt.WindowModality.ApplicationModal)  # Make the dialog modal
+        dlg.show()
 
     def on_template_editor_closed(self, sender=None, result=None):
         """
         Callback for when the template editor dialog is closed.
         """
-        print(f"Template editor closed. {result}")
         if result and result.is_ok():
             from ui.robot_run_template_view import RobotRunTemplateView
             dlg: RobotRunTemplateView = sender
             self.command_template = dlg.get_template()
-            print(f"New command template: {self.command_template}")
             self.settings.set(GlassUiSettings.ROBOT_COMMAND_TEMPLATE, self.command_template)
             self.settings.save()
 
@@ -488,28 +413,21 @@ class RobotRunUI(tk.Toplevel):
 
 class Program:
     """
-    Top level container for app life-cycle/tkInter.
+    Top level container for app life-cycle.
     """
 
     def __init__(self):
-        self.root = Tk()
-        self.root.withdraw()
-        TkUtils(self.root)  # Ensures service locator is populated
-
-        tk_fixed_treeview_setup()
+        self.app = QApplication.instance() or QApplication(sys.argv)
+        UiUtils(self.app)  # Ensures service locator is populated
 
         self.settings = GlassUiSettings.get_default()
+        self.ui = RobotRunUI(None, self.settings)
 
-        self.ui = RobotRunUI(self.root, self.settings)
-
-        # Exit handler - doesn't get around the Pycharm stop/restart instantly stopping program.
         atexit.register(self.exit_handler)
 
     def run(self):
-        """
-        Trigger the tk event loop.
-        """
-        self.ui.mainloop()
+        self.ui.show()
+        return self.app.exec()
 
     def exit_handler(self):
         print("Exit - save settings")
@@ -517,4 +435,4 @@ class Program:
 
 
 if __name__ == '__main__':
-    Program().run()
+    sys.exit(Program().run())

@@ -1,10 +1,11 @@
 import os
-import tkinter as tk
 from functools import partial
-from tkinter import filedialog, Label, ttk
 
 import PIL
-from PIL import Image, ImageTk
+from PIL import Image
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QImage, QPixmap
+from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QPushButton, QLabel)
 
 # Permit import from parent directory
 import sys
@@ -16,6 +17,8 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from string_utils import file_size_to_string
 from ui.file_folder_listbox import FileFolderListBox
 from ui.path_widget import PathWidget
+from ui.ui_utils import UiUtils
+from ui.ui_components import WbSplitter
 
 
 def convert_png_to_jpeg(file_path, quality=20):
@@ -153,99 +156,83 @@ def size_to_fill(image, size):
     return resized_image
 
 
-class ImageFileViewer:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("Image File Viewer")
-        self.root.geometry("1024x800")
-
+class ImageFileViewer(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Image File Viewer")
+        self.resize(1024, 800)
         self.folder_path = ""
 
+        layout = QVBoxLayout(self)
         # Show the folder path at the top of the screen
-        self.folder_path_select = PathWidget(root, text="Folder", on_changed=self.on_folder_selected)
-        self.folder_path_select.pack(fill=tk.X, padx=10, pady=5)
+        self.folder_path_select = PathWidget(text="Folder", on_changed=self.on_folder_selected)
+        layout.addWidget(self.folder_path_select)
 
-        # Create a PanedWindow
-        self.paned_window = ttk.PanedWindow(root, orient=tk.HORIZONTAL)
-        self.paned_window.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        pane = WbSplitter(Qt.Orientation.Horizontal)
+        layout.addWidget(pane, 1)
 
-        # Create left and right frames
-        self.left_frame = ttk.Frame(self.paned_window, width=250)
-        self.right_frame = ttk.Frame(self.paned_window)
-
-        # Left frame is fixed width, but movable
-        self.paned_window.add(self.left_frame)
-        self.paned_window.add(self.right_frame, weight=1)
-
-        # Create UI elements in the left frame
+        left = QWidget()
+        ll = QVBoxLayout(left)
         image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.bmp')
-        self.file_listbox = FileFolderListBox(self.left_frame, width=1, folder_color='gray',
-                                              extensions=image_extensions)
-        self.file_listbox.pack(pady=10, fill=tk.BOTH, expand=True)
-        self.file_listbox.bind('<<ListboxSelect>>', self.show_image_preview)
+        self.file_listbox = FileFolderListBox(folder_color='gray', extensions=image_extensions, multi_select=False)
+        self.file_listbox.itemSelectionChanged.connect(self.show_image_preview)
         self.file_listbox.set_on_folder_changed(self.on_folder_selected)
+        ll.addWidget(self.file_listbox, 1)
+        for text, q in (("Convert to JPEG (q=20)", 20), ("Convert to JPEG (q=40)", 60), ("Convert to JPEG (q=80)", 80)):
+            b = QPushButton(text)
+            b.clicked.connect(partial(self.click_convert_to_jpeg, quality=q))
+            ll.addWidget(b)
+        open_folder_button = QPushButton("Open folder...")
+        open_folder_button.clicked.connect(self.open_folder)
+        ll.addWidget(open_folder_button)
+        pane.add(left, 1)
 
-        self.convert_button_low = ttk.Button(self.left_frame, text="Convert to JPEG (q=20)",
-                                             command=partial(self.click_convert_to_jpeg, quality=20))
-        self.convert_button_low.pack(pady=5)
-        self.convert_button_med = ttk.Button(self.left_frame, text="Convert to JPEG (q=40)",
-                                             command=partial(self.click_convert_to_jpeg, quality=60))
-        self.convert_button_med.pack(pady=5)
-        self.convert_button_hi = ttk.Button(self.left_frame, text="Convert to JPEG (q=80)",
-                                            command=partial(self.click_convert_to_jpeg, quality=80))
-        self.convert_button_hi.pack(pady=5)
-        self.open_folder_button = ttk.Button(self.left_frame, text="Open folder...", command=self.open_folder)
-        self.open_folder_button.pack(pady=5)
-
-        # Create UI elements in the right frame
-        self.image_label = Label(self.right_frame)
-        self.image_label.pack(pady=10, fill=tk.BOTH, expand=True)
-
-        self.image_size_label = Label(self.right_frame, text="Image Size:")
-        self.image_size_label.pack(pady=5)
-        self.image_dimensions_label = Label(self.right_frame, text="Dimensions:")
-        self.image_dimensions_label.pack(pady=5)
+        right = QWidget()
+        rl = QVBoxLayout(right)
+        self.image_label = QLabel()
+        self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        rl.addWidget(self.image_label, 1)
+        self.image_size_label = QLabel("Image Size:")
+        rl.addWidget(self.image_size_label)
+        self.image_dimensions_label = QLabel("Dimensions:")
+        rl.addWidget(self.image_dimensions_label)
+        pane.add(right, 3)
 
         self.folder_path = "/"
         self.file_listbox.set_path(self.folder_path)
         self.list_image_files()
 
+    def _selected_path(self):
+        selected = self.file_listbox.get_selected()
+        if not selected:
+            return None
+        return os.path.join(self.file_listbox.path, selected[0])
+
     def click_convert_to_jpeg(self, quality=20):
         """
         Convert the selected PNG image to JPEG with the specified quality. And update the file listbox.
-        @param quality:
-        @return:
         """
-        selected_files = self.file_listbox.get_objects(self.file_listbox.curselection())
-        if not selected_files:
+        image_path = self._selected_path()
+        if not image_path:
             return
-        image_path = os.path.join(self.file_listbox.path, selected_files[0])
 
         jpeg_path = convert_png_to_jpeg(image_path, quality=quality)
         self.list_image_files()
-        self.file_listbox.select_clear(0, tk.END)
+        self.file_listbox.select_clear()
 
         idx = self.file_listbox.index_of_text(os.path.basename(jpeg_path))
         if idx != -1:
             self.file_listbox.select_set(idx)
-        self.show_image_preview(None)
+        self.show_image_preview()
 
     def open_folder(self):
         folder_path = self.file_listbox.path
-        print(f"Opening folder: {folder_path}")
         if os.path.isdir(folder_path):
-            os.system("open '" + folder_path + "'")
-
-    def browse_folder(self):
-        self.folder_path = filedialog.askdirectory()
-        print(f"Selected folder: {self.folder_path}")
-        if self.folder_path:
-            self.file_listbox.set_path(self.folder_path)
+            UiUtils.open_folder(folder_path)
 
     def on_folder_selected(self, path):
         """
         Callback for when a folder is selected in the file listbox.
-        Updates the folder label and lists image files.
         """
         self.folder_path = path
         self.folder_path_select.set_folder(self.folder_path)
@@ -255,12 +242,9 @@ class ImageFileViewer:
     def list_image_files(self):
         self.file_listbox.refresh_list()
 
-    def show_image_preview(self, event):
-        selected_file = self.file_listbox.get_objects(self.file_listbox.curselection())
-        if not selected_file:
-            return
-        image_path = os.path.join(self.file_listbox.path, selected_file[0])
-        if os.path.isdir(image_path):
+    def show_image_preview(self):
+        image_path = self._selected_path()
+        if not image_path or os.path.isdir(image_path):
             return
 
         image = None
@@ -275,28 +259,24 @@ class ImageFileViewer:
             print("Image not found or not a valid image file.")
             return
         image.thumbnail((400, 400))
-        photo = ImageTk.PhotoImage(image)
 
-        # Does the image have alpha channel?
+        # Does the image have alpha channel? Show it over a checkerboard
         if image.mode == 'RGBA':
-            print("Image has alpha channel, adding checks...")
-            size = image.size
-            checkered_bg = create_checkerboard_image(size)
-            # Composite the image onto the checkered background
+            checkered_bg = create_checkerboard_image(image.size)
             image = Image.alpha_composite(checkered_bg, image)
-            photo = ImageTk.PhotoImage(image)
 
-        # Dunno why both these are needed, but it works
-        self.image_label.config(image=photo)
-        self.image_label.image = photo
+        rgba = image.convert("RGBA")
+        qimage = QImage(rgba.tobytes("raw", "RGBA"), rgba.width, rgba.height, QImage.Format.Format_RGBA8888)
+        self.image_label.setPixmap(QPixmap.fromImage(qimage))
 
-        image_size = os.path.getsize(image_path)
-        image_size_str = file_size_to_string(image_size)
-        self.image_size_label.config(text=f"Image Size: {image_size_str}")
-        self.image_dimensions_label.config(text=f"Dimensions: {image.width}x{image.height}")
+        image_size_str = file_size_to_string(os.path.getsize(image_path))
+        self.image_size_label.setText(f"Image Size: {image_size_str}")
+        self.image_dimensions_label.setText(f"Dimensions: {image.width}x{image.height}")
 
 
 if __name__ == "__main__":
-    root = tk.Tk()
-    viewer = ImageFileViewer(root)
-    root.mainloop()
+    app = QApplication(sys.argv)
+    UiUtils(app)
+    viewer = ImageFileViewer()
+    viewer.show()
+    sys.exit(app.exec())

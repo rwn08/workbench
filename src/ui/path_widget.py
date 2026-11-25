@@ -69,7 +69,7 @@ class PathWidget(QWidget):
 
     def __init__(self, parent=None, text="", path="", on_changed=None, select_file=False):
         super().__init__(parent)
-        if path is None:
+        if not isinstance(path, str):
             path = ""
         self.on_changed = on_changed
         self.last_updated_path = None  # The last path we've sent an update for

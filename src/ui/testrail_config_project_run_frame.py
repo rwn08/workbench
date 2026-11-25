@@ -1,6 +1,6 @@
-import tkinter as tk
 from pprint import pprint
-from tkinter import ttk, messagebox
+
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QMessageBox
 
 import requests
 
@@ -11,7 +11,7 @@ from testrail_utils import find_project_by_name, find_run_by_name, TestRailApis
 from ui.property_sheet import PropertyItem, PropertySheet, PropertyDescriptor
 
 
-class TestRailConfigProjectRunFrame(ttk.Frame):
+class TestRailConfigProjectRunFrame(QWidget):
 
     def on_changed_property(self, _: PropertyItem):
         # If anything changes we need to invalidate the projects_cache list
@@ -85,7 +85,7 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
 
                     except (requests.exceptions.ConnectionError, testrail.APIError) as e:
                         print("Error: " + str(e))
-                        messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
+                        QMessageBox.critical(self, "TestRails connection", "TestRails connection - Failed\n\n" + str(e))
 
     def generate_projects(self, _: PropertyItem or None):
         """
@@ -106,7 +106,7 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
 
         except (requests.exceptions.ConnectionError, testrail.APIError) as e:
             print("Error: " + str(e))
-            messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
+            QMessageBox.critical(self, "TestRails connection", "TestRails connection - Failed\n\n" + str(e))
         return []
 
     def generate_runs(self, _: PropertyItem):
@@ -142,7 +142,7 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
                     return self.runs_cache
         except (requests.exceptions.ConnectionError, testrail.APIError) as e:
             print("Error: " + str(e))
-            messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
+            QMessageBox.critical(self, "TestRails connection", "TestRails connection - Failed\n\n" + str(e))
         return []
 
     def set_selected_project(self, project_name: str):
@@ -195,7 +195,7 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
     """
 
     def __init__(self, parent, settings: GlassUiSettings, testrails_config_delegate_fn, on_run_changed=None, **kwargs):
-        super().__init__(parent, **kwargs)
+        super().__init__(parent)
 
         self.settings = settings
         self.testrails_config_delegate = testrails_config_delegate_fn
@@ -213,10 +213,9 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
         self.selected_project_id = -1
         self.selected_run_id = -1
 
-        fm = self
+        self.main_layout = QVBoxLayout(self)
 
-        self.proj_properties = PropertySheet(fm, padding=10, on_changed=self.on_changed_property)
-        self.proj_properties.left_column_pad = (0, 10)
+        self.proj_properties = PropertySheet(self, on_changed=self.on_changed_property)
         projects_descriptor = PropertyDescriptor("", force_type=list,
                                                  options_generator=self.generate_projects, options_filter=True,
                                                  tip_text="The list of TestRails projects.")
@@ -238,4 +237,4 @@ class TestRailConfigProjectRunFrame(ttk.Frame):
                                                tip_text="The id of the selected run.", style="gray")
         self.prop_run_id = self.proj_properties.add_label("Run id", value="", descriptor=run_id_descriptor)
 
-        self.proj_properties.pack(side=tk.TOP, padx=10, expand=False, fill=tk.X, anchor=tk.N)
+        self.main_layout.addWidget(self.proj_properties)

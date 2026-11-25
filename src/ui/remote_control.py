@@ -1,20 +1,27 @@
 import datetime
-import tkinter as tk
-import tkinter.messagebox
-from tkinter.ttk import Button
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap, QKeySequence
+from PySide6.QtWidgets import QLabel, QMessageBox
 
 from glass_vnc import GlassVnc
-from glassuisettings import GlassUiSettings
 from llama_device import LlamaDevice
 from ui.drop_menu_button import DropMenuButton
-from ui.tooltip import Tooltip
 from ui.ui_components import WbWindow, get_resource_path
-from ui.tk_utils import TkUtils
+from ui.ui_utils import UiUtils
 
 """
 NOTE: For ANDROID/Adb shell events (not yet needed) this is a good reference:
     https://stackoverflow.com/questions/7789826/adb-shell-input-events
 """
+
+# Qt key -> the (Tk style) key symbol names that GlassVnc.keyboard_to_remote_key understands
+_KEYSYM_NAMES = {
+    Qt.Key.Key_Escape: "ESCAPE", Qt.Key.Key_Return: "RETURN", Qt.Key.Key_Enter: "RETURN",
+    Qt.Key.Key_Backspace: "BACKSPACE", Qt.Key.Key_Slash: "SLASH", Qt.Key.Key_Equal: "EQUAL",
+    Qt.Key.Key_Up: "UP", Qt.Key.Key_Down: "DOWN", Qt.Key.Key_Left: "LEFT", Qt.Key.Key_Right: "RIGHT",
+    Qt.Key.Key_Space: "SPACE",
+}
 
 
 class KeyEntry:
@@ -28,6 +35,21 @@ class KeyEntry:
         return 'script.add_step(ScriptKey("' + self.key + '", delay_ms=' + str(msec) + '))'
 
 
+class _RemoteImage(QLabel):
+    """ The remote graphic - reports clicks in image coordinates """
+
+    def __init__(self, owner, pixmap):
+        super().__init__()
+        self.owner = owner
+        self.setPixmap(pixmap)
+        self.setFixedSize(pixmap.size())
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            p = event.position().toPoint()
+            self.owner.remote_clicked(p.x(), p.y())
+
+
 class RemoteControl(WbWindow):
     """
     A window showing the Glass remote control.
@@ -36,17 +58,16 @@ class RemoteControl(WbWindow):
 
     def on_devices_pre_open(self, drop_button):
         m = drop_button.get_menu()
-
-        m.delete(0, tk.END)
+        m.clear()
 
         if not self.recording:
-            m.add_command(label="Record", command=self.click_record)
+            m.addAction("Record", self.click_record)
         else:
-            m.add_command(label="Reset recording", command=self.click_record)
-            m.add_command(label="Stop recording", command=self.click_recording_stop)
+            m.addAction("Reset recording", self.click_record)
+            m.addAction("Stop recording", self.click_recording_stop)
         if self.base_time and len(self.keys) > 0:
-            m.add_separator()
-            m.add_command(label="Copy recording to clipboard", command=self.click_recording_save_to_clipboard)
+            m.addSeparator()
+            m.addAction("Copy recording to clipboard", self.click_recording_save_to_clipboard)
 
     def click_record(self):
         self.keys.clear()
@@ -63,7 +84,7 @@ class RemoteControl(WbWindow):
             text.append(key.as_code(current_base))
             current_base = key.time
 
-        TkUtils.copy_to_clipboard("\n".join(text))
+        UiUtils.copy_to_clipboard("\n".join(text))
 
     def __init__(self, root, llama: LlamaDevice, win_id, **kwargs):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)
@@ -71,35 +92,25 @@ class RemoteControl(WbWindow):
         self.title("Remote")
 
         image_width, image_height = 177, 640
-        self.set_size(image_width, image_height)
-        self.resizable(False, False)
+        self.setFixedSize(image_width, image_height)
 
         # Key recording
         self.base_time = None  # Must be instantiated for recording in progress
         self.recording = False
         self.keys = []
 
-        from PIL import ImageTk, Image
-
-        image_path = get_resource_path("glass_remote_640.png")
-        print("IMAGE: " + image_path)
-
-        # https://stackoverflow.com/questions/67846382/tkinter-ttk-multiple-elements-in-a-clickable-area
-
-        # Display image on a Label widget.
-        img = ImageTk.PhotoImage(Image.open(image_path).resize((image_width, image_height)))
-        lbl = tk.Label(self, image=img)
-        lbl.img = img  # Keep a reference in case this code put is in a function.
-        lbl.place(relx=0.5, rely=0.5, anchor='center')  # Place label in center of parent.
+        pixmap = QPixmap(get_resource_path("glass_remote_640.png")).scaled(
+            image_width, image_height, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+        self.remote_image = _RemoteImage(self, pixmap)
+        self.remote_image.setParent(self)
+        self.remote_image.move(0, 0)
 
         extras_button = DropMenuButton(self, pre_open_command=self.on_devices_pre_open, direction="U")
-        extras_button.place(relx=0.99, rely=0.99, anchor=tk.SE)
-
-        Tooltip(extras_button, wait_time=1000,
-                text="Experimental new feature to record key presses and create automation script events. See /src/scripts for examples")
-
-        self.bind("<KeyRelease>", self.key_up)
-        lbl.bind("<Button-1>", self.remote_clicked)
+        extras_button.adjustSize()
+        extras_button.move(image_width - extras_button.width() - 2, image_height - extras_button.height() - 2)
+        extras_button.setToolTip("Experimental new feature to record key presses and create automation script "
+                                 "events. See /src/scripts for examples")
+        self.setFocus()
 
     def send_key(self, key_name):
         """
@@ -109,7 +120,6 @@ class RemoteControl(WbWindow):
         GlassVnc can timeout (throw) - TimeoutError: [Errno 60] Operation timed out
 
         @param key_name: see glass_vnc.py
-        @return:
         """
         if self.recording:
             self.keys.append(KeyEntry(key_name, datetime.datetime.now()))
@@ -117,21 +127,22 @@ class RemoteControl(WbWindow):
             glass_vnc = GlassVnc(self.llama.ip, timeout=3.0)
             glass_vnc.send_key(key_name)
         except TimeoutError:
-            tkinter.messagebox.showerror("Error", "Sending key timed-out.\nCheck Glass IP or network.")
+            QMessageBox.critical(self, "Error", "Sending key timed-out.\nCheck Glass IP or network.")
         except OSError:
-            tkinter.messagebox.showerror("Error", "Sending key reported host is down.\nCheck Glass IP or network.")
+            QMessageBox.critical(self, "Error", "Sending key reported host is down.\nCheck Glass IP or network.")
 
-    def key_up(self, e):
+    def keyReleaseEvent(self, event):
         """
         Respond to any keypress (PC keyboard key) on the window and send the appropriate remote keypress to Glass.
-        @param e:
-        @return:
         """
-        # print('Key:', e.keysym)
-        keysym = e.keysym.upper()
-
-        key = GlassVnc.keyboard_to_remote_key(keysym)
-        self.send_key(key)
+        if event.isAutoRepeat():
+            return
+        keysym = _KEYSYM_NAMES.get(event.key())
+        if keysym is None:
+            keysym = QKeySequence(event.key()).toString().upper()
+        if not keysym:
+            return
+        self.send_key(GlassVnc.keyboard_to_remote_key(keysym))
 
     key_hotspots = [
         {
@@ -267,22 +278,12 @@ class RemoteControl(WbWindow):
 
     ]
 
-    def remote_clicked(self, event):
+    def remote_clicked(self, x, y):
         """
         Given a click somewhere on the remote (image), traverse the list of hotspots and send an appropriate keypress.
-        @param event:
-        @return:
         """
-        # If you want to update the graphic to a new remote or rescale it, uncomment these lines and click on the remote
-        # image to grab (via console) the coordinates (as JSON object) => code generation.
-        # print('{')
-        # print('  "x": ' + str(event.x) + ", ")
-        # print('  "y": ' + str(event.y) + ", ")
-        # print('  "key": ""')
-        # print('},')
-
-        x = event.x
-        y = event.y
+        # If you want to update the graphic to a new remote or rescale it, add a print of x and y here and click on
+        # the remote image to grab the coordinates (as JSON object) => code generation.
         key_size = 42
 
         for key in self.key_hotspots:

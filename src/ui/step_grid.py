@@ -1,4 +1,4 @@
-import tkinter as tk
+from PySide6.QtCore import Qt
 
 from method_dictionary import MethodDictionary
 from script_step import ScriptStep
@@ -30,23 +30,14 @@ class StepGrid(ObjectGrid):
     """
     StepGrid is the table of test steps in the Script Editor - it is an app specific component.
     """
+    E = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+    C = Qt.AlignmentFlag.AlignCenter
 
     def __init__(self, *args, **kwargs):
-        columns = ('#01', '#02', '#03', '#04', '#05', '#06')
-        displaycolumns = ["#01", "#02", "#03", "#04", "#05", "#06"]
-        super().__init__(*args, columns=columns, displaycolumns=displaycolumns, **kwargs)
+        super().__init__(*args, columns=6, **kwargs)
 
         self.animation = TextAnimation()
-
-        grid = self
-        grid.column('#0', stretch=True, minwidth=100, width=150, anchor='w')
-        grid.column('#01', stretch=False, anchor='n', width=200)
-        grid.column('#02', stretch=False, anchor='n', width=80)
-        grid.column('#03', stretch=False, anchor=tk.E, width=75)
-        grid.column('#04', stretch=False, anchor=tk.E, width=75)
-        grid.column('#05', stretch=False, anchor='n', width=35)
-        grid.column('#06', stretch=False, anchor='n', width=35)
-
+        self.set_column_widths([150, 200, 80, 75, 75, 45, 45])
         self.show_step_headings()
 
         self.method_dict = MethodDictionary()
@@ -58,24 +49,12 @@ class StepGrid(ObjectGrid):
         self.method_dict.invoke(obj)
 
     def show_step_headings(self, _step=None):
-        grid = self
-        grid.heading('#0', text=' Step ', anchor='w')
-        grid.heading('#01', text='Value', anchor='center')
-        grid.heading('#02', text='Label', anchor='center')
-        grid.heading('#03', text='Delay', anchor=tk.E)
-        grid.heading('#04', text='Wait', anchor=tk.E)
-        grid.heading('#05', text='Valid', anchor='center')
-        grid.heading('#06', text='Pass', anchor='center')
+        self.set_headings([' Step ', 'Value', 'Label', 'Delay', 'Wait', 'Valid', 'Pass'],
+                          [None, None, None, self.E, self.E, self.C, self.C])
 
     def show_validator_headings(self, _validator=None):
-        grid = self
-        grid.heading('#0', text=' Step ', anchor='w')
-        grid.heading('#01', text='Pass key', anchor='center')
-        grid.heading('#02', text='Pass value', anchor='center')
-        grid.heading('#03', text='Fail key', anchor=tk.E)
-        grid.heading('#04', text='Fail value', anchor=tk.E)
-        grid.heading('#05', text='Valid', anchor='center')
-        grid.heading('#06', text='Hit', anchor='center')
+        self.set_headings([' Step ', 'Pass key', 'Pass value', 'Fail key', 'Fail value', 'Valid', 'Hit'],
+                          [None, None, None, self.E, self.E, self.C, self.C])
 
     def step_to_values(self, obj: ScriptStep):
         valid = "⚠️"
@@ -137,10 +116,9 @@ class StepGrid(ObjectGrid):
         elif isinstance(obj, StateValidator):
             values = self.validator_to_values(obj)
             name = "Validator"
-        print(f"Updating id:{entry_id} name:{name} value:{values}")
         try:
-            self.item(entry_id, text=name, values=values)
-        except tk.TclError:
+            self.update_item(entry_id, text=name, values=values)
+        except RuntimeError:
             print(f"Failed to update id:{entry_id} name:{name} value:{values}")
 
         prefix = ""

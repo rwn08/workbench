@@ -35,6 +35,10 @@ class WbScrolledText(QPlainTextEdit):
         fm = self.fontMetrics()
         self.setMinimumHeight(int(fm.lineSpacing() * lines + 12))
 
+    def set_fixed_lines(self, lines: int):
+        """ Fix the height to the number of lines """
+        self.setFixedHeight(int(self.fontMetrics().lineSpacing() * lines + 12))
+
     def set_font_size(self, size: int):
         f = QFont(self.font())
         f.setPointSize(size)

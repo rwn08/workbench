@@ -1,11 +1,12 @@
 import json
 import os.path
-import tkinter as tk
 from copy import copy
 from functools import partial
-from pprint import pprint
 from time import sleep
-from tkinter import ttk, filedialog, messagebox
+
+from PySide6.QtCore import Qt, QTimer, QEvent
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QGroupBox, QLabel, QPushButton,
+                               QRadioButton, QButtonGroup, QTabWidget, QScrollArea, QMessageBox, QFileDialog, QFrame)
 
 import file_utils
 import string_utils
@@ -37,27 +38,25 @@ from script_step import ScriptStep
 from scripts.script_framework import ScriptFramework, script_types
 from state_validator import StateValidator
 from ui.choice_button import ChoiceButton
-from ui.edit_text import EditText
 from ui.monitor_grid import MonitorGrid
 from ui.object_grid import ObjectGrid
 from ui.script_reporting_options import ReportingOptions
 from ui.script_reporting_view import ScriptReportingView
 from ui.step_grid import StepGrid
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptorTable, PropertyStyle, PropertyDescriptor
-from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON
+from ui.style_utils import STYLE_TOGGLE_BUTTON, set_buttons_enable, STYLE_WARNING_BUTTON, apply_style
 from test_run import TestRun, TestRunFile
 from ui.test_run_view import TestRunView
-from ui.tk_ui_utils import tk_set_text, bool_to_state, set_enabled_state
-from ui.tk_utils import TkUtils
-from ui.tooltip import Tooltip
-from ui.ui_components import WbWindow, WbPanedWindow
+from ui.gui_thread import gui_callback
+from ui.tk_ui_utils import tk_set_text, set_enabled_state
+from ui.ui_utils import UiUtils
+from ui.ui_components import WbWindow, WbSplitter
 from ui.upload_run_results_view import UploadRunResultsView
 from ui.wbscrolledtext import WbScrolledText
 from workbench_test_summary import WorkbenchTestSummary, TestState
 from worker_thread import WorkerState
 
 
-# TODO: Sub-class paned window - to make split visible. The ttk style is not working with Mac 'aqua' theme.
 
 class ScriptView(WbWindow):
     TAG_NAME = "ScriptView"
@@ -70,14 +69,13 @@ class ScriptView(WbWindow):
         new_script.title = "New script"
         editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
         editor.set_script(new_script)
+        editor.show()
         if open_script_path:
             editor.open_run_config_view(open_script_path)
 
     @staticmethod
     def open_script_window(root, settings, llama, editor_window: "ScriptView" = None):
-        files = [('Scripts', '*.json'),
-                 ('All Files', '*.*')]
-        file_path = tk.filedialog.askopenfilename(filetypes=files)
+        file_path, _ = QFileDialog.getOpenFileName(root, "Open script", "", "Scripts (*.json);;All Files (*)")
         if file_path:
             # We now have our own device/ip/llama selector, so we'll copy the one we're given which makes our llama independent.
             llama = copy(llama)
@@ -93,14 +91,13 @@ class ScriptView(WbWindow):
             if not editor:
                 editor = ScriptView(root, settings, llama, win_id=ScriptView.TAG_NAME)
             editor.set_script(new_script)
+            editor.show()
+            editor.lift()
 
-    def selection_changed(self, event: tk.Event):
+    def selection_changed(self, grid: ObjectGrid):
         """
         Called when the selection changes in the either step or monitor grids.
-        @param event:
         """
-        grid: ObjectGrid = event.widget
-        # print("rpc selection changed: " + str(event))
         selection = grid.get_selected_objects()
 
         if len(selection) == 1:
@@ -116,7 +113,6 @@ class ScriptView(WbWindow):
             adaptor = PropertyAdaptor(item, self.properties, fields, descriptor_table=self.props_table)
             adaptor.bind()
             self.properties.set_on_changed(partial(self.object_updated, grid=grid))
-            self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
 
             self.properties_results.empty()
 
@@ -132,7 +128,6 @@ class ScriptView(WbWindow):
                                                       descriptor_table=self.props_table)
                     adaptor_results.bind()
 
-                    self.update_idletasks()  # This fixes the property sheet NOT updating until pointer hover leaves this widget. Phew!
             elif isinstance(item, StateValidator):
                 print("Validator selected")
                 result = item.validator_result
@@ -186,7 +181,7 @@ class ScriptView(WbWindow):
         self.refresh_monitors()
         self.refresh_steps()
 
-        self.bt_save.config(state=bool_to_state(self.framework.has_path()))
+        self.bt_save.setEnabled(self.framework.has_path())
         self.update_title()
 
     def update_title(self):
@@ -195,7 +190,7 @@ class ScriptView(WbWindow):
         if path:
             file = os.path.basename(path)
             title += " [" + file + "]"
-        self.winfo_toplevel().title(title)
+        self.setWindowTitle(title)
 
     def refresh_monitors(self):
         self.grid_monitors.empty()
@@ -228,8 +223,11 @@ class ScriptView(WbWindow):
         selected = self.grid_steps.selection()
         for iid in selected:
             obj = self.grid_steps.get_object(iid)
+            if obj is None:
+                continue
             self.grid_steps.delete(iid)
-            self.framework.script.steps.remove(obj)
+            if obj in self.framework.script.steps:
+                self.framework.script.steps.remove(obj)
 
     def click_delete_monitor_item(self):
         selected = self.grid_monitors.selection()
@@ -238,7 +236,7 @@ class ScriptView(WbWindow):
             if type(obj) is LogMonitor:
                 self.framework.monitors.remove(obj)
             elif type(obj) is StateTrigger:
-                monitor_iid = self.grid_monitors.parent(iid)
+                monitor_iid = self.grid_monitors.parent_of(iid)
                 monitor = self.grid_monitors.get_object(monitor_iid)
                 monitor.delete_state_trigger(obj)
             else:
@@ -280,7 +278,7 @@ class ScriptView(WbWindow):
     def click_add_trigger(self):
         iids = self.grid_monitors.selection()
         if len(iids) == 0:
-            messagebox.showwarning("Nothing to do", "No monitor selected.")
+            QMessageBox.warning(self, "Nothing to do", "No monitor selected.")
             return
 
         iid = iids[0]
@@ -291,7 +289,7 @@ class ScriptView(WbWindow):
             monitor = obj
         elif type(obj) is StateTrigger:
             print("Trigger")
-            p_iid = self.grid_monitors.parent(iid)
+            p_iid = self.grid_monitors.parent_of(iid)
             monitor = self.grid_monitors.get_object(p_iid)
 
         if monitor:
@@ -303,7 +301,7 @@ class ScriptView(WbWindow):
     def click_add_validator(self):
         iids = self.grid_steps.selection()
         if len(iids) == 0:
-            messagebox.showwarning("Nothing to do", "No step selected.")
+            QMessageBox.warning(self, "Nothing to do", "No step selected.")
             return
 
         iid = iids[0]
@@ -315,7 +313,7 @@ class ScriptView(WbWindow):
             step = obj
         elif type(obj) is StateValidator:
             print("Validator")
-            p_iid = self.grid_steps.parent(iid)
+            p_iid = self.grid_steps.parent_of(iid)
             step = self.grid_steps.get_object(p_iid)
 
         if step:
@@ -338,25 +336,27 @@ class ScriptView(WbWindow):
         name = self.framework.title.replace(" ", "_")
         if not name:
             name = "dummy"
-        file_path = filedialog.asksaveasfilename(initialdir=dir_path, initialfile=name, defaultextension='.json')
-        # Cancel produced '' path - which is False, but not None
+        file_path, _ = QFileDialog.getSaveFileName(self, "Save script as", os.path.join(dir_path, name + ".json"),
+                                                   "Scripts (*.json)")
         if not file_path:
             return None
+        if not os.path.splitext(file_path)[1]:
+            file_path += ".json"
 
         self.framework.save_as(file_path)
         # Side-effect - enable the "save" button
-        self.bt_save.config(state=bool_to_state(self.framework.has_path()))
+        self.bt_save.setEnabled(self.framework.has_path())
         self.update_title()
 
     def open_run_config_view(self, open_script_path=None):
         self.test_run_form = TestRunView(self.root, settings=self.settings, win_id=TestRunView.TAG_NAME,
                                          test_run=self.test_run,
                                          on_apply_command=self.on_run_selected, import_path=open_script_path)
-        print("Opening TestRunView - lifting")
+        self.test_run_form.show()
         # Lift the window to the top.
         # Crudely, we do this after a delay - if this is called from the TestRailConfig this window takes longer to
         # layout/paint, so we get the wrong window z-order.
-        self.test_run_form.after(250, self.test_run_form.lift)
+        QTimer.singleShot(250, self.test_run_form.lift)
 
     def click_open_run(self):
         """
@@ -371,7 +371,7 @@ class ScriptView(WbWindow):
         test_case_id = self.framework.get_test_case_id()
 
         if test_case_id == -1:
-            messagebox.showerror("TestRail error", "No valid test case ID set.")
+            QMessageBox.critical(self, "TestRail error", "No valid test case ID set.")
             return
 
         # We need to save the file first to ensure the file is current.
@@ -387,7 +387,7 @@ class ScriptView(WbWindow):
         access_error = client.access_error
 
         if not accessible:
-            messagebox.showerror("TestRail access error",
+            QMessageBox.critical(self, "TestRail access error",
                                  "Can't reach Testrail. You may need to confirm network/VPN access.\n\n" + str(
                                      access_error))
             return
@@ -407,9 +407,10 @@ class ScriptView(WbWindow):
                     break
 
         if attachment_id:
-            answer = messagebox.askokcancel("Script already uploaded",
-                                            "Script already uploaded to TestRail.\nDo you want to update it?")
-            if not answer:
+            answer = QMessageBox.question(self, "Script already uploaded",
+                                          "Script already uploaded to TestRail.\nDo you want to update it?",
+                                          QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel)
+            if answer != QMessageBox.StandardButton.Ok:
                 return
 
         # Upload script
@@ -430,7 +431,7 @@ class ScriptView(WbWindow):
         else:
             print(f"Automation ID already set: {auto_id_str}")
 
-        messagebox.showinfo("Script uploaded", "Script uploaded to TestRail.")
+        QMessageBox.information(self, "Script uploaded", "Script uploaded to TestRail.")
 
     def click_upload_results_to_testrail(self):
         run = self.test_run
@@ -440,10 +441,9 @@ class ScriptView(WbWindow):
             run_folder = run.path
         print(f"Run folder: {run_folder}")
 
-        win = UploadRunResultsView(self.root, settings=self.settings, win_id=UploadRunResultsView.TAG_NAME,
-                                   import_path=run_folder)
-        if win:
-            win.lift()
+        self.upload_view = UploadRunResultsView(self.root, settings=self.settings, llama=self.llama,
+                                                win_id=UploadRunResultsView.TAG_NAME, import_path=run_folder)
+        self.upload_view.show()
 
         return
 
@@ -503,7 +503,7 @@ class ScriptView(WbWindow):
 
         # Shouldn't be needed - this is not supposed to happen.
         if self.test_run is None:
-            messagebox.showerror("No test run", "No test run object created when returning from TestRunView.")
+            QMessageBox.critical(self, "No test run", "No test run object created when returning from TestRunView.")
 
         file_objs = test_run.script_files
 
@@ -596,12 +596,14 @@ class ScriptView(WbWindow):
     def click_reset(self):
         self.framework.reset()
 
-    def on_focus_handler(self, event):
-        # print("Focus" + str(event))
-        self.paste_update_state()
+    def event(self, e):
+        # Refresh 'paste' state when the window is activated
+        if e.type() == QEvent.Type.WindowActivate:
+            self.paste_update_state()
+        return super().event(e)
 
     def paste_update_state(self):
-        text = TkUtils.paste_from_clipboard()
+        text = UiUtils.paste_from_clipboard()
         clip_contents_good = (text.find("ScriptKey") != -1)
         set_enabled_state(self.bt_paste_keys, clip_contents_good)
 
@@ -612,7 +614,7 @@ class ScriptView(WbWindow):
         script.add_step(ScriptKey("VOLPLUS", delay_ms=774))
         script.add_step(ScriptKey("VOLPLUS", delay_ms=689))
         """
-        text = TkUtils.paste_from_clipboard()
+        text = UiUtils.paste_from_clipboard()
         lines = text.splitlines()
         for line in lines:
             key = string_utils.extract_between(line, 'ScriptKey("', '"')
@@ -622,7 +624,7 @@ class ScriptView(WbWindow):
                     delay = int(delay_text)
                     self.add_step(ScriptKey, key, delay_ms=delay)
                 except ValueError:
-                    messagebox.showerror("Problem with clipboard contents - sorry")
+                    QMessageBox.critical(self, "Error", "Problem with clipboard contents - sorry")
 
     def style_grid(self, grid: ObjectGrid):
         grid.tag_configure("current", background='darkorange', foreground='black')
@@ -689,14 +691,15 @@ class ScriptView(WbWindow):
             self.grid_steps.update_object(self.last_step)
 
     def click_play(self):
-        self.framework.set_on_step_result_callback(self.on_step_result_handler)
-        self.framework.set_on_pre_step_callback(self.on_step_handler)
-        self.framework.set_on_finished_callback(self.update_playback_thread_finished)
-        self.framework.set_on_hit_callback(self.on_hit_handler)
-        self.framework.set_on_hit_reset_callback(self.on_reset_hit_handler)
-        self.framework.set_on_validator_callback(self.on_validator_handler)
-        self.framework.set_on_validator_reset_callback(self.on_reset_validator_handler)
-        self.framework.set_on_heartbeat_callback(self.on_heartbeat_handler)
+        # The framework calls these from its worker threads - queue them onto the GUI thread.
+        self.framework.set_on_step_result_callback(gui_callback(self.on_step_result_handler))
+        self.framework.set_on_pre_step_callback(gui_callback(self.on_step_handler))
+        self.framework.set_on_finished_callback(gui_callback(self.update_playback_thread_finished))
+        self.framework.set_on_hit_callback(gui_callback(self.on_hit_handler))
+        self.framework.set_on_hit_reset_callback(gui_callback(self.on_reset_hit_handler))
+        self.framework.set_on_validator_callback(gui_callback(self.on_validator_handler))
+        self.framework.set_on_validator_reset_callback(gui_callback(self.on_reset_validator_handler))
+        self.framework.set_on_heartbeat_callback(gui_callback(self.on_heartbeat_handler))
 
         state = self.framework.script.state
         print(f"IP={self.llama.ip}")
@@ -727,8 +730,8 @@ class ScriptView(WbWindow):
                 self.click_play()
 
     def report_line_handler(self, text, color_style="text"):
-        color = TkUtils.default_palette_text_to_color(color_style)
-        self.label_reporting_status.configure(foreground=color)
+        color = UiUtils.default_palette_text_to_color(color_style)
+        self.label_reporting_status.setStyleSheet(f"color: {color};")
         tk_set_text(self.label_reporting_status, text)
 
     def update_play_state(self):
@@ -759,20 +762,17 @@ class ScriptView(WbWindow):
             prompt = "▶︎"
         return prompt
 
-    def on_title_changed(self, event):
-        text = event.widget.get_text()
-        self.framework.title = text
-        print(text)
+    def on_title_changed(self):
+        if self.framework:
+            self.framework.title = self.text_title.get_text()
 
-    def on_description_changed(self, event):
-        text = event.widget.get_text()
-        self.framework.description = text
-        print(text)
+    def on_description_changed(self):
+        if self.framework:
+            self.framework.description = self.text_description.get_text()
 
-    def on_test_case_code_changed(self, event):
-        text = event.widget.get_text()
-        self.framework.test_case_code = text
-        print(text)
+    def on_test_case_code_changed(self):
+        if self.framework:
+            self.framework.test_case_code = self.text_case_num.get_text()
 
     def generate_monitor_labels(self):
         result = []
@@ -799,10 +799,10 @@ class ScriptView(WbWindow):
             text = json.dumps(json_data)
 
             print(f"Obj text: {text}")
-            TkUtils.copy_to_clipboard(text)
+            UiUtils.copy_to_clipboard(text)
 
     def click_steps_paste(self):
-        text = TkUtils.paste_from_clipboard()
+        text = UiUtils.paste_from_clipboard()
         if text:
             try:
                 # Clipboard not having JSON data - throws.
@@ -829,6 +829,7 @@ class ScriptView(WbWindow):
                                                            on_close_command=self.on_reporting_editor_close_handler,
                                                            report_options=self.reporting_options_custom,
                                                            test_run=self.test_run)
+            self.edit_reporting_view.show()
 
     def on_reporting_editor_close_handler(self):
         print("Report Editor Closed")
@@ -838,8 +839,9 @@ class ScriptView(WbWindow):
         self.reporting_options_full.dir_template = self.reporting_options_custom.dir_template
 
     def report_level_changed(self):
-        level = self.reporting_level.get()
-        print(f"Level {level}")
+        level = self.reporting_level.checkedId()
+        if level < 1:
+            level = 1
 
         self.settings.set(self.settings.REPORTING_LEVEL, level)
 
@@ -865,6 +867,15 @@ class ScriptView(WbWindow):
 
         self.report_line_handler(warning, color_style=style)
 
+    @staticmethod
+    def _scrolling(widget):
+        """ Wrap a widget in a (vertical) scroll area """
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setWidget(widget)
+        return area
+
     def __init__(self, root, settings: GlassUiSettings or None, llama, win_id, **kwargs):
         super().__init__(root, settings=settings, llama=llama, win_id=win_id, **kwargs)
 
@@ -881,137 +892,119 @@ class ScriptView(WbWindow):
         self.edit_reporting_view = None
         self.reporting_options_full = ReportingOptions()
         self.reporting_options_custom = ReportingOptions()
-        report_path = ""
         if settings:
             report_path = settings.get(settings.REPORT_PATH, default="")
             self.reporting_options_custom.report_path = report_path
             self.reporting_options_full.report_path = report_path
 
-        button_style = STYLE_TOGGLE_BUTTON
-        warning_style = STYLE_WARNING_BUTTON
+        outer = QVBoxLayout(self)
 
         # Run frame ----------------------------------
-        self.run_frame = ttk.Frame(self, padding=(10, 5, 10, 5), style="TFrame")
-        self.run_frame.pack(side=tk.TOP, fill=tk.X)
-        fm = self.run_frame
+        run_row = QHBoxLayout()
+        bt_open_run = QPushButton("Configure run...")
+        bt_open_run.setToolTip("Select a group of scripts to run together.")
+        bt_open_run.clicked.connect(self.click_open_run)
+        run_row.addWidget(bt_open_run)
+        self.run_label = QLabel("A group of scripts can be selected to form a 'run'.")
+        run_row.addWidget(self.run_label)
+        run_row.addStretch(1)
+        self.run_prev_button = QPushButton("❮")
+        self.run_prev_button.setEnabled(False)
+        self.run_prev_button.clicked.connect(self.click_prev_run)
+        run_row.addWidget(self.run_prev_button)
+        self.run_x_of_y_label = QLabel("0 of 0")
+        run_row.addWidget(self.run_x_of_y_label)
+        self.run_next_button = QPushButton("❯")
+        self.run_next_button.setEnabled(False)
+        self.run_next_button.clicked.connect(self.click_next_run)
+        run_row.addWidget(self.run_next_button)
+        outer.addLayout(run_row)
 
-        self.run_label = ttk.Label(fm, text="A group of scripts can be selected to form a 'run'.")
-        bt_open_run = ttk.Button(fm, text="Configure run...", command=self.click_open_run)
-        Tooltip(bt_open_run, text="Select a group of scripts to run together.")
-        bt_open_run.pack(side=tk.LEFT, padx=(0, 0), anchor=tk.W)
-        self.run_label.pack(side=tk.LEFT, padx=(10, 5))
-        self.run_prev_button = ttk.Button(fm, text="❮", command=self.click_prev_run, state=tk.DISABLED,
-                                          style=button_style)
-        self.run_next_button = ttk.Button(fm, text="❯", command=self.click_next_run, state=tk.DISABLED,
-                                          style=button_style)
-        self.run_x_of_y_label = ttk.Label(fm, text="0 of 0")
-        self.run_next_button.pack(side=tk.RIGHT, padx=(0, 0))
-        self.run_x_of_y_label.pack(side=tk.RIGHT, padx=(0, 5))
-        self.run_prev_button.pack(side=tk.RIGHT, padx=(0, 5))
+        run_div = QFrame()
+        run_div.setFrameShape(QFrame.Shape.HLine)
+        run_div.setFrameShadow(QFrame.Shadow.Sunken)
+        outer.addWidget(run_div)
 
-        # self.run_progress = ttk.Progressbar(self, orient=tk.HORIZONTAL, mode="indeterminate")
-        # self.run_progress.pack(side=tk.TOP, fill=tk.X, expand=True, padx=(5, 5))
-
-        run_div = ttk.Separator(self, orient=tk.HORIZONTAL)
-        run_div.pack(side=tk.TOP, fill=tk.X, pady=(0, 10))
-
-        # Paned window ----------------------------------
-        pane = WbPanedWindow(self, orient=tk.HORIZONTAL)
-        pane.pack(fill=tk.BOTH, expand=True)
+        # Splitter ----------------------------------
+        pane = WbSplitter(Qt.Orientation.Horizontal)
+        outer.addWidget(pane, 1)
         self.pane = pane
 
         # LEFT
-        frm_1 = ttk.Frame(pane)
-        frm_1.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
-        pane.add(frm_1, weight=2)
-
-        fm = frm_1
+        frm_1 = QWidget()
+        left = QVBoxLayout(frm_1)
+        left.setContentsMargins(0, 0, 0, 0)
 
         # FRAME: Details -----------------
-        self.frm_details = ttk.LabelFrame(fm, text="Script Details", padding=10)
-        self.frm_details.pack(side=tk.TOP, padx=(10, 10), pady=(5, 10), fill=tk.BOTH)
-
-        fm = self.frm_details
-        fm.columnconfigure(0, pad=4)
-        fm.columnconfigure(1, weight=1)
-        self.label_title_prompt = ttk.Label(fm, text="Title")
-        self.text_title = EditText(fm, height=1)
-        self.text_title.bind("<<TextModified>>", self.on_title_changed)
-        self.label_description_prompt = ttk.Label(fm, text="Description")
-        self.text_description = WbScrolledText(fm, height=5)
-        self.text_description.bind("<<TextModified>>", self.on_description_changed)
-
-        self.label_case_num_prompt = ttk.Label(fm, text="Test case #")
-        self.text_case_num = WbScrolledText(fm, height=1)
-        self.text_case_num.bind("<<TextModified>>", self.on_test_case_code_changed)
-        Tooltip(self.text_case_num, text="Optional to support TestRails test results uploads, e.g. C4042073")
-
-        # Layout ---
-        self.label_title_prompt.grid(column=0, row=0, sticky=tk.W)
-        self.text_title.grid(column=1, row=0, sticky=tk.NSEW)
-        self.label_description_prompt.grid(column=0, row=1, sticky=tk.NW)
-        self.text_description.grid(column=1, row=1, sticky=tk.NSEW)
-        self.label_case_num_prompt.grid(column=0, row=2, sticky=tk.NW)
-        self.text_case_num.grid(column=1, row=2, sticky=tk.NSEW)
+        self.frm_details = QGroupBox("Script Details")
+        grid = QGridLayout(self.frm_details)
+        grid.setColumnStretch(1, 1)
+        self.text_title = WbScrolledText(mono=False)
+        self.text_title.set_fixed_lines(1)
+        self.text_title.text_modified.connect(self.on_title_changed)
+        self.text_description = WbScrolledText(mono=False)
+        self.text_description.set_fixed_lines(5)
+        self.text_description.text_modified.connect(self.on_description_changed)
+        self.text_case_num = WbScrolledText(mono=False)
+        self.text_case_num.set_fixed_lines(1)
+        self.text_case_num.text_modified.connect(self.on_test_case_code_changed)
+        self.text_case_num.setToolTip("Optional to support TestRails test results uploads, e.g. C4042073")
+        grid.addWidget(QLabel("Title"), 0, 0, Qt.AlignmentFlag.AlignTop)
+        grid.addWidget(self.text_title, 0, 1)
+        grid.addWidget(QLabel("Description"), 1, 0, Qt.AlignmentFlag.AlignTop)
+        grid.addWidget(self.text_description, 1, 1)
+        grid.addWidget(QLabel("Test case #"), 2, 0, Qt.AlignmentFlag.AlignTop)
+        grid.addWidget(self.text_case_num, 2, 1)
+        left.addWidget(self.frm_details)
 
         # Monitor pane -----------------------------------------
-
-        fm = frm_1
-
-        self.monitor_frame = ttk.LabelFrame(fm, text="Monitor", padding=10)
-        self.monitor_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10)
-
-        fm = self.monitor_frame
-        self.grid_monitors = MonitorGrid(fm, selectmode=tk.NONE, height=4)
-        self.grid_monitors.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
-        self.grid_monitors.bind('<<TreeviewSelect>>', self.selection_changed)
+        self.monitor_frame = QGroupBox("Monitor")
+        ml = QVBoxLayout(self.monitor_frame)
+        self.grid_monitors = MonitorGrid()
+        self.grid_monitors.selection_changed.connect(partial(self.selection_changed, self.grid_monitors))
         self.style_grid(self.grid_monitors)
+        ml.addWidget(self.grid_monitors, 1)
 
-        # Add monitor/trigger buttons ----------------------------------
-        self.monitor_controls_frame = ttk.Frame(fm)
-        self.monitor_controls_frame.pack(side=tk.TOP, fill=tk.X, pady=(5, 0))
-        fm = self.monitor_controls_frame
+        row = QHBoxLayout()
+        bt_delete_monitor_item = QPushButton("Delete")
+        apply_style(bt_delete_monitor_item, STYLE_WARNING_BUTTON)
+        bt_delete_monitor_item.clicked.connect(self.click_delete_monitor_item)
+        bt_kill_monitor_item = QPushButton("Kill")
+        apply_style(bt_kill_monitor_item, STYLE_WARNING_BUTTON)
+        bt_kill_monitor_item.setToolTip("Kills the selected monitor thread - used for debugging purposes.")
+        bt_kill_monitor_item.clicked.connect(self.click_kill_monitor_item)
+        bt_add_trigger = QPushButton("Add trigger")
+        bt_add_trigger.clicked.connect(self.click_add_trigger)
+        bt_add_monitor = QPushButton("Add log monitor")
+        bt_add_monitor.clicked.connect(self.click_add_monitor)
+        row.addWidget(bt_delete_monitor_item)
+        row.addWidget(bt_kill_monitor_item)
+        row.addStretch(1)
+        row.addWidget(bt_add_monitor)
+        row.addWidget(bt_add_trigger)
+        ml.addLayout(row)
+        left.addWidget(self.monitor_frame, 1)
 
-        bt_delete_monitor_item = ttk.Button(fm, text="Delete", command=self.click_delete_monitor_item,
-                                            style=warning_style)
-        bt_kill_monitor_item = ttk.Button(fm, text="Kill", command=self.click_kill_monitor_item,
-                                          style=warning_style)
-        Tooltip(bt_kill_monitor_item, text="Kills the selected monitor thread - used for debugging purposes.")
-
-        bt_add_trigger = ttk.Button(fm, text="Add trigger", command=self.click_add_trigger)
-        bt_add_monitor = ttk.Button(fm, text="Add log monitor", command=self.click_add_monitor)
-
-        bt_delete_monitor_item.pack(side=tk.LEFT, padx=(0, 5))
-        bt_kill_monitor_item.pack(side=tk.LEFT, padx=(0, 5))
-        bt_add_trigger.pack(side=tk.RIGHT, padx=(0, 5))
-        bt_add_monitor.pack(side=tk.RIGHT, padx=(0, 5))
-
-        fm = frm_1
-
-        self.steps_frame = ttk.LabelFrame(fm, text="Steps", padding=10)
-        self.steps_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10)
-
-        fm = self.steps_frame
-        self.grid_steps = StepGrid(fm, selectmode=tk.NONE, height=6)
-
-        grid = self.grid_steps
-        grid.set_on_moved(self.sort_steps)
-        self.style_grid(grid)
-        self.grid_steps.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 5))
-        self.grid_steps.bind('<<TreeviewSelect>>', self.selection_changed)
+        # Steps ---------------------------------------------------
+        self.steps_frame = QGroupBox("Steps")
+        sl = QVBoxLayout(self.steps_frame)
+        self.grid_steps = StepGrid()
+        self.grid_steps.set_on_moved(self.sort_steps)
+        self.style_grid(self.grid_steps)
+        self.grid_steps.selection_changed.connect(partial(self.selection_changed, self.grid_steps))
+        sl.addWidget(self.grid_steps, 1)
 
         # Add menu to steps grid
-        m = grid.get_menu()
-        m.add_command(label="Copy", command=self.click_steps_copy)
-        m.add_command(label="Paste", command=self.click_steps_paste)
+        m = self.grid_steps.get_menu()
+        m.addAction("Copy", self.click_steps_copy)
+        m.addAction("Paste", self.click_steps_paste)
 
-        # Steps controls frame ----------------------------------------------------------------
-        frm_steps_buttons = ttk.Frame(fm)
-        frm_steps_buttons.pack(side=tk.TOP, fill=tk.X)
-        fm = frm_steps_buttons
-
-        self.bt_delete_step = ttk.Button(fm, text="Delete", style=warning_style, command=self.delete_selected_step)
-        self.bt_delete_step.pack(side=tk.LEFT)
+        row = QHBoxLayout()
+        self.bt_delete_step = QPushButton("Delete")
+        apply_style(self.bt_delete_step, STYLE_WARNING_BUTTON)
+        self.bt_delete_step.clicked.connect(self.delete_selected_step)
+        row.addWidget(self.bt_delete_step)
+        row.addStretch(1)
 
         add_step_choices = {
             "Key": partial(self.add_step, ScriptKey),
@@ -1031,49 +1024,36 @@ class ScriptView(WbWindow):
             "Sniff WS": partial(self.add_step, ScriptSniffWebsocket),
             "Health Check Logs": partial(self.add_step, ScriptHealthcheckLogs)
         }
-        self.button_add_step_choices = ChoiceButton(fm, prompt="Add step...", entries=add_step_choices,
+        self.button_add_step_choices = ChoiceButton(prompt="Add step...", entries=add_step_choices,
                                                     button_prompt="+")
-        self.button_add_step_choices.pack(side=tk.RIGHT)
+        row.addWidget(self.button_add_step_choices)
+        sl.addLayout(row)
 
-        frm_steps_buttons2 = ttk.Frame(self.steps_frame)
-        frm_steps_buttons2.pack(side=tk.TOP, fill=tk.X, pady=(5, 0))
-        fm = frm_steps_buttons2
-
-        self.bt_paste_keys = ttk.Button(fm, text="Paste keys", style=button_style,
-                                        command=self.click_paste_key_recording)
-        self.bt_paste_keys.pack(side=tk.RIGHT, padx=(10, 0))
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.bt_add_state_validator = QPushButton("Add validator")
+        self.bt_add_state_validator.clicked.connect(self.click_add_validator)
+        row.addWidget(self.bt_add_state_validator)
+        self.bt_paste_keys = QPushButton("Paste keys")
+        self.bt_paste_keys.clicked.connect(self.click_paste_key_recording)
+        row.addWidget(self.bt_paste_keys)
+        sl.addLayout(row)
         self.paste_update_state()
+        left.addWidget(self.steps_frame, 2)
 
-        self.bt_add_state_validator = ttk.Button(fm, text="Add validator", style=button_style,
-                                                 command=self.click_add_validator)
-        self.bt_add_state_validator.pack(side=tk.RIGHT, padx=(10, 5))
+        pane.add(frm_1, 2)
 
         # Right split view ====================================================================
-        frm_2 = ttk.Frame(pane, relief="raised", borderwidth=0, padding=(0, 0, 10, 0))
-        frm_2.pack(side=tk.TOP)
-        pane.add(frm_2, weight=5)
+        frm_2 = QWidget()
+        right = QVBoxLayout(frm_2)
+        right.setContentsMargins(0, 0, 0, 0)
 
-        fm = frm_2
-
-        # DIVIDER =========
-        # s = ttk.Separator(fm, orient=tk.VERTICAL)
-        # s.pack(side=tk.LEFT, fill=tk.Y)
-        s = tk.Frame(fm, bg="#202020", width=1, bd=0)
-        s.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10), pady=(60, 60))
-
-        # Tabbed view
-        self.right_tabs = ttk.Notebook(fm, padding=10)
-        tabs = self.right_tabs
-
-        fm_edit = ttk.Frame(fm)
-        fm_results = ttk.Frame(fm)
-        tabs.add(fm_edit, text="Edit")
-        tabs.add(fm_results, text="Results")
-        tabs.pack(side=tk.TOP, fill=tk.BOTH)
-
-        fm = fm_edit
-        self.properties = PropertySheet(fm)
-        self.properties.pack(side=tk.TOP, fill=tk.BOTH)
+        self.right_tabs = QTabWidget()
+        self.properties = PropertySheet()
+        self.properties_results = PropertySheet()  # The PropertySheet showing the results of the selected item
+        self.right_tabs.addTab(self._scrolling(self.properties), "Edit")
+        self.right_tabs.addTab(self._scrolling(self.properties_results), "Results")
+        right.addWidget(self.right_tabs, 1)
 
         # Property table - not widget
         props_table = PropertyDescriptorTable()
@@ -1087,79 +1067,72 @@ class ScriptView(WbWindow):
         props_table.add(Result, PropertyDescriptor("text", read_only=True, lines=10))
         props_table.add(Result, PropertyDescriptor("format", read_only=True))
 
-        fm = fm_results
-        self.properties_results = PropertySheet(fm)  # The PropertySheet showing the results of the selected item
-        self.properties_results.pack(side=tk.TOP, fill=tk.BOTH)
-
         # File buttons ----------------------------------
-        self.file_frame = ttk.Frame(self, padding=10)
-        self.file_frame.pack(side=tk.TOP, fill=tk.X)
-        fm = self.file_frame
-
-        self.bt_save = ttk.Button(fm, text="Save", command=self.click_save, state=tk.DISABLED, style=button_style)
-        bt_save_as = ttk.Button(fm, text="Save as...", command=self.click_save_as)
-        bt_open = ttk.Button(fm, text="Open...", command=self.click_open)
-        bt_new = ttk.Button(fm, text="New", command=self.click_new)
-
-        bt_upload_script = ttk.Button(fm, text="Upload script to TestRails", command=self.click_upload_script)
-        bt_upload_results = ttk.Button(fm, text="Upload results to TestRails...",
-                                       command=self.click_upload_results_to_testrail)
-
-        bt_new.pack(side=tk.LEFT, padx=(0, 5))
-        bt_open.pack(side=tk.LEFT, padx=(0, 5))
-        self.bt_save.pack(side=tk.LEFT, padx=(0, 5))
-        bt_save_as.pack(side=tk.LEFT)
-        bt_upload_script.pack(side=tk.LEFT, padx=(10, 0))
-        bt_upload_results.pack(side=tk.RIGHT, padx=(10, 0))
+        row = QHBoxLayout()
+        bt_new = QPushButton("New")
+        bt_new.clicked.connect(self.click_new)
+        bt_open = QPushButton("Open...")
+        bt_open.clicked.connect(self.click_open)
+        self.bt_save = QPushButton("Save")
+        self.bt_save.setEnabled(False)
+        self.bt_save.clicked.connect(self.click_save)
+        bt_save_as = QPushButton("Save as...")
+        bt_save_as.clicked.connect(self.click_save_as)
+        bt_upload_script = QPushButton("Upload script to TestRails")
+        bt_upload_script.clicked.connect(self.click_upload_script)
+        bt_upload_results = QPushButton("Upload results to TestRails...")
+        bt_upload_results.clicked.connect(self.click_upload_results_to_testrail)
+        for b in (bt_new, bt_open, self.bt_save, bt_save_as, bt_upload_script):
+            row.addWidget(b)
+        row.addStretch(1)
+        row.addWidget(bt_upload_results)
+        right.addLayout(row)
 
         # Playback buttons ----------------------------------
-        fm = frm_2
-
-        self.playback_frame = ttk.Frame(fm, padding=(0, 20, 0, 10))
-        self.playback_frame.pack(side=tk.BOTTOM, fill=tk.X)
-        fm = self.playback_frame
-
-        self.bt_reset = ttk.Button(fm, text="Reset", command=self.click_reset, state=tk.DISABLED, style=button_style)
-        self.bt_play = ttk.Button(fm, text="▶︎", command=self.click_play, style=button_style, default="active")
-
-        self.bt_reset.pack(side=tk.LEFT, padx=(0, 5))
-        self.bt_play.pack(side=tk.LEFT, padx=(0, 5))
+        row = QHBoxLayout()
+        self.bt_reset = QPushButton("Reset")
+        self.bt_reset.setEnabled(False)
+        self.bt_reset.clicked.connect(self.click_reset)
+        self.bt_play = QPushButton("▶︎")
+        self.bt_play.setDefault(True)
+        self.bt_play.clicked.connect(self.click_play)
+        row.addWidget(self.bt_reset)
+        row.addWidget(self.bt_play)
+        row.addStretch(1)
+        right.addLayout(row)
 
         # Reporting
-        fm = frm_2
+        self.reporting_frame = QGroupBox("Reporting")
+        rg = QGridLayout(self.reporting_frame)
+        level = settings.get(settings.REPORTING_LEVEL, default=1) if settings else 1
+        self.reporting_level = QButtonGroup(self)
+        for ident, text in ((1, "None"), (2, "Full"), (3, "Custom")):
+            rd = QRadioButton(text)
+            self.reporting_level.addButton(rd, ident)
+            rg.addWidget(rd, ident - 1, 0)
+            if ident == level:
+                rd.setChecked(True)
+        if self.reporting_level.checkedId() < 0:
+            self.reporting_level.button(1).setChecked(True)
+        self.reporting_level.idClicked.connect(lambda _id: self.report_level_changed())
+        self.bt_reporting_edit = QPushButton("Edit...")
+        self.bt_reporting_edit.clicked.connect(self.click_edit_reporting)
+        rg.addWidget(self.bt_reporting_edit, 2, 1)
+        rg.setColumnStretch(1, 1)
 
-        self.reporting_frame = ttk.LabelFrame(fm, text="Reporting", padding=10)
-        self.reporting_frame.pack(side=tk.BOTTOM, fill=tk.X)
-
-        fm = self.reporting_frame
-        level = settings.get(settings.REPORTING_LEVEL, default=1)
-        self.reporting_level = tk.IntVar(value=level)
-        rd_none = ttk.Radiobutton(fm, text="None", variable=self.reporting_level, value=1,
-                                  command=self.report_level_changed)
-        rd_full = ttk.Radiobutton(fm, text="Full", variable=self.reporting_level, value=2,
-                                  command=self.report_level_changed)
-        rd_custom = ttk.Radiobutton(fm, text="Custom", variable=self.reporting_level, value=3,
-                                    command=self.report_level_changed)
-        self.bt_reporting_edit = ttk.Button(fm, text="Edit...", command=self.click_edit_reporting, style=button_style)
-        rd_none.grid(column=0, row=0, sticky=tk.EW, pady=(0, 6))
-        rd_full.grid(column=0, row=1, sticky=tk.EW)
-        rd_custom.grid(column=0, row=2, sticky=tk.EW, pady=(6, 0))
-        self.bt_reporting_edit.grid(column=1, row=2, sticky=tk.E, padx=0)
-        self.reporting_frame.columnconfigure(index=1, weight=2)
-        # Restore/save report level option
-        self.reporting_level.set(self.reporting_level.get())
-
-        self.label_reporting_status = ttk.Label(fm, text="-", foreground="gray")
-        self.label_reporting_status.grid(column=0, row=3, columnspan=2, sticky=tk.W, pady=(8, 0))
+        self.label_reporting_status = QLabel("-")
+        self.label_reporting_status.setStyleSheet("color: gray;")
+        rg.addWidget(self.label_reporting_status, 3, 0, 1, 2)
+        right.addWidget(self.reporting_frame)
 
         # IP selector
-        fm = frm_2
+        ip_row = QHBoxLayout()
+        ip_row.addStretch(1)
+        ip_row.addWidget(DeviceIpSelector(frm_2, self, self.settings, self.llama))
+        ip_row.addStretch(1)
+        right.addLayout(ip_row)
 
-        ip_frame = DeviceIpSelector(fm, root, self.settings, self.llama)
-        ip_frame.pack(side=tk.BOTTOM, padx=10, pady=10)
-
-        # Refresh 'paste' on focus (mouse hover)
-        self.bind("<FocusIn>", self.on_focus_handler)
+        pane.add(frm_2, 5)
 
         # Force UI update
         self.report_level_changed()

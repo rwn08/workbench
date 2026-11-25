@@ -1,187 +1,96 @@
-import math
-import tkinter as tk
-from tkinter import ttk
-
-import oo_utils
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QScrollArea, QWidget, QVBoxLayout, QCheckBox, QLabel, QFrame
 
 
-class VerticalScrollFrame(ttk.Frame):
-    def __init__(self, parent, **kwargs):
-        ttk.Frame.__init__(self, parent, **kwargs)
-        # The highlightthikness and relief="flat" are to remove the border around the canvas
-        self.canvas = tk.Canvas(self, borderwidth=0,
-                                highlightthickness=0, relief="flat")
-        self.content_frame = ttk.Frame(self.canvas, borderwidth=0)
-        self.vsb = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
-        self.canvas.configure(yscrollcommand=self.vsb.set)
+class VerticalScrollFrame(QScrollArea):
+    """
+    A vertically scrolling container. Add widgets to content_layout (see get_content_frame()).
+    """
 
-        self.vsb.pack(side="right", fill="y")
-        self.canvas.pack(side="left", fill="both", expand=True)
-        self.canvas.create_window((4, 4), window=self.content_frame, anchor="nw",
-                                  tags="self.frame")
-
-        self.content_frame.bind("<Configure>", self.onFrameConfigure)
-        self.canvas.bind('<Enter>', self._bind_to_mousewheel)
-        self.canvas.bind('<Leave>', self._unbind_mousewheel)
-        self._bind_to_mousewheel(None)
-
-    def _bind_to_mousewheel(self, event):
-        self.bind_all("<MouseWheel>", self._on_mousewheel)
-        # print("Bound")
-
-    def _unbind_mousewheel(self, event):
-        self.unbind_all("<MouseWheel>")
-        # print("Unbound")
-
-    def destroy(self):
-        self._unbind_mousewheel(None)
-        super().destroy()
-
-    @staticmethod
-    def normalise_mouse_scroll(in_delta) -> int:
-        # The stackoverflow page (https://stackoverflow.com/questions/17355902/tkinter-binding-mousewheel-to-scrollbar)
-        # had a Windows solution involving event.delta/120...
-        # This doesn't seem to work for Mac at least where delta is an int +/- (approx <6).
-        # As there's an order-of-magnitude difference in these cases, we'll just assume 'pathological' (Mac) values
-        # >=120 MUST be Win and scale down.
-
-        # NOTE: copysign returns a float with the magnitude of the first param with the sign of the second
-        sign = math.copysign(1, in_delta)
-        mag = math.copysign(in_delta, 1)
-        if mag >= 120:
-            mag = mag / 120
-
-        delta = math.copysign(mag, sign)
-        return int(delta)
-
-    def _on_mousewheel(self, event):
-        delta = VerticalScrollFrame.normalise_mouse_scroll(event.delta) * -1
-        # print(str(delta))
-
-        # Monitor: Guard added here as I did see an exception. It could be because the canvas is destroyed when the
-        # frame is destroyed with the event handler not having been deregistered. The destructor now deregisters the
-        # event listener.
-        if self.canvas:
-            self.canvas.yview_scroll(delta, "units")
-
-    def onFrameConfigure(self, event):
-        """Reset the scroll region to encompass the inner frame"""
-        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+    def __init__(self, parent=None, **_ignored):
+        super().__init__(parent)
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.content_frame = QWidget()
+        self.content_layout = QVBoxLayout(self.content_frame)
+        self.content_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.setWidget(self.content_frame)
 
     def get_content_frame(self):
         return self.content_frame
 
     def get_content_frame_children(self):
-        return self.content_frame.winfo_children()
+        return [self.content_layout.itemAt(i).widget() for i in range(self.content_layout.count())]
 
 
-class ObjectCheckbox(ttk.Checkbutton):
-    def __init__(self, parent, obj=None, on_toggle=None, **kwargs):
-        super().__init__(parent, **kwargs, command=self._on_toggle)
+class ObjectCheckbox(QCheckBox):
+    """ A checkbox which carries an arbitrary object. """
+
+    def __init__(self, text="", obj=None, on_toggle=None, parent=None):
+        super().__init__(text, parent)
         self.obj = obj
-        self.int_var = kwargs.get('variable')
         self.on_toggle = on_toggle
+        self.clicked.connect(self._on_toggle)
 
     def __str__(self):
-        return f"Checkbox, obj: {str(self.obj)} - checked {self.int_var.get()}"
+        return f"Checkbox, obj: {str(self.obj)} - checked {self.isChecked()}"
 
     def _on_toggle(self):
         if self.on_toggle:
             self.on_toggle(self)
 
-        # We wish to invoke the _on_checkbox_toggle method of the CheckboxList that contains this checkbox.
-        # That is self.master.master.master - however, we allow arbitrary nesting to the first object that
-        # implements _on_checkbox_toggle
-        next_master = self.master
-        while next_master and not oo_utils.has_method(next_master, "_on_checkbox_toggle"):
-            next_master = next_master.master
-
-        if next_master:
-            next_master._on_checkbox_toggle(self)
-
     def check(self):
-        self.int_var.set(1)
+        self.setChecked(True)
 
     def uncheck(self):
-        self.int_var.set(0)
+        self.setChecked(False)
 
 
 class CheckboxList(VerticalScrollFrame):
-    def __init__(self, parent, *, on_checkbox_toggle=None, **kwargs):
+    def __init__(self, parent=None, *, on_checkbox_toggle=None, **kwargs):
         super().__init__(parent, **kwargs)
         self.check_boxes = []
         self.on_checkbox_toggle = on_checkbox_toggle
 
-    def add_checkbox(self, text, obj=None, **options):
-        var = tk.IntVar()
+    def add_checkbox(self, text, obj=None, **_options):
         if not text:
             text = str(obj)
-
-        checkbox = ObjectCheckbox(self.content_frame, text=text, variable=var, **options)
-        checkbox.pack(side=tk.TOP, padx=2, pady=2, anchor=tk.W)
-        checkbox.obj = obj
-
+        checkbox = ObjectCheckbox(text, obj=obj, on_toggle=self._on_checkbox_toggle)
+        self.content_layout.addWidget(checkbox)
         self.check_boxes.append(checkbox)
-
         return checkbox
 
-    def add_label(self, text, obj=None, **options):
-        # FIXME: Doesn't toggle state on click
-        # var = tk.IntVar()
+    def add_label(self, text, obj=None, **_options):
         if not text:
             text = str(obj)
-
-        label = tk.Label(self.content_frame, text=text, **options)
-        label.pack(side=tk.TOP, padx=2, pady=2, anchor=tk.W)
+        label = QLabel(text)
         label.obj = obj
-
-        label.bind("<Button-1>", lambda e: self._on_label_toggle(label))
-
-        # self.check_boxes.append(checkbox)
-
+        self.content_layout.addWidget(label)
         return label
 
     def remove_checkbox(self, checkbox):
         self.check_boxes.remove(checkbox)
-        checkbox.destroy()
+        self.content_layout.removeWidget(checkbox)
+        checkbox.deleteLater()
 
     def get_checked_boxes(self):
-        return [cb for cb in self.check_boxes if cb.int_var.get() == 1]
+        return [cb for cb in self.check_boxes if cb.isChecked()]
 
     def get_checked_objects(self):
-        return [cb.obj for cb in self.check_boxes if cb.int_var.get() == 1]
+        return [cb.obj for cb in self.check_boxes if cb.isChecked()]
 
     def count_checked(self):
         return len(self.get_checked_boxes())
 
     def _on_checkbox_toggle(self, checkbox):
-        print("Toggled: " + str(checkbox))
-        print("  Checked: " + str(self.count_checked()))
-
         if self.on_checkbox_toggle:
             self.on_checkbox_toggle(checkbox)
 
-    def _on_label_toggle(self, label):
-        # FIXME: Doesn't toggle state on click
-        print("Toggled: " + str(label))
-        print("  Checked: " + str(self.count_checked()))
-
-        ink = label.cget("foreground")
-        print(ink)
-        if ink == "black":
-            ink = "red"
-        else:
-            ink = "black"
-
-        label.configure(foreground=ink)
-
-        if self.on_checkbox_toggle:
-            self.on_checkbox_toggle(label)
-
     def check_all(self):
         for cb in self.check_boxes:
-            cb.int_var.set(1)
+            cb.setChecked(True)
 
     def uncheck_all(self):
         for cb in self.check_boxes:
-            cb.int_var.set(0)
+            cb.setChecked(False)

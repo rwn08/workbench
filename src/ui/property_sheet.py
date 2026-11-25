@@ -423,7 +423,9 @@ class PropertySheet(QWidget):
 
         self.grid.addWidget(item.label, i, 0, label_align)
         self.grid.addWidget(e, i, 1)
-        self.grid.setRowMinimumHeight(i, 0)
+        # Keep the rows packed at the top - spare space goes below the last row
+        self.grid.setRowStretch(i, 0)
+        self.grid.setRowStretch(i + 1, 1)
 
         if annotation:
             descriptor = PropertyDescriptor(attribute="annotate", style=PropertyStyle(item_text_color=annotation_color))

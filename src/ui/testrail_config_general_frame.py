@@ -1,14 +1,14 @@
-import tkinter as tk
-from tkinter import ttk, messagebox
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QMessageBox
 
 from glassuisettings import GlassUiSettings, get_testrail_config_from_settings
 from testrail_utils import TestRailApis
 from ui.property_sheet import PropertyItem, PropertySheet, PropertyDescriptor
 from ui.style_utils import UiPalette
-from ui.tk_utils import TkUtils
+from ui.ui_utils import UiUtils
 
 
-class TestRailGeneralSettingsFrame(ttk.Frame):
+class TestRailGeneralSettingsFrame(QWidget):
     """
     A frame to allow TestRail general settings to be configured.
     """
@@ -25,12 +25,12 @@ class TestRailGeneralSettingsFrame(ttk.Frame):
         result = client.is_accessible()
         if result:
             print("Connected")
-            messagebox.showinfo("Test connection", "Test connection - Success")
+            QMessageBox.information(self, "Test connection", "Test connection - Success")
         else:
             print("Failed")
             copy = "Please check the URL, user and key are correct.\n\nAlso check VPN connection - you may wish to check the url in a browser.\n\n"
             error = client.get_access_error()
-            messagebox.showerror("Test connection", "Test connection - Failed\n\n" + copy + str(error))
+            QMessageBox.critical(self, "Test connection", "Test connection - Failed\n\n" + copy + str(error))
 
     def on_changed_property(self, prop: PropertyItem):
         if prop.tag == "url":
@@ -54,16 +54,16 @@ class TestRailGeneralSettingsFrame(ttk.Frame):
         return url, user, key
 
     def __init__(self, parent, settings: GlassUiSettings, on_changed=None, **kwargs):
-        super().__init__(parent, **kwargs)
+        super().__init__(parent)
 
         self.settings = settings
         self._on_changed = on_changed
 
-        pal: UiPalette = TkUtils.get_default_palette()
+        pal: UiPalette = UiUtils.get_default_palette()
         warning_color = pal.label_highlight
 
-        fm = self
-        self.properties = PropertySheet(fm, padding=10, on_changed=self.on_changed_property)
+        layout = QVBoxLayout(self)
+        self.properties = PropertySheet(self, on_changed=self.on_changed_property)
         self.prop_url = self.properties.add_entry("Url", value="", tag="url")
         self.prop_user = self.properties.add_entry("User name", value="", tag="user", v_space=15)
         descriptor = PropertyDescriptor(attribute="",
@@ -71,7 +71,7 @@ class TestRailGeneralSettingsFrame(ttk.Frame):
                                         annotation_color=warning_color)
         self.prop_key = self.properties.add_entry("Key", value="", tag="key", mask=True, descriptor=descriptor)
 
-        self.properties.pack(side=tk.TOP, padx=10, expand=True, fill=tk.X)
+        layout.addWidget(self.properties)
 
         url, user, key = get_testrail_config_from_settings(self.settings)
 
@@ -79,5 +79,10 @@ class TestRailGeneralSettingsFrame(ttk.Frame):
         self.prop_user.set_value(user)
         self.prop_key.set_value(key)
 
-        test_button = ttk.Button(fm, text="Test connection", command=self.click_test)
-        test_button.pack(side=tk.TOP, padx=10, pady=10, anchor=tk.E)
+        test_button = QPushButton("Test connection")
+        test_button.clicked.connect(self.click_test)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(test_button)
+        layout.addLayout(row)
+        layout.addStretch(1)

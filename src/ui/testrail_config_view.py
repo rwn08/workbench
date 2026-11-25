@@ -2,9 +2,13 @@
 A form to allow preset devices (name + ip) to be managed.
 """
 import os
-import tkinter as tk
+import subprocess
+import sys
 from pprint import pprint
-from tkinter import ttk, messagebox
+
+from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import (QTabWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QPushButton, QMessageBox,
+                               QProgressBar)
 
 import requests
 
@@ -39,10 +43,9 @@ class TestRailConfigView(WbWindow):
             # Folder not empty
             if not is_folder_empty(path):
                 # reply == True if user clicks Yes
-                reply = messagebox.askyesno("Folder not empty",
-                                            "The folder is not empty. The download folder will be emptied.\n\nDo you want to continue?")
-                print("Reply: " + str(reply))
-                if not reply:
+                reply = QMessageBox.question(self, "Folder not empty",
+                                             "The folder is not empty. The download folder will be emptied.\n\nDo you want to continue?")
+                if reply != QMessageBox.StandardButton.Yes:
                     return
                 delete_folder_contents(path)
 
@@ -61,9 +64,8 @@ class TestRailConfigView(WbWindow):
                 print(f"Test: {test['title']}")
                 case_id = test.get('case_id')
                 i += 1
-                self.download_progress['value'] = i / test_count * 100
-                self.update_idletasks()
-                self.update()
+                self.download_progress.setValue(int(i / test_count * 100))
+                QCoreApplication.processEvents()
 
                 if case_id:
                     print(f"Case: {case_id}")
@@ -80,9 +82,9 @@ class TestRailConfigView(WbWindow):
 
         except (requests.exceptions.ConnectionError, testrail.APIError) as e:
             print("Error: " + str(e))
-            messagebox.showerror("TestRails connection", "TestRails connection - Failed\n\n" + str(e))
+            QMessageBox.critical(self, "TestRails connection", "TestRails connection - Failed\n\n" + str(e))
 
-        self.download_progress['value'] = 0
+        self.download_progress.setValue(0)
 
         self.update_and_save_test_run()
 
@@ -114,14 +116,19 @@ class TestRailConfigView(WbWindow):
         test_run.notify_observers()
 
     def switch_to_run_tab(self):
-        self.pane.select(1)
+        self.pane.setCurrentIndex(1)
 
     def click_open_download_folder(self):
         path = self.download_path_widget.get_folder()
         if not os.path.exists(path):
-            messagebox.showerror("Folder not found", f"Folder not found: {path}")
+            QMessageBox.critical(self, "Folder not found", f"Folder not found: {path}")
             return
-        os.system("open " + path)
+        if sys.platform.startswith("win"):
+            os.startfile(path)
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", path])
+        else:
+            subprocess.Popen(["xdg-open", path])
 
     def click_configure_run(self):
         print("Configure run")
@@ -130,15 +137,19 @@ class TestRailConfigView(WbWindow):
         ScriptView.new_script_window(self.root, self.settings, self.llama, open_script_path=path)
 
     def click_ok(self):
-        print("click_OK")
         self.on_ok()
 
     def click_cancel(self):
-        self.destroy()
+        self._applying = False
+        self.close()
 
-    def on_ok(self):
-        print("Closing")
-        print("on_OK - applying")
+    def closeEvent(self, event):
+        # Closing the window applies (as per OK) unless cancelled.
+        if self._applying:
+            self.on_ok(close=False)
+        event.accept()
+
+    def on_ok(self, close=True):
 
         # Save settings
         # General tab
@@ -161,15 +172,16 @@ class TestRailConfigView(WbWindow):
 
         if self.on_close_command:
             self.on_close_command()
-        self.destroy()
+        if close:
+            self._applying = False
+            self.close()
 
     def __init__(self, root, *, win_id, on_close_command=None, test_run=None, **kwargs):
         super().__init__(root, win_id=win_id, **kwargs)
 
         self.title("TestRails Configuration")
         self.set_size(700, 450)
-        self.minsize(640, 430)
-        self.maxsize(800, 500)
+        self._applying = True
 
         self.on_close_command = on_close_command
 
@@ -178,44 +190,43 @@ class TestRailConfigView(WbWindow):
         if not self.test_run:
             self.test_run = TestRun()
 
-        self.pane = ttk.Notebook(self)
-        pane = self.pane
-
-        pane.pack(fill=tk.BOTH, expand=True, padx=10, pady=(10, 0))
+        outer = QVBoxLayout(self)
+        self.pane = QTabWidget()
+        outer.addWidget(self.pane, 1)
 
         # General pane =================================================================================================
-        self.frm_general = TestRailGeneralSettingsFrame(pane, settings=self.settings, padding=10)
-        # ----------------
-        self.frm_general.pack(side=tk.TOP, fill=tk.BOTH)
-        pane.add(self.frm_general, text="General")
-        # --------------------------------------------------------------------------------------------------------------
+        self.frm_general = TestRailGeneralSettingsFrame(self.pane, settings=self.settings)
+        self.pane.addTab(self.frm_general, "General")
 
         # Project/run pane =============================================================================================
         self.frm_project_run = TestRailConfigProjectRunFrame(
-            pane, settings=self.settings, testrails_config_delegate_fn=self.frm_general.get_testrail_config_from_edits,
+            self.pane, settings=self.settings,
+            testrails_config_delegate_fn=self.frm_general.get_testrail_config_from_edits,
             on_run_changed=self.on_run_changed)
-        # --------
-        self.frm_project_run.pack(side=tk.TOP, fill=tk.X, expand=True)
-        pane.add(self.frm_project_run, text="Project/Run")
-        # --------------------------------------------------------------------------------------------------------------
+        self.pane.addTab(self.frm_project_run, "Project/Run")
 
-        fm = self.frm_project_run
-        download_frame = ttk.LabelFrame(fm, text="Download Test Cases from Run")
-        download_frame.pack(side=tk.TOP, padx=10, pady=10, fill=tk.X, expand=False)
-        fm = download_frame
-
-        # Get default path from settings (or case)
-        self.download_path_widget = PathWidget(fm, text="Download Path", path="C:/temp")
-        self.download_path_widget.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=10)
-        self.download_progress = ttk.Progressbar(fm, orient=tk.HORIZONTAL, length=100, mode='determinate')
-        self.download_progress.pack(side=tk.TOP, fill=tk.X, expand=True, padx=10, pady=(0, 10))
-
-        download_button = ttk.Button(fm, text="Download Test Cases", command=self.click_download_test_cases)
-        download_button.pack(side=tk.TOP, padx=10, pady=0, anchor=tk.N)
-        open_folder_button = ttk.Button(fm, text="Open download folder...", command=self.click_open_download_folder)
-        open_folder_button.pack(side=tk.RIGHT, padx=(5, 10), pady=10, anchor=tk.E)
-        configure_run_button = ttk.Button(fm, text="Configure test run...", command=self.click_configure_run)
-        configure_run_button.pack(side=tk.RIGHT, padx=0, pady=10, anchor=tk.E)
+        download_frame = QGroupBox("Download Test Cases from Run")
+        dl = QVBoxLayout(download_frame)
+        self.download_path_widget = PathWidget(text="Download Path", path="C:/temp")
+        dl.addWidget(self.download_path_widget)
+        self.download_progress = QProgressBar()
+        self.download_progress.setRange(0, 100)
+        self.download_progress.setValue(0)
+        dl.addWidget(self.download_progress)
+        row = QHBoxLayout()
+        download_button = QPushButton("Download Test Cases")
+        download_button.clicked.connect(self.click_download_test_cases)
+        row.addWidget(download_button)
+        row.addStretch(1)
+        configure_run_button = QPushButton("Configure test run...")
+        configure_run_button.clicked.connect(self.click_configure_run)
+        row.addWidget(configure_run_button)
+        open_folder_button = QPushButton("Open download folder...")
+        open_folder_button.clicked.connect(self.click_open_download_folder)
+        row.addWidget(open_folder_button)
+        dl.addLayout(row)
+        self.frm_project_run.main_layout.addWidget(download_frame)
+        self.frm_project_run.main_layout.addStretch(1)
 
         # Populate the combos with any saved settings ------------------------------------------------------------------
         selected_project = self.settings.get(GlassUiSettings.TESTRAIL_PROJECT, "")
@@ -232,9 +243,13 @@ class TestRailConfigView(WbWindow):
         self.download_path_widget.set_folder(self.selected_download_path)
 
         # Footer =======================================================================================================
-        self.button_ok = ttk.Button(self, text="OK", command=self.click_ok, default="active")
-        self.button_ok.pack(side=tk.RIGHT, padx=10, pady=10)
-        self.button_cancel = ttk.Button(self, text="Cancel", command=self.click_cancel)
-        self.button_cancel.pack(side=tk.RIGHT, padx=10, pady=10)
-
-        self.protocol("WM_DELETE_WINDOW", self.on_ok)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.button_cancel = QPushButton("Cancel")
+        self.button_cancel.clicked.connect(self.click_cancel)
+        row.addWidget(self.button_cancel)
+        self.button_ok = QPushButton("OK")
+        self.button_ok.setDefault(True)
+        self.button_ok.clicked.connect(self.click_ok)
+        row.addWidget(self.button_ok)
+        outer.addLayout(row)

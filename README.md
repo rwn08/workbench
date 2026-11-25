@@ -12,7 +12,7 @@ Glass Workbench is a desktop utility, with functions to support various testing 
 ## Getting Started (Ubuntu)
 ### Prerequisites
 - Install Python v3.11 on your host 
-- Install `python3.11-tk` on your host
+- The UI uses Qt (PySide6), installed via `pip` with the other requirements. On Linux you may need the XCB runtime libraries, e.g. `sudo apt install libxcb-cursor0`
 - Install the correct version of `pip`
 
 ### Python Virtual Environment
@@ -34,7 +34,7 @@ $ pip install -r requirements.txt
 _This process describes a native Windows installation, rather than an installation under WSL._
 ### Prerequisites
 - Launch the **Microsoft Store** app from the Windows search box
-- Install python3.11. (This will also install python3.11-tkinter)
+- Install python3.11
 
 - Launch Windows **Control Panel** app, and add your the python installation location to the PATH variable. This action needs elevated privileges, so you will need to provide a reason for the IT team to review. I used reason: _Add python to PATH_
 
@@ -47,13 +47,6 @@ _This process describes a native Windows installation, rather than an installati
 ```
 > python --version
 (Check that you have python 3.11.x)
-```
-- Run an interactive python session, and check that Tkinter has been installed properly. This should open a small test window. Which you can then close
-```
-> python
->>> from tkinter import *
->>> Window = Tk()
->>> quit()
 ```
 
 ### Python Virtual Environment
@@ -98,7 +91,6 @@ curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh
 
 - Install python
 brew install python
-brew install python-tk@3.11
 
 ### Python Package Dependencies 
 pip3 install -r requirements.txt

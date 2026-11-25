@@ -1,10 +1,10 @@
-import tkinter as tk
-from functools import partial
-from tkinter import ttk, scrolledtext, Entry
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import (QWidget, QGridLayout, QVBoxLayout, QHBoxLayout, QLineEdit, QPushButton, QGroupBox,
+                               QMenu)
 
-from search_rules import SearchRule
 from ui.property_sheet import PropertySheet, PropertyItem
-from ui.ui_components import WbWindow
+from ui.ui_components import WbWindow, WbSplitter
 from ui.wbscrolledtext import WbScrolledText
 
 
@@ -58,58 +58,43 @@ def array_2d_to_string(array_2d: list[list[str]], use_header):
     return '\n'.join(result_array)
 
 
-class Table(ttk.Frame):
+class Table(QWidget):
     """
-    https://www.geeksforgeeks.org/create-table-using-tkinter/
+    A grid of editable cells (QLineEdit)
     """
-
-    def key_up(self, event):
-        print("Key:\n " + str(event))
-
-    def right_click(self, event):
-        print("R-click:\n " + str(event))
-        self.on_right_click_handler(event)
-
-    def on_right_click_handler(self, event):
-        if self.on_right_click:
-            # Here retrieving the size of the parent
-            # widget relative to master widget
-            x = event.x_root - self.winfo_rootx()
-            y = event.y_root - self.winfo_rooty()
-
-            # Here grid_location() method is used to
-            # retrieve the relative position on the
-            # parent widget
-            cell_pos = self.grid_location(x, y)
-
-            print("Pos: ", str(cell_pos))
-            self.on_right_click(event, cell_pos[0], cell_pos[1])
 
     def __init__(self, root, columns, rows, data):
-
-        # code for creating table
         super().__init__(root)
         self.columns = columns
         self.rows = rows
-        self.bind_all("<KeyRelease>", self.key_up)
         self.on_right_click = None
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(0, 0, 0, 0)
 
         self.pack_to_size(columns=columns, rows=rows)
 
-        self.bind_all("<Button-2>", self.right_click)  # Middle
-        self.bind_all("<Button-3>", self.right_click)  # Right
-
         for i in range(columns):
             for j in range(rows):
-                cell = self.get_cell(column=i, row=j)
-                if type(cell) is Entry:
-                    # noinspection PyTypeChecker
-                    item: Entry = cell
+                text = get_2d_index(data, i, j)
+                self.set_cell_text(i, j, "" if text is None else text)
 
-                    text = get_2d_index(data, i, j)
-                    if text is None:
-                        text = ""
-                    item.insert(tk.END, text)
+    def _make_cell(self, column, row):
+        item = QLineEdit()
+        font = QFont(item.font())
+        font.setPointSize(14)
+        font.setBold(True)
+        item.setFont(font)
+        item.setMinimumWidth(120)
+        item.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        item.customContextMenuRequested.connect(lambda pos, w=item: self._cell_menu(w, pos))
+        self.grid.addWidget(item, row, column)
+        return item
+
+    def _cell_menu(self, widget, pos):
+        if self.on_right_click:
+            idx = self.grid.indexOf(widget)
+            row, column, _, _ = self.grid.getItemPosition(idx)
+            self.on_right_click(widget.mapToGlobal(pos), column, row)
 
     def pack_to_size(self, columns=None, rows=None):
         if columns:
@@ -120,10 +105,8 @@ class Table(ttk.Frame):
                 self.rows = rows
         for i in range(self.columns):
             for j in range(self.rows):
-                item = self.get_cell(i, j)
-                if not item:
-                    item = Entry(self, width=20, fg='blue', font=('Arial', 16, 'bold'))
-                    item.grid(column=i, row=j)
+                if not self.get_cell(i, j):
+                    self._make_cell(i, j)
 
     def shrink_to_size(self, columns=None, rows=None):
         """
@@ -136,17 +119,13 @@ class Table(ttk.Frame):
             if rows < self.rows:
                 self.rows = rows
 
-        width, height = self.grid_size()
-
-        for col in range(self.columns, width):
-            cells = self.grid_slaves(column=col)
-            for cell in cells:
-                cell.destroy()
-
-        for row in range(self.rows, height):
-            cells = self.grid_slaves(row=row)
-            for cell in cells:
-                cell.destroy()
+        for idx in range(self.grid.count() - 1, -1, -1):
+            item = self.grid.itemAt(idx)
+            row, column, _, _ = self.grid.getItemPosition(idx)
+            if column >= self.columns or row >= self.rows:
+                w = item.widget()
+                self.grid.removeWidget(w)
+                w.deleteLater()
 
     def resize(self, columns=None, rows=None):
         self.shrink_to_size(columns=columns, rows=rows)
@@ -158,13 +137,8 @@ class Table(ttk.Frame):
                 self.set_cell_text(i, j, "")
 
     def get_cell(self, column, row):
-        entries = self.grid_slaves(column=column, row=row)
-        num = len(entries)
-        if num > 0:
-            if num > 1:
-                print("Grid multi-slaves: " + str(num))
-            return entries[0]
-        return None
+        item = self.grid.itemAtPosition(row, column)
+        return item.widget() if item else None
 
     expanded = {
         "/": "(/)",
@@ -179,10 +153,8 @@ class Table(ttk.Frame):
 
     def get_cell_text(self, column, row, pad="", expand=False):
         cell = self.get_cell(column, row)
-        if type(cell) is Entry:
-            # noinspection PyTypeChecker
-            entry: Entry = cell
-            text = entry.get()
+        if cell is not None:
+            text = cell.text()
             if text == "":
                 text = pad
             if expand:
@@ -194,11 +166,8 @@ class Table(ttk.Frame):
 
     def set_cell_text(self, column, row, text):
         cell = self.get_cell(column, row)
-        if type(cell) is Entry:
-            # noinspection PyTypeChecker
-            entry: Entry = cell
-            entry.delete(0, tk.END)
-            entry.insert(tk.END, text)
+        if cell is not None:
+            cell.setText(text)
 
     def populate_from_array(self, data):
         for i in range(self.columns):
@@ -210,28 +179,20 @@ class Table(ttk.Frame):
 
     def to_text(self, use_header=False):
         data = [[self.get_cell_text(i, j, " ", expand=True) for i in range(self.columns)] for j in range(self.rows)]
-        text = array_2d_to_string(data, use_header)
-        print("As text\n" + text)
-        return text
+        return array_2d_to_string(data, use_header)
 
     def dummy_cell_text(self):
-        width, height = self.grid_size()
-
-        for i in range(width):
-            for j in range(height):
-                text = str(i) + ", " + str(j)
-                self.set_cell_text(column=i, row=j, text=text)
+        for i in range(self.columns):
+            for j in range(self.rows):
+                self.set_cell_text(column=i, row=j, text=str(i) + ", " + str(j))
 
     def move_cell_right(self, x, y):
         text = self.get_cell_text(x, y)
         self.set_cell_text(column=x + 1, row=y, text=text)
 
     def move_columns_right(self, col):
-        columns = range(self.columns - 1, col - 1, -1)
-        for x in columns:
-            print(str(x))
+        for x in range(self.columns - 1, col - 1, -1):
             for y in range(self.rows):
-                # print("  " + str(y))
                 self.move_cell_right(x, y)
         for y in range(self.rows):
             self.set_cell_text(col, y, text="")
@@ -246,130 +207,114 @@ class Table(ttk.Frame):
 class JiraTableEditor(WbWindow):
     TAG_NAME = "JiraTableEditor"
 
-    def text_changed(self, event):
-        print("Text changed: " + str(event))
-
-        text = self.text_table.get(1.0, tk.END)
-        array_2d = text_to_2d_array(text)
+    def text_changed(self):
+        if self._updating_text:
+            return
+        array_2d = text_to_2d_array(self.text_table.get_text())
         height = len(array_2d)
         if height > 0:
             width = len(array_2d[0])
             self.table.pack_to_size(columns=width, rows=height)
         self.table.populate_from_array(array_2d)
-        self.text_table.edit_modified(False)  # Reset the modified flag for text widget.
 
     def update_text(self):
-        text = self.table.to_text(use_header=True)
-        self.text_table.delete(1.0, tk.END)
-        self.text_table.insert(tk.END, text)
+        self._updating_text = True
+        self.text_table.set_text(self.table.to_text(use_header=True))
+        self._updating_text = False
 
     def ux_clear(self):
         self.table.clear()
 
     def ux_columns_change(self, prop: PropertyItem):
-        value = prop.int_value.get()
-        self.table.resize(columns=value)
+        self.table.resize(columns=prop.get_value())
 
     def ux_rows_change(self, prop: PropertyItem):
-        value = prop.int_value.get()
-        self.table.resize(rows=value)
+        self.table.resize(rows=prop.get_value())
 
-    def insert_column_before(self, menu):
-        column = menu.cell_column
-        row = menu.cell_row
-        self.table.insert_column(column, before=True)
+    def insert_column_before(self):
+        self.table.insert_column(self.cell_column, before=True)
 
-    def insert_column_after(self, menu):
-        column = menu.cell_column
-        row = menu.cell_row
-        self.table.insert_column(column, before=False)
+    def insert_column_after(self):
+        self.table.insert_column(self.cell_column, before=False)
 
     def __init__(self, root, llama, win_id, **kwargs):
         super().__init__(root, llama=llama, win_id=win_id, **kwargs)
 
         self.title("Jira Table Editor")
         self.set_size(1180, 700)
+        self._updating_text = False
+        self.cell_column = 0
+        self.cell_row = 0
 
         width = 3
         height = 2
 
-        pane = ttk.Panedwindow(self, orient=tk.VERTICAL)
-        pane.pack(fill=tk.BOTH, expand=True)
+        layout = QVBoxLayout(self)
+        pane = WbSplitter(Qt.Orientation.Vertical)
+        layout.addWidget(pane)
 
-        frm_top = ttk.Frame(pane)
-        frm_top.pack(side=tk.LEFT)
-        pane.add(frm_top)
-
-        self.text_table = WbScrolledText(frm_top, width=50, height=20, exportselection=False)
-        self.text_table.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=10, pady=10)
-        self.text_table.bind('<<Modified>>', self.text_changed)
-
+        frm_top = QWidget()
+        top = QHBoxLayout(frm_top)
+        self.text_table = WbScrolledText(self, height_lines=20)
+        self.text_table.text_modified.connect(self.text_changed)
+        top.addWidget(self.text_table, 1)
         self.properties = PropertySheet(frm_top)
-        self.properties.pack(side=tk.RIGHT)
+        top.addWidget(self.properties)
         self.properties.add_spinbox("Columns", value=width, min_val=1, max_val=10, on_changed=self.ux_columns_change)
         self.properties.add_spinbox("Rows", value=height, min_val=1, max_val=10, on_changed=self.ux_rows_change)
+        pane.add(frm_top, 1)
 
-        # Pane 2
-        frm_bottom = ttk.Frame(pane)
-        frm_bottom.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
-
-        pane.add(frm_bottom)
-
-        frm = frm_bottom
-
-        self.update_button = ttk.Button(frm, text="Update text ⬆︎", command=self.update_text)
-        self.update_button.pack(side=tk.TOP)
+        frm_bottom = QWidget()
+        bottom = QVBoxLayout(frm_bottom)
+        self.update_button = QPushButton("Update text ⬆︎")
+        self.update_button.clicked.connect(self.update_text)
+        bottom.addWidget(self.update_button)
 
         data = [[str(i) + ", " + str(j) for i in range(width)] for j in range(height)]
-        self.table = Table(frm, width, height, data)
-        self.table.pack(side=tk.TOP)
+        self.table = Table(frm_bottom, width, height, data)
         self.table.on_right_click = self.do_popup
+        bottom.addWidget(self.table)
 
-        self.frm_rule_edit = ttk.LabelFrame(frm, text="Edit")
-        self.frm_rule_edit.pack(side=tk.TOP, padx=(0, 10), pady=10)
+        frm_rule_edit = QGroupBox("Edit")
+        row = QHBoxLayout(frm_rule_edit)
+        self.name_prefix = QLineEdit("file")
+        row.addWidget(self.name_prefix)
+        button = QPushButton("Dummy")
+        button.clicked.connect(self.table.dummy_cell_text)
+        row.addWidget(button)
+        button = QPushButton("Clear")
+        button.clicked.connect(self.ux_clear)
+        row.addWidget(button)
+        bottom.addWidget(frm_rule_edit)
+        bottom.addStretch(1)
+        pane.add(frm_bottom, 1)
 
-        frm = self.frm_rule_edit
-
-        self.capture_prefix = tk.StringVar(value="file")
-        self.name_prefix = ttk.Entry(frm, width=40, textvariable=self.capture_prefix)
-        self.name_prefix.pack(side=tk.LEFT, padx=10)
-
-        button = ttk.Button(frm, text="Dummy", command=self.table.dummy_cell_text)
-        button.pack(side=tk.LEFT)
-        button = ttk.Button(frm, text="Clear", command=self.ux_clear)
-        button.pack(side=tk.LEFT)
-        self.bt_pop = ttk.Button(frm, text="Pop")
-        self.bt_pop.pack(side=tk.LEFT)
-
-        m = tk.Menu(root, tearoff=0)
+        m = QMenu(self)
         self.m = m
-        m.add_command(label="Insert column before", command=partial(self.insert_column_before, m))
-        m.add_command(label="Insert column after", command=partial(self.insert_column_after, m))
-        m.add_command(label="Insert row before")
-        m.add_command(label="Insert row after")
-        m.add_separator()
-        m.add_command(label="Delete column")
-        m.add_command(label="Delete row")
+        m.addAction("Insert column before", self.insert_column_before)
+        m.addAction("Insert column after", self.insert_column_after)
+        m.addAction("Insert row before")
+        m.addAction("Insert row after")
+        m.addSeparator()
+        m.addAction("Delete column")
+        m.addAction("Delete row")
 
-        # self.bt_pop.bind("<Button-2>", self.do_popup)
-
-    def do_popup(self, event, column, row):
-        print("Do pop")
-        m = self.m
-        m.cell_column = column
-        m.cell_row = row
-        try:
-            m.tk_popup(event.x_root, event.y_root)
-        finally:
-            m.grab_release()
+    def do_popup(self, global_pos, column, row):
+        self.cell_column = column
+        self.cell_row = row
+        self.m.popup(global_pos)
 
 
 if __name__ == '__main__':
     """
     Run in stand-alone mode.
     """
-    root = tk.Tk()
+    import sys
+    from PySide6.QtWidgets import QApplication
+    from ui.ui_utils import UiUtils
 
-    view = JiraTableEditor(root, llama=None, win_id="Jira")
-
-    root.mainloop()
+    app = QApplication(sys.argv)
+    UiUtils(app)
+    view = JiraTableEditor(None, llama=None, win_id="Jira")
+    view.show()
+    sys.exit(app.exec())
