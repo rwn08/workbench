@@ -1,11 +1,13 @@
 import atexit
 import json
-import tkinter as tk
-import tkinter.messagebox
+import sys
 from functools import partial
 from json import JSONDecodeError
-from tkinter import *
-from tkinter import ttk
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QAction
+from PySide6.QtWidgets import (QApplication, QMainWindow, QMessageBox, QTabWidget, QWidget, QVBoxLayout, QHBoxLayout,
+                               QMenu)
 
 import llama_device as ll
 from glass_commands import get_default_commands
@@ -16,22 +18,18 @@ from ui.device_frame import DeviceFrame
 from ui.images_frame import ImagesFrame
 from ui.logs_frame import LogsFrame
 from ui.process_logs_frame import ProcessLogsFrame
-from ui.remote_control import RemoteControl
-from ui.script_view import ScriptView
-from ui.testrail_config_view import TestRailConfigView
-from ui.upload_run_results_view import UploadRunResultsView
 from ui.websocket_frame import WebsocketFrame
-from ui.tk_utils import TkUtils
+from ui.ui_utils import UiUtils
 
 
-class GlassUI:
+class GlassUI(QMainWindow):
     """
     # CL:     UK Beyond TV Software – Camera
 
     FEATURE: Realtime monitor of logs (tail -f feeding a non-terminating process)
     FEATURE: tail -f -n +1 {filename} - reads the while file then follows
     Like WS above - maybe in its own tab allowing you real-time monitoring os certain/selected?
-    log files. Has the same requirement for a long running process method.
+    log files. Has the same requirement for a long-running process method.
 
     FEATURE: List of search items (greps) to highlight in imported logs.
 
@@ -59,66 +57,77 @@ class GlassUI:
     # TODO: Grep terms
     #   File, regex, Glass/Live
 
-    @staticmethod
-    def ssh_timeout():
-        """
-        Callback function for ssh failures
-        """
-        tk.messagebox.showwarning("Warning",
-                                  "Unable to communicate with Glass device. Please check the Glass IP.\n\nVPN "
-                                  "use can also cause this.")
+    ssh_timeout_signal = Signal()
 
-    def on_closing(self):
+    def ssh_timeout(self):
         """
-        On app exit - check and save settings
+        Callback function for ssh failures (can be called from a worker thread - hence the signal)
         """
-        # Use of parent centers the dialog
-        if tk.messagebox.askokcancel("Quit", "Do you want to quit?", parent=self.root):
-            # There is now an exit handler on Program (covers saving settings)
-            self.root.destroy()
+        self.ssh_timeout_signal.emit()
+
+    def _show_ssh_timeout(self):
+        QMessageBox.warning(self, "Warning",
+                            "Unable to communicate with Glass device. Please check the Glass IP.\n\nVPN "
+                            "use can also cause this.")
+
+    def closeEvent(self, event):
+        """
+        On app exit - confirm. (Settings are saved by the Program exit handler.)
+        """
+        answer = QMessageBox.question(self, "Quit", "Do you want to quit?")
+        if answer == QMessageBox.StandardButton.Yes:
+            event.accept()
+            QApplication.quit()
+        else:
+            event.ignore()
 
     def show_remote(self):
+        from ui.remote_control import RemoteControl
         # Ensure single instance
-        win = RemoteControl.find_window(self.root, RemoteControl.TAG_NAME)
+        win = RemoteControl.find_window(self, RemoteControl.TAG_NAME)
         if win:
-            # Bring to front
             win.lift()
         else:
-            self.remote = RemoteControl(self.root, self.llama, win_id=RemoteControl.TAG_NAME)
+            self.remote = RemoteControl(self, self.llama, win_id=RemoteControl.TAG_NAME)
+            self.remote.show()
 
     def show_new_script_editor(self):
-        ScriptView.new_script_window(self.root, self.settings, self.llama)
+        from ui.script_view import ScriptView
+        ScriptView.new_script_window(self, self.settings, self.llama)
 
     def show_open_script_editor(self):
-        ScriptView.open_script_window(self.root, self.settings, self.llama)
+        from ui.script_view import ScriptView
+        ScriptView.open_script_window(self, self.settings, self.llama)
 
     def show_testrails_config(self):
+        from ui.testrail_config_view import TestRailConfigView
         # Ensure single instance
-        win = TestRailConfigView.find_window(self.root, TestRailConfigView.TAG_NAME)
+        win = TestRailConfigView.find_window(self, TestRailConfigView.TAG_NAME)
         if win:
-            # Bring to front
             win.lift()
         else:
-            self.testrail_config_view = TestRailConfigView(self.root, llama=self.llama, settings=self.settings,
+            self.testrail_config_view = TestRailConfigView(self, llama=self.llama, settings=self.settings,
                                                            win_id=TestRailConfigView.TAG_NAME)
+            self.testrail_config_view.show()
 
     def show_testrails_upload_view(self):
+        from ui.upload_run_results_view import UploadRunResultsView
         # Ensure single instance
-        win = TestRailConfigView.find_window(self.root, UploadRunResultsView.TAG_NAME)
+        win = UploadRunResultsView.find_window(self, UploadRunResultsView.TAG_NAME)
         if win:
-            # Bring to front
             win.lift()
         else:
-            _ = UploadRunResultsView(self.root, llama=self.llama, settings=self.settings,
-                                     win_id=UploadRunResultsView.TAG_NAME)
+            self.upload_view = UploadRunResultsView(self, llama=self.llama, settings=self.settings,
+                                                    win_id=UploadRunResultsView.TAG_NAME)
+            self.upload_view.show()
 
-    @staticmethod
-    def dialog_about():
-        import sys
+    def dialog_about(self):
         python_version = f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-        tk_version = f"TkInter version {tk.TkVersion}"
-        message = f"Glass Workbench\n2025\n\nhttps://wiki.at.sky/display/~RWN08/Glass+Workbench\n\n{python_version}\n{tk_version}"
-        tk.messagebox.showinfo("About", message)
+        import PySide6
+        qt_version = f"PySide6 {PySide6.__version__}"
+        message = (f"Glass Workbench\n2025\n\nRichard Wakelin\n\n"
+                   f"https://wiki.at.sky/display/~RWN08/Glass+Workbench\n\n{python_version}\n{qt_version}")
+        QMessageBox.information(self, "About", message)
 
     def restart_glass(self):
         self.llama.restart()
@@ -145,7 +154,6 @@ class GlassUI:
         self.llama.run_glass_command_by_alias("Wipedeviceforpairing")
 
     def set_output_text(self, text, is_json=False, append=True):
-        overwrite = not append
         if self.output_frame_delegate:
             self.output_frame_delegate.add_text(text, is_json, overwrite)
 
@@ -200,15 +208,14 @@ class GlassUI:
         else:
             self.set_output_text(response.get_text(), response.is_json())
 
-    def toggle_developer_commands(self):
-        self.settings.set(GlassUiSettings.ENABLE_DEVELOPER_COMMAND, self.enable_developer_commands.get())
+    def toggle_developer_commands(self, checked=False):
+        self.settings.set(GlassUiSettings.ENABLE_DEVELOPER_COMMAND, bool(checked))
 
     def check_debug_ssh(self):
         """
         Switch to Device tab and run command - outputting to window
-        @return:
         """
-        self.tab_control.select(self.frm_device)
+        self.tab_control.setCurrentWidget(self.frm_device)
         self.frm_device.run_glass_cmd_alias("TestSsh")
 
     def ws_print(self, text):
@@ -223,203 +230,157 @@ class GlassUI:
     def adb_shell_command(self):
         return f'adb connect {self.llama.ip}:5555 ; adb -s {self.llama.ip}:5555 shell'
 
-    def __init__(self, settings, root, llama):
+    @staticmethod
+    def _add(menu: QMenu, label, fn):
+        action = menu.addAction(label)
+        action.triggered.connect(lambda _checked=False: fn())
+        return action
+
+    def _build_menus(self):
+        bar = self.menuBar()
+        add = self._add
+
+        file_menu = bar.addMenu("File")
+        exit_action = add(file_menu, "Exit", self.close)
+        exit_action.setMenuRole(QAction.MenuRole.QuitRole)
+
+        device_menu = bar.addMenu("Device")
+        add(device_menu, "Restart Glass", self.restart_glass)
+        add(device_menu, "Restart Live", self.restart_cherry)
+        device_menu.addSeparator()
+        llama_menu = device_menu.addMenu("Glass (Llama)")
+        add(llama_menu, "Standby", self.glass_standby)
+        add(llama_menu, "Deep sleep", self.glass_deep_sleep)
+        add(llama_menu, "Light sleep", self.glass_light_sleep)
+        add(llama_menu, "On", self.glass_on)
+        cherry_menu = device_menu.addMenu("Live (Cherry)")
+        add(cherry_menu, "Wipe for pairing", self.wipe_cherry)
+        device_menu.addSeparator()
+        add(device_menu, "Copy ssh shell command to clipboard",
+            lambda: UiUtils.copy_to_clipboard(self.ssh_shell_command()))
+        add(device_menu, "Copy adb shell command to clipboard",
+            lambda: UiUtils.copy_to_clipboard(self.adb_shell_command()))
+
+        view_menu = bar.addMenu("View")
+        add(view_menu, "Remote control", self.show_remote)
+
+        scripting_menu = bar.addMenu("Scripting")
+        add(scripting_menu, "New script...", self.show_new_script_editor)
+        add(scripting_menu, "Open script...", self.show_open_script_editor)
+        scripting_menu.addSeparator()
+        add(scripting_menu, "Configure TestRails...", self.show_testrails_config)
+        add(scripting_menu, "Upload results to TestRails...", self.show_testrails_upload_view)
+
+        trouble_menu = bar.addMenu("Troubleshoot")
+        add(trouble_menu, "SSH remove device", self.remove_ssh_key)
+        add(trouble_menu, "Test/debug SSH connection to Llama", self.check_debug_ssh)
+        add(trouble_menu, "Cherry restart ADB", self.restart_adb)
+        trouble_menu.addSeparator()
+        add(trouble_menu, "Report on unsupported AS commands", self.report_as_commands)
+        trouble_menu.addSeparator()
+        dev_action = trouble_menu.addAction("Enable developer commands")
+        dev_action.setCheckable(True)
+        dev_action.setChecked(bool(self.settings.get(GlassUiSettings.ENABLE_DEVELOPER_COMMAND, default=False)))
+        dev_action.toggled.connect(self.toggle_developer_commands)
+        self.enable_developer_commands = dev_action
+
+        go_menu = bar.addMenu("Go")
+        add(go_menu, "Appserviced Gateway", partial(self.run_alias, "AppservicedGateway"))
+        add(go_menu, "Screen Gateway", partial(self.run_alias, "ScreenGateway"))
+        add(go_menu, "Web Inspector", partial(self.run_alias, "WebInspector"))
+        go_menu.addSeparator()
+        add(go_menu, "Pathway", partial(self.run_alias, "Pathway"))
+        add(go_menu, "RDK Portal (images)", partial(self.run_alias, "LaunchRdkPortal"))
+        add(go_menu, "RDK Analytics Portal (logs)", partial(self.run_alias, "RDKAnalyticsPortal"))
+        add(go_menu, "RDK Crash Stack Trace Portal", partial(self.run_alias, "RdkCrashReport"))
+        add(go_menu, "RDK API Documentation", partial(self.run_alias, "RDKAPIDocumentation"))
+        add(go_menu, "Omnia", partial(self.run_alias, "LaunchOmnia"))
+        go_menu.addSeparator()
+        add(go_menu, "QMS3", partial(self.run_alias, "QMS3"))
+        add(go_menu, "ASDAQ", partial(self.run_alias, "ASDAQ"))
+        add(go_menu, "Monitoring and Support Dashboard", partial(self.run_alias, "MonitoringDashboard"))
+        add(go_menu, "Q Services Browser", partial(self.run_alias, "QServicesBrowser"))
+
+        help_menu = bar.addMenu("Help")
+        about = add(help_menu, "About...", self.dialog_about)
+        about.setMenuRole(QAction.MenuRole.AboutRole)
+        help_menu.addSeparator()
+        add(help_menu, "Glass Workbench Home Wiki", partial(self.run_alias, "WorkbenchHome"))
+
+    def __init__(self, settings, llama):
+        super().__init__()
         self.device_presets_view = None
         self.settings = settings
-        self.root = root
         self.llama = llama
         self.remote = None
 
+        self.ssh_timeout_signal.connect(self._show_ssh_timeout)
         llama.callback_ssh_timeout = self.ssh_timeout
 
         # UI =======================================================
-        root.title("Glass Workbench")
-        root.protocol("WM_DELETE_WINDOW", self.on_closing)
+        self.setWindowTitle("Glass Workbench")
+        self._build_menus()
 
-        # Menu =====
-        menubar = Menu(root)
-
-        file_menu = Menu(menubar, tearoff=0)
-        menu = file_menu
-        # destroy DOESN'T trigger the on_closing fn
-        menu.add_separator()
-        menu.add_command(label="Exit", command=self.on_closing)
-        menubar.add_cascade(label="File", menu=file_menu)
-
-        device_menu = Menu(menubar, tearoff=0)
-        menu = device_menu
-        menu.add_command(label="Restart Glass", command=self.restart_glass)
-        menu.add_command(label="Restart Live", command=self.restart_cherry)
-        menu.add_separator()
-
-        llama_menu = Menu(menubar)
-        menu = llama_menu
-        menu.add_command(label="Standby", command=self.glass_standby)
-        menu.add_command(label="Deep sleep", command=self.glass_deep_sleep)
-        menu.add_command(label="Light sleep", command=self.glass_light_sleep)
-        menu.add_command(label="On", command=self.glass_on)
-        # FIXME: llama_menu.add_command(label="Wake on LAN (experimental)", command=self.glass_wake_on_lan)
-        device_menu.add_cascade(label="Glass (Llama)", menu=llama_menu)
-
-        cherry_menu = Menu(menubar)
-        menu = cherry_menu
-        menu.add_command(label="Wipe for pairing", command=self.wipe_cherry)
-        device_menu.add_cascade(label="Live (Cherry)", menu=cherry_menu)
-
-        menu = device_menu
-        menu.add_separator()
-        menu.add_command(label="Copy ssh shell command to clipboard",
-                         command=lambda: TkUtils.copy_to_clipboard(self.ssh_shell_command()))
-        menu.add_command(label="Copy adb shell command to clipboard",
-                         command=lambda: TkUtils.copy_to_clipboard(self.adb_shell_command()))
-
-        menubar.add_cascade(label="Device", menu=device_menu)
-
-        view_menu = Menu(menubar, tearoff=0)
-        menu = view_menu
-        menu.add_command(label="Remote control", command=self.show_remote)
-        menu.add_separator()
-        menubar.add_cascade(label="View", menu=view_menu)
-
-        scripting_menu = Menu(menubar, tearoff=0)
-        menu = scripting_menu
-        menu.add_command(label="New script...", command=self.show_new_script_editor)
-        menu.add_command(label="Open script...", command=self.show_open_script_editor)
-        menu.add_separator()
-        menu.add_command(label="Configure TestRails...", command=self.show_testrails_config)
-        menu.add_command(label="Upload results to TestRails...", command=self.show_testrails_upload_view)
-        menu.add_separator()
-        menubar.add_cascade(label="Scripting", menu=scripting_menu)
-
-        trouble_menu = Menu(menubar, tearoff=0)
-        menu = trouble_menu
-        menu.add_command(label="SSH remove device", command=self.remove_ssh_key)
-        menu.add_command(label="Test/debug SSH connection to Llama", command=self.check_debug_ssh)
-        menu.add_command(label="Cherry restart ADB", command=self.restart_adb)
-        # OPTION: AS get methods
-        menu.add_separator()
-        menu.add_command(label="Report on unsupported AS commands", command=self.report_as_commands)
-        menu.add_separator()
-
-        self.enable_developer_commands = tk.BooleanVar()
-        dev_commands_enabled = self.settings.get(GlassUiSettings.ENABLE_DEVELOPER_COMMAND, default=False)
-        self.enable_developer_commands.set(dev_commands_enabled)
-        menu.add_checkbutton(label="Enable developer commands", command=self.toggle_developer_commands,
-                             variable=self.enable_developer_commands)
-        menubar.add_cascade(label="Troubleshoot", menu=trouble_menu)
-
-        go_menu = Menu(menubar, tearoff=0)
-        menu = go_menu
-        menu.add_command(label="Appserviced Gateway", command=partial(self.run_alias, "AppservicedGateway"))
-        menu.add_command(label="Screen Gateway", command=partial(self.run_alias, "ScreenGateway"))
-        menu.add_command(label="Web Inspector", command=partial(self.run_alias, "WebInspector"))
-        menu.add_separator()
-        menu.add_command(label="Pathway", command=partial(self.run_alias, "Pathway"))
-        menu.add_command(label="RDK Portal (images)", command=partial(self.run_alias, "LaunchRdkPortal"))
-        menu.add_command(label="RDK Analytics Portal (logs)",
-                         command=partial(self.run_alias, "RDKAnalyticsPortal"))
-        menu.add_command(label="RDK Crash Stack Trace Portal", command=partial(self.run_alias, "RdkCrashReport"))
-        menu.add_command(label="RDK API Documentation", command=partial(self.run_alias, "RDKAPIDocumentation"))
-        menu.add_command(label="Omnia", command=partial(self.run_alias, "LaunchOmnia"))
-        menu.add_separator()
-        menu.add_command(label="QMS3", command=partial(self.run_alias, "QMS3"))
-        menu.add_command(label="ASDAQ", command=partial(self.run_alias, "ASDAQ"))
-        menu.add_command(label="Monitoring and Support Dashboard",
-                         command=partial(self.run_alias, "MonitoringDashboard"))
-        menu.add_command(label="Q Services Browser", command=partial(self.run_alias, "QServicesBrowser"))
-        menubar.add_cascade(label="Go", menu=go_menu)
-
-        help_menu = Menu(menubar, tearoff=0)
-        menu = help_menu
-        menu.add_command(label="About...", command=self.dialog_about)
-        menu.add_separator()
-        menu.add_command(label="Glass Workbench Home Wiki", command=partial(self.run_alias, "WorkbenchHome"))
-        menubar.add_cascade(label="Help", menu=help_menu)
-
-        # Don't think you can get rid of the Python menu item
-        # menubar.delete(0)
-
-        root.config(menu=menubar)
-        frm_main = ttk.Frame(root, padding=10)
-        frm_main.pack(side=tk.TOP, expand=True, fill=tk.BOTH)
-
-        # bg = "red"  # debug
-        bg = ""  # Needs to be string
+        central = QWidget()
+        self.setCentralWidget(central)
+        layout = QVBoxLayout(central)
 
         # IP ========================================================================
-        ip_frame = DeviceIpSelector(frm_main, root, self.settings, self.llama)
-
-        ip_frame.pack(side=tk.TOP, padx=10, pady=5)
+        ip_row = QHBoxLayout()
+        ip_row.addStretch(1)
+        ip_row.addWidget(DeviceIpSelector(central, self, self.settings, self.llama))
+        ip_row.addStretch(1)
+        layout.addLayout(ip_row)
 
         # PAGES =======
-
-        # style = ttk.Style()
-        # # style.configure("BW.TNotebook", foreground="black", background="blue")
-        # style.configure("BW.TNotebook", foreground="black")
-        tab_control = ttk.Notebook(frm_main, style="BW.TNotebook", padding=10)
+        tab_control = QTabWidget()
         self.tab_control = tab_control
-        # style2 = ttk.Style()
-        # style2.configure("BW.TFrame", foreground="black", background="green")
+        layout.addWidget(tab_control, 1)
 
-        frm_device = DeviceFrame(tab_control, llama, settings, TkUtils.copy_to_clipboard)
-        self.frm_device = frm_device  # persist a ref, so we can switch tabs
+        self.frm_device = DeviceFrame(tab_control, llama, settings, UiUtils.copy_to_clipboard)
         frm_logs = LogsFrame(tab_control, llama, settings)
         frm_process_logs = ProcessLogsFrame(tab_control, llama, settings)
         frm_images = ImagesFrame(tab_control, llama, settings)
         frm_capture = CaptureFrame(tab_control, llama, settings)
-        frm_websocket = WebsocketFrame(tab_control, llama, settings, TkUtils.copy_to_clipboard)
+        frm_websocket = WebsocketFrame(tab_control, llama, settings, UiUtils.copy_to_clipboard)
 
-        frm_device.pack(fill='both', expand=True)
-        frm_logs.pack(fill='both', expand=True)
-        frm_process_logs.pack(fill='both', expand=True)
-        frm_images.pack(fill='both', expand=True)
-        frm_capture.pack(fill='both', expand=True)
-        frm_websocket.pack(fill='both', expand=True)
-
-        tab_control.add(frm_device, text='Device')
-        tab_control.add(frm_images, text='Firmware Images')
-        tab_control.add(frm_logs, text='Manage Logs')
-        tab_control.add(frm_process_logs, text='Process Logs')
-        tab_control.add(frm_capture, text="Capture")
-        tab_control.add(frm_websocket, text="Monitor Websocket")
-
-        tab_control.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-
-        w, h = frm_device.grid_size()
-
-        print(f"Device frame w={w} + h={h}")
+        tab_control.addTab(self.frm_device, 'Device')
+        tab_control.addTab(frm_images, 'Firmware Images')
+        tab_control.addTab(frm_logs, 'Manage Logs')
+        tab_control.addTab(frm_process_logs, 'Process Logs')
+        tab_control.addTab(frm_capture, "Capture")
+        tab_control.addTab(frm_websocket, "Monitor Websocket")
 
         glass_commands = get_default_commands()
         print("Command types " + str(", ".join(glass_commands.get_cmd_attribute_set("target"))))
 
         # Bind our alias to the device output frame
-        self.output_frame_delegate = frm_device.output_frame
+        self.output_frame_delegate = self.frm_device.output_frame
+
+        self.resize(1400, 900)
 
 
 class Program:
     """
-    Top level container for app life-cycle/tkInter.
+    Top level container for app life-cycle.
     """
 
     def __init__(self):
-        self.root = Tk()
-        TkUtils(self.root)  # Ensures service locator is populated
+        self.app = QApplication.instance() or QApplication(sys.argv)
+        self.app.setApplicationName("Glass Workbench")
+        UiUtils(self.app)  # Ensures service locator is populated
 
         self.settings = GlassUiSettings()
         self.llama = ll.LlamaDevice(self.settings.ip, vpn_check=False)
 
-        self.glass_ui = GlassUI(self.settings, self.root, self.llama)
+        self.glass_ui = GlassUI(self.settings, self.llama)
 
-        import sys
         print(f"Python version: {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}", flush=True)
-        print(f"Tkinter version: {tk.TkVersion}", flush=True)
-        ...
+        import PySide6
+        print(f"PySide6 version: {PySide6.__version__}", flush=True)
 
         # Exit handler - doesn't get around the Pycharm stop/restart instantly stopping program.
         atexit.register(self.exit_handler)
-
-        # Regenerate the cmds source if needed (e.g. inserting a new param)
-        # self.reserialise_commands(self)
 
     def reserialise_commands(self):
         """
@@ -427,15 +388,15 @@ class Program:
         """
         import glass_commands
         text = glass_commands.cmds_reserialise()
-        self.root.clipboard_clear()
-        self.root.clipboard_append(text)
+        UiUtils.copy_to_clipboard(text)
         print(text)
 
     def run(self):
         """
-        Trigger the tk event loop.
+        Show the main window and run the Qt event loop.
         """
-        self.root.mainloop()
+        self.glass_ui.show()
+        return self.app.exec()
 
     def exit_handler(self):
         print("Exit - save settings")
@@ -443,4 +404,4 @@ class Program:
 
 
 if __name__ == '__main__':
-    Program().run()
+    sys.exit(Program().run())

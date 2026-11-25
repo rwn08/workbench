@@ -1,15 +1,16 @@
 import json
 import pprint
-import tkinter.messagebox
-import tkinter as tk
-from tkinter import ttk, scrolledtext
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QShortcut, QKeySequence
+from PySide6.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton, QLineEdit)
 
 import json_utils
 from glassuisettings import GlassUiSettings
-from .image_widgets import ImageLabel, ImageButton
-from .tk_utils import TkUtils
-from .ui_components import get_image_resource_modal
-from .wbscrolledtext import WbScrolledText
+from ui.image_widgets import ImageLabel, ImageButton
+from ui.style_utils import UiPalette
+from ui.ui_utils import UiUtils
+from ui.wbscrolledtext import WbScrolledText
 
 
 class OutputEntry:
@@ -34,7 +35,6 @@ class OutputEntry:
         Provide the entry text in the requested format - updating cached values.
         @param format_type: str: raw, pretty, pretty2
         @param json_failed_text: Text to prefix json where json parsing has failed.
-        @return:
         """
         if format_type == "raw":
             return self.raw_text
@@ -71,15 +71,16 @@ def json_pretty_format(raw_text, output_format: str):
                 result = pprint.pformat(json_obj, indent=2, width=1)
             else:
                 result = json_utils.pretty_print(json_obj)
-            # Another attempt at forcing line-per-NV-pair formatting, try DeviceAppManager for problem case.
-            # result = json.dumps(json.loads(json_str), indent=4, ensure_ascii=False)
-        except:
+        except Exception:
             ...
-            # result = "<<< JSON PARSE FAILED - showing RAW >>>\n" + self.raw_text
     return result
 
 
-class OutputFrame(ttk.LabelFrame):
+class OutputFrame(QGroupBox):
+    """
+    Response output panel: text + JSON format option, font size, copy and a search bar.
+    """
+    NO_MATCH_TEXT = "- / -"
 
     def set_text(self, text, is_json=True):
         self.add_text(text, is_json=is_json, overwrite=True)
@@ -92,323 +93,184 @@ class OutputFrame(ttk.LabelFrame):
             self.text_entries = [OutputEntry(text, is_json)]
         else:
             self.text_entries.append(OutputEntry(text, is_json))
-        output_format = self.output_format_var.get()
-
-        text = self.format_output(output_format)
-        self.update_output_panel(text)
-
-        # Reset the search results
+        output_format = self.combo_output_format.currentText()
+        self.update_output_panel(self.format_output(output_format))
         self.reset_search_results()
 
     def format_output(self, format_type: str):
-        result = []
-        for item in self.text_entries:  # type: OutputEntry
-            result.append(item.get_formatted(format_type))
-
-        return "\n".join(result)
+        return "\n".join(item.get_formatted(format_type) for item in self.text_entries)
 
     def update_output_panel(self, raw_str):
         """
-        Update the output panel with the JSON (internal)
-        Client code should usually use set_text.
+        Update the output panel (internal). Client code should usually use set_text.
         """
-        if raw_str is None:
-            raw_str = ""
-        self.text_output.delete(1.0, tk.END)
-        self.text_output.insert(1.0, raw_str)
-        self.text_output.update()
+        self.text_output.set_text(raw_str or "")
 
-    def changed_output_format(self, var):
-        val = var.get()
-        self.settings.set(self.settings.OUTPUT_FORMAT, val)
+    def changed_output_format(self, val):
+        if self.settings:
+            self.settings.set(self.settings.OUTPUT_FORMAT, val)
         self.update_output_panel(self.format_output(val))
-        return
+        self.reset_search_results()
 
-    def changed_output_font(self, var):
-        val = var.get()
-        # TODO: Consider using settings
-        # self.settings.set(self.settings.OUTPUT_FORMAT, val)
-
-        size = int(val)
-
-        mono_font = tk.font.nametofont("TkFixedFont").copy()
-        mono_font.configure(size=size)
-
-        # Font param can be a tuple: font=('Arial', 16, 'bold')
-        self.text_output.configure(font=mono_font)
-        return
+    def changed_output_font(self, val):
+        self.text_output.set_font_size(int(val))
 
     def click_copy(self):
+        text = self.text_output.get_text()
         if self.copy_to_clipboard:
-            self.copy_to_clipboard(self.text_output.get(1.0, tk.END))
+            self.copy_to_clipboard(text)
         else:
-            # tk.messagebox.showwarning("Warning", "copy_to_clipboard delegate not populated.")
-            TkUtils.copy_to_clipboard(self.text_output.get(1.0, tk.END))
+            UiUtils.copy_to_clipboard(text)
 
-    def __init__(self, parent, settings: GlassUiSettings, **kwargs):
-        super().__init__(parent, padding=10, **kwargs)
+    def __init__(self, parent=None, settings: GlassUiSettings = None, text="Response"):
+        super().__init__(text, parent)
         self.settings = settings
-
         self.text_entries = []
-        # Delegate (if not populated will use the settings copy method)
+        # Delegate (if not populated will use the default copy method)
         self.copy_to_clipboard = None
-
-        self.text_output = WbScrolledText(self, wrap="word", height=5)
-        self.text_output.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 5))
-
-        self.options_frame = ttk.Frame(self)
-        self.options_frame.pack(side=tk.TOP, fill=tk.X, expand=False)
-
-        fm = self.options_frame
-
-        self.label_title = ttk.Label(fm, text="JSON format")
-        self.label_title.pack(side=tk.LEFT, padx=(0, 5))
-
-        self.output_format_var = tkinter.StringVar()
-        self.output_format_var.set(settings.get(settings.OUTPUT_FORMAT))
-        combo_output_format = ttk.Combobox(fm, textvariable=self.output_format_var,
-                                           values=('raw', 'pretty', 'pretty2'), state='readonly', width=8)
-        combo_output_format.pack(side=tk.LEFT, anchor=tk.W)
-        self.output_format_var.trace_add("write",
-                                         lambda name, index, mode,
-                                                var=self.output_format_var: self.changed_output_format(
-                                             var))
-
-        self.label_title = ttk.Label(fm, text="Font size")
-        self.label_title.pack(side=tk.LEFT, padx=(16, 5))
-
-        self.output_font_var = tkinter.StringVar()
-        self.output_font_var.set('11')
-        # self.output_font_var.set(settings.get(settings.OUTPUT_FORMAT))
-        combo_output_font = ttk.Combobox(fm, textvariable=self.output_font_var,
-                                         values=('9', '10', '11', '12', '14', '16'), state='readonly', width=2)
-        combo_output_font.pack(side=tk.LEFT, anchor=tk.W, padx=(0, 0))
-        self.output_font_var.trace_add("write",
-                                       lambda name, index, mode, var=self.output_font_var: self.changed_output_font(
-                                           var))
-
-        button_copy = ttk.Button(fm, text="Copy", command=self.click_copy)
-        button_copy.pack(side=tk.RIGHT)
-
-        self.search_frame = ttk.Frame(self)
-        self.search_frame.pack(side=tk.TOP, fill=tk.X, expand=False)
-
-        fm = self.search_frame
-
-        self.search_var = tkinter.StringVar()
-        self.search_var.set("")
-        self.search_entry = ttk.Entry(fm, textvariable=self.search_var, width=8)
-        self.search_entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
-        self.search_entry.bind("<Return>", self.search_text)
-        self.search_var.trace_add("write",
-                                  lambda name, index, mode, sv=self.search_var: self.on_search_text_changed(sv))
-
-        image_search = TkUtils.photoimage_from_cache("search14.png")
-        image_search_disabled = TkUtils.photoimage_from_cache("search14_disabled.png")
-        image_next = TkUtils.photoimage_from_cache("arrow_right14.png")
-        image_prev = TkUtils.photoimage_from_cache("arrow_left14.png")
-        image_next_disabled = TkUtils.photoimage_from_cache("arrow_right14_disabled.png")
-        image_prev_disabled = TkUtils.photoimage_from_cache("arrow_left14_disabled.png")
-        image_cross = TkUtils.photoimage_from_cache("xmark14.png")
-
-        # Search results summary x of y
-        # Show/hide search button
-
-        from ui.style_utils import STYLE_TOGGLE_BUTTON
-        self.label_clear = ImageLabel(fm, image=image_cross, compound=tk.CENTER,
-                                      command=self.clear_search_text)
-        self.label_clear.pack(side=tk.LEFT, padx=0, pady=4)
-
-        self.search_button = ImageButton(fm, text="Search", image_active=image_search,
-                                         image_disabled=image_search_disabled, command=self.search_text,
-                                         compound=tk.LEFT, style=STYLE_TOGGLE_BUTTON)
-        self.search_button.pack(side=tk.LEFT, padx=5)
-        self.search_button.configure(state=tk.DISABLED)
-
-        self.no_match_text = "- / -"
-
-        self.label_prev = ImageLabel(fm, image=image_prev, image_disabled=image_prev_disabled, compound=tk.CENTER,
-                                     command=self.highlight_previous_search_result)
-        self.label_prev.pack(side=tk.LEFT, padx=0, pady=4)
-        self.label_search_hits = ttk.Label(fm, text=self.no_match_text, anchor=tk.CENTER)
-        self.label_search_hits.pack(side=tk.LEFT, padx=5, pady=4)
-        self.label_next = ImageLabel(fm, image_active=image_next, image_disabled=image_next_disabled,
-                                     compound=tk.CENTER,
-                                     command=self.highlight_next_search_result)
-        self.label_next.pack(side=tk.LEFT, padx=0, pady=4)
 
         self.search_results = []
         self.search_index = 0
-        self.search_highlight = None
 
-        from ui.style_utils import UiPalette
+        layout = QVBoxLayout(self)
 
-        search_highlight_bg_color = TkUtils.default_palette_text_to_color(
-            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED_BG)
-        search_highlight_fg_color = TkUtils.default_palette_text_to_color(
-            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED)
-        self.search_highlight_tag = "search_highlight"
-        self.text_output.tag_configure(self.search_highlight_tag, background=search_highlight_bg_color,
-                                       foreground=search_highlight_fg_color)
-        search_highlight2_bg_color = TkUtils.default_palette_text_to_color(
-            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED2_BG)
-        search_highlight2_fg_color = TkUtils.default_palette_text_to_color(
-            UiPalette.ColorNames.TEXT_HIGHLIGHT_INVERTED2)
-        self.search_highlight2_tag = "search_highlight2"
-        self.text_output.tag_configure(self.search_highlight2_tag, background=search_highlight2_bg_color,
-                                       foreground=search_highlight2_fg_color)
+        self.text_output = WbScrolledText(self, wrap=True, height_lines=5)
+        layout.addWidget(self.text_output, 1)
 
-        self.text_output.bind("<KeyRelease>", self.clear_search_highlight)
-        # self.text_output.bind("<Button-1>", self.clear_search_highlight)
-        # self.text_output.bind("<FocusIn>", self.clear_search_highlight)
-        # self.text_output.bind("<FocusOut>", self.clear_search_highlight)
-        self.text_output.bind("<Control-f>", self.focus_search_entry)
-        self.text_output.bind("<Control-F>", self.focus_search_entry)
+        # Options row
+        opts = QHBoxLayout()
+        opts.addWidget(QLabel("JSON format"))
+        self.combo_output_format = QComboBox()
+        self.combo_output_format.addItems(['raw', 'pretty', 'pretty2'])
+        fmt = settings.get(settings.OUTPUT_FORMAT) if settings else "raw"
+        if fmt:
+            self.combo_output_format.setCurrentText(fmt)
+        self.combo_output_format.currentTextChanged.connect(self.changed_output_format)
+        opts.addWidget(self.combo_output_format)
 
-        self.text_output.bind("<Control-g>", self.highlight_next_search_result)
-        self.text_output.bind("<Control-G>", self.highlight_next_search_result)
-        self.text_output.bind("<Control-h>", self.highlight_previous_search_result)
-        self.text_output.bind("<Control-H>", self.highlight_previous_search_result)
-        self.text_output.bind("<Control-n>", self.highlight_next_search_result)
-        self.text_output.bind("<Control-N>", self.highlight_next_search_result)
-        self.text_output.bind("<Control-p>", self.highlight_previous_search_result)
-        self.text_output.bind("<Control-P>", self.highlight_previous_search_result)
+        opts.addSpacing(10)
+        opts.addWidget(QLabel("Font size"))
+        self.combo_output_font = QComboBox()
+        self.combo_output_font.addItems(['9', '10', '11', '12', '14', '16'])
+        self.combo_output_font.setCurrentText('11')
+        self.combo_output_font.currentTextChanged.connect(self.changed_output_font)
+        opts.addWidget(self.combo_output_font)
+        self.text_output.set_font_size(11)
 
-        self.text_output.bind("<Control-a>", self.select_all)
-        self.text_output.bind("<Control-A>", self.select_all)
+        opts.addStretch(1)
+        button_copy = QPushButton("Copy")
+        button_copy.clicked.connect(self.click_copy)
+        opts.addWidget(button_copy)
+        layout.addLayout(opts)
 
-    def focus_search_entry(self, event=None):
-        self.search_entry.focus()
-        print("Focus search entry")
-        return "break"
+        # Search row
+        search = QHBoxLayout()
+        self.search_entry = QLineEdit()
+        self.search_entry.setPlaceholderText("Search")
+        self.search_entry.setClearButtonEnabled(False)
+        self.search_entry.returnPressed.connect(self.search_text)
+        self.search_entry.textChanged.connect(self.on_search_text_changed)
+        search.addWidget(self.search_entry, 1)
 
-    def search_text(self, event=None):
-        print("Search text")
-        search_term = self.search_var.get()
-        if not search_term:
+        image_search = UiUtils.pixmap_from_cache("search14.png")
+        image_search_disabled = UiUtils.pixmap_from_cache("search14_disabled.png")
+        image_next = UiUtils.pixmap_from_cache("arrow_right14.png")
+        image_prev = UiUtils.pixmap_from_cache("arrow_left14.png")
+        image_next_disabled = UiUtils.pixmap_from_cache("arrow_right14_disabled.png")
+        image_prev_disabled = UiUtils.pixmap_from_cache("arrow_left14_disabled.png")
+        image_cross = UiUtils.pixmap_from_cache("xmark14.png")
+
+        self.label_clear = ImageLabel(image=image_cross, command=self.clear_search_text)
+        search.addWidget(self.label_clear)
+
+        self.search_button = ImageButton(text="Search", image_active=image_search,
+                                         image_disabled=image_search_disabled, command=self.search_text)
+        self.search_button.setEnabled(False)
+        search.addWidget(self.search_button)
+
+        self.label_prev = ImageLabel(image_active=image_prev, image_disabled=image_prev_disabled,
+                                     command=self.highlight_previous_search_result)
+        search.addWidget(self.label_prev)
+        self.label_search_hits = QLabel(self.NO_MATCH_TEXT)
+        self.label_search_hits.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.label_search_hits.setMinimumWidth(60)
+        search.addWidget(self.label_search_hits)
+        self.label_next = ImageLabel(image_active=image_next, image_disabled=image_next_disabled,
+                                     command=self.highlight_next_search_result)
+        search.addWidget(self.label_next)
+        layout.addLayout(search)
+
+        # Highlight formats
+        C = UiPalette.ColorNames
+        self.tag_current = "search_highlight"
+        self.tag_other = "search_highlight2"
+        self.text_output.tag_configure(self.tag_current,
+                                       background=UiUtils.default_palette_text_to_color(C.TEXT_HIGHLIGHT_INVERTED_BG),
+                                       foreground=UiUtils.default_palette_text_to_color(C.TEXT_HIGHLIGHT_INVERTED))
+        self.text_output.tag_configure(self.tag_other,
+                                       background=UiUtils.default_palette_text_to_color(C.TEXT_HIGHLIGHT_INVERTED2_BG),
+                                       foreground=UiUtils.default_palette_text_to_color(C.TEXT_HIGHLIGHT_INVERTED2))
+
+        # Shortcuts (active when the text output has focus)
+        ctx = Qt.ShortcutContext.WidgetShortcut
+        for keys, fn in (("Ctrl+F", self.focus_search_entry),
+                         ("Ctrl+G", self.highlight_next_search_result),
+                         ("Ctrl+N", self.highlight_next_search_result),
+                         ("Ctrl+H", self.highlight_previous_search_result),
+                         ("Ctrl+P", self.highlight_previous_search_result)):
+            sc = QShortcut(QKeySequence(keys), self.text_output)
+            sc.setContext(ctx)
+            sc.activated.connect(fn)
+
+    def focus_search_entry(self):
+        self.search_entry.setFocus()
+        self.search_entry.selectAll()
+
+    def search_text(self):
+        term = self.search_entry.text()
+        if not term:
             return
-
-        self.clear_search_all_highlights()
-
-        self.search_results = []
-        start_index = '1.0'
-        while True:
-            start_index = self.text_output.search(search_term, start_index, nocase=True, stopindex=tk.END)
-            if not start_index:
-                break
-            end_index = f"{start_index}+{len(search_term)}c"
-
-            self.text_output.tag_add(self.search_highlight2_tag, start_index, end_index)
-            self.search_results.append((start_index, end_index))
-
-            start_index = end_index
-
-        self.search_button.config(state=tk.DISABLED)
-
+        self.search_results = self.text_output.find_all(term)
+        self.search_button.setEnabled(False)
         if self.search_results:
             self.search_index = -1
-            self.search_highlight = None
             self.highlight_next_search_result()
         else:
-            self.label_search_hits.config(text=self.no_match_text)
-        return "break"
+            self.text_output.clear_highlights()
+            self.label_search_hits.setText(self.NO_MATCH_TEXT)
 
-    def on_search_text_changed(self, sv):
-        """
-        Enable/disable the search button based on the search text.
-        @param sv:
-        @return:
-        """
-        # Reset the search results
+    def on_search_text_changed(self, _text=None):
         self.reset_search_results()
 
-    def highlight_next_search_result(self, event=None):
-        print("Highlight next search result")
+    def _show_current(self):
+        cur = self.search_results[self.search_index]
+        others = [r for i, r in enumerate(self.search_results) if i != self.search_index]
+        self.text_output.set_highlights(self.tag_other, others)
+        self.text_output.set_highlights(self.tag_current, [cur])
+        self.text_output.scroll_to_position(cur[0])
+        self.label_search_hits.setText(f"{self.search_index + 1} / {len(self.search_results)}")
 
+    def highlight_next_search_result(self):
         if not self.search_results:
             return
-
-        if self.search_highlight:
-            self.text_output.tag_remove(self.search_highlight_tag, *self.search_highlight)
-            self.text_output.tag_add(self.search_highlight2_tag, *self.search_highlight)
-
         self.search_index = (self.search_index + 1) % len(self.search_results)
-        self.search_highlight = self.search_results[self.search_index]
-        self.text_output.tag_remove(self.search_highlight2_tag, *self.search_highlight)
-        self.text_output.tag_add(self.search_highlight_tag, *self.search_highlight)
-        self.text_output.see(self.search_highlight[0])
-        self.label_search_hits.config(text=f"{self.search_index + 1} / {len(self.search_results)}")
-        return "break"
+        self._show_current()
 
-    def highlight_previous_search_result(self, event=None):
-        print("Highlight previous search result")
-
+    def highlight_previous_search_result(self):
         if not self.search_results:
             return
-
-        if self.search_highlight:
-            self.text_output.tag_remove(self.search_highlight_tag, *self.search_highlight)
-            self.text_output.tag_add(self.search_highlight2_tag, *self.search_highlight)
-
         self.search_index = (self.search_index - 1) % len(self.search_results)
-        self.search_highlight = self.search_results[self.search_index]
-        self.text_output.tag_remove(self.search_highlight2_tag, *self.search_highlight)
-        self.text_output.tag_add(self.search_highlight_tag, *self.search_highlight)
-        self.text_output.see(self.search_highlight[0])
-        self.label_search_hits.config(text=f"{self.search_index + 1} / {len(self.search_results)}")
-        return "break"
+        self._show_current()
 
-    def clear_search_highlight(self, event=None):
-        print("Clear search highlight")
-        if self.search_highlight:
-            self.text_output.tag_remove(self.search_highlight_tag, *self.search_highlight)
-            self.search_highlight = None
-        return "break"
-
-    def clear_search_text(self, event=None):
-        print("Clear search text")
-
-        self.search_var.set("")
-        self.search_button.config(state=tk.DISABLED)
-        self.text_output.tag_remove(self.search_highlight_tag, 1.0, tk.END)
-        self.text_output.tag_remove(self.search_highlight2_tag, 1.0, tk.END)
-        return "break"
-
-    def clear_search_all_highlights(self, event=None):
-        """
-        Clear all search highlights in the output panel.
-        @param event:
-        @return:
-        """
-        print("Clear all search highlights")
-        self.text_output.tag_remove(self.search_highlight_tag, 1.0, tk.END)
-        self.text_output.tag_remove(self.search_highlight2_tag, 1.0, tk.END)
-        return "break"
-
-    def select_all(self, event=None):
-        """
-        Select all text in the output panel.
-        @param event:
-        @return:
-        """
-        print("Select all")
-        self.text_output.tag_add(tk.SEL, '1.0', 'end')
-        self.text_output.mark_set(tk.INSERT, '1.0')
-        self.text_output.see(tk.INSERT)
-        return "break"
+    def clear_search_text(self):
+        self.search_entry.setText("")  # -> reset_search_results
 
     def reset_search_results(self):
         """
-        Reset the search results and highlight.
+        Reset the search results and highlights.
         """
-        self.clear_search_all_highlights()
+        self.text_output.clear_highlights()
         self.search_results = []
         self.search_index = 0
-        self.search_highlight = None
-        self.label_search_hits.config(text=self.no_match_text)
-
-        search_term = self.search_var.get()
-        if search_term:
-            self.search_button.config(state=tk.NORMAL)
-        else:
-            self.search_button.config(state=tk.DISABLED)
+        self.label_search_hits.setText(self.NO_MATCH_TEXT)
+        self.search_button.setEnabled(bool(self.search_entry.text()))

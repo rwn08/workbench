@@ -1,13 +1,13 @@
 import os
-import tkinter as tk
 from enum import IntEnum
 from pathlib import Path
-from tkinter import ttk
 
-from PIL import Image, ImageTk
+from PySide6.QtCore import Qt, QSize
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import QWidget, QSplitter, QGroupBox, QVBoxLayout, QApplication
 
 from glassuisettings import GlassUiSettings
-from ui.tk_utils import TkUtils
+from ui.ui_utils import UiUtils
 
 
 def _src_path():
@@ -30,278 +30,118 @@ def get_resource_folder_path():
 
 def get_resource_path(resource_file_name):
     """
-    NOTE: This is dependent on project structure - if folders are moved, this will need updating.
     @return: The full path of a resource file in <project>/res folder
     """
     return os.path.join(get_resource_folder_path(), resource_file_name)
 
 
-def get_photo_image_resource_modal(resource_file_name, modal=True):
-    """
-    Gets the PhotoImage resource suitable for the ui light/dark mode.
-    Requires the resource to be in the form <name>_dark.<ext> for the dark version.
-    @param resource_file_name:
-    @param modal: If True then check if the UI is dark mode and use the dark version of the resource.
-    @return: image or None
-    """
-    result = None
-
-    image = get_image_resource_modal(resource_file_name, modal=modal)
-    if image:
-        # Convert the PIL image to a PhotoImage
-        result = ImageTk.PhotoImage(image)
-
-    return result
+def get_pixmap_resource(resource_file_name) -> QPixmap | None:
+    resource_path = get_resource_path(resource_file_name)
+    if os.path.isfile(resource_path):
+        return QPixmap(resource_path)
+    print(f"Image resource NOT found: {resource_path}")
+    return None
 
 
-def get_image_resource_modal(resource_file_name, modal=True):
+def get_pixmap_resource_modal(resource_file_name, modal=True) -> QPixmap | None:
     """
     Gets the image resource suitable for the ui light/dark mode.
     Requires the resource to be in the form <name>_dark.<ext> for the dark version.
-    @param resource_file_name:
     @param modal: If True then check if the UI is dark mode and use the dark version of the resource.
-    @return: image or None
+    @return: QPixmap or None
     """
-    result = None
-
     if modal:
         # See if we need the dark version of a resource (light ui -> dark resource)
-        is_dark = TkUtils.is_ui_dark_mode()
-        # print(f"UI dark mode: {is_dark}")
-        if not is_dark:
+        if not UiUtils.is_ui_dark_mode():
             dark_file_name = resource_file_name.replace(".", "_dark.")
-            result = get_image_resource(dark_file_name)
+            if os.path.isfile(get_resource_path(dark_file_name)):
+                return get_pixmap_resource(dark_file_name)
 
-            if result:
-                return result
-
-    return get_image_resource(resource_file_name)
+    return get_pixmap_resource(resource_file_name)
 
 
-def get_image_resource(resource_file_name):
-    """
-    NOTE: This is dependent on project structure - if folders are moved, this will need updating.
-    @return: The image from <project>/res folder
-    """
-    result = None
-    resource_path = get_resource_path(resource_file_name)
-    if os.path.isfile(resource_path):
-        result = Image.open(resource_path)
-    else:
-        print(f"Image resource NOT found: {resource_path}")
-
-    return result
-
-
-class WbWindow(tk.Toplevel):
+class WbWindow(QWidget):
     """
     Workbench Window
-    A window with an ID to allow the window to be found.
+    A (non-modal) top level window with an ID to allow the window to be found (single instance).
     """
 
     @staticmethod
     def find_window(root, tag_name):
         """
-        Find any displayed remote window
-        @param root:
-        @param tag_name:
-        @return: the window Toplevel
+        Find any displayed window with the tag.
+        @param root: unused (kept for API compatibility)
+        @return: the window or None
         """
-        for top_name, top_obj in root.children.items():
-            tag = getattr(top_obj, "tag", None)
-            if tag and tag == tag_name:
-                return top_obj
+        for w in QApplication.topLevelWidgets():
+            if getattr(w, "tag", None) == tag_name and w.isVisible():
+                return w
         return None
 
-    def on_size_changed(self, event):
-        """
-        Called when the window size changes
-        @param event:
-        """
-        size = (event.width, event.height)
-        # print(f"Size changed {size}")
-
-    def __init__(self, root, *, settings=None, llama=None, win_id=None, **kwargs):
-        super().__init__(root, **kwargs)
-        self.root = root  # Looks like the parent doesn't store this
+    def __init__(self, root=None, *, settings=None, llama=None, win_id=None, **kwargs):
+        super().__init__(root, Qt.WindowType.Window)
+        self.root = root
         self.settings: GlassUiSettings | None = settings
         self.llama = llama
-        self.tag = win_id  # Add a tag to the window, so it can be identified later (ensure single instance)
+        self.tag = win_id  # Tag the window, so it can be identified later (ensure single instance)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
 
-        # On size changed
-        self.bind("<Configure>", self.on_size_changed)
+    def title(self, text):
+        self.setWindowTitle(text)
 
     def set_size(self, width, height):
-        """
-        Sizes the window
-        @param width:
-        @param height:
-        """
-        self.geometry('{}x{}'.format(width, height))
+        self.resize(width, height)
 
+    def lift(self):
+        self.show()
+        self.raise_()
+        self.activateWindow()
 
-# ONLY enable one of these classes - when I fix the Mac splitter visibility issue I'll decide which to use.
+    def destroy(self):
+        self.close()
 
-class WbPanedWindow_DISABLED(tk.PanedWindow):
-    """
-    Workbench PanedWindow - with the intent of making the splitter visible.
+    def on_close(self):
+        """ Override to run clean-up on close. Return False to veto the close. """
+        return True
 
-    https://stackoverflow.com/questions/64998721/paned-window-resizing-issues
-    """
-
-    def __init__(self, root, sashwidth=8, sashrelief="flat", bg="#202020", bd=0, **kwargs):
-        super().__init__(root, bg=bg, bd=bd, **kwargs)
-
-        self.configure(sashwidth=sashwidth, sashrelief=sashrelief)
-
-    def add(self, fm, weight=1, **kwargs):
-        super().add(fm, stretch="middle", **kwargs)
-
-
-class WbPanedWindow(ttk.Panedwindow):
-    """
-    Workbench PanedWindow - with the intent of making the splitter visible.
-
-    https://stackoverflow.com/questions/64998721/paned-window-resizing-issues
-    """
-
-    def __init__(self, root, sashwidth=8, sashrelief="flat", bg="#202020", bd=0, **kwargs):
-        super().__init__(root, **kwargs)
-
-        # self.configure(sashwidth=sashwidth, sashrelief=sashrelief)
-
-    def add(self, fm, weight=1, **kwargs):
-        super().add(fm, weight=weight, **kwargs)
-
-
-class WbCollapseFrame_GRID_DOESNT_WORK(ttk.LabelFrame):
-    """
-    """
-
-    def __init__(self, root, text="", expanded=True, **kwargs):
-        self.text = text
-        self.expanded = expanded
-
-        title = "▼ " + text
-
-        super().__init__(root, text=title, **kwargs)
-
-        self.content = tk.Frame(self)
-        self.refresh_state()
-
-        self.bind("<Button-1>", self.toggle_expanded)
-
-    def toggle_expanded(self, dummy):
-        print("Toggle " + str(self.expanded))
-        self.expanded = not self.expanded
-        self.refresh_state()
-
-    def refresh_state(self):
-        if self.expanded:
-            title = "▼ " + self.text
-            self.config(text=title)
-            self.content.grid(column=0, row=0)
+    def closeEvent(self, event):
+        if self.on_close() is False:
+            event.ignore()
         else:
-            title = "▶︎ " + self.text
-            self.config(text=title, height=0)
-            # self.pack(fill=tk.X, expand=False)
-            # self.content.pack(fill=tk.X, expand=False)
-            self.content.config(height=0)
-            # self.content.pack_configure(expand=False, fill=tk.X)
-            # self.pack_configure(expand=False, fill=tk.X)
-
-            # for c in self.content.children.values():
-            #     c.pack_forget()
-            #     c.destroy()
-
-            self.content.grid_forget()
-            i = self.pack_info()
-            ...
-
-        self.content.update()
-        self.update()
-        self.master.update()
+            event.accept()
 
 
-class WbCollapseFrame(ttk.LabelFrame):
+class WbSplitter(QSplitter):
     """
-    FIXME: Not currently shrinking content
+    Workbench splitter - with a visible handle.
     """
 
-    def __init__(self, root, text="", expanded=True, **kwargs):
-        self.text = text
-        self.expanded = expanded
+    def __init__(self, orientation=Qt.Orientation.Horizontal, parent=None):
+        super().__init__(orientation, parent)
+        self.setHandleWidth(6)
+        self.setChildrenCollapsible(False)
 
-        title = "▼ " + text
-
-        super().__init__(root, text=title, **kwargs)
-
-        self.content = ttk.Frame(self)
-        self.refresh_state()
-
-        self.bind("<Button-1>", self.toggle_expanded)
-
-    def toggle_expanded(self, dummy):
-        print("Toggle " + str(self.expanded))
-        self.expanded = not self.expanded
-        self.refresh_state()
-
-    def refresh_state(self):
-        if self.expanded:
-            title = "▼ " + self.text
-            self.config(text=title)
-            self.content.pack(side=tk.TOP, fill=tk.X)
-        else:
-            title = "▶︎ " + self.text
-            self.config(text=title, height=0)
-            self.pack(fill=tk.X, expand=False)
-            self.content.pack(fill=tk.X, expand=False)
-            self.content.config(height=0)
-            self.content.pack_configure(expand=False, fill=tk.X)
-            self.pack_configure(expand=False, fill=tk.X)
-
-            # for c in self.content.children.values():
-            #     c.pack_forget()
-            #     c.destroy()
-            while len(self.content.children) > 1:
-                next(iter(self.content.children.values())).destroy()
-                # self.content.children.keys().[0].destroy()
-
-            self.content.pack_forget()
-
-            # b = tk.Button(self.content, text=".")
-            # b.pack()
-
-            i = self.pack_info()
-            ...
-
-        self.content.update()
-        self.content.pack_propagate(flag=True)
-        self.content.update_idletasks()
-        self.pack_propagate(flag=True)
-        self.update()
-        self.update_idletasks()
-        self.master.pack_propagate(flag=True)
-        self.master.update()
-        self.master.update_idletasks()
+    def add(self, widget, weight=1):
+        self.addWidget(widget)
+        self.setStretchFactor(self.count() - 1, weight)
 
 
-if __name__ == '__main__':
-    root = tk.Tk()
-    root.title("Collapse frame test")
-    root.geometry("800x600")
+class WbCollapseFrame(QGroupBox):
+    """
+    A group box which can be collapsed by clicking the title check-box.
+    Add content to self.content_layout.
+    """
 
-    m = WbCollapseFrame(root, text="Container", padding=10)
-    m.pack(side=tk.TOP, padx=10, fill=tk.X)
-
-    b = tk.Button(m.content, text="Hello")
-    b.pack()
-    b = tk.Button(m.content, text="Hello")
-    b.pack()
-    b = tk.Button(m.content, text="Hello")
-    b.pack()
-
-    root.mainloop()
+    def __init__(self, text="", expanded=True, parent=None):
+        super().__init__(text, parent)
+        self.setCheckable(True)
+        self.setChecked(expanded)
+        self.content = QWidget(self)
+        self.content_layout = QVBoxLayout(self.content)
+        outer = QVBoxLayout(self)
+        outer.addWidget(self.content)
+        self.toggled.connect(self.content.setVisible)
+        self.content.setVisible(expanded)
 
 
 class DialogResultCode(IntEnum):

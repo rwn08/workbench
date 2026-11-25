@@ -1,15 +1,13 @@
 """
-Utility functions for TKInter styles
+Utility functions for Qt styles
 """
 from enum import StrEnum
 
-STYLE_WARNING_BUTTON = "Warning.TButton"
-STYLE_TOGGLE_BUTTON = "Toggle.TButton"
-STYLE_DEBUG_FRAME = "Debug.TFrame"
-STYLE_INFO_FRAME = "Info.TFrame"
-
-STYLE_CHECK_PASS = "Check.Pass.TCheckbutton"
-STYLE_CHECK_FAIL = "Check.Fail.TCheckbutton"
+# Style names (applied via apply_style())
+STYLE_WARNING_BUTTON = "warning"
+STYLE_TOGGLE_BUTTON = "toggle"
+STYLE_CHECK_PASS = "check_pass"
+STYLE_CHECK_FAIL = "check_fail"
 
 
 def set_buttons_enable(buttons, enable: bool = True):
@@ -19,15 +17,34 @@ def set_buttons_enable(buttons, enable: bool = True):
     @param buttons: Button OR list of buttons
     @param enable: False==Disable(grey-out)
     """
-    state = "disabled"
-    if enable:
-        state = "normal"
-
-    if type(buttons) is not list:
+    if not isinstance(buttons, (list, tuple)):
         buttons = [buttons]
-
     for b in buttons:
-        b['state'] = state
+        b.setEnabled(enable)
+
+
+def apply_style(widget, style: str | None):
+    """
+    Apply one of the STYLE_* names to a widget (button/checkbox).
+    """
+    from ui.ui_utils import UiUtils
+    pal = UiUtils.get_default_palette()
+    if not pal or not style:
+        return
+    color = {
+        STYLE_WARNING_BUTTON: pal.warning_text,
+        STYLE_TOGGLE_BUTTON: pal.control_text,
+        STYLE_CHECK_PASS: pal.checkbox_pass,
+        STYLE_CHECK_FAIL: pal.checkbox_fail,
+    }.get(style)
+    if color:
+        cls = type(widget).__mro__
+        base = "QPushButton"
+        for c in cls:
+            if c.__name__ in ("QCheckBox", "QPushButton", "QLabel", "QToolButton"):
+                base = c.__name__
+                break
+        widget.setStyleSheet(f"{base} {{ color: {color}; }} {base}:disabled {{ color: {pal.disabled_control_text}; }}")
 
 
 class UiPalette:
@@ -77,13 +94,13 @@ class UiPalette:
             self.disabled_control_text = "#888"
             self.warning_text = "#E62"
             self.text_highlight = "yellow"
-            self.text_lowlight = "#888"  # Lowlight in text box
-            self.text_accent1 = "#2d89ef"  # Accent1 in text box
+            self.text_lowlight = "#888"
+            self.text_accent1 = "#2d89ef"
             self.label_highlight = "orange"
 
-            self.text_highlight_inverted_fg = "#222"  # Inverted text highlight foreground
+            self.text_highlight_inverted_fg = "#222"
             self.text_highlight_inverted_bg = self.text_highlight
-            self.text_highlight_inverted2_fg = "#222"  # Inverted text highlight (secondary non-focused) foreground
+            self.text_highlight_inverted2_fg = "#222"
             self.text_highlight_inverted2_bg = "#ff9900"
 
         self.inverted_text_highlight_bg = self.text_highlight
@@ -106,58 +123,9 @@ class UiPalette:
     def ui_text_to_color(self, text):
         """
         Converts a text style name to a color. See text_colors dict for mapping.
-        @param text:
-        @return: Tkinter color string
+        @return: color string usable by Qt (QColor(str))
         """
         result = self.text_colors.get(text)
         if not result:
             result = self.control_text
         return result
-
-
-def configure_styles(style, palette):
-    """
-    Provides a standard set of styles to a tkInter style.
-    @param style:
-    @param palette:
-    """
-    style.configure(STYLE_WARNING_BUTTON, foreground=palette.warning_text)
-    style.configure(STYLE_TOGGLE_BUTTON,
-                    foreground=palette.control_text)  # This is the 'normal' state (which isn't in the map), "#ddd" dark mode
-    style.configure(STYLE_DEBUG_FRAME, background="red", foreground="blue", bordercolor="green")
-    style.configure("STYLE_INFO_FRAME", background="red", foreground="blue", bordercolor="green")
-
-    style.configure(STYLE_CHECK_PASS, foreground=palette.checkbox_pass)
-    style.configure(STYLE_CHECK_FAIL, foreground=palette.checkbox_fail)
-
-    # Button colors - don't play well with Mac, button backgrounds doesn't work although foreground does.
-
-    # We could define the style here, but the default 'aqua' looks native on Mac.
-    # https://stackoverflow.com/questions/23750141/tkinter-ttk-widgets-ignoring-background-color
-    # style.theme_use('aqua')  # 'aqua' is Mac, 'default' or 'classic'
-    # style.theme_use('clam')  # 'aqua' is Mac, 'default' or 'classic'
-
-    # On Mac default styling appears to have "invisible" splitter/sash in Panedwindow <sigh>.
-    # Unless you use "clam" theme (which is horrible)
-    # style.configure('custom.TPanedwindow', background='red')
-    # style.configure('custom.TPanedwindow.Sash', relief='flat', gripcount=15, handlesize=10, sashthinkness=20, sashpad=10)
-
-    # Debug ONLY - highlight UI layout regions (doesn't work on Mac - but very colourful on PC).
-    # style.configure("TLabelframe", background="red", foreground="blue", bordercolor="green")
-    # style.configure("TFrame", background="red", foreground="blue", bordercolor="green")
-
-    # ttk styles are pretty poorly documented, some good supplementary documentation here:
-    # https://ultrapythonic.com/ttk-and-ttk-style/
-    # Note: active is hover state - NOT just 'normal' which isn't a state.
-    style.map(
-        STYLE_TOGGLE_BUTTON, foreground=[("active", palette.control_text), ("disabled", palette.disabled_control_text)]
-    )
-    style.map(
-        STYLE_WARNING_BUTTON, foreground=[("active", palette.warning_text), ("disabled", palette.disabled_control_text)]
-    )
-    style.map(
-        STYLE_CHECK_PASS, foreground=[("active", palette.checkbox_pass), ("disabled", palette.disabled_control_text)]
-    )
-    style.map(
-        STYLE_CHECK_FAIL, foreground=[("active", palette.checkbox_fail), ("disabled", palette.disabled_control_text)]
-    )

@@ -1,22 +1,18 @@
-from tkinter import ttk
-
-
 class SelectionStateEntry:
     """
-    Describes condition where button is active based on the count of selected items in a list
+    Describes condition where a button is enabled based on the count of selected items in a list
     >1
     =1
     !1
     =2
     """
 
-    def __init__(self, button: ttk.Button, rule: str = ">0"):
-        self.button: ttk.Button = button
+    def __init__(self, button, rule: str = ">0"):
+        self.button = button
         self.op = rule[0]
         self.num = 0
         if len(rule) > 1:
             self.num = int(rule[1:])
-            # print("Enable value " + str(self.num))
 
     def passes(self, count):
         result = False
@@ -37,24 +33,17 @@ class SelectionStateEnableList:
         self.parent_list = parent_list
 
     def set_button_enable(self, button, enable: bool = True):
-        state = "disabled"
-        if enable:
-            state = "normal"
-        # for b in buttons:
-        button['state'] = state
+        button.setEnabled(enable)
 
     def auto_update_states(self):
         if self.parent_list:
-            selections = self.parent_list.curselection()
-            count = len(selections)
-            self.update_states(count)
+            self.update_states(len(self.parent_list.curselection()))
         else:
             print("auto_update_states requires a parent_list to read selections from")
 
     def update_states(self, selection_count):
         for item in self.items:  # type: SelectionStateEntry
-            enable = item.passes(selection_count)
-            self.set_button_enable(item.button, enable)
+            self.set_button_enable(item.button, item.passes(selection_count))
 
-    def add(self, button: ttk.Button, rule: str):
+    def add(self, button, rule: str):
         self.items.append(SelectionStateEntry(button, rule))

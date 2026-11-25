@@ -1,35 +1,13 @@
-import tkinter as tk
-from tkinter import LabelFrame, ttk
+from PySide6.QtWidgets import QGroupBox, QGridLayout, QLabel, QPushButton, QComboBox
 
 
-class VideoFrame(ttk.LabelFrame):
+class VideoFrame(QGroupBox):
+    """
+    Video debug options can be obtained from the command line:
+    appsservicectl test-preferences
+    """
 
-    def click_vdb_tiles_on(self):
-        print("Video tiles on")
-        self.llama.set_video_debug_tiles()
-
-    def click_vdb_tiles_off(self):
-        print("Video tiles off")
-        self.llama.set_video_debug_tiles_off()
-
-    def click_vdb_overlay_on(self):
-        print("Video overlay on")
-        self.llama.set_video_debug_overlay()
-
-    def click_vdb_overlay_off(self):
-        print("Video overlay off")
-        self.llama.set_video_debug_overlay_off()
-
-    def click_vdb_layers_on(self):
-        print("Video layers on")
-        self.llama.set_video_debug_layers()
-
-    def click_vdb_layers_off(self):
-        print("Video layers off")
-        self.llama.set_video_debug_layers_off()
-
-    def pick_video_color(self, dummy):
-        color = self.combo_video_color.get()
+    def pick_video_color(self, color):
         if color == "red":
             self.llama.set_video_bk_red()
         elif color == "magenta":
@@ -38,41 +16,27 @@ class VideoFrame(ttk.LabelFrame):
             self.llama.set_video_bk()
 
     def __init__(self, parent, llama):
-        super().__init__(parent, text="Video", padding=10)
+        super().__init__("Video", parent)
         self.llama = llama
 
-        """
-        Video debug options can be obtained from the command line:
-        appsservicectl test-preferences
-        """
         # TODO: Initialise values from the test-preferences
+        grid = QGridLayout(self)
+        rows = (("Tiles", llama.set_video_debug_tiles, llama.set_video_debug_tiles_off),
+                ("Overlay", llama.set_video_debug_overlay, llama.set_video_debug_overlay_off),
+                ("Layers", llama.set_video_debug_layers, llama.set_video_debug_layers_off))
+        for row, (label, on, off) in enumerate(rows):
+            grid.addWidget(QLabel(label), row, 0)
+            bt_on = QPushButton("On")
+            bt_on.clicked.connect(lambda _=False, fn=on: fn())
+            bt_off = QPushButton("Off")
+            bt_off.clicked.connect(lambda _=False, fn=off: fn())
+            grid.addWidget(bt_on, row, 1)
+            grid.addWidget(bt_off, row, 2)
+        grid.setColumnStretch(3, 1)
 
-        ttk.Label(self, text="Tiles").grid(column=0, row=2, sticky=tk.W)
-        ttk.Label(self, text="Overlay").grid(column=0, row=3, sticky=tk.W)
-        ttk.Label(self, text="Layers").grid(column=0, row=4, sticky=tk.W)
-
-        self.columnconfigure(0, weight=1)
-        self.columnconfigure(4, weight=2)
-
-        vdb_tiles_on = ttk.Button(self, text="On", command=self.click_vdb_tiles_on)
-        vdb_tiles_on.grid(column=1, row=2)
-        vdb_tiles_off = ttk.Button(self, text="Off", command=self.click_vdb_tiles_off)
-        vdb_tiles_off.grid(column=2, row=2)
-        vdb_overlay_on = ttk.Button(self, text="On", command=self.click_vdb_overlay_on)
-        vdb_overlay_on.grid(column=1, row=3)
-        vdb_overlay_off = ttk.Button(self, text="Off", command=self.click_vdb_overlay_off)
-        vdb_overlay_off.grid(column=2, row=3)
-        vdb_layers_on = ttk.Button(self, text="On", command=self.click_vdb_layers_on)
-        vdb_layers_on.grid(column=1, row=4)
-        vdb_layers_off = ttk.Button(self, text="Off", command=self.click_vdb_layers_off)
-        vdb_layers_off.grid(column=2, row=4)
-
-        # vdb_frame.grid(column=0, row=2, columnspan=3, pady=10, sticky=tk.EW)  # Pad is outer
-        # vdb_frame.columnconfigure(0, weight=2)
-
-        ttk.Label(self, text="Transparent video").grid(column=4, row=2, sticky=tk.E, padx=(20, 5))
-
-        combo_video_color_list = list(["black", "red", "magenta"])
-        self.combo_video_color = ttk.Combobox(self, values=combo_video_color_list, state="readonly", width=12)
-        self.combo_video_color.bind("<<ComboboxSelected>>", self.pick_video_color)
-        self.combo_video_color.grid(column=5, row=2)
+        grid.addWidget(QLabel("Transparent video"), 0, 4)
+        self.combo_video_color = QComboBox()
+        self.combo_video_color.addItems(["black", "red", "magenta"])
+        self.combo_video_color.setCurrentIndex(-1)
+        self.combo_video_color.textActivated.connect(self.pick_video_color)
+        grid.addWidget(self.combo_video_color, 0, 5)

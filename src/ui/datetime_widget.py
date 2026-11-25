@@ -1,46 +1,34 @@
-import tkinter as tk
 from datetime import datetime
-from tkinter import ttk, StringVar
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QLineEdit
 
 
-class DateTimeWidget(ttk.Frame):
+class DateTimeWidget(QWidget):
     """
     A widget comprising:
-        A text entry field
-        A "x" validated feedback label
-        e.g.
-            Select log folder: [   type here    ]  [...]
+        A prompt, a text entry field and a "✓/⨯" validated feedback label
     An on_changed fn is triggered when either:
         Text is changed and user hits <Return>
         Text is changed and an idle period (default 2sec) expires
     """
 
-    def check_for_update(self, dummy=None):
+    def check_for_update(self):
         """
         We should only send an update if the value has changed.
         """
+        self.idle_timer.stop()
         if self.on_changed is not None:
-            value = self.text_entry.get()
+            value = self.text_entry.text()
             if value != self.last_updated_value:
-                print("  Update value")
-                self.on_changed(value)
                 self.last_updated_value = value
+                self.on_changed(value)
 
-    def on_text_changed(self, str_var):
-        """
-        Fired every time the text is edited
-        """
-        # There is an autoupdate timer which is fired if the user stops typing for
-        print("on_text_changed: " + str_var.get())
-
+    def on_text_changed(self, _text=None):
         # Has side-effect of updating validation tick/cross
-        dummy = self.get_datetime()
-
-        if self.after_id:
-            self.after_cancel(self.after_id)
-            self.after_id = None
+        self.get_datetime()
         if self.idle_refresh_ms_timer:
-            self.after_id = self.after(self.idle_refresh_ms_timer, self.check_for_update)
+            self.idle_timer.start(self.idle_refresh_ms_timer)
 
     def get_datetime(self, update_valid=True):
         """
@@ -48,47 +36,40 @@ class DateTimeWidget(ttk.Frame):
         Has side-effect of updating the "valid" check/cross.
         """
         result: datetime | None = None
-        time_text = self.text_entry.get()
-
         valid_indicator = "✓"
         try:
-            result = datetime.fromisoformat(time_text)
-        except ValueError as err:
+            result = datetime.fromisoformat(self.text_entry.text())
+        except ValueError:
             valid_indicator = "⨯"
         if update_valid:
-            self.label_valid.configure(text=valid_indicator)
-
+            self.label_valid.setText(valid_indicator)
         return result
 
     def set_text(self, text):
-        self.text_entry.delete(0, tk.END)
-        self.text_entry.insert(0, text)
+        self.text_entry.setText(text)
 
     def set_datetime(self, time):
-        if time is not None:
-            self.set_text(str(time))
-        else:
-            self.set_text("")
+        self.set_text(str(time) if time is not None else "")
 
-    def __init__(self, parent, prompt_text="", time_text="", on_changed=None):
+    def __init__(self, parent=None, prompt_text="", time_text="", on_changed=None):
         super().__init__(parent)
         if time_text is None:
             time_text = ""
-        self.time_text = StringVar()
         self.on_changed = on_changed
-        self.last_updated_value = None  # The last path we've sent an update for
-        self.after_id = None  # The last timer ID (used to cancel/refresh idle timeout)
+        self.last_updated_value = None
         self.idle_refresh_ms_timer = 2000  # Auto refresh after manual typing after 'idle' ms. None == disable.
+        self.idle_timer = QTimer(self)
+        self.idle_timer.setSingleShot(True)
+        self.idle_timer.timeout.connect(self.check_for_update)
 
-        label_prompt = ttk.Label(self, text=prompt_text)
-        label_prompt.pack(side=tk.LEFT, padx=(0, 10))
-
-        self.time_text.trace_add("write", lambda name, index, mode, sv=self.time_text: self.on_text_changed(sv))
-
-        self.text_entry = ttk.Entry(self, textvariable=self.time_text, width=30)
-        self.text_entry.insert(0, time_text)
-        self.text_entry.pack(side=tk.LEFT, fill="x", expand=100)
-        self.text_entry.bind('<Return>', self.check_for_update)
-
-        self.label_valid = ttk.Label(self, text="-", width=10)
-        self.label_valid.pack(side=tk.LEFT, padx=(10, 0))
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(QLabel(prompt_text))
+        self.text_entry = QLineEdit(time_text)
+        self.text_entry.setMinimumWidth(220)
+        self.text_entry.textChanged.connect(self.on_text_changed)
+        self.text_entry.returnPressed.connect(self.check_for_update)
+        layout.addWidget(self.text_entry, 1)
+        self.label_valid = QLabel("-")
+        self.label_valid.setMinimumWidth(20)
+        layout.addWidget(self.label_valid)

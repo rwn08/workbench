@@ -1,7 +1,8 @@
-import tkinter as tk
-from datetime import timedelta
 from functools import partial
-from tkinter import ttk, filedialog
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QGroupBox, QWidget, QPlainTextEdit,
+                               QFileDialog)
 
 from log_file import LogFile
 from log_entry import LogEntry
@@ -9,9 +10,9 @@ from process_bridge import LogRpc, RpcType, RpcTypeFilter, serialise_log_items, 
 from file_utils import get_project_root
 from time_range import duration_longer_than_ms, TimeRange
 from ui.choice_button import ChoiceButton
-from ui.object_listbox import ScrollingObjectListBox
+from ui.object_listbox import ObjectListBox
 from ui.output_frame import OutputFrame
-from ui.ui_components import WbWindow
+from ui.ui_components import WbWindow, WbSplitter
 from ui.tk_ui_utils import tk_set_text
 
 
@@ -31,8 +32,7 @@ class BridgeRpcView(WbWindow):
                     prefix = "🐢 "
         return prefix
 
-    def selection_changed(self, event):
-        # print("rpc selection changed: " + str(event))
+    def selection_changed(self):
         selection = self.list_rules.get_selected()
 
         if len(selection) == 1:
@@ -70,7 +70,7 @@ class BridgeRpcView(WbWindow):
         self.refresh_log_items()
 
     def refresh_log_items(self, type_filter: RpcType = RpcType.UNKNOWN):
-        self.list_rules.listbox.empty()
+        self.list_rules.empty()
 
         rpc_filter = RpcTypeFilter(type_filter)
 
@@ -97,7 +97,7 @@ class BridgeRpcView(WbWindow):
                     prefix += slow_icon
                 time = item.short_time()
 
-                self.list_rules.listbox.add_object(item, prefix + " " + time + " " + req)
+                self.list_rules.add_object(item, prefix + " " + time + " " + req)
 
     def save_as(self, type_filter, name=None, as_json=False):
 
@@ -109,7 +109,8 @@ class BridgeRpcView(WbWindow):
             name = "exported_events.txt"
 
         dir_path = get_project_root()
-        file_path = filedialog.asksaveasfilename(initialdir=dir_path, initialfile=name, defaultextension='.txt')
+        import os
+        file_path, _ = QFileDialog.getSaveFileName(self, "Save", os.path.join(dir_path, name))
         # Cancel produced '' path - which is False, but not None
         if not file_path:
             return None
@@ -117,8 +118,7 @@ class BridgeRpcView(WbWindow):
         with open(file_path, mode="w") as file:
             file.write(text)
 
-    def pick_filter(self, dummy):
-        view_filter = self.combo_filter.get()
+    def pick_filter(self, view_filter):
         if view_filter == "None":
             self.refresh_log_items(type_filter=RpcType.UNKNOWN)
         elif view_filter == "AS":
@@ -134,36 +134,27 @@ class BridgeRpcView(WbWindow):
         self.title("Bridge RPC Analysis")
         self.set_size(1000, 800)
 
-        self.label_title = ttk.Label(self, text="")
-        self.label_title.pack(side=tk.TOP, fill=tk.X, padx=10, pady=(10, 0))
+        outer = QVBoxLayout(self)
+        self.label_title = QLabel("")
+        outer.addWidget(self.label_title)
 
-        # FIXME: Splitter/sash on ttk panedwindow DOESN'T style(on mac) - best option to sub-class Panedwindow
-        #  to have a 1px Frame hugging the edge of the pane
-        pane = ttk.Panedwindow(self, orient=tk.VERTICAL)
-        pane.pack(fill=tk.BOTH, expand=True)
-        self.pane = pane
+        pane = WbSplitter(Qt.Orientation.Vertical)
+        outer.addWidget(pane, 1)
 
-        frm_1 = tk.Frame(pane)
-        frm_1.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
-        pane.add(frm_1, weight=2)
+        frm_1 = QWidget()
+        top = QVBoxLayout(frm_1)
+        self.list_rules = ObjectListBox(multi_select=True)
+        self.list_rules.itemSelectionChanged.connect(self.selection_changed)
+        top.addWidget(self.list_rules, 1)
 
-        fm = frm_1
-
-        self.list_rules = ScrollingObjectListBox(fm, width=50, height=5, exportselection=False, selectmode=tk.EXTENDED)
-        self.list_rules.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10)
-        self.list_rules.bind('<<ListboxSelect>>', self.selection_changed)
-
-        frm_exports = tk.Frame(fm)
-        frm_exports.pack(side=tk.TOP, fill=tk.X, padx=10)
-        fm = frm_exports
-
-        self.label_filter_prompt = ttk.Label(fm, text="Filter:")
-        self.label_filter_prompt.pack(side=tk.LEFT)
-        self.combo_filter_list = list(["None", "Bridge", "AS"])
-        self.combo_filter = ttk.Combobox(fm, values=self.combo_filter_list, state="readonly", width=12)
-        self.combo_filter.pack(side=tk.LEFT, padx=(5, 20))
-        self.combo_filter.bind("<<ComboboxSelected>>", self.pick_filter)
-
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Filter:"))
+        self.combo_filter = QComboBox()
+        self.combo_filter.addItems(["None", "Bridge", "AS"])
+        self.combo_filter.setCurrentIndex(-1)
+        self.combo_filter.textActivated.connect(self.pick_filter)
+        row.addWidget(self.combo_filter)
+        row.addStretch(1)
         export_choices = {
             "AS requests": partial(self.save_as, RpcType.AS_REQ, "exported_as_requests.txt"),
             "Bridge requests": partial(self.save_as, RpcType.BRIDGE_REQ, "exported_bridge_requests.txt"),
@@ -171,50 +162,39 @@ class BridgeRpcView(WbWindow):
             "JSON - ALL requests and responses": partial(self.save_as, RpcType.UNKNOWN,
                                                          "json_exported_all_requests.txt", as_json=True)
         }
-        self.button_export_choices = ChoiceButton(fm, prompt="Export as...", entries=export_choices,
+        self.button_export_choices = ChoiceButton(prompt="Export as...", entries=export_choices,
                                                   button_prompt="Export")
-        self.button_export_choices.pack(side=tk.RIGHT)
+        row.addWidget(self.button_export_choices)
+        top.addLayout(row)
+        pane.add(frm_1, 2)
 
         # Bottom split view
-        frm_2 = ttk.Frame(pane)
-        frm_2.pack(side=tk.TOP)
-        pane.add(frm_2)
+        frm_2 = QWidget()
+        bottom = QVBoxLayout(frm_2)
 
-        fm = frm_2
+        frm_details = QGroupBox("Details")
+        det = QVBoxLayout(frm_details)
+        self.label_success = QLabel("")
+        det.addWidget(self.label_success)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Response time: "))
+        self.label_time = QLabel("--:--")
+        row.addWidget(self.label_time, 1)
+        det.addLayout(row)
+        det.addWidget(QLabel("Request log line"))
+        self.text_req_line = QPlainTextEdit()
+        self.text_req_line.setMaximumHeight(64)
+        det.addWidget(self.text_req_line)
+        det.addWidget(QLabel("Response log line"))
+        self.text_resp_line = QPlainTextEdit()
+        self.text_resp_line.setMaximumHeight(64)
+        det.addWidget(self.text_resp_line)
+        bottom.addWidget(frm_details)
 
-        # FRAME: Details -----------------
-        self.frm_details = ttk.LabelFrame(fm, text="Details", padding=10)
-        self.frm_details.pack(side=tk.TOP, padx=(10, 10), pady=10, fill=tk.BOTH)
-
-        fm = self.frm_details
-        self.label_success = ttk.Label(fm, text="")
-        self.frm_time = ttk.Frame(fm, padding=(0, 5, 0, 5))
-
-        fm = self.frm_time
-        self.label_time_prompt = ttk.Label(fm, text="Response time: ")
-        self.label_time = ttk.Label(fm, width=40, text="--:--")
-        self.label_time_prompt.pack(side=tk.LEFT)
-        self.label_time.pack(side=tk.LEFT)
-
-        fm = self.frm_details
-        self.label_req_line_prompt = ttk.Label(fm, text="Request log line")
-        self.text_req_line = tk.Text(fm, height=3)
-        self.label_resp_line_prompt = ttk.Label(fm, text="Response log line")
-        self.text_resp_line = tk.Text(fm, height=3)
-
-        # Layout ---
-        self.label_success.pack(side=tk.TOP, fill=tk.X)
-        self.frm_time.pack(side=tk.TOP, fill=tk.X)
-        self.label_req_line_prompt.pack(side=tk.TOP, fill=tk.X)
-        self.text_req_line.pack(side=tk.TOP, fill=tk.X)
-        self.label_resp_line_prompt.pack(side=tk.TOP, fill=tk.X)
-        self.text_resp_line.pack(side=tk.TOP, fill=tk.X)
-
-        pane_detail = ttk.Panedwindow(frm_2, orient=tk.HORIZONTAL)
-        pane_detail.pack(side=tk.TOP, expand=True, fill=tk.BOTH, padx=10, pady=(0, 10))
-        fm = pane_detail
-
-        self.text_req_rpc = OutputFrame(fm, self.settings, height=10, text="Request JSON")
-        self.text_resp_rpc = OutputFrame(fm, self.settings, height=10, text="Response JSON")
-        fm.add(self.text_req_rpc)
-        fm.add(self.text_resp_rpc)
+        pane_detail = WbSplitter(Qt.Orientation.Horizontal)
+        self.text_req_rpc = OutputFrame(pane_detail, self.settings, text="Request JSON")
+        self.text_resp_rpc = OutputFrame(pane_detail, self.settings, text="Response JSON")
+        pane_detail.add(self.text_req_rpc)
+        pane_detail.add(self.text_resp_rpc)
+        bottom.addWidget(pane_detail, 1)
+        pane.add(frm_2, 1)

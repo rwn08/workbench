@@ -3,3 +3,4 @@ requests > 2.32.2
 pillow > 9.5.0
 websockets
 urllib3>=2.2.2
+PySide6>=6.7

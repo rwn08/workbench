@@ -1,184 +1,67 @@
-import tkinter
-from tkinter import ttk
+from PySide6.QtCore import Signal, Qt
+from PySide6.QtGui import QPixmap, QIcon
+from PySide6.QtWidgets import QLabel, QPushButton
 
 
-class ImageWidgetAddIn:
+class ImageLabel(QLabel):
     """
-    An addin for widgets that can have images and support state changes.
+    A label that can be clicked and has an image (with an alternate image when disabled).
     """
+    clicked = Signal()
 
-    def __init__(self, image_active=None, image_disabled=None):
-        self.image_active = image_active
+    def __init__(self, parent=None, image: QPixmap | None = None, *, image_active: QPixmap | None = None,
+                 image_disabled: QPixmap | None = None, command=None):
+        super().__init__(parent)
+        self.image_active = image_active or image
         self.image_disabled = image_disabled
-
-    def config_images(self, cnf):
-        refresh = False
-        image_active = cnf.pop("image_active", None)
-        image_disabled = cnf.pop("image_disabled", None)
-        if image_active:
-            self.image_active = image_active
-            refresh = True
-        if image_disabled:
-            self.image_disabled = image_disabled
-            refresh = True
-        return refresh
-
-    @classmethod
-    def get_state(cls, wgt):
-        """
-        Get the current state of the widget.
-
-        The state is a Tcl_Obj, so we need to convert it to a string - HOWEVER importing from _tkinter is
-        not recommended. So we won't be doing this...
-            from _tkinter import Tcl_Obj
-            if isinstance(state, Tcl_Obj):
-            state = state.string
-
-        We *could* do this:
-            if not isinstance(state, str):
-                if hasattr(state, "string"):
-                    state = state.string
-        But that still relies on the internal structure of the Tcl_Obj.
-        """
-        state = str(wgt.cget("state"))
-        return state
-
-    def _apply_image_for_state(self, state, set_image):
-        """
-        Apply the image for the given state.
-        """
-        if state == "disabled":
-            set_image(self.image_disabled)
-        elif state == "active" or state == "normal":
-            set_image(self.image_active)
-
-
-class ImageLabel(ttk.Label, ImageWidgetAddIn):
-    """
-    A label that can be clicked and has an image.
-    """
-
-    def __init__(self, master, image=None, *, image_active=None, image_disabled=None, text=None, command=None, **kw):
-        super().__init__(master, image=image, text=text, **kw)
-        self.bind_id = None
         self.command = command
-        self.set_command(command)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._refresh()
 
-        # Add the image addin
-        ImageWidgetAddIn.__init__(self, image_active=image_active, image_disabled=image_disabled)
-
-        # Assume if we use an 'image' the we intend to use that - otherwise image choice is based on state.
-        if not image:
-            state = ImageWidgetAddIn.get_state(self)
-            self._apply_image_for_state(state, self.set_image)
-
-        self.bind_command_handler()
-
-    def _run_command(self, event=None):
-        """
-        Run the command if set.
-        """
-        state = ImageWidgetAddIn.get_state(self)
-        if self.command and state != "disabled":
-            self.command()
+    def _refresh(self):
+        img = self.image_active if self.isEnabled() or not self.image_disabled else self.image_disabled
+        if img:
+            self.setPixmap(img)
 
     def set_command(self, command):
-        """
-        Set the command to run when the label is clicked.
-        """
         self.command = command
 
-    def bind_command_handler(self):
-        self.unbind_command_handler()
-        self.bind_id = self.bind("<Button-1>", self._run_command)
+    def setEnabled(self, enabled: bool):
+        super().setEnabled(enabled)
+        self._refresh()
 
-    def unbind_command_handler(self):
-        if self.bind_id:
-            self.unbind("<Button-1>", self.bind_id)
-            self.bind_id = None
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        self._refresh()
 
-    def __delete__(self, instance):
-        self.unbind_command_handler()
-
-    def destroy(self):
-        self.unbind_command_handler()
-        super().destroy()
-
-    def set_image(self, image):
-        """
-        Set the image for the label.
-        """
-        self.configure(image=image)
-
-    def configure(self, **cnf):
-        """
-        Configure the label with the given options.
-        If the state or either of the state images are changed then we need to refresh the image.
-
-        NOTE: "image" updates DO NOT force an additional refresh - that would be cyclic.
-        """
-        refresh = self.config_images(cnf)
-
-        super().configure(**cnf)
-
-        if "state" in cnf:
-            refresh = True
-
-        if refresh:
-            state = ImageWidgetAddIn.get_state(self)
-            self._apply_image_for_state(state, self.set_image)
-
-    def config(self, **cnf):
-        """
-        Configure the label with the given options.
-        config *should* be an alias for configure, but somehow this doesn't apply when derive class overrides the method.
-        """
-        self.configure(**cnf)
+    def mouseReleaseEvent(self, event):
+        if self.isEnabled() and event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.pos()):
+            self.clicked.emit()
+            if self.command:
+                self.command()
+        super().mouseReleaseEvent(event)
 
 
-class ImageButton(ttk.Button, ImageWidgetAddIn):
+class ImageButton(QPushButton):
     """
-    A button that has a state images.
+    A button that has state images (active/disabled).
     """
 
-    def __init__(self, master, image=None, *, image_active=None, image_disabled=None, **kw):
-        super().__init__(master, image=image, **kw)
+    def __init__(self, parent=None, text: str = "", *, image_active: QPixmap | None = None,
+                 image_disabled: QPixmap | None = None, command=None, checkable=False):
+        super().__init__(text, parent)
+        self.image_active = image_active
+        self.image_disabled = image_disabled
+        self.setCheckable(checkable)
+        if command:
+            self.clicked.connect(command)
+        self._refresh()
 
-        # Add the image addin
-        ImageWidgetAddIn.__init__(self, image_active=image_active, image_disabled=image_disabled)
-
-        # Assume if we use an 'image' the we intend to use that - otherwise image choice is based on state.
-        if not image:
-            state = ImageWidgetAddIn.get_state(self)
-            self._apply_image_for_state(state, self.set_image)
-
-    def set_image(self, image):
-        """
-        Set the image for the label.
-        """
-        self.configure(image=image)
-
-    def configure(self, **cnf):
-        """
-        Configure the label with the given options.
-        If the state or either of the state images are changed then we need to refresh the image.
-
-        NOTE: "image" updates DO NOT force an additional refresh - that would be cyclic.
-        """
-        refresh = self.config_images(cnf)
-
-        super().configure(**cnf)
-
-        if "state" in cnf:
-            refresh = True
-
-        if refresh:
-            state = ImageWidgetAddIn.get_state(self)
-            self._apply_image_for_state(state, self.set_image)
-
-    def config(self, **cnf):
-        """
-        Configure the label with the given options.
-        config *should* be an alias for configure, but somehow this doesn't apply when derive class overrides the method.
-        """
-        self.configure(**cnf)
+    def _refresh(self):
+        icon = QIcon()
+        if self.image_active:
+            icon.addPixmap(self.image_active, QIcon.Mode.Normal)
+        if self.image_disabled:
+            icon.addPixmap(self.image_disabled, QIcon.Mode.Disabled)
+        self.setIcon(icon)

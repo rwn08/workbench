@@ -1,16 +1,17 @@
-import tkinter
-import tkinter as tk
-from tkinter import ttk
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QGroupBox, QPushButton, QComboBox, QLabel)
 
-from .style_utils import STYLE_WARNING_BUTTON, set_buttons_enable
+from ui.output_frame import OutputFrame
+from ui.style_utils import STYLE_WARNING_BUTTON, apply_style
 from ws_commands import as_ws_commands
 
 
-class WebsocketFrame(ttk.Frame):
+class WebsocketFrame(QWidget):
     """
     Select and monitor a ws
     This is the Monitor Websocket frame/tab in the main UI.
     """
+    line_received = Signal(str)
 
     def reset_output(self):
         self.output_frame.set_text("")
@@ -20,20 +21,21 @@ class WebsocketFrame(ttk.Frame):
 
     def async_line_update(self, line):
         """
-        This is the callback fn for the log download (async) functions as debug lines appear from STDOUT we echo them.
+        Callback fn for the websocket monitor (called on the monitor's thread - hence a queued signal).
         """
-        non_cr_line = line.replace('\n', '')
-        print(non_cr_line)
+        self.line_received.emit(line)
+
+    def _append_line(self, line):
+        print(line.replace('\n', ''))
         self.output_frame.append_text(line)
-        self.output_frame.update()
 
     def ws_start(self, api):
         import monitor_websocket
         if self.ws:
             self.ws.kill()
             self.reset_output()
-            set_buttons_enable(self.ws_enabled_buttons, False)
-            self.status_text.set("Stopped")
+            self.ws_stop.setEnabled(False)
+            self.lb_status.setText("Stopped")
 
         # Hit start when nothing chosen on combo (api=="")
         if len(api) == 0:
@@ -46,45 +48,19 @@ class WebsocketFrame(ttk.Frame):
 
         self.ws = monitor_websocket.MonitorWebsocket(self.llama.ip, port=port, api=api, callback=self.async_line_update)
         self.ws.start()
-        self.status_text.set("Monitoring: " + api)
-        set_buttons_enable(self.ws_enabled_buttons, True)
-
-    def click_ws_start_apps_status(self):
-        print("click_ws_start_apps_status")
-        self.ws_start("as/apps/status")
-
-    def click_ws_start_player_1_status(self):
-        print("click_ws_start_player_1_status")
-        self.ws_start("as/players/1/status")
-
-    def click_ws_start_player_2_status(self):
-        print("click_ws_start_player_2_status")
-        self.ws_start("as/players/2/status")
-
-    def click_ws_start_cherry_status(self):
-        print("click_ws_start_cherry_status")
-        self.ws_start("as/peripherals/cherry/status")
-
-    def click_ws_start_system_updates(self):
-        print("click_ws_start_system_updates")
-        self.ws_start("as/system/updates")
+        self.lb_status.setText("Monitoring: " + api)
+        self.ws_stop.setEnabled(True)
 
     def click_ws_start_cmd(self):
-        print("click_ws_start_cmd")
-        cmd = self.ws_combo.get()
-        self.ws_start(cmd)
+        self.ws_start(self.ws_combo.currentText())
 
     def click_ws_stop(self):
-        print("click_ws_stop  ")
-
         if self.ws:
             self.ws.kill()
-        self.status_text.set("Stopped")
-        set_buttons_enable(self.ws_enabled_buttons, False)
+        self.lb_status.setText("Stopped")
+        self.ws_stop.setEnabled(False)
 
     def click_ws_sniff(self):
-        print("click_ws_sniff")
-
         port = 9005  # Default for AS
         api = "as/system/updates"
 
@@ -92,54 +68,54 @@ class WebsocketFrame(ttk.Frame):
         monitor_websocket.SniffWebsocket(self.llama.ip, port=port, api=api, callback=self.async_line_update)
 
     def __init__(self, parent, llama, settings, copy_to_clipboard):
-        super().__init__(parent, borderwidth=1, padding=10)
+        super().__init__(parent)
         self.llama = llama
         self.settings = settings
         self.ws = None
 
-        warning_style = STYLE_WARNING_BUTTON
+        main = QHBoxLayout(self)
 
-        frm = ttk.LabelFrame(self, text="Websockets", padding=10)
+        left = QVBoxLayout()
+        frm = QGroupBox("Websockets")
+        frm_layout = QVBoxLayout(frm)
 
-        frm_quick = ttk.LabelFrame(frm, text="Common", padding=10)
-        ws_start_ = ttk.Button(frm_quick, text="apps/status", command=self.click_ws_start_apps_status)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=(0, 5))
-        ws_start_ = ttk.Button(frm_quick, text="players/1/status", command=self.click_ws_start_player_1_status)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
-        ws_start_ = ttk.Button(frm_quick, text="players/2/status", command=self.click_ws_start_player_2_status)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
-        ws_start_ = ttk.Button(frm_quick, text="peripherals/cherry/status", command=self.click_ws_start_cherry_status)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
-        ws_start_ = ttk.Button(frm_quick, text="system/updates", command=self.click_ws_start_system_updates)
-        ws_start_.pack(side=tk.TOP, fill=tk.X, pady=5)
-        frm_quick.pack(side=tk.TOP, fill=tk.X, pady=(0, 15))
+        frm_quick = QGroupBox("Common")
+        quick_layout = QVBoxLayout(frm_quick)
+        for text, api in (("apps/status", "as/apps/status"),
+                          ("players/1/status", "as/players/1/status"),
+                          ("players/2/status", "as/players/2/status"),
+                          ("peripherals/cherry/status", "as/peripherals/cherry/status"),
+                          ("system/updates", "as/system/updates")):
+            bt = QPushButton(text)
+            bt.clicked.connect(lambda _=False, a=api: self.ws_start(a))
+            quick_layout.addWidget(bt)
+        frm_layout.addWidget(frm_quick)
 
-        combo_ws_list = []
-        for cmd in as_ws_commands:
-            combo_ws_list.append(cmd["cmd"])
-        self.ws_combo = ttk.Combobox(frm, values=combo_ws_list, state="readonly", width=20)
-        self.ws_combo.pack(side=tk.TOP, fill=tk.X, pady=(15, 5))
-        # self.ws_combo.bind("<<ComboboxSelected>>", self.pick_ws_command)
-        bt_ws_start_cmd = ttk.Button(frm, text="Start", command=self.click_ws_start_cmd, default="active")
-        bt_ws_start_cmd.pack(side=tk.TOP, anchor=tk.NE, pady=(5, 15))
+        self.ws_combo = QComboBox()
+        self.ws_combo.addItems([cmd["cmd"] for cmd in as_ws_commands])
+        frm_layout.addWidget(self.ws_combo)
+        bt_ws_start_cmd = QPushButton("Start")
+        bt_ws_start_cmd.setDefault(True)
+        bt_ws_start_cmd.clicked.connect(self.click_ws_start_cmd)
+        frm_layout.addWidget(bt_ws_start_cmd)
 
-        ws_stop = ttk.Button(frm, text="Stop", command=self.click_ws_stop, style=warning_style)
-        ws_stop.pack(side=tk.TOP, fill=tk.X, pady=10)
+        self.ws_stop = QPushButton("Stop")
+        apply_style(self.ws_stop, STYLE_WARNING_BUTTON)
+        self.ws_stop.clicked.connect(self.click_ws_stop)
+        self.ws_stop.setEnabled(False)
+        frm_layout.addWidget(self.ws_stop)
 
-        # HACK: Test code
-        # ws_stop = ttk.Button(frm, text="Sniff", command=self.click_ws_sniff)
-        # ws_stop.pack(side=tk.TOP, fill=tk.X, pady=10)
+        left.addWidget(frm)
+        left.addStretch(1)
+        main.addLayout(left)
 
-        frm.pack(side=tk.LEFT, anchor=tk.NW)
-
-        self.status_text = tkinter.StringVar()
-        self.status_text.set("Stopped")
-        self.lb_status = ttk.Label(self, textvariable=self.status_text)
-        self.lb_status.pack(side=tk.TOP, anchor=tk.NW, padx=10, pady=(0, 5))
-
-        from ui.output_frame import OutputFrame
+        right = QVBoxLayout()
+        self.lb_status = QLabel("Stopped")
+        right.addWidget(self.lb_status)
         self.output_frame = OutputFrame(self, text="Output", settings=settings)
-        self.output_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=10)
         self.output_frame.copy_to_clipboard = copy_to_clipboard
+        right.addWidget(self.output_frame, 1)
+        main.addLayout(right, 1)
 
-        self.ws_enabled_buttons = [ws_stop]
+        self.line_received.connect(self._append_line)
+

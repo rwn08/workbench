@@ -1,52 +1,31 @@
-import tkinter as tk
-from tkinter import ttk
+from PySide6.QtWidgets import QPushButton, QMenu
 
 
-class DropMenuButton(ttk.Button):
+class DropMenuButton(QPushButton):
     """
-    A button which opens a drop-down menu.
+    A button which opens a drop-down menu. The menu is re-populated each time it's opened via pre_open_command.
     """
-    def __init__(self, parent, *, text: str or None = None, width: int = 2, pre_open_command=None, direction="D", **kwargs):
+
+    def __init__(self, parent=None, *, text: str | None = None, pre_open_command=None, direction="D"):
         if not text:
-            if direction == "U":
-                text = "▲"
-            else:
-                # Default = DOWN
-                text = "▼"
-        super().__init__(parent, text=text, width=width, **kwargs)
-
+            text = "▲" if direction == "U" else "▼"
+        super().__init__(text, parent)
         self.on_pre_open = pre_open_command
         self.direction = direction
+        self.setFixedWidth(max(28, self.fontMetrics().horizontalAdvance(text) + 18))
 
-        self.menu = tk.Menu(parent, tearoff=0)
-        self.bind("<Button-1>", self.do_popup)
+        self.menu = QMenu(self)
+        self.clicked.connect(self.do_popup)
 
-    def do_popup(self, event, iid=1):
-        print("Do pop id=" + str(iid))
-
+    def do_popup(self):
         if self.on_pre_open:
             self.on_pre_open(self)
-
-        m = self.menu
-        w: ttk.Button = event.widget
-
-        v_adjust = 0
         if self.direction == "U":
-            m.update()  # Seems to be needed to get the geometry correct
-            h_menu = m.winfo_reqheight()
-            h_button = w.winfo_height()
-            v_adjust = -(h_button + h_menu)
-            print("VAdj: " + str(v_adjust))
+            pos = self.mapToGlobal(self.rect().topLeft())
+            pos.setY(pos.y() - self.menu.sizeHint().height())
+        else:
+            pos = self.mapToGlobal(self.rect().bottomLeft())
+        self.menu.popup(pos)
 
-        widget: ttk.Widget = event.widget
-        x1 = widget.winfo_x()
-
-        x = event.x_root - event.x
-        y = event.y_root - event.y + w.winfo_height() + v_adjust
-        try:
-            m.tk_popup(x, y)
-        finally:
-            m.grab_release()
-
-    def get_menu(self):
+    def get_menu(self) -> QMenu:
         return self.menu

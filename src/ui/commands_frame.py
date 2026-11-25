@@ -1,55 +1,50 @@
-import tkinter
-import tkinter as tk
-from tkinter import ttk, scrolledtext
+from PySide6.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPlainTextEdit, QPushButton,
+                               QLineEdit)
+
 import glass_commands as glass
 from ui.style_utils import UiPalette
-from ui.tk_utils import TkUtils
+from ui.ui_utils import UiUtils
 from ui.wbscrolledtext import WbScrolledText
 
 
-class CommandsFrame(ttk.LabelFrame):
+class CommandsFrame(QGroupBox):
     """
     The UI frame for the commands list.
     """
 
-    def pick_chosen_group(self, dummy):
-        print("Pick combo group: " + self.group_combo.get())
-
-        # Generate command list (text)
-        value = self.group_combo.get()
+    def pick_chosen_group(self, value):
         cmds = self.glass_commands.get_cmd_name_list('group', value)
+        self._set_cmd_list(cmds)
 
-        self.combo_cmd['values'] = cmds
+    def _set_cmd_list(self, cmds):
+        self.combo_cmd.blockSignals(True)
+        self.combo_cmd.clear()
+        self.combo_cmd.addItems(list(cmds))
+        self.combo_cmd.setCurrentIndex(-1)
+        self.combo_cmd.blockSignals(False)
 
-    def chosen_group_changed(self, idx, val, op):
+    def chosen_group_changed(self, filter_text):
         """
         Text that doesn't match group name is a search across several command fields.
         """
-        filter_text = self.filter_var.get()
-        print("Changed combo gro-v: " + filter_text)
-        if filter in self.group_list:
-            self.pick_chosen_group(None)
+        if filter_text in self.group_list:
+            self.pick_chosen_group(filter_text)
         else:
             cmds = self.glass_commands.get_cmd_name_list(['title', 'command', 'description', 'target'], filter_text,
                                                          exact_match=False)
-            self.combo_cmd['values'] = cmds
+            self._set_cmd_list(cmds)
 
-    def pick_chosen(self, dummy):
-        print("Pick combo: " + self.combo_cmd.get())
-
-        # Chosen index (unused)
-        idx = self.combo_cmd.current()
-
-        cmd_title = self.combo_cmd.get()
+    def pick_chosen(self, cmd_title):
         if len(cmd_title) > 0:
             cmd = self.glass_commands.get_cmd_by_title(cmd_title)
-
             self.show_command(cmd)
+
+    def current_command_title(self) -> str:
+        return self.combo_cmd.currentText()
 
     def show_command(self, cmd):
         """
         Show the command details in the UI.
-        @param cmd:
         """
         if not cmd:
             print("Command == None - nothing to show")
@@ -58,158 +53,112 @@ class CommandsFrame(ttk.LabelFrame):
         desc = cmd.get_description()
         alias = cmd.get_alias()
 
-        if self.text_desc is not None:
-            text_desc = self.text_desc
-            text_desc.configure(state='normal')
-            text_desc.delete(1.0, tk.END)
-            text_desc.insert(1.0, desc)
-            if alias:
-                text_desc.insert(tk.END, '\n\nScripting alias: "', UiPalette.ColorNames.LOWLIGHT)
-                text_desc.insert(tk.END, alias, UiPalette.ColorNames.ACCENT1)
-                text_desc.insert(tk.END, '"', UiPalette.ColorNames.LOWLIGHT)
-            text_desc.configure(state='disabled')
+        t = self.text_desc
+        t.set_text(desc)
+        if alias:
+            t.append_text('\n\nScripting alias: "', UiPalette.ColorNames.LOWLIGHT)
+            t.append_text(alias, UiPalette.ColorNames.ACCENT1)
+            t.append_text('"', UiPalette.ColorNames.LOWLIGHT)
 
-        cmd_type = cmd.get_target()
-        self.combo_cmd_types.set(cmd_type)
-        cmd_format = cmd.get_format()
-        self.combo_cmd_formats.set(cmd_format)
-        cmd_switches = cmd.get_switches()
-        self.text_switches.delete(1.0, tk.END)
-        if cmd_switches:
-            self.text_switches.insert(1.0, cmd_switches)
+        self.combo_cmd_types.setCurrentText(cmd.get_target())
+        self.combo_cmd_formats.setCurrentText(cmd.get_format())
+        self.text_switches.setText(cmd.get_switches() or "")
+        self.text_command.set_text(cmd.generate_full_command())
 
-        command_string = cmd.generate_full_command()
-        self.text_command.delete(1.0, tk.END)
-        self.text_command.insert(1.0, command_string)
+    def _gather(self):
+        cmd = self.text_command.get_text()
+        cmd_type = self.combo_cmd_types.currentText()
+        cmd_format = self.combo_cmd_formats.currentText()
+        cmd_switches = self.text_switches.text().strip('\n') or None
+        return cmd, cmd_type, cmd_format, cmd_switches
 
     def run_visible_command(self):
         """
         Runs the command in the 'command' text box (even if it's been edited)
         """
-        cmd = self.text_command.get(1.0, tk.END)
-        if len(cmd) > 0:
-            cmd_type = self.combo_cmd_types.get()
-            cmd_format = self.combo_cmd_formats.get()
-            cmd_switches = self.text_switches.get(1.0, tk.END).strip('\n')
-            if not cmd_switches:
-                cmd_switches = None
-
-            output_is_json = (cmd_format == "json")
-            self.run_glass_command(cmd, cmd_type, output_is_json, cmd_switches)
+        cmd, cmd_type, cmd_format, cmd_switches = self._gather()
+        if len(cmd) > 0 and self.run_glass_command:
+            self.run_glass_command(cmd, cmd_type, cmd_format == "json", cmd_switches)
 
     def relay_visible_command(self):
         """
         XXX: This is a test of a second button to use the RDK relay server
         """
-        cmd = self.text_command.get(1.0, tk.END).strip()
+        cmd, cmd_type, cmd_format, cmd_switches = self._gather()
+        cmd = cmd.strip()
         if len(cmd) > 0:
-            cmd_type = self.combo_cmd_types.get()
-            cmd_format = self.combo_cmd_formats.get()
-            cmd_switches = self.text_switches.get(1.0, tk.END).strip('\n')
-            if not cmd_switches:
-                cmd_switches = None
-
-            output_is_json = (cmd_format == "json")
-            # self.run_glass_command(cmd, cmd_type, output_is_json, cmd_switches)
-
-            # Create HTTP post to relay server
             import requests
             url = "http://localhost:5000/command"
-            payload = {
-                "command": cmd,
-                "type": cmd_type,
-                "format": cmd_format,
-                "switches": cmd_switches
-            }
-            headers = {
-                "Content-Type": "application/json"
-            }
+            payload = {"command": cmd, "type": cmd_type, "format": cmd_format, "switches": cmd_switches}
             try:
-                response = requests.post(url, json=payload, headers=headers)
+                response = requests.post(url, json=payload, headers={"Content-Type": "application/json"})
                 if response.status_code == 200:
                     print("Command sent successfully to relay server.")
-                    print("Response:", response.json())
                 else:
-                    msg = f"Failed to send command. Status code: {response.status_code}"
-                    print(msg)
-                    self.output_handler(msg)
-
+                    self.output_handler(f"Failed to send command. Status code: {response.status_code}")
             except Exception as e:
                 print(f"Error sending command to relay server: {e}")
 
     def output_handler(self, output: str):
-        """
-        Handle output from command execution.
-        @param output:
-        """
         if self.output_delegate:
             self.output_delegate(output)
 
     def __init__(self, parent, llama):
-        super().__init__(parent, text="Commands", padding=10)
+        super().__init__("Commands", parent)
         self.llama = llama
 
-        # Delegate
+        # Delegates
         self.run_glass_command = None
-        self.glass_commands = glass.get_default_commands()
         self.output_delegate = None
+        self.glass_commands = glass.get_default_commands()
 
-        group_frame = ttk.Frame(self)
+        layout = QVBoxLayout(self)
 
-        group_label = ttk.Label(group_frame, text="Search/Filter", padding=5)
-        group_label.pack(side=tk.LEFT, anchor=tk.E)
-
-        self.group_list = list(self.glass_commands.get_cmd_attribute_set('group'))
-        self.group_list.sort()
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(QLabel("Search/Filter"))
+        self.group_list = sorted(self.glass_commands.get_cmd_attribute_set('group'))
         self.group_list.insert(0, 'All')
-        self.filter_var = tk.StringVar()
-        # trace is deprecated, needs trace_add instead, param becomes 'write'
-        self.filter_var.trace_add('write', self.chosen_group_changed)
-        self.group_combo = ttk.Combobox(group_frame, values=self.group_list, textvariable=self.filter_var)
-        self.group_combo.bind("<<ComboboxSelected>>", self.pick_chosen_group)
-        self.group_combo.pack(side=tk.RIGHT, anchor=tk.E)
+        self.group_combo = QComboBox()
+        self.group_combo.setEditable(True)
+        self.group_combo.addItems(self.group_list)
+        self.group_combo.setCurrentIndex(-1)
+        self.group_combo.setMinimumWidth(160)
+        self.group_combo.editTextChanged.connect(self.chosen_group_changed)
+        row.addWidget(self.group_combo)
+        layout.addLayout(row)
 
-        group_frame.pack(side=tk.TOP, anchor=tk.E)
+        self.combo_cmd = QComboBox()
+        self.combo_cmd.addItems(list(self.glass_commands.get_cmd_name_list()))
+        self.combo_cmd.setCurrentIndex(-1)
+        self.combo_cmd.textActivated.connect(self.pick_chosen)
+        layout.addWidget(self.combo_cmd)
 
-        combo_list = self.glass_commands.get_cmd_name_list()
-        self.combo_cmd = ttk.Combobox(self, values=combo_list, state="readonly")
+        layout.addWidget(QLabel("Description"))
+        self.text_desc = WbScrolledText(self, wrap=True, height_lines=5, mono=False)
+        UiUtils.default_text_styles(self.text_desc)
+        layout.addWidget(self.text_desc)
 
-        # Fires on selection rather than after loss of focus
-        self.combo_cmd.bind("<<ComboboxSelected>>", self.pick_chosen)
-        self.combo_cmd.pack(fill="x", pady=(5, 10))
+        layout.addWidget(QLabel("Command"))
+        self.text_command = WbScrolledText(self, wrap=True, height_lines=4)
+        layout.addWidget(self.text_command)
 
-        desc_label = ttk.Label(self, text="Description")
-        desc_label.pack(side="top", anchor=tk.W)
-        self.text_desc = WbScrolledText(self, wrap="word", height=5, state="normal")
-        self.text_desc.pack(fill="x", expand=True, pady=(0, 10))
-        TkUtils.default_text_styles(self.text_desc)
-
-        label_command = ttk.Label(self, text="Command")
-        label_command.pack(side="top", anchor=tk.W)
-        self.text_command = WbScrolledText(self, wrap="word", height=4)
-        self.text_command.pack(fill="x", expand=True, pady=(0, 10))
-
-        target_label = ttk.Label(self, text="Target")
-        target_label.pack(side=tk.LEFT, padx=(0, 5))
-        combo_command_types_list = list(self.glass_commands.get_cmd_attribute_set("target"))
-        self.combo_cmd_types = ttk.Combobox(self, width=10, values=combo_command_types_list, state="readonly")
-        self.combo_cmd_types.pack(side=tk.LEFT)
-
-        out_label = ttk.Label(self, text="Output format")
-        out_label.pack(side=tk.LEFT, padx=(10, 5))
-        combo_command_formats_list = list(self.glass_commands.get_cmd_attribute_set("format"))
-        self.combo_cmd_formats = ttk.Combobox(self, width=10, values=combo_command_formats_list, state="readonly")
-        self.combo_cmd_formats.pack(side=tk.LEFT, padx=(0, 10))
-
-        switches_label = ttk.Label(self, text="SSH switches")
-        switches_label.pack(side=tk.LEFT, padx=(10, 5))
-        self.text_switches = tkinter.Text(self, width=10, height=1, state="normal")
-        self.text_switches.pack(side=tk.LEFT, padx=(0, 10))
-
-        # ttk.Button on Mac apparently doesn't respond to style backgrounds.
-        # Using default="active" to prompt highlight - not sure about portability.
-        button_run = ttk.Button(self, text="Run", command=self.run_visible_command, default="active")
-        button_run.pack(side="right")
-
-        button_run2 = ttk.Button(self, text="Run2", command=self.relay_visible_command)
-        # button_run2.pack(side="right")
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Target"))
+        self.combo_cmd_types = QComboBox()
+        self.combo_cmd_types.addItems(list(self.glass_commands.get_cmd_attribute_set("target")))
+        row.addWidget(self.combo_cmd_types)
+        row.addWidget(QLabel("Output format"))
+        self.combo_cmd_formats = QComboBox()
+        self.combo_cmd_formats.addItems(list(self.glass_commands.get_cmd_attribute_set("format")))
+        row.addWidget(self.combo_cmd_formats)
+        row.addWidget(QLabel("SSH switches"))
+        self.text_switches = QLineEdit()
+        self.text_switches.setMaximumWidth(100)
+        row.addWidget(self.text_switches)
+        row.addStretch(1)
+        button_run = QPushButton("Run")
+        button_run.setDefault(True)
+        button_run.clicked.connect(self.run_visible_command)
+        row.addWidget(button_run)
+        layout.addLayout(row)

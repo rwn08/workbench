@@ -1,13 +1,16 @@
 import os
-import tkinter as tk
 
-from ui.object_listbox import ScrollingObjectListBox
+from ui.object_listbox import ObjectListBox
 
 
-class FileFolderListBox(ScrollingObjectListBox):
-    def __init__(self, *args, path='.', show_folders=True, show_hidden=False, folder_color=None,
-                 extensions: tuple[str] | None = None, **kwargs):
-        super().__init__(*args, **kwargs)
+class FileFolderListBox(ObjectListBox):
+    """
+    A list of the files/folders in a path. Double-click a folder to navigate into it.
+    """
+
+    def __init__(self, parent=None, *, path='.', show_folders=True, show_hidden=False, folder_color=None,
+                 extensions: tuple[str] | None = None, multi_select=True, **kwargs):
+        super().__init__(parent, multi_select=multi_select)
         self.path = path
         self.show_folders = show_folders
         self.show_hidden = show_hidden
@@ -15,7 +18,7 @@ class FileFolderListBox(ScrollingObjectListBox):
         self.on_folder_changed = None
         self.extensions = extensions
 
-        self.bind('<Double-1>', self.on_double_click)
+        self.itemDoubleClicked.connect(lambda _item: self.on_double_click())
         self.refresh_list()
 
     def set_on_folder_changed(self, on_folder_changed):
@@ -23,7 +26,7 @@ class FileFolderListBox(ScrollingObjectListBox):
 
     def color_last_folder(self):
         if self.folder_color:
-            self.itemconfig(tk.END, foreground=self.folder_color)
+            self.itemconfig(self.count() - 1, foreground=self.folder_color)
 
     def refresh_list(self):
         self.empty()
@@ -50,7 +53,6 @@ class FileFolderListBox(ScrollingObjectListBox):
 
     def set_path(self, path, force_refresh=False):
         path = os.path.abspath(path)
-        print(f"set_path: {path}")
 
         if not force_refresh and path == self.path:
             return
@@ -61,8 +63,9 @@ class FileFolderListBox(ScrollingObjectListBox):
             if self.on_folder_changed:
                 self.on_folder_changed(self.path)
 
-    def on_double_click(self, event):
+    def on_double_click(self):
         selection = self.get_selected()
         if selection:
             selected_path = os.path.join(self.path, selection[0])
-            self.set_path(selected_path)
+            if os.path.isdir(selected_path):
+                self.set_path(selected_path)

@@ -1,15 +1,15 @@
 """
 A form to allow preset devices (name + ip) to be managed.
 """
-import tkinter as tk
-from tkinter import ttk
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QPushButton, QGroupBox, QWidget
 
-from ui.object_listbox import ScrollingObjectListBox
+from ui.object_listbox import ObjectListBox
 from ui.property_sheet import PropertySheet, PropertyItem, PropertyDescriptor
 from ui.selection_state_enable_list import SelectionStateEnableList
-from ui.style_utils import STYLE_TOGGLE_BUTTON, STYLE_WARNING_BUTTON, UiPalette
-from ui.tk_utils import TkUtils
-from ui.ui_components import WbWindow
+from ui.style_utils import STYLE_WARNING_BUTTON, UiPalette, apply_style
+from ui.ui_components import WbWindow, WbSplitter
+from ui.ui_utils import UiUtils
 
 
 class DevicePresetsView(WbWindow):
@@ -27,8 +27,7 @@ class DevicePresetsView(WbWindow):
             result = selection[0]
         return result
 
-    def selection_changed(self, event):
-        print("Presets selection changed: " + str(event))
+    def selection_changed(self):
         item = self.get_single_selection()
 
         if item:
@@ -48,7 +47,8 @@ class DevicePresetsView(WbWindow):
     def refresh_presets(self):
         selected_indices = self.list_devices.curselection()
 
-        self.list_devices.listbox.empty()
+        self.list_devices.blockSignals(True)
+        self.list_devices.empty()
 
         for item in self.presets:
             name = item.get("name")
@@ -58,10 +58,12 @@ class DevicePresetsView(WbWindow):
             relay_prompt = " (*relay)" if relay else ""
 
             entry = name + " : " + ip + relay_prompt
-            self.list_devices.listbox.add_object(item, entry)
+            self.list_devices.add_object(item, entry)
 
         for idx in selected_indices:
             self.list_devices.select_set(idx)
+        self.list_devices.blockSignals(False)
+        self.button_enable_list.auto_update_states()
 
     def on_changed_property(self, prop: PropertyItem):
         item = self.get_single_selection()
@@ -91,13 +93,12 @@ class DevicePresetsView(WbWindow):
         self.button_enable_list.auto_update_states()
 
     def click_close(self):
-        self.on_close()
+        self.close()
 
     def on_close(self):
-        print("Closing")
         if self.on_close_command:
             self.on_close_command()
-        self.destroy()
+        return True
 
     def selection_move(self, dir):
         indices = self.list_devices.curselection()
@@ -116,7 +117,7 @@ class DevicePresetsView(WbWindow):
             self.presets.pop(index)
             self.presets.insert(index + dir, preset)
 
-            self.list_devices.select_clear(0, tk.END)
+            self.list_devices.select_clear()
             self.list_devices.select_set(index + dir)
 
             self.refresh_presets()
@@ -143,9 +144,9 @@ class DevicePresetsView(WbWindow):
         @return:
         """
 
-    def __init__(self, root, *, llama, win_id, on_close_command=None, on_apply_command=None, import_ip="",
-                 enable_developer_commands=False, **kwargs):
-        super().__init__(root, llama=llama, win_id=win_id, **kwargs)
+    def __init__(self, root, *, llama, win_id, settings=None, on_close_command=None, on_apply_command=None,
+                 import_ip="", **kwargs):
+        super().__init__(root, llama=llama, win_id=win_id, settings=settings, **kwargs)
 
         self.title("Device Presets")
         self.set_size(640, 300)
@@ -153,48 +154,38 @@ class DevicePresetsView(WbWindow):
         self.on_close_command = on_close_command
         self.on_apply_command = on_apply_command
         self.import_ip = import_ip
-
         self.presets = []
-        warning_style = STYLE_WARNING_BUTTON
-        toggle_style = STYLE_TOGGLE_BUTTON
 
-        pane = ttk.Panedwindow(self, orient=tk.HORIZONTAL)
-        pane.pack(fill=tk.BOTH, expand=True)
+        outer = QVBoxLayout(self)
+        pane = WbSplitter(Qt.Orientation.Horizontal)
+        outer.addWidget(pane, 1)
 
-        frm_left = ttk.Frame(pane)
-        frm_left.pack(side=tk.LEFT, fill=tk.BOTH)
-        pane.add(frm_left)
+        # LEFT: list + move buttons
+        frm_left = QWidget()
+        left = QVBoxLayout(frm_left)
+        self.list_devices = ObjectListBox(multi_select=True)
+        left.addWidget(self.list_devices, 1)
+        row = QHBoxLayout()
+        self.button_down = QPushButton("▼")
+        self.button_down.clicked.connect(self.click_move_down)
+        self.button_up = QPushButton("▲")
+        self.button_up.clicked.connect(self.click_move_up)
+        row.addWidget(self.button_down)
+        row.addStretch(1)
+        row.addWidget(self.button_up)
+        left.addLayout(row)
+        pane.add(frm_left, 1)
 
-        self.list_devices = ScrollingObjectListBox(frm_left, width=30, height=6, exportselection=False,
-                                                   selectmode=tk.EXTENDED)
-        self.list_devices.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=10)
-        self.list_devices.bind('<<ListboxSelect>>', self.selection_changed)
+        # RIGHT: edit
+        frm_right = QWidget()
+        right = QVBoxLayout(frm_right)
+        frm_edit = QGroupBox("Edit")
+        edit_layout = QVBoxLayout(frm_edit)
 
-        # Example of UNICODE (16bit) char https://www.compart.com/en/unicode/U+25BC text=chr(0x25BC)
-        # self.button_down = ttk.Button(frm_left, text=chr(0x25BE), command=self.click_new, width=2, style=toggle_style)
-
-        self.button_down = ttk.Button(frm_left, text="▼", command=self.click_move_down, width=2, style=toggle_style)
-        self.button_down.pack(side=tk.LEFT, padx=10)
-        self.button_up = ttk.Button(frm_left, text="▲", command=self.click_move_up, width=2, style=toggle_style)
-        self.button_up.pack(side=tk.RIGHT, padx=10)
-
-        frm_right = ttk.Frame(pane)
-        frm_right.pack(side=tk.RIGHT, fill=tk.X, expand=True)
-
-        pane.add(frm_right)
-
-        # pane.sashpos(0, self.winfo_width()/2)
-        # pane.sashpos(0, 100)
-        # This "works" BUT illustrates that at creation time the geometry isn't calculated - the delay is a fudge.
-        # self.after(50, lambda: pane.sashpos(0, 100))
-
-        self.frm_edit = ttk.LabelFrame(frm_right, text="Edit")
-        self.frm_edit.pack(side=tk.TOP, padx=(0, 10), pady=10, fill=tk.X, expand=True)
-
-        pal: UiPalette = TkUtils.get_default_palette()
+        pal: UiPalette = UiUtils.get_default_palette()
         warning_color = pal.label_highlight
 
-        self.properties = PropertySheet(self.frm_edit, on_changed=self.on_changed_property)
+        self.properties = PropertySheet(frm_edit, on_changed=self.on_changed_property)
         self.prop_ip = self.properties.add_entry("IP", value=self.import_ip, tag="ip")
         self.prop_name = self.properties.add_entry("Name", value="", tag="name")
 
@@ -205,18 +196,32 @@ class DevicePresetsView(WbWindow):
                                             annotation_color=warning_color)
             self.prop_relay = self.properties.add_check("Use relay", value=0, tag="relay", v_space=20,
                                                         descriptor=descriptor)
+        else:
+            self.prop_relay = PropertyItem(self.properties, "Use relay")  # Detached stand-in (never shown)
+        edit_layout.addWidget(self.properties)
+        right.addWidget(frm_edit)
 
-        self.properties.pack(side=tk.LEFT, padx=10, expand=True, fill=tk.X)
+        self.button_new = QPushButton("New")
+        self.button_new.clicked.connect(self.click_new)
+        self.button_delete = QPushButton("Delete")
+        apply_style(self.button_delete, STYLE_WARNING_BUTTON)
+        self.button_delete.clicked.connect(self.click_delete)
+        row = QHBoxLayout()
+        row.addWidget(self.button_new)
+        row.addWidget(self.button_delete)
+        right.addLayout(row)
+        right.addStretch(1)
+        pane.add(frm_right, 1)
 
-        self.button_new = ttk.Button(frm_right, text="New", command=self.click_new)
-        self.button_new.pack(side=tk.TOP)
-        self.button_delete = ttk.Button(frm_right, text="Delete", command=self.click_delete, style=warning_style)
-        self.button_delete.pack(side=tk.TOP)
-
-        self.button_apply = ttk.Button(self, text="Apply", command=self.click_apply, style=toggle_style)
-        self.button_apply.pack(side=tk.LEFT, padx=10, pady=10)
-        self.button_close = ttk.Button(self, text="Close", command=self.click_close)
-        self.button_close.pack(side=tk.RIGHT, padx=10, pady=10)
+        row = QHBoxLayout()
+        self.button_apply = QPushButton("Apply")
+        self.button_apply.clicked.connect(self.click_apply)
+        self.button_close = QPushButton("Close")
+        self.button_close.clicked.connect(self.click_close)
+        row.addWidget(self.button_apply)
+        row.addStretch(1)
+        row.addWidget(self.button_close)
+        outer.addLayout(row)
 
         self.button_enable_list = SelectionStateEnableList(self.list_devices)
         self.button_enable_list.add(self.button_delete, ">0")
@@ -225,4 +230,4 @@ class DevicePresetsView(WbWindow):
         self.button_enable_list.add(self.button_up, "=1")
         self.button_enable_list.auto_update_states()
 
-        self.protocol("WM_DELETE_WINDOW", self.on_close)
+        self.list_devices.itemSelectionChanged.connect(self.selection_changed)

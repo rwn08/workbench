@@ -1,10 +1,11 @@
 import os.path
 from pathlib import Path
-import tkinter
-import tkinter as tk
 import webbrowser
 from datetime import timedelta
-from tkinter import ttk, messagebox, filedialog
+
+from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QPushButton, QGroupBox, QFrame,
+                               QLineEdit, QMessageBox, QFileDialog)
 
 from glassuisettings import GlassUiSettings
 from log_entry import LogEntry
@@ -17,13 +18,23 @@ import log_file as log_file
 import log_file_llama as log_llama
 import log_file_cherry as log_cherry
 from time_range import TimeRange
-from .style_utils import set_buttons_enable, STYLE_TOGGLE_BUTTON
+from .selection_state_enable_list import SelectionStateEnableList
+from .style_utils import set_buttons_enable
 from ui.bridge_rpc_view import BridgeRpcView
-from .tk_utils import TkUtils
 from .wbscrolledtext import WbScrolledText
 
 
-class ProcessLogsFrame(ttk.Frame):
+def _ask_save(parent, dir_path, initial_name, default_ext):
+    """ Save dialog - returns the path or '' on cancel. """
+    import os
+    start = os.path.join(dir_path or "", initial_name)
+    path, _ = QFileDialog.getSaveFileName(parent, "Save", start)
+    if path and default_ext and not os.path.splitext(path)[1]:
+        path += default_ext
+    return path
+
+
+class ProcessLogsFrame(QWidget):
     """
     Page for processing logs.
 
@@ -54,18 +65,16 @@ class ProcessLogsFrame(ttk.Frame):
         """
         Over-write the output window
         """
-        self.text_output.delete(1.0, tk.END)
-        self.text_output.insert(1.0, text)
+        self.text_output.set_text(text)
 
     def async_line_update(self, line):
         """
-        This is the callback fn for the log download (async) functions as debug lines appear from STDOUT we echo them.
+        Callback fn for log functions as debug lines appear from STDOUT we echo them.
         """
-        non_cr_line = line.replace('\n', '')
-        print(non_cr_line)
-        self.text_output.insert(tk.END, line)
-        self.text_output.see(tk.END)
-        self.text_output.update()
+        print(line.replace('\n', ''))
+        self.text_output.append_text(line)
+        self.text_output.see_end()
+        QCoreApplication.processEvents()
 
     def add_log(self, log):
         """
@@ -89,9 +98,9 @@ class ProcessLogsFrame(ttk.Frame):
         Auto-select the last item from the list of logs - and show summary
         """
         lb: ObjectListBox = self.list_logs
-        lb.selection_clear(0, tk.END)
-        lb.selection_set(tk.END)  # NOTE: This doesn't fire SELECTION CHANGED
-        self.frm_logs_list.selection_changed(None)
+        lb.select_clear()
+        lb.select_set(lb.count() - 1)
+        self.frm_logs_list.selection_changed()
 
         log = self.get_single_selected_log()
         if log:
@@ -113,7 +122,7 @@ class ProcessLogsFrame(ttk.Frame):
         Live import selected file
         """
         print("click_llama_file_import")
-        file_path = tk.filedialog.askopenfilename()
+        file_path, _ = QFileDialog.getOpenFileName(self, "Import log file")
         if file_path:
             log = log_llama.LogFileLlama(file_path)
             self.add_log(log)
@@ -124,7 +133,7 @@ class ProcessLogsFrame(ttk.Frame):
         Live import selected file
         """
         print("click_cherry_file_import")
-        file_path = tk.filedialog.askopenfilename()
+        file_path, _ = QFileDialog.getOpenFileName(self, "Import log file")
         if file_path:
             log = log_cherry.LogFileCherry(file_path)
             self.add_log(log)
@@ -169,7 +178,7 @@ class ProcessLogsFrame(ttk.Frame):
         """
         HACK: TEST CODE - dumps lines from the selected module
         """
-        module_name = self.module_entry.get()
+        module_name = self.module_entry.text()
 
         log = self.get_single_selected_log()
 
@@ -180,8 +189,7 @@ class ProcessLogsFrame(ttk.Frame):
                     lines.append(line.raw)
 
         text = "\n".join(lines)
-        self.text_modules.delete(1.0, tk.END)
-        self.text_modules.insert(1.0, text)
+        self.text_modules.set_text(text)
 
     def on_logs_path_changed(self, path):
         """
@@ -200,10 +208,10 @@ class ProcessLogsFrame(ttk.Frame):
         import datetime
 
         if dt_start is None:
-            tk.messagebox.showerror("Error", "Earliest time not a valid ISO time e.g. 2024-01-20 12:30:20.12")
+            QMessageBox.critical(self, "Error", "Earliest time not a valid ISO time e.g. 2024-01-20 12:30:20.12")
             return
         if dt_start is None:
-            tk.messagebox.showerror("Error", "Latest time not a valid ISO time e.g. 2024-01-20 12:30:20.12")
+            QMessageBox.critical(self, "Error", "Latest time not a valid ISO time e.g. 2024-01-20 12:30:20.12")
             return
 
         time_range = TimeRange(dt_start, end_time=dt_end)
@@ -214,7 +222,7 @@ class ProcessLogsFrame(ttk.Frame):
             log.mask_items_by_time(time_range)
             self.show_summary(log)
         else:
-            tk.messagebox.showwarning("Nothing to do", "No log selected.")
+            QMessageBox.warning(self, "Nothing to do", "No log selected.")
 
     def click_unmask(self):
         """
@@ -226,7 +234,7 @@ class ProcessLogsFrame(ttk.Frame):
             log.unmask_all_items()
             self.show_summary(log)
         else:
-            tk.messagebox.showwarning("Nothing to do", "No log selected.")
+            QMessageBox.warning(self, "Nothing to do", "No log selected.")
 
     def click_copy_times(self):
         """
@@ -238,7 +246,7 @@ class ProcessLogsFrame(ttk.Frame):
             self.earliest_entry.set_datetime(log.earliest_time)
             self.latest_entry.set_datetime(log.latest_time)
         else:
-            tk.messagebox.showwarning("Nothing to do", "No log selected.")
+            QMessageBox.warning(self, "Nothing to do", "No log selected.")
 
     def get_single_selected_log(self):
         """Interface to the frm list of logs"""
@@ -263,10 +271,11 @@ class ProcessLogsFrame(ttk.Frame):
                     item.set_annotation("Kernel Panic")
 
     def show_bridge_view(self, log):
-        root = TkUtils.get_tk_root()
-        # Allow multiple instances
-        bridge_view = BridgeRpcView(root, self.settings, self.llama, win_id=BridgeRpcView.TAG_NAME)
+        # Allow multiple instances (keep a reference so it isn't garbage collected)
+        bridge_view = BridgeRpcView(self.window(), self.settings, self.llama, win_id=BridgeRpcView.TAG_NAME)
         bridge_view.set_log(log)
+        bridge_view.show()
+        self.bridge_views.append(bridge_view)
 
     def click_extract_rpc(self):
         log = self.get_single_selected_log()
@@ -276,14 +285,14 @@ class ProcessLogsFrame(ttk.Frame):
             dump_bridge(log)
             self.show_bridge_view(log)
         else:
-            tk.messagebox.showwarning("Error", "You need to select a single log to extract AS/bridge calls.")
+            QMessageBox.warning(self, "Error", "You need to select a single log to extract AS/bridge calls.")
 
     def click_a_b_uniques(self):
         logs = self.list_logs.get_selected()
 
         if len(logs) != 2:
             print("2 logs needed")
-            tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform an A-B compare.")
+            QMessageBox.critical(self, "", "At least 2 logs need selecting to perform an A-B compare.")
             return
 
         log_a = logs[0]  # type: log_file.LogFile
@@ -308,7 +317,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         if len(logs) != 2:
             print("2 logs needed")
-            tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform an A intersection B.")
+            QMessageBox.critical(self, "", "At least 2 logs need selecting to perform an A intersection B.")
             return
 
         log_a = logs[0]  # type: log_file.LogFile
@@ -331,8 +340,7 @@ class ProcessLogsFrame(ttk.Frame):
 
         if len(logs) != 2:
             print("2 logs needed")
-            tk.messagebox.showerror(title="",
-                                    message="At least 2 logs need selecting to perform an A intersection B (single).")
+            QMessageBox.critical(self, "", "At least 2 logs need selecting to perform an A intersection B (single).")
             return
 
         log_a = logs[0]  # type: log_file.LogFile
@@ -358,7 +366,7 @@ class ProcessLogsFrame(ttk.Frame):
         @param the_set:
         @return: the save path (can be None on cancel)
         """
-        save_path = filedialog.asksaveasfilename(initialdir=dir_path, initialfile=log_name, defaultextension='.txt')
+        save_path = _ask_save(self, dir_path, log_name, ".txt")
         # Cancel produced '' path - which is False, but not None
         if not save_path:
             return None
@@ -370,127 +378,111 @@ class ProcessLogsFrame(ttk.Frame):
         return save_path
 
     def __init__(self, parent, llama: LlamaDevice, settings: GlassUiSettings):
-        super().__init__(parent, borderwidth=1, padding=10)
+        super().__init__(parent)
         self.list_logs = None
+        self.bridge_views = []
         self.llama = llama
         self.settings = settings
-        button_style = STYLE_TOGGLE_BUTTON
 
         logs_path = settings.get(settings.PROCESS_LOGS_PATH, default="")
 
-        # IMPORTS --------
-        # self.frm_imports = ttk.LabelFrame(self, text="Import")
-        self.frm_imports = ttk.Frame(self)
+        main = QHBoxLayout(self)
 
-        # Single
-        self.frm_file_import = ttk.LabelFrame(self.frm_imports, text="Import Single File", padding=10,
-                                              style="TLabelframe")
-        glass_file_import_logs = ttk.Button(self.frm_file_import, text="Import Glass File...",
-                                            command=self.click_glass_file_import)
-        glass_file_import_logs.pack(side=tk.LEFT, padx=(0, 5))
-        cherry_file_import_logs = ttk.Button(self.frm_file_import, text="Import Live File...",
-                                             command=self.click_cherry_file_import)
-        cherry_file_import_logs.pack(side=tk.LEFT, padx=(5, 0))
-        self.frm_file_import.grid(column=1, row=0, padx=10)
+        # LEFT: imports, logs list, times, actions --------
+        left = QVBoxLayout()
+        main.addLayout(left, 0)
 
-        # Path
-        self.frm_import_folder = ttk.LabelFrame(self.frm_imports, text="Import Folder", padding=10)
-        self.text_path = PathWidget(self.frm_import_folder, "Logs path", path=logs_path)
+        frm_file_import = QGroupBox("Import Single File")
+        row = QHBoxLayout(frm_file_import)
+        glass_file_import_logs = QPushButton("Import Glass File...")
+        glass_file_import_logs.clicked.connect(self.click_glass_file_import)
+        row.addWidget(glass_file_import_logs)
+        cherry_file_import_logs = QPushButton("Import Live File...")
+        cherry_file_import_logs.clicked.connect(self.click_cherry_file_import)
+        row.addWidget(cherry_file_import_logs)
+        left.addWidget(frm_file_import)
+
+        frm_import_folder = QGroupBox("Import Folder")
+        col = QVBoxLayout(frm_import_folder)
+        self.text_path = PathWidget(text="Logs path", path=logs_path)
         self.text_path.on_changed = self.on_logs_path_changed
-        self.text_path.pack(side=tk.TOP, pady=(0, 10), fill=tk.X, expand=True)
+        col.addWidget(self.text_path)
+        row = QHBoxLayout()
+        glass_import_logs = QPushButton("Import as Glass")
+        glass_import_logs.clicked.connect(self.click_glass_import)
+        row.addWidget(glass_import_logs)
+        cherry_import_logs = QPushButton("Import as Live")
+        cherry_import_logs.clicked.connect(self.click_cherry_import)
+        row.addWidget(cherry_import_logs)
+        row.addStretch(1)
+        smart_import_logs = QPushButton("Smart Import")
+        smart_import_logs.clicked.connect(self.click_smart_import)
+        row.addWidget(smart_import_logs)
+        col.addLayout(row)
+        left.addWidget(frm_import_folder)
 
-        glass_import_logs = ttk.Button(self.frm_import_folder, text="Import as Glass", command=self.click_glass_import)
-        glass_import_logs.pack(side=tk.LEFT)
-        cherry_import_logs = ttk.Button(self.frm_import_folder, text="Import as Live", command=self.click_cherry_import)
-        cherry_import_logs.pack(side=tk.LEFT, padx=10)
-
-        smart_import_logs = ttk.Button(self.frm_import_folder, text="Smart Import", command=self.click_smart_import)
-        smart_import_logs.pack(side=tk.RIGHT)
-
-        self.frm_file_import.pack(side=tk.TOP)
-        self.frm_import_folder.pack(side=tk.TOP, fill=tk.X, pady=10)
-
-        # ---------------
-        self.frm_logs_list = self.LogsListFrame(self.frm_imports, settings=settings, text_path=self.text_path,
-                                                summary_delegate=self)
-        self.frm_logs_list.pack(side=tk.TOP, pady=10)
-
-        self.frm_imports.pack(side=tk.LEFT, anchor=tk.NW)
-        # ---------------
-
-        self.frm_output = ttk.LabelFrame(self, text="Output")
-        self.frm_output.pack(side=tk.LEFT, padx=10, fill=tk.BOTH, expand=True)
-        self.text_output = WbScrolledText(self.frm_output, height=20)
-        self.text_output.pack(fill=tk.BOTH)
-
-        self.module_entry = ttk.Entry(self.frm_output)
-        self.module_entry.pack()
-        self.filter_module = ttk.Button(self.frm_output, text="Filter", command=self.click_filter_modules,
-                                        style=button_style)
-        self.filter_module.pack()
-        self.text_modules = WbScrolledText(self.frm_output, height=20)
-        self.text_modules.pack(fill=tk.BOTH, expand=True)
+        self.frm_logs_list = self.LogsListFrame(settings=settings, text_path=self.text_path, summary_delegate=self)
+        left.addWidget(self.frm_logs_list)
 
         # frm TIMES -------------
-        self.frame_time = ttk.LabelFrame(self.frm_imports, text="Times", padding=10)
-        self.frame_time.pack(side=tk.TOP, pady=(10, 0))
-        frm_time = self.frame_time
+        frame_time = QGroupBox("Times")
+        grid = QGridLayout(frame_time)
+        self.earliest_entry = DateTimeWidget(prompt_text="Earliest")
+        grid.addWidget(self.earliest_entry, 0, 0)
+        self.latest_entry = DateTimeWidget(prompt_text="Latest")
+        grid.addWidget(self.latest_entry, 1, 0)
+        button_unmask = QPushButton("Unmask all")
+        button_unmask.clicked.connect(self.click_unmask)
+        grid.addWidget(button_unmask, 0, 1)
+        button_mask = QPushButton("Mask to range")
+        button_mask.clicked.connect(self.click_time_mask)
+        grid.addWidget(button_mask, 1, 1)
+        self.button_copy_times = QPushButton("Copy time range from selected log")
+        self.button_copy_times.clicked.connect(self.click_copy_times)
+        grid.addWidget(self.button_copy_times, 2, 0)
+        left.addWidget(frame_time)
 
-        self.earliest_entry = DateTimeWidget(frm_time, "Earliest")
-        self.earliest_entry.grid(column=0, row=0)
+        def add_button(text, fn):
+            bt = QPushButton(text)
+            bt.clicked.connect(fn)
+            left.addWidget(bt)
+            return bt
 
-        self.latest_entry = DateTimeWidget(frm_time, "Latest")
-        self.latest_entry.grid(column=0, row=1)
+        button_annotate = add_button("Annotate WIP", self.click_annotate)
+        button_a_b = add_button("A-B Find unique line patterns", self.click_a_b_uniques)
+        button_a_union_b = add_button("A∩B Find shared line patterns", self.click_a_intersection_b)
+        button_a_union_b_single = add_button("A∩B Find shared line patterns with only one instance",
+                                             self.click_a_intersection_b_single)
+        button_rpc = add_button("Extract AS/Bridge calls", self.click_extract_rpc)
+        left.addStretch(1)
 
-        button_unmask = ttk.Button(frm_time, text="Unmask all", command=self.click_unmask)
-        button_unmask.grid(column=1, row=0)
-        button_mask = ttk.Button(frm_time, text="Mask to range", command=self.click_time_mask)
-        button_mask.grid(column=1, row=1)
-
-        self.button_copy_times = ttk.Button(frm_time, text="Copy time range from selected log",
-                                            command=self.click_copy_times, style=button_style)
-        self.button_copy_times.grid(column=0, row=2)
-        # -----------
-
-        button_annotate = ttk.Button(self.frm_imports, text="Annotate WIP", command=self.click_annotate,
-                                     style=button_style)
-        button_annotate.pack(side=tk.TOP)
-
-        button_a_b = ttk.Button(self.frm_imports, text="A-B Find unique line patterns", command=self.click_a_b_uniques,
-                                style=button_style)
-        button_a_b.pack(side=tk.TOP)
-
-        button_a_union_b = ttk.Button(self.frm_imports, text="A∩B Find shared line patterns",
-                                      command=self.click_a_intersection_b, style=button_style)
-        button_a_union_b.pack(side=tk.TOP)
-
-        button_a_union_b_single = ttk.Button(self.frm_imports,
-                                             text="A∩B Find shared line patterns with only one instance",
-                                             command=self.click_a_intersection_b_single,
-                                             style=button_style)
-        button_a_union_b_single.pack(side=tk.TOP)
-
-        button_rpc = ttk.Button(self.frm_imports, text="Extract AS/Bridge calls", command=self.click_extract_rpc,
-                                style=button_style)
-        button_rpc.pack(side=tk.TOP)
+        # RIGHT: output ---------------
+        frm_output = QGroupBox("Output")
+        out = QVBoxLayout(frm_output)
+        self.text_output = WbScrolledText(frm_output, height_lines=20)
+        out.addWidget(self.text_output, 1)
+        self.module_entry = QLineEdit()
+        out.addWidget(self.module_entry)
+        self.filter_module = QPushButton("Filter")
+        self.filter_module.clicked.connect(self.click_filter_modules)
+        out.addWidget(self.filter_module)
+        self.text_modules = WbScrolledText(frm_output, height_lines=20)
+        out.addWidget(self.text_modules, 1)
+        main.addWidget(frm_output, 1)
 
         # Create an alias and add the button from this container into child.
-        # A bit hacky making a reference of another object's member data.
         self.list_logs = self.frm_logs_list.list_logs
-        self.frm_logs_list.list_selection_toggles.add(self.filter_module, "=1")
-        self.frm_logs_list.list_selection_toggles.add(self.button_copy_times, "=1")
-        self.frm_logs_list.list_selection_toggles.add(button_rpc, "=1")
+        toggles = self.frm_logs_list.list_selection_toggles
+        toggles.add(self.filter_module, "=1")
+        toggles.add(self.button_copy_times, "=1")
+        toggles.add(button_rpc, "=1")
+        toggles.add(button_annotate, "=1")
+        toggles.add(button_a_b, "=2")
+        toggles.add(button_a_union_b, "=2")
+        toggles.add(button_a_union_b_single, "=2")
+        self.frm_logs_list.selection_changed()
 
-        self.frm_logs_list.list_selection_toggles.add(button_annotate, "=1")
-        self.frm_logs_list.list_selection_toggles.add(button_a_b, "=2")
-        self.frm_logs_list.list_selection_toggles.add(button_a_union_b, "=2")
-        self.frm_logs_list.list_selection_toggles.add(button_a_union_b_single, "=2")
-        self.frm_logs_list.selection_changed(None)
-
-        # summary_frame = ttk.LabelFrame(self, text="Summary")
-        # summary_frame.grid(column=4, row=10)
-
-    class LogsListFrame(ttk.LabelFrame):
+    class LogsListFrame(QGroupBox):
         """
         List of logs with controls
         """
@@ -502,15 +494,12 @@ class ProcessLogsFrame(ttk.Frame):
             self.list_logs.add_object(log)
 
         def click_remove_selected(self):
-            """
-            Remove the selected log items from the imported list
-            """
             self.list_logs.delete_selected()
+            self.selection_changed()
 
-        def selection_changed(self, event):
+        def selection_changed(self):
             """
             UI changes when the list items are (de)selected.
-            @param event:
             """
             self.list_selection_toggles.auto_update_states()
 
@@ -523,32 +512,32 @@ class ProcessLogsFrame(ttk.Frame):
             """
             Get the selected log (as long as only one long is selected)
             """
-            result = None
             selections: [log_file.LogFile] = self.list_logs.get_selected()
             if len(selections) == 1:
-                result = selections[0]
-            return result
+                return selections[0]
+            return None
 
         def update_exported_button(self):
-            state = self.export_html_path is not None
-            set_buttons_enable([self.view_exported_logs], state)
+            set_buttons_enable([self.view_exported_logs], self.export_html_path is not None)
+
+        def _export(self, initial_name, ext, exporter):
+            path = self.text_path.get_folder()
+            log = self.get_single_selected_log()
+            if log:
+                save_path = _ask_save(self, path, initial_name, ext)
+                if not save_path:
+                    return None
+                exporter(log, save_path)
+                return save_path
+            return None
 
         def click_export_log_html(self):
             """
             Export log as HTML
             """
-            path = self.text_path.get_folder()
-            log = self.get_single_selected_log()
-
-            if log:
-                save_path = filedialog.asksaveasfilename(initialdir=path, initialfile='log_combined.html',
-                                                         defaultextension='.html')
-                # Cancel produced '' path - which is False, but not None
-                if not save_path:
-                    return
-
-                interval = timedelta(seconds=1)
-                log.export_as_html(save_path, interval)
+            interval = timedelta(seconds=1)
+            save_path = self._export('log_combined.html', '.html', lambda log, p: log.export_as_html(p, interval))
+            if save_path:
                 self.export_html_path = save_path
                 self.update_exported_button()
 
@@ -556,40 +545,20 @@ class ProcessLogsFrame(ttk.Frame):
             """
             Export log as plain text
             """
-            path = self.text_path.get_folder()
-            log = self.get_single_selected_log()
-
-            if log:
-                save_path = filedialog.asksaveasfilename(initialdir=path, initialfile='log_combined.txt',
-                                                         defaultextension='.txt')
-                if not save_path:
-                    return
-
-                log.export_as_mw(save_path)
+            self._export('log_combined.txt', '.txt', lambda log, p: log.export_as_mw(p))
 
         def click_export_log_pattern(self):
             """
             Export log as a "pattern" text file (i.e. all numbers blanked
             - useful for AB compare in external Diff tools like Meld)
             """
-            path = self.text_path.get_folder()
-            log = self.get_single_selected_log()
-
-            if log:
-                save_path = filedialog.asksaveasfilename(initialdir=path, initialfile='log_pattern.txt',
-                                                         defaultextension='.txt')
-                if not save_path:
-                    return
-
-                log.export_as_pattern(save_path)
+            self._export('log_pattern.txt', '.txt', lambda log, p: log.export_as_pattern(p))
 
         def click_view_in_browser(self):
             """
             Open a browser linking to the last saved HTML file
             """
-            print("click_view_in_browser")
-            path = self.export_html_path
-            webbrowser.open_new_tab("file://" + path)
+            webbrowser.open_new_tab("file://" + self.export_html_path)
 
         def click_merge_selected(self):
             """
@@ -597,7 +566,7 @@ class ProcessLogsFrame(ttk.Frame):
             """
             selected_logs = self.list_logs.get_selected()
             if len(selected_logs) < 2:
-                tk.messagebox.showerror(title="", message="At least 2 logs need selecting to perform a merge.")
+                QMessageBox.critical(self, "", "At least 2 logs need selecting to perform a merge.")
                 return
 
             log: log_file.LogFile = log_file.LogFile("Merged")
@@ -611,74 +580,60 @@ class ProcessLogsFrame(ttk.Frame):
             # Call the show_summary in the delegate.
             self.summary_delegate.show_summary(log)
 
-        def __init__(self, parent, settings, text_path, summary_delegate):
-            super().__init__(parent, text="Logs", padding=10)
+        def __init__(self, parent=None, *, settings, text_path, summary_delegate):
+            super().__init__("Logs", parent)
 
             self.export_html_path = None
-
-            self.list_logs = ObjectListBox(self, width=60, selectmode='multiple', exportselection=False)
-            # Pad tuple=(left, right)
-            self.list_logs.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10))
-
-            remove_log = ttk.Button(self, text="Remove", command=self.click_remove_selected)
-            remove_log.pack(side=tk.TOP, fill=tk.X)
-
-            div = ttk.Separator(self, orient=tk.HORIZONTAL)
-            div.pack(side=tk.TOP, fill=tk.X, pady=5)
-
-            button_style = STYLE_TOGGLE_BUTTON
-
-            bt_merge_logs = ttk.Button(self, text="Merge Selected", command=self.click_merge_selected,
-                                       style=button_style)
-            bt_merge_logs.pack(side=tk.TOP, fill=tk.X)
-
-            export_as_txt_logs = ttk.Button(self, text="Export as TXT...", command=self.click_export_log_txt,
-                                            style=button_style)
-            export_as_txt_logs.pack(side=tk.TOP, fill=tk.X)
-
-            export_as_pattern_logs = ttk.Button(self, text="Export as #pattern#...",
-                                                command=self.click_export_log_pattern, style=button_style)
-            export_as_pattern_logs.pack(side=tk.TOP, fill=tk.X)
-
-            export_as_html_logs = ttk.Button(self, text="Export as HTML...", command=self.click_export_log_html,
-                                             style=button_style)
-            export_as_html_logs.pack(side=tk.TOP, fill=tk.X)
-
-            div2 = ttk.Separator(self, orient=tk.HORIZONTAL)
-            div2.pack(side=tk.TOP, fill=tk.X, pady=5)
-
-            self.view_exported_logs = ttk.Button(self, text="View exported HTML",
-                                                 command=self.click_view_in_browser, style=button_style)
-            self.view_exported_logs.pack(fill=tk.X)
-
-            self.list_logs.bind('<<ListboxSelect>>', self.selection_changed)
-
             self.text_path = text_path  # Review: This is a delegate for a PathWidget that gives us a path
             self.summary_delegate = summary_delegate
 
-            self.single_select_buttons = [export_as_html_logs, export_as_txt_logs, export_as_pattern_logs]
-            self.multi_select_buttons = [bt_merge_logs]
+            row = QHBoxLayout(self)
+            self.list_logs = ObjectListBox(multi_select=True)
+            self.list_logs.setMinimumWidth(320)
+            row.addWidget(self.list_logs, 1)
+
+            col = QVBoxLayout()
+            row.addLayout(col)
+
+            def add_button(text, fn):
+                bt = QPushButton(text)
+                bt.clicked.connect(fn)
+                col.addWidget(bt)
+                return bt
+
+            def add_divider():
+                line = QFrame()
+                line.setFrameShape(QFrame.Shape.HLine)
+                line.setFrameShadow(QFrame.Shadow.Sunken)
+                col.addWidget(line)
+
+            add_button("Remove", self.click_remove_selected)
+            add_divider()
+            bt_merge_logs = add_button("Merge Selected", self.click_merge_selected)
+            export_as_txt_logs = add_button("Export as TXT...", self.click_export_log_txt)
+            export_as_pattern_logs = add_button("Export as #pattern#...", self.click_export_log_pattern)
+            export_as_html_logs = add_button("Export as HTML...", self.click_export_log_html)
+            add_divider()
+            self.view_exported_logs = add_button("View exported HTML", self.click_view_in_browser)
+            col.addStretch(1)
 
             # Buttons that grey-out unless list selections are made.
-            from ui.selection_state_enable_list import SelectionStateEnableList
             self.list_selection_toggles = SelectionStateEnableList(self.list_logs)
             self.list_selection_toggles.add(export_as_html_logs, '=1')
             self.list_selection_toggles.add(export_as_txt_logs, '=1')
             self.list_selection_toggles.add(export_as_pattern_logs, '=1')
             self.list_selection_toggles.add(bt_merge_logs, '>1')
 
-            self.selection_changed(None)
+            self.list_logs.itemSelectionChanged.connect(self.selection_changed)
+            self.selection_changed()
             self.update_exported_button()
 
     # noinspection PyListCreation
     def show_summary(self, log):
         if log is None:
             return
-        print("Selected: " + str(log))
 
         log.update_time_span()
-        log.summary(deep=False)
-
         summary = log.summary(deep=False) + "\n"
 
         # FIXME: Test code - dump the list of modules into the log summary window

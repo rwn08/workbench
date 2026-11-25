@@ -1,12 +1,11 @@
-import tkinter as tk
 from enum import Enum
-from functools import partial
-from tkinter import StringVar, IntVar, ttk, Label, Entry
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QWidget, QGridLayout, QLabel, QLineEdit, QComboBox, QCheckBox, QSpinBox,
+                               QPlainTextEdit, QSizePolicy)
 
 import string_utils
-from ui.int_spinbox import IntSpinbox
 from ui.tooltip import Tooltip
-from ui.wbscrolledtext import WbScrolledText
 
 
 class PropertyType(Enum):
@@ -158,10 +157,6 @@ class PropertyDescriptorTable:
 class PropertyItem:
     """
     The model for an item in a property sheet.
-
-    TODO: Add fonts
-    TODO: Add validator (fn)
-    TODO: Add icons?
     """
 
     def __init__(self, parent: "PropertySheet", name: str, *, value: str = "", int_value: int = 0, on_changed=None,
@@ -172,10 +167,9 @@ class PropertyItem:
         self.on_changed = on_changed  # fn(self) -> bool: True=Consumed (don't propagate to global handler)
         self.on_opening = None  # For combos as the dropdown is opened (can re-evaluate values for example).
 
-        # Review: Type specific stuff - possible case for sub-classing
         self.type = property_type
-        self.value = StringVar(value=value)
-        self.int_value = IntVar(value=int_value)  # Value of Checkbox is Int (representing bool)
+        self._value = value  # Backing values (used before the control exists)
+        self._int_value = int_value
         self.choices = None  # Combo choices
         self.combo_editable = False  # Combo editable
         self.max_val = max_val
@@ -183,95 +177,72 @@ class PropertyItem:
         self.tag = tag  # Can be used for an ID or arbitrary object
         self.descriptor = descriptor
         self.mask = mask  # Entry mask (passwords etc)
-        self.mask_char = "\u2022"  # bullet, "\u25CF"  # Black Circle
 
         self.label = None  # The label (prompt)
         self.edit = None  # The control (once instantiated)
 
         self.annotation_item: PropertyItem | None = None  # Annotation item (PropertyItem) (if any)
 
-        # Low-tech thread safety:
-        #   Set update_lock if you're going to change the value of the control
-        #   The destructor asserts flag_to_destroy then checks update_lock
-        self.update_lock = False
-        self.flag_to_destroy = False
-
-    def on_changed_int_handler(self, idx, val, op):
-        """
-        Calls the supplied "on_changed" member (if used).
-        If there is None OR it returns False(=Not-consumed) the handler in the parent is called.
-        @param idx: Internal variable name
-        @param val:
-        @param op: w - write
-        """
-        print("Changed int idx:" + str(idx) + " val:" + str(val) + " op:" + str(op))
-        print(" " + str(self.int_value.get()))
-
-        self._on_changed_bubble_up_handler()
-
-    def on_changed_text_handler(self, idx, val, op):
-        """
-        Calls the supplied "on_changed" member (if used).
-        If there is None OR it returns False(=Not-consumed) the handler in the parent is called.
-        @param idx: Internal variable name
-        @param val:
-        @param op: w - write
-        """
-        print("Changed text idx:" + str(idx) + " val:" + str(val) + " op:" + str(op))
-        if self.type is PropertyType.SPINBOX:
-            # You CAN delete all text from SPINBOX OR put non-numeric text it it - we get exceptions
-            #   It MUST be possible to delete text.
-            value = self.value.get()
-
-            try:
-                result = int(value)
-                # Note - this doesn't range check
-            except ValueError:
-                result = 0
-
-            self.int_value.set(result)
-            # Don't bubble-up here, changing the int will bubble the result
-            return
-        else:
-            print(" " + str(self.value.get()))
-
-        self._on_changed_bubble_up_handler()
-
-    def _on_changed_bubble_up_handler(self):
-
-        # Call local on_changed if supplied - if it returns True (consumed) don't call the generic in the parent.
+    # --- control -> model -------------------------------------------------
+    def _bubble(self, *_):
         result = False  # NOT consumed
-
         if self.on_changed:
             result = self.on_changed(self)
-
-        if result is False:
+        if result is False or result is None:
             self.parent.on_changed_handler(self)
+
+    def _text_changed(self, *_):
+        self._bubble()
 
     def get_value(self) -> str | int:
         """
         The control's value in most cases text, but CHECKBOX and SPINBOX return int
-        @return:
         """
-        if self.type is PropertyType.CHECKBOX:
-            return self.int_value.get()
-        if self.type is PropertyType.SPINBOX:
-            return self.int_value.get()
-
-        return self.value.get()
+        e = self.edit
+        if e is not None:
+            if self.type is PropertyType.CHECKBOX:
+                return 1 if e.isChecked() else 0
+            if self.type is PropertyType.SPINBOX:
+                return e.value()
+            if self.type is PropertyType.LABEL:
+                return e.text()
+            if self.type is PropertyType.COMBO:
+                return e.currentText()
+            if isinstance(e, QPlainTextEdit):
+                return e.toPlainText()
+            return e.text()
+        if self.type in (PropertyType.CHECKBOX, PropertyType.SPINBOX):
+            return self._int_value
+        return self._value
 
     def __str__(self):
-        return self.name + ": " + self.value.get()
+        return self.name + ": " + str(self.get_value())
 
     def set_value(self, value):
+        if value is None:
+            value = 0 if self.type in (PropertyType.CHECKBOX, PropertyType.SPINBOX) else ""
+        e = self.edit
+        if e is None:
+            if self.type in (PropertyType.CHECKBOX, PropertyType.SPINBOX):
+                self._int_value = int(value)
+            else:
+                self._value = str(value)
+            return
         if self.type is PropertyType.CHECKBOX:
-            if value is None:
-                value = 0
-            self.int_value.set(value)
+            e.setChecked(bool(int(value)))
         elif self.type is PropertyType.SPINBOX:
-            self.value.set(str(value))
+            try:
+                e.setValue(int(value))
+            except ValueError:
+                e.setValue(0)
+        elif self.type is PropertyType.LABEL:
+            e.setText(str(value))
+        elif self.type is PropertyType.COMBO:
+            e.setCurrentText(str(value))
+        elif isinstance(e, QPlainTextEdit):
+            e.setPlainText(str(value))
         else:
-            self.value.set(value)
+            e.setText(str(value))
 
     def set_on_changed(self, on_changed):
         self.on_changed = on_changed
@@ -279,8 +250,17 @@ class PropertyItem:
     def set_on_opening(self, on_opening):
         self.on_opening = on_opening
 
+    def set_choices(self, options):
+        if self.type is PropertyType.COMBO and self.edit is not None:
+            current = self.edit.currentText()
+            self.edit.blockSignals(True)
+            self.edit.clear()
+            self.edit.addItems(list(options))
+            self.edit.setCurrentText(current)
+            self.edit.blockSignals(False)
+        self.choices = list(options)
+
     def call_on_opening(self):
-        print("call_on_opening")
         if self.on_opening:
             self.on_opening()
 
@@ -290,38 +270,47 @@ class PropertyItem:
 
                 # If we have a filter which DOES NOT exactly match an option item - filter
                 if self.descriptor.options_filter is True:
-                    text = self.get_value().strip()
-                    print(str(options))
-                    print('[' + text + "]")
+                    text = str(self.get_value()).strip()
                     if text:
                         if text not in options:
                             options = [item for item in options if string_utils.is_match(item, text)]
 
-                self.edit['values'] = options
+                self.set_choices(options)
 
 
-class PropertySheet(ttk.Frame):
+class _PopupCombo(QComboBox):
+    """ Combo which calls back before showing its list (so options can be regenerated). """
+
+    def __init__(self, item: PropertyItem, *args, **kw):
+        super().__init__(*args, **kw)
+        self._item = item
+
+    def showPopup(self):
+        self._item.call_on_opening()
+        super().showPopup()
+
+
+class PropertySheet(QWidget):
     """
     A property sheet (after MS .NET property sheet). A 2 column grid of NV pairs, where the values can be typed.
     """
 
-    def __init__(self, parent, entries: list[str] | None = None, on_changed=None, tag=None, **kwargs):
-        super().__init__(parent, **kwargs)
+    def __init__(self, parent=None, entries: list[str] | None = None, on_changed=None, tag=None, **_ignored):
+        super().__init__(parent)
 
         self.on_changed = on_changed
         self.entries: list[PropertyItem] = []
         self.tag = tag
 
-        # This forces the right column to expand
-        self.grid_columnconfigure(1, weight=1)
-        self.left_column_pad = (0, 2)
+        self.grid = QGridLayout(self)
+        self.grid.setColumnStretch(1, 1)
+        self.grid.setContentsMargins(0, 0, 0, 0)
 
         if entries:
             for item in entries:
                 self.add_entry(item)
 
     def on_changed_handler(self, property_item):
-        print("Default on_changed handler: " + str(property_item))
         if self.on_changed:
             self.on_changed(property_item)
 
@@ -339,8 +328,7 @@ class PropertySheet(ttk.Frame):
 
     def add_check(self, name, value: int = 0, on_changed=None, tag=None, v_space=2, descriptor=None):
         item = PropertyItem(self, name, int_value=value, on_changed=on_changed, tag=tag,
-                            property_type=PropertyType.CHECKBOX,
-                            descriptor=descriptor)
+                            property_type=PropertyType.CHECKBOX, descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 
     def add_spinbox(self, name, value: int = 0, on_changed=None, min_val: int = 0, max_val: int = 100, v_space=2,
@@ -352,41 +340,31 @@ class PropertySheet(ttk.Frame):
     def add_label(self, name, value: str = "", v_space=2, descriptor=None):
         """
         A label has NAME and VALUE - so it can act as column headings
-        @param descriptor:
-        @param name:
-        @param value:
-        @param v_space:
-        @return:
         """
         item = PropertyItem(self, name, value=value, property_type=PropertyType.LABEL, descriptor=descriptor)
         return self.add_item(item, v_space=v_space)
 
+    @staticmethod
+    def _color_css(color):
+        return f"color: {color};" if color else ""
+
     def add_item(self, item: PropertyItem, v_space=2) -> PropertyItem:
         """
         Adds an item (model) to the property sheet UI.
-        @param item:
-        @param v_space:
-        @return: PropertyItem
         """
         self.entries.append(item)
-
         i = len(self.entries) - 1
 
         foreground = None
         item_foreground = None
         lines = 1
-        state = "normal"
-        label_sticky = tk.W
-        pad_y_trim = 0
-        pad_x_trim = 0
+        read_only = False
         tip_text = None
         annotation = None
         annotation_color = None
 
         if item.descriptor:
             if isinstance(item.descriptor.style, str):
-                # Expand the style where we have a string - this has bypassed the PropertyDescriptorTable/templates
-                print("Expanding style from string: " + item.descriptor.style)
                 item.descriptor.style = PropertyStyle(prompt_text_color=item.descriptor.style,
                                                       item_text_color=item.descriptor.style)
             foreground = item.descriptor.style.prompt_text_color
@@ -395,59 +373,59 @@ class PropertySheet(ttk.Frame):
             tip_text = item.descriptor.tool_tip_text
             annotation = item.descriptor.annotation
             annotation_color = item.descriptor.annotation_color
-            if item.descriptor.read_only:
-                state = "disabled"
-        item.label = ttk.Label(self, text=item.name, foreground=foreground)
+            read_only = item.descriptor.read_only
+
+        item.label = QLabel(item.name)
+        if foreground:
+            item.label.setStyleSheet(self._color_css(foreground))
         if tip_text:
             Tooltip(item.label, text=tip_text)
 
+        label_align = Qt.AlignmentFlag.AlignVCenter
         match item.type:
             case PropertyType.ENTRY:
                 if lines == 1:
-                    # TODO: Review read_only -> disabled state - that means no copy and greyed-out text
-                    item.edit = ttk.Entry(self, textvariable=item.value, width=5, state=state)
+                    e = QLineEdit(str(item._value))
+                    e.setReadOnly(read_only)
                     if item.mask:
-                        item.edit.config(show=item.mask_char)
+                        e.setEchoMode(QLineEdit.EchoMode.Password)
+                    e.textChanged.connect(item._text_changed)
                 else:
-                    label_sticky = tk.NW
-                    pad_y_trim = 4
-                    # FIXME: wire-in textvariable - editing currently doesn't work
-                    #  see: https://stackoverflow.com/questions/21507178/tkinter-text-binding-a-variable-to-widget-text-contents?rq=3
-                    item.edit = WbScrolledText(self, wrap="word", height=lines, state=state)
-                    item.edit.set_text(item.value.get())
+                    label_align = Qt.AlignmentFlag.AlignTop
+                    e = QPlainTextEdit(str(item._value))
+                    e.setReadOnly(read_only)
+                    e.setFixedHeight(e.fontMetrics().lineSpacing() * lines + 12)
+                    e.textChanged.connect(item._text_changed)
             case PropertyType.COMBO:
-                state = "readonly"
+                e = _PopupCombo(item)
+                e.setEditable(item.combo_editable)
+                e.addItems(list(item.choices or []))
+                e.setCurrentText(str(item._value))
                 if item.combo_editable:
-                    state = "normal"
-                item.edit = ttk.Combobox(self, values=item.choices, textvariable=item.value, state=state,
-                                         postcommand=item.call_on_opening)
+                    e.editTextChanged.connect(item._text_changed)
+                else:
+                    e.currentTextChanged.connect(item._text_changed)
             case PropertyType.CHECKBOX:
-                item.edit = ttk.Checkbutton(self, variable=item.int_value)
-                pad_x_trim = 2
+                e = QCheckBox()
+                e.setChecked(bool(item._int_value))
+                e.stateChanged.connect(item._bubble)
             case PropertyType.LABEL:
-                item.edit = ttk.Label(self, textvariable=item.value, foreground=item_foreground)
+                e = QLabel(str(item._value))
+                if item_foreground:
+                    e.setStyleSheet(self._color_css(item_foreground))
             case _:
-                item.edit = IntSpinbox(self, textvariable=item.int_value, from_=item.min_val, to=item.max_val)
+                e = QSpinBox()
+                e.setRange(item.min_val, item.max_val)
+                e.setValue(int(item._int_value))
+                e.valueChanged.connect(item._bubble)
+        item.edit = e
+        e.setEnabled(True)
 
-        pad_y_label = (v_space + pad_y_trim, 0)
-        pad_y_edit = (v_space, 0)
-
-        # FIXME: We MAY have a problem here with the remove_item being called on another thread
-        item.label.grid(column=0, row=i, sticky=label_sticky, padx=self.left_column_pad, pady=pad_y_label)
-        item.edit.grid(column=1, row=i, sticky=tk.EW, padx=(pad_x_trim, 2), pady=pad_y_edit)
-
-        # Trace writes to BOTH string and int values (although only one will be changing)
-        item.value.trace_add('write', item.on_changed_text_handler)
-        item.int_value.trace_add('write', item.on_changed_int_handler)
+        self.grid.addWidget(item.label, i, 0, label_align)
+        self.grid.addWidget(e, i, 1)
+        self.grid.setRowMinimumHeight(i, 0)
 
         if annotation:
-            # Wire-in Description annotation_color
-            # TODO: This is NOT nice
-            #  - We fudge a temp descriptor outside of the table
-            #  - The color needs to be explicit - what about light/dark modes?
-            # We *could* add:
-            #   Parent table to descriptor
-            #   Look-up if we have attr_annotate Descriptor in table
             descriptor = PropertyDescriptor(attribute="annotate", style=PropertyStyle(item_text_color=annotation_color))
             item.annotation_item = self.add_label("", annotation, v_space=0, descriptor=descriptor)
 
@@ -459,8 +437,8 @@ class PropertySheet(ttk.Frame):
                 self.remove_item(item.annotation_item)
                 item.annotation_item = None
             self.entries.remove(item)
-            item.label.destroy()
-            item.edit.destroy()
+            item.label.deleteLater()
+            item.edit.deleteLater()
         except ValueError:
             ...
 
